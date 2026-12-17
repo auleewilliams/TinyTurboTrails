@@ -215,7 +215,6 @@ it.each(LEVELS.map((level, index) => ({ level, index, crumbled: false })).filter
     }
     if (direction < 0) {
       expect(scene.playerX, `${level.id} reverse stop`).toBeLessThanOrEqual(310);
-      console.log(`${level.id} reverse x=${scene.playerX} letters=${scene.education.letterCount} recoveries=${events.filter(event => event.type === 'recover').length}`);
       expect(scene.education.letterCount, `${level.id} missing IDs: ${scene.education.pickups.filter(pickup => !scene.education.hasLetter(pickup.id)).map(pickup => pickup.id)}`).toBe(4);
       expect(scene.education.hasWordSticker).toBe(false);
     }
@@ -224,7 +223,6 @@ it.each(LEVELS.map((level, index) => ({ level, index, crumbled: false })).filter
   buildYourWord(scene);
   expect(live.run).toBe(run);
   expect(events.filter(event => event.type === 'recover'), `${level.id} recovered`).toEqual([]);
-  console.log(`${level.id}: reverse/return complete; ${springs.size} springs, ${events.filter(event => event.type === 'damage').length} damage, ${live.run.collectedGems.size} gems, ${live.run.collectedSpecials.size} stars`);
 });
 
 it('allows either independent HILL L in either matching slot without reuse', () => {
