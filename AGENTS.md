@@ -40,6 +40,33 @@ end-to-end behavior to `tests/browser.spec.ts`. Run
 `npm test`, `npm run typecheck`, and `npm run build` for code changes; run the
 browser suite for changes affecting routes, input, rendering, audio, or assets.
 
+This is a small game, so keep the suite small. The unit suite should run in about
+30 seconds and the CI browser step in about 5 minutes. If a change pushes past
+that, trim tests in the same pull request.
+
+- Test behavior a player can see, through the code in `src/`. Do not add tests
+  whose subject is a test helper, the text of another test file, or report and
+  provenance tooling.
+- Do not add change detectors. Do not pin hashes, exact bytes or exact
+  coordinates of source files or assets to prove that an edit stayed small, and
+  do not add new `scripts/*-preservation` guards. Put review evidence in the pull
+  request description, not in the suite.
+- Do not keep frozen copies of old levels or assets as fixtures. Test the current
+  game data.
+- Choose representative cases instead of full sweeps: one steady frame rate, one
+  irregular frame rate, and the edge cases, not every value.
+- Use a browser test only for behavior that needs a real browser, such as input
+  devices, touch, audio unlocking, fullscreen or layout. Prefer extending an
+  existing browser test. Cover one example per feature (one viewport, one failing
+  asset), not every variant.
+- Do not play whole trails in real time in the browser, or repeat a play-through
+  per trail or viewport. Check that routes can be completed with the unit-level
+  simulations (`tests/*-pilot.ts`).
+- Do not save screenshots, logs or console output on passing runs. Playwright
+  already captures screenshots and traces on failure.
+- Delete tests when their feature is removed or when a one-off rollout they
+  guarded has been accepted.
+
 ## Commit & Pull Request Guidelines
 
 Use concise imperative commit subjects, optionally with a scope, for example
