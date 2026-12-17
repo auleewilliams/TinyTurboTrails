@@ -3,9 +3,13 @@ import manifest from '../public/assets/henry/manifest.json';
 import { AdventureScene, FINISH_LAYOUT, celebrationHenryRect, celebrationStarRects, type Rect } from '../src/game/adventure-scene';
 import { INTERFACE_PIECES } from '../src/art/interface-kit';
 import { TRAIL_WORDS, letterSupportY } from '../src/game/education';
-import { surfaceY, type Player } from '../src/game/movement';
+import { DEFAULT_MOVEMENT, surfaceY, type Player } from '../src/game/movement';
 import type { RunState } from '../src/game/interactions';
-import { LEVELS } from '../src/world/levels';
+import { hasFixedSupport } from '../src/world/level';
+import { FROST_RIDGE, LEVELS, SANDY_COVE } from '../src/world/levels';
+import { COVE_LOWER } from './cove-pilot';
+import { FROST_MISS_S } from './frost-pilot';
+import { routePilot, walk } from './sunset-pilot';
 
 const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic: vi.fn(), play: vi.fn(), stop() {}, dispose() {} };
@@ -147,6 +151,53 @@ it('skipping the activity keeps completion, letters, repeated identities and rew
   scene.activateFinish('Map');
   expect(scene.screenState).toBe('title');
   expect(scene.education.letterCount).toBe(4);
+});
+
+it.each([
+  { level: FROST_RIDGE, route: FROST_MISS_S },
+  { level: SANDY_COVE, route: COVE_LOWER },
+])('$level.name finishes a long jump on landing and rearms after leaving the finish area', ({ level, route }) => {
+  const { finish, maxX, retrace } = level;
+  const { scene, player, tick, run } = routePilot(level, [1 / 60]);
+  const completions = vi.spyOn(scene.session, 'mark');
+  // Follow the incomplete route, replacing its final walk with a running jump.
+  run(route.slice(0, -1));
+  for (let frame = 0; frame < 60 && player.x < finish.x - 45; frame++) tick(1);
+  tick(1, true, true);
+  let crossedInAir = false;
+  for (let frame = 0; frame < 60 && !player.onGround; frame++) {
+    crossedInAir ||= player.x >= finish.x;
+    expect(scene.screenState).toBe('playing');
+    tick(1, false, true);
+  }
+  expect(crossedInAir).toBe(true);
+  expect(player).toMatchObject({ x: maxX, y: finish.y - DEFAULT_MOVEMENT.height, onGround: true });
+  expect(hasFixedSupport(level, { x: player.x, y: finish.y })).toBe(true);
+  expect(scene.screenState).toBe('finish');
+  for (let frame = 0; frame < 30; frame++) tick(1, false, true);
+  expect(completions).toHaveBeenCalledOnce();
+
+  const gems = scene.gemTotal;
+  const letters = scene.education.letterCount;
+  expect(gems).toBeGreaterThan(0);
+  expect(letters).toBeGreaterThan(0);
+  scene.activateFinish('Build your word');
+  target(scene, 'Find more letters').action();
+  for (let frame = 0; frame < 60; frame++) tick();
+  expect(player).toMatchObject({ x: retrace!.x, y: retrace!.y - DEFAULT_MOVEMENT.height, vx: 0, vy: 0, onGround: true });
+  // Even the far edge stays playable until Henry goes back to explore.
+  for (let frame = 0; frame < 90; frame++) tick(1);
+  expect(player.x).toBe(maxX);
+  expect(scene.screenState).toBe('playing');
+  expect(scene.education.letterCount).toBe(letters);
+  expect(completions).toHaveBeenCalledOnce();
+
+  run([walk(finish.rearmLeftX! - 10)]);
+  for (let frame = 0; frame < 120 && player.x < finish.x; frame++) tick(1);
+  expect(player.x).toBeGreaterThanOrEqual(finish.x);
+  expect(scene.screenState).toBe('finish');
+  expect(scene.gemTotal).toBe(gems);
+  expect(completions).toHaveBeenCalledTimes(2);
 });
 
 it('Find more letters retraces beside the same finish, and only explicit Build your word reopens after collecting', () => {

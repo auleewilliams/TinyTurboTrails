@@ -2,6 +2,7 @@ import type { MovingPlatform } from '../game/platforms';
 import { surfaceY, type Surface, type Terrain } from '../game/movement';
 import type { LevelData, WorldEntity } from './level';
 
+const width = 4200;
 // A continuous, reversible shoreline. Only the explicitly marked short patches slow walking.
 const contour: readonly (readonly [number, number])[] = [
   [0, 360], [75, 360], [105, 360], [120, 360], [220, 312], [380, 312],
@@ -10,12 +11,12 @@ const contour: readonly (readonly [number, number])[] = [
   [1620, 320], [1660, 344], [1860, 344], [1900, 320], [2160, 320],
   [2200, 344], [2500, 344], [2560, 320], [2800, 320],
   [2920, 320], [3000, 344], [3040, 344], [3220, 344], [3480, 344],
-  [3600, 296], [3740, 296], [3820, 248], [3900, 248], [3980, 200], [4200, 200],
+  [3600, 296], [3740, 296], [3820, 248], [3900, 248], [3980, 200], [width, 200],
 ];
 const sandStarts = new Set([75, 520]);
 const waterStarts = new Set([1660, 2200, 3040]);
 const terrain: Terrain = {
-  minX: 0, maxX: 4200,
+  minX: 0, maxX: width - 18, // Leave room for Henry's outstretched arms at the viewpoint.
   surfaces: contour.slice(1).map(([x2, y2], index): Surface => {
     const [x1, y1] = contour[index];
     return { x1, x2, y1, y2,
@@ -48,9 +49,9 @@ const platforms: readonly MovingPlatform[] = [
 
 export const SANDY_COVE: LevelData = {
   id: 'cove', name: 'SANDY COVE', atlas: 'cove',
-  width: 4200, height: 480, ...terrain,
+  width, height: 480, ...terrain,
   start: { x: 60, y: 360 },
-  finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true, boundedWidth: 30,
+  finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true,
     rearmBelowY: 250, rearmLeftX: 3960 },
   retrace: { x: 4030, y: 200 }, verticalCamera: true, cameraLead: 45,
   checkpointActivation: 'grounded',

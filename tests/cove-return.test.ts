@@ -30,19 +30,3 @@ it.each([
   expect(route.scene.education.hasWordSticker).toBe(true);
   expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
 });
-it('traverses the entire finish trigger band while unarmed, then deliberately leaves and re-enters',()=>{
-  const route=covePilot();route.run(COVE_LOWER);retrace(route);
-  route.run([walk(4180)]);expect(route.player.x).toBeGreaterThan(SANDY_COVE.finish.x+SANDY_COVE.finish.boundedWidth!);
-  expect(route.scene.screenState).toBe('playing');
-  route.run([walk(4030)]);expect(route.scene.screenState).toBe('playing');
-  route.run([walk(3950),walk(4030),{kind:'finish'}]);expect(route.scene.screenState).toBe('finish');
-});
-it('detects the bounded always-armed negative control at the real trigger band',()=>{
-  const route=covePilot();route.run(COVE_LOWER);retrace(route);
-  // Explicit state-machine sabotage, never used by a gameplay witness or browser pilot.
-  (route.scene as unknown as {finishArmed:boolean}).finishArmed=true;
-  for(let f=0;f<120&&route.scene.screenState==='playing';f++)route.tick(1);
-  expect(route.player.x).toBeGreaterThanOrEqual(SANDY_COVE.finish.x);
-  expect(route.player.x).toBeLessThanOrEqual(SANDY_COVE.finish.x+SANDY_COVE.finish.boundedWidth!);
-  expect(route.scene.screenState).toBe('finish');
-});

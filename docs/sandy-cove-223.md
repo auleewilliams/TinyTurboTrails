@@ -28,11 +28,12 @@ pilot counts setup, launch, landing, settling and repositioning together, then
 checks for extra launches outside the three intentional attempts. Its negative
 control deliberately lands on the spring and requires an actual second launch.
 
-Finish activation requires grounding at the viewpoint inside x4140–4170. Return
-places Henry at x4030 with zero motion and disarms the finish. Walking through
-the whole trigger band while disarmed leaves play active. Leaving to x3960 or
-below y250 re-arms it for deliberate re-entry. The existing results-first,
-manual word activity and final-trail Map flow remain in place.
+Walking through the arch at x4140 finishes the trail. A jump over the arch
+finishes on landing anywhere beyond it on the flat viewpoint. Henry's centre
+stops 18px before the right edge so his whole landing stays in view.
+**Find more letters** returns Henry to rest at x4030. He can run to the edge
+again without triggering the celebration. Going back to x3960 or farther left
+or descending to y250 rearms the finish. The final trail still defaults to Map.
 
 ## Coverage purpose ledger
 

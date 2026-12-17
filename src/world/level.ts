@@ -62,6 +62,7 @@ export interface LevelData {
   width: number;
   height: number;
   minX: number;
+  /** Rightmost position of Henry's centre. The ground can extend past it to the edge of the view. */
   maxX: number;
   start: { x: number; y: number };
   finish: { x: number; y: number; asset: string; supportOnly?: boolean; boundedWidth?: number; rearmBelowY?: number; rearmLeftX?: number };
@@ -241,14 +242,15 @@ function validateCrumblingLedge(level: LevelData, entity: WorldEntity): void {
 export function hasFixedSupport(level: LevelData, point: { x: number; y: number }): boolean {
   const left = point.x - DEFAULT_MOVEMENT.width / 2;
   const right = point.x + DEFAULT_MOVEMENT.width / 2;
-  if (left < level.minX || right > level.maxX) return false;
+  if (left < level.minX || point.x > level.maxX || right > level.width) return false;
   if ((level.platforms ?? []).some(platform => platform.from.x === platform.to.x
     && platform.from.y === platform.to.y && platform.from.y === point.y
     && platform.from.x <= left && platform.from.x + platform.width >= right)) return true;
   // Sample the whole footprint, including any surface boundary under the body.
   const samples = [left, point.x, right, ...level.surfaces.flatMap(surface =>
     [surface.x1, surface.x2].filter(x => x > left && x < right))];
-  return samples.every(x => Math.abs(surfaceY(level, x) - point.y) < 0.01);
+  const ground = { minX: level.minX, maxX: level.width, surfaces: level.surfaces };
+  return samples.every(x => Math.abs(surfaceY(ground, x) - point.y) < 0.01);
 }
 
 export function validateLevel(level: LevelData): void {
@@ -262,7 +264,8 @@ export function validateLevel(level: LevelData): void {
     if (!Number.isFinite(special.y) || special.y < 0 || special.y > level.height) throw new Error(`invalid special position: ${special.id}`);
   }
   if (level.width <= 0 || level.height <= 0 || level.surfaces.length === 0) throw new Error('invalid level dimensions');
-  if (level.surfaces[0].x1 !== level.minX || level.surfaces[level.surfaces.length - 1].x2 !== level.maxX) {
+  if (level.surfaces[0].x1 !== level.minX || level.surfaces[level.surfaces.length - 1].x2 !== level.width
+    || !(level.minX < level.maxX && level.maxX <= level.width)) {
     throw new Error('surfaces must span level bounds');
   }
   for (const surface of level.surfaces) validateSurfaceMaterial(surface);
@@ -316,7 +319,7 @@ export function validateLevel(level: LevelData): void {
   if (level.retrace && (!hasFixedSupport(level, level.retrace) || level.retrace.x >= level.finish.x - 28)) {
     throw new Error('retrace requires safe fixed support outside the finish');
   }
-  if (level.finish.x <= level.start.x || level.finish.x > level.width) throw new Error('finish must follow start');
+  if (level.finish.x <= level.start.x || level.finish.x > level.maxX) throw new Error('finish must follow start and be reachable');
   validatePlatforms(level, ids);
 }
 
