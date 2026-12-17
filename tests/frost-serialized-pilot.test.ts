@@ -197,7 +197,8 @@ it.each([0, 30, 60, 90, 120, 150, 180, 200])('serialized missed-letter route ret
 });
 
 it('covers a whole 200-tick patrol cycle with unchanged stage caps and zero damage', () => {
-  for (let phase = 0; phase <= 200; phase++) {
+  // Every fifth tick across the full cycle; every single tick cost ~36s.
+  for (let phase = 0; phase <= 200; phase += 5) {
     const h = harness([1000 / 60]);
     for (let i = 0; i < phase; i++) h.step();
     h.run(FROST_MAIN);

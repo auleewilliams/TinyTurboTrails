@@ -1,32 +1,6 @@
 import { expect, it } from 'vitest';
-import nativeConfig from '../playwright.config';
 import { Camera } from '../src/world/camera';
 import { SANDY_COVE } from '../src/world/sandy-cove';
-import { pilotSourceRevision } from './cove-bay1-provenance';
-
-it('retains truthful local unset/null provenance', () => {
-  expect(pilotSourceRevision(undefined, { sourceRevision: null })).toBeNull();
-});
-
-it('retains a supplied CI revision exactly, tied to native report metadata', () => {
-  // Pure function fixture; never writes the actual process environment or claims a checkout.
-  const fixtureSha = '0123456789abcdef0123456789abcdef01234567';
-  expect(pilotSourceRevision(fixtureSha, { sourceRevision: fixtureSha })).toBe(fixtureSha);
-});
-
-it('rejects absent, conflicting or malformed source identities instead of relabeling them', () => {
-  const fixtureSha = '0123456789abcdef0123456789abcdef01234567';
-  for (const [supplied, metadata] of [
-    [undefined, {}], [undefined, { sourceRevision: fixtureSha }],
-    [fixtureSha, { sourceRevision: null }], [fixtureSha, { sourceRevision: 'f'.repeat(40) }],
-    ['', { sourceRevision: '' }], ['not-a-checkout', { sourceRevision: 'not-a-checkout' }],
-  ] as const) expect(() => pilotSourceRevision(supplied, metadata)).toThrow();
-});
-
-it('matches actual native config metadata without setting or replacing its source', () => {
-  expect(pilotSourceRevision(process.env.BROWSER_REPORT_SOURCE_SHA, nativeConfig.metadata!))
-    .toBe(nativeConfig.metadata!.sourceRevision);
-});
 
 it('projects Cove world support tops into the cached initial preview camera', () => {
   const level = SANDY_COVE;

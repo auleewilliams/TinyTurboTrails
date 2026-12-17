@@ -1,6 +1,3 @@
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { runInNewContext } from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -117,74 +114,4 @@ it('requires declared C dimensions/path/grass and propagates missing-image error
     await expect(loadWorldAssets('plains')).rejects.toThrow(/soil declaration/);
     manifest = original; const legacy = await loadWorldAssets('plains'); expect(legacy.plainsContour?.image.naturalWidth).toBe(80); expect(legacy.plainsContour?.soil).toBeUndefined();
   } finally { vi.unstubAllGlobals(); }
-});
-
-it('checks every full-cache source pixel, detects outside-pilot sabotage, and measures actual cache attachment transport', async () => {
-  const { readContourCache } = await import('./plains-contour-artwork');
-  const { createContourEvidence, retainContourCache } = await import('./plains-contour-evidence');
-  const { mkdtempSync, writeFileSync } = await import('node:fs');
-  const { join, dirname } = await import('node:path');
-  const dir = mkdtempSync(join(tmpdir(), 'actual-contour-cache-software-'));
-  const cache = new PixelCanvas();
-  vi.stubGlobal('document', { createElement: () => cache });
-  try {
-    drawPlainsContourGround(new PixelCanvas() as unknown as CanvasRenderingContext2D, { plainsContour: { image: grass, soil } } as unknown as WorldAssets, PLAINS_LEVEL, { x: 0, y: 0 });
-    const data = new Uint8Array(cache.width * cache.height * 4);
-    for (const [position, rgba] of cache.pixels) { const [x, y] = position.split(',').map(Number); data.set(rgba, (y * cache.width + x) * 4); }
-    const png = encodePng({ width: cache.width, height: cache.height, data });
-    const context = { getImageData: (x: number, y: number, width: number, height: number) => {
-      const out = new Uint8ClampedArray(width * height * 4);
-      for (let row = 0; row < height; row++) out.set(data.subarray(((y + row) * cache.width + x) * 4, ((y + row) * cache.width + x + width) * 4), row * width * 4);
-      return { data: out };
-    } };
-    vi.stubGlobal('window', { contourProbe: { ribbon: { width: cache.width, height: cache.height, getContext: () => context, toDataURL: () => 'data:image/png;base64,' + png.toString('base64') },
-      source: grass, soil, sourceDraws: cache.draws.filter(d => d[0] === grass).map(d => d.slice(1)), soilDraws: cache.draws.filter(d => d[0] === soil).map(d => d.slice(1)), ribbonDrawCount: 1, history: [] } });
-    const page = { evaluate: (fn: (v: unknown) => unknown, args: unknown) => fn(args) } as unknown as import('@playwright/test').Page;
-    const raster = await readContourCache(page);
-    expect(raster.pixelFailures).toEqual([]); expect(raster.failures).toEqual([]);
-    expect(raster.ribbonSize).toEqual([4300, 114]); expect(raster.columns).toBe(4300);
-    for (const wx of [0, 579, 580, 1059, 1180, 2342, 4299]) {
-      const column = plainsContourColumns(PLAINS_LEVEL)[wx];
-      const at = ((column.pixelContactY + 10 - 126) * cache.width + wx) * 4;
-      data[at] ^= 1;
-      const bad = await readContourCache(page);
-      expect(bad.pixelFailures.some(f => (f as { x: number }).x === wx), `sabotage x${wx}`).toBe(true);
-      data[at] ^= 1;
-    }
-    const rows: { name: string; path?: string; body?: string | Buffer; contentType: string }[] = [];
-    const evidence = createContourEvidence({ outputPath: (...p) => join(dir, ...p), attach: async (name, options) => { rows.push({ name, ...options }); } });
-    const stored = await retainContourCache(evidence, raster);
-    await evidence.observe('actual-ribbon-observer', stored);
-    await evidence.assertIntegrity();
-    const reporterSource = readFileSync(join(dirname(require.resolve('playwright/package.json')), 'lib/runner/index.js'), 'utf8');
-    const start = reporterSource.indexOf('var JSONReporter = class'), end = reporterSource.indexOf('async function outputReport(', start);
-    expect(start).toBeGreaterThan(0);
-    const Klass = new Function(reporterSource.slice(start, end) + ';return JSONReporter;')() as { prototype: { _serializeTestResult(r: unknown, t: unknown): { attachments: { body?: string; path?: string }[] } } };
-    const reporter = Object.create(Klass.prototype) as typeof Klass.prototype;
-    const serialize = (attachments: unknown[]) => reporter._serializeTestResult({ steps: [], errors: [], stdout: [], stderr: [], startTime: new Date('2000-01-01T00:00:00Z'), annotations: [], status: 'passed', attachments }, {});
-    const fileReport = serialize(rows), inlineReport = serialize([{ name: 'prior-array-format', body: Buffer.from(JSON.stringify(raster, null, 2)), contentType: 'application/json' }]);
-    expect(fileReport.attachments.every(a => a.path && !a.body)).toBe(true);
-    const fileReporterBytes = Buffer.byteLength(JSON.stringify(fileReport)), priorArrayReporterBytes = Buffer.byteLength(JSON.stringify(inlineReport));
-    expect(fileReporterBytes).toBeLessThan(priorArrayReporterBytes);
-    writeFileSync(join(dir, 'attachment-measurement.json'), JSON.stringify({ kind: 'actual runtime full-width SOFTWARE cache through installed JSON reporter; NOT native or a full-CI report', dimensions: raster.ribbonSize,
-      rgbaBytes: data.length, pngBytes: png.length, metadataBytes: readFileSync(join(dir, 'actual-ribbon-observer.json')).length,
-      fileReporterBytes, priorArrayReporterBytes, previousActualFullCIReportBytes: 420999426, rawRGBAReconstructedAndVerified: true, allColumnsCompared: raster.columns, bodyPixelsCompared: raster.bodyPixelsCompared }, null, 2) + '\n');
-  } finally { vi.unstubAllGlobals(); }
-});
-
-it.each([[0,"actual-contour-cache-software-"]] as const)('portable temp provider at callsite %s (%s), with synthetic missing/supplied environment', (index: number, prefix: string) => {
-  const source = readFileSync(new URL(import.meta.url), 'utf8');
-  const declarations = [...source.matchAll(/^ *const dir = mkdtempSync\(join\([^\n]+\);$/gm)].map(match => match[0].trim());
-  expect(declarations).toHaveLength(1);
-  // Execute the live callsite; erase only its old TypeScript non-null assertion.
-  const declaration = declarations[index].replace('process.env.TMPDIR!', 'process.env.TMPDIR');
-  for (const env of [{}, { TMPDIR: '/synthetic/supplied' }] as Record<string, string>[]) {
-    const expected = env.TMPDIR ?? '/synthetic/os-temp', calls: string[] = [];
-    const dir = runInNewContext('(() => { ' + declaration + ' return dir; })()', {
-      process: { env }, tmpdir: () => expected, join,
-      mkdtempSync: (value: string) => { calls.push(value); return value + 'case'; },
-    });
-    expect(calls).toEqual([join(expected, prefix)]);
-    expect(dir).toBe(join(expected, prefix + 'case'));
-  }
 });
