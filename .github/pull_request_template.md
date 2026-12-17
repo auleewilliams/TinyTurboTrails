@@ -1,3 +1,8 @@
+<!-- Contributor and testing rules:
+https://github.com/auleewilliams/TinyTurboTrails/blob/main/AGENTS.md
+Never include credentials or details of an unfixed vulnerability. Report those privately:
+https://github.com/auleewilliams/TinyTurboTrails/security/policy -->
+
 ## Summary
 
 <!-- Explain the problem and the resulting user-visible behavior. For internal or
