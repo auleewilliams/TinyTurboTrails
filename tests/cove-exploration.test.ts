@@ -51,13 +51,31 @@ it('bounds the unsafe landing negative control to an actual second spring launch
 it('turns a quick tap from each beach gem into one safe bounce and a landing on the rock', () => {
   const route = covePilot([.01, .022, .016]);
   for (const slime of snorkels) {
-    route.run([walk(slime.x)]);
+    const gem = SANDY_COVE.entities.find(e => e.kind === 'gem' && e.x >= slime.patrol!.minX && e.x <= slime.patrol!.maxX)!;
+    route.run([walk(gem.x)]);
+    expect(route.runState.collectedGems.has(gem.id)).toBe(true);
     route.tick(0, true, false);
-    for (let f = 0; f < 90 && !route.player.onGround; f++) route.tick();
+    for (let f = 0; f < 60 && !route.player.automaticBounce; f++) route.tick();
+    expect(route.player.vy).toBeLessThan(0);
+    for (let f = 0; f < 60 && !route.player.onGround; f++) route.tick();
     expect(route.events.filter(e => e.entityId === slime.id)).toEqual([{ type: 'squash', entityId: slime.id }]);
     expect(route.player.platformId).toBe(slime.patrol!.supportId);
   }
   expect(route.runState.health).toBe(3);
+});
+
+it('keeps a sideways bump on the rock separate from a deliberate second jump', () => {
+  const route = covePilot([1 / 60]);
+  const slime = snorkels[1];
+  const edge = slime.x - 50;
+  route.run([walk(edge), jump(edge, slime.y)]);
+  for (let f = 0; f < 60 && route.runState.health === 3; f++) route.tick(1);
+  for (let f = 0; f < 60 && !route.player.onGround; f++) route.tick();
+  expect(route.events.filter(e => e.entityId === slime.id).map(e => e.type)).toEqual(['damage']);
+  expect(route.player.platformId).toBe(slime.patrol!.supportId);
+  route.run([jump(slime.x, slime.y)]);
+  expect(route.events.filter(e => e.entityId === slime.id).map(e => e.type)).toEqual(['damage', 'squash']);
+  expect(route.runState.health).toBe(2);
 });
 
 it('can walk beneath all three snorkels and stomp them on the run back to the dunes', () => {

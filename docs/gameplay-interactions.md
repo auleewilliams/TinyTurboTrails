@@ -53,8 +53,9 @@ squash when the pre-movement feet crossed the top.
 The three [Sandy Cove](sandy-cove-223.md#route-and-recovery) rock patrols opt
 into `jumpThrough`. Henry can jump up through a snorkelling slime just as he
 can jump through its rock. A tap that clears only the rock also counts as a
-stomp if Henry lands within the same 29px reach. Walking into a slime on
-the rock still costs a heart. A miss underneath is safe to retry.
+stomp if Henry lands within the same 29px reach. This help applies only when
+he takes off below the rock. Walking into a slime on the rock still costs a
+heart, and Henry can try a fresh jump as soon as he lands.
 
 First swept impact wins; tied tops (within 1e-8 of the step fraction) squash
 together, ordered by stable entity ID. One fixed 260px/s upward impulse is applied,
