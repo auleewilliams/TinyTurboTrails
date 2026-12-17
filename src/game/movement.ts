@@ -49,8 +49,8 @@ export interface Player {
   platformId: string | null;
   /** Horizontal velocity of whatever Henry is standing on; zero on terrain. */
   groundVelocityX: number;
-  /** Automatic squash launches ignore variable-jump gravity until landing. */
-  squashBounce?: boolean;
+  /** Automatic launches ignore variable-jump gravity until landing. */
+  automaticBounce?: boolean;
 }
 
 /** Vertical slack that keeps Henry glued to the platform he is already riding. */
@@ -156,7 +156,7 @@ export function simulatePlayer(player: Player, input: MovementInput, terrain: Te
   else if (player.vx < -1) player.facing = -1;
 
   if (player.jumpBufferSeconds > 0 && (player.onGround || player.coyoteSeconds > 0)) {
-    player.squashBounce = false;
+    player.automaticBounce = false;
     player.vy = -DEFAULT_MOVEMENT.jumpVelocity;
     // Jumping off a ride keeps the ride's momentum, so a platform never jumps out from under Henry.
     if (player.platformId !== null) {
@@ -183,7 +183,7 @@ export function simulatePlayer(player: Player, input: MovementInput, terrain: Te
     if (player.x < terrain.minX) { player.x = terrain.minX; player.vx = Math.max(0, player.vx); }
     if (player.x > terrain.maxX) { player.x = terrain.maxX; player.vx = Math.min(0, player.vx); }
 
-    if (!player.squashBounce && !input.jumpHeld && player.vy < 0) player.vy += DEFAULT_MOVEMENT.gravity * (1 - DEFAULT_MOVEMENT.jumpCutMultiplier) * step;
+    if (!player.automaticBounce && !input.jumpHeld && player.vy < 0) player.vy += DEFAULT_MOVEMENT.gravity * (1 - DEFAULT_MOVEMENT.jumpCutMultiplier) * step;
     player.vy += DEFAULT_MOVEMENT.gravity * step;
     const falling = player.vy >= 0;
     const previousFeet = player.y + DEFAULT_MOVEMENT.height;
@@ -211,7 +211,7 @@ export function simulatePlayer(player: Player, input: MovementInput, terrain: Te
     player.onGround = grounded;
     if (grounded) {
       player.coyoteSeconds = DEFAULT_MOVEMENT.coyoteSeconds;
-      player.squashBounce = false;
+      player.automaticBounce = false;
     }
     player.platformId = support?.id ?? null;
     player.groundVelocityX = support?.vx ?? 0;
@@ -220,8 +220,8 @@ export function simulatePlayer(player: Player, input: MovementInput, terrain: Te
   return trajectory;
 }
 
-export function launchSpring(player: Player, velocity: number = DEFAULT_MOVEMENT.springVelocity): void {
-  player.squashBounce = false;
+export function launchSpring(player: Player, velocity: number = DEFAULT_MOVEMENT.springVelocity, automaticBounce = false): void {
+  player.automaticBounce = automaticBounce;
   player.vy = -Math.abs(velocity);
   player.onGround = false;
   player.coyoteSeconds = 0;

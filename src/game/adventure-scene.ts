@@ -273,7 +273,7 @@ export class AdventureScene implements Scene {
     const x = this.level.retrace?.x ?? this.level.finish.x - 28;
     const supportY = this.level.retrace?.y ?? surfaceY(this.level, x);
     Object.assign(this.player, { x, y: supportY - DEFAULT_MOVEMENT.height, vx: 0, vy: 0, onGround: true,
-      coyoteSeconds: DEFAULT_MOVEMENT.coyoteSeconds, jumpBufferSeconds: 0, squashBounce: false,
+      coyoteSeconds: DEFAULT_MOVEMENT.coyoteSeconds, jumpBufferSeconds: 0, automaticBounce: false,
       platformId: null, groundVelocityX: 0 });
     this.camera.update(this.player.x, this.player.y);
     this.audio.startMusic(musicForLevel(this.level.id));

@@ -104,12 +104,10 @@ it.each([{ name: '16', milliseconds: [16] }, { name: '32', milliseconds: [32] }]
   expect(result, JSON.stringify(result)).toMatchObject({ done: true, error: '', specials: 2, screen: 'finish' });
 });
 
-it.each([{ name: '16', milliseconds: [16] }, { name: '32', milliseconds: [32] }])('drives the optional spring flight and repeat approach with the shared pilot at $name ms', ({ milliseconds }) => {
+it.each([{ name: '16', milliseconds: [16] }, { name: 'irregular', milliseconds: [16, 32, 24] }])('reaches the canopy after running off the balcony and bouncing again at $name ms', ({ milliseconds }) => {
   const result = attemptRoute(milliseconds, [...TIMBER_TO_MIDDLE, ...TIMBER_SPRING_RETRY]);
-  expect(result, JSON.stringify(result)).toMatchObject({ done: true, error: '', specials: 1 });
-  expect(result.history.find(entry => entry.stage === 11)?.status).toContain('Y 476');
-  expect(result.history.find(entry => entry.stage === 13)?.status).toContain('Y 506');
-  expect(result.history.find(entry => entry.stage === 14)?.status).toContain('Y 476');
+  expect(result, JSON.stringify(result)).toMatchObject({ done: true, error: '', specials: 1,
+    onGround: true, platformId: 'timber-canopy' });
 });
 
 it.each([{ name: '16', milliseconds: [16] }, { name: '32', milliseconds: [32] }])('ends the y300 return drop fully on support before commanding the next edge at $name ms', ({ milliseconds }) => {

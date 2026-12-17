@@ -23,6 +23,8 @@ export interface WorldEntity {
   patrol?: EntityPatrol;
   /** One gentle rise and fall per period, sampled from the run clock. */
   bounce?: { amplitude: number; seconds: number };
+  /** Step onto the spring for its full height, even with Jump released. */
+  stepSpring?: boolean;
   width?: number;
 }
 /** A low sun drawn behind the parallax; it drifts at a fraction of the camera so it feels far away. */
@@ -71,6 +73,8 @@ export interface LevelData {
   cameraLead?: number;
   /** Frame both decks, then follow the descent while keeping both directions visible. */
   crossingView?: { left: number; right: number; descentX: number; deckY: number; catchY: number };
+  /** Frame a climbing fork and its upper landing together. */
+  forkView?: { centerX: number; baseY: number; balconyY: number; exitX: number };
   /** Look farther down between these support heights, blending over the adjacent slopes or steps. */
   dropView?: { start: number; end: number; lead: number; transition: number };
   checkpointActivation?: 'grounded';

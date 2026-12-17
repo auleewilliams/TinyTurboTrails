@@ -1,4 +1,4 @@
-# Timbers ascent — issue 220
+# Treetop Timbers
 
 The [approved issue](https://github.com/auleewilliams/TinyTurboTrails/issues/220)
 replaces the former 10,200px horizontal Timbers trail with one 820×1180 tree.
@@ -17,11 +17,9 @@ or movement controls were introduced.
 
 The left play bound meets the outer wooden catches at X40. The Star 3 bough
 starts at X60, so a left walk-off lands on its Y360 catch; continued held-left
-input stays on that catch. The optional spring and middle boughs also reach the
-bound, keeping their left ends supported. The low Star 1 bough now reaches
-X40 to catch a long bounce past the first slime. The four gems nearest the
-first two stars, R tile and spring sit on separate supported approaches, so
-each reward has a distinct silhouette.
+input stays on that catch. The middle bough and the catch below the spring
+balcony also reach the bound. The low Star 1 bough reaches X40 to catch a
+long bounce past the first slime.
 
 TREE keeps its four stable pickup IDs, including separate E1 and E2 tiles.
 Thirty-three gems, three independent stars and one optional spring remain.
@@ -31,6 +29,30 @@ checkpoints sit on fixed, wide boughs. A missed-letter action returns Henry to
 the lookout with zero motion, retains the run's rewards and requires deliberate
 movement before the bounded, grounded finish can reopen. The height ribbon and
 current area follow ascent and descent; previously visited posts stay marked.
+
+## The middle fork
+
+For the [iPad playtest](https://github.com/auleewilliams/TinyTurboTrails/issues/271),
+let the player choose a route without pointing out the spring. Watch which
+side they try first, where they expect to land and whether they come back
+for another bounce after collecting the star.
+
+From the middle flag, check both ways to the canopy.
+
+- **Ordinary climb.** Jump up the right side. Four ordinary hops reach the
+  canopy. The right-hand return branches still lead back to the roots.
+- **Spring.** Run left without pressing Jump. The spring carries Henry
+  through two gems to the star balcony, two hops above the flag. Two more
+  jumps reach the canopy. Releasing Left on launch lands near the right
+  end of the balcony, with room to walk over to the star.
+- **Retry.** Keep holding Left past the star. The branch one step below
+  catches Henry. Run right off that branch, turn around on the middle
+  bough and take the spring again. Neither the drop nor the retry costs a
+  heart.
+
+The camera shows the spring and balcony together from the flag, leaves
+room at the bottom corners for touch controls and looks down again on
+the way out to the return branches.
 
 ## Try the three slime jumps
 
@@ -60,11 +82,12 @@ notes were local to that earlier review.
 
 ## Test provenance and coverage migration
 
-`tests/timbers-route.test.ts` drives ordinary input through right ascent,
-full walk-off descent, same-run TREE recovery and re-ascent, an E2-only miss,
-then retries all three stars during that same re-ascent. It also checks the
-left fork, a wrong-end catch, lower finish-X crossing and a short-held jump
-from a standing start. These tests run the game simulation directly.
+`tests/timbers-route.test.ts` drives an ordinary climb, a full walk-off
+descent for TREE and a return via the spring in one run. It checks that Henry
+finishes with all 33 gems, three stars and three hearts. Separate cases cover
+an E2-only miss, both forks, a wrong-end catch and short jumps.
+`tests/timbers-runup.test.ts` repeats the spring and recovery with steady
+and irregular input timing.
 
 The smaller browser suite introduced in #267 retired the separate Timbers
 ascent replays. `tests/browser.spec.ts` still exercises the tree with keyboard

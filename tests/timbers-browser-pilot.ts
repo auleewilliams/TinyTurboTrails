@@ -23,7 +23,7 @@ export const TIMBER_DESCENT_ALL: readonly TimberPilotStage[] = [
   { kind: 'drop', edge: 580, direction: -1, y: 540, x: 580 },
   { kind: 'drop', edge: 660, direction: 1, y: 600, x: 690 },
   { kind: 'drop', edge: 580, direction: -1, y: 660, x: 540 },
-  { kind: 'walk', x: 260 }, { kind: 'walk', x: 570 },
+  { kind: 'walk', x: 425 }, { kind: 'walk', x: 570 },
   { kind: 'drop', edge: 620, direction: 1, y: 720, x: 650 },
   { kind: 'drop', edge: 580, direction: -1, y: 780, x: 580 },
   { kind: 'drop', edge: 660, direction: 1, y: 840, x: 690 },
@@ -39,7 +39,7 @@ export const TIMBER_REASCENT: readonly TimberPilotStage[] = [
   { kind: 'walk', x: 385 }, { kind: 'jump', x: 385, y: 960 }, { kind: 'jump', x: 385, y: 900 },
   { kind: 'walk', x: 500 }, { kind: 'jump', x: 500, y: 840 }, { kind: 'jump', x: 500, y: 780 },
   { kind: 'jump', x: 500, y: 720 }, { kind: 'jump', x: 500, y: 660 },
-  { kind: 'walk', x: 260 }, { kind: 'walk', x: 400 },
+  { kind: 'walk', x: 425 }, { kind: 'walk', x: 400 },
   { kind: 'jump', x: 400, y: 600 }, { kind: 'jump', x: 400, y: 540 },
   { kind: 'jump', x: 400, y: 480 }, { kind: 'jump', x: 400, y: 420 },
   { kind: 'walk', x: 500 }, { kind: 'walk', x: 400 },
@@ -76,11 +76,13 @@ export const TIMBER_LEFT_STARS_ASCENT: readonly TimberPilotStage[] = [
   { kind: 'jump', x: 400, y: 240 }, { kind: 'jump', x: 400, y: 180 }, { kind: 'finish' },
 ];
 
-/** Spring flight, reward landing, safe beside-spring catch, and repeat approach. */
+/** Hold Left through the bounce and off the balcony, then run back for another go. */
 export const TIMBER_SPRING_RETRY: readonly TimberPilotStage[] = [
-  { kind: 'walk', x: 100 }, { kind: 'jump', x: 100, y: 510 }, { kind: 'walk', x: 180 },
-  { kind: 'drop', edge: 200, direction: 1, y: 540, x: 230 },
-  { kind: 'drop', edge: 130, direction: -1, y: 510, x: 165 },
+  { kind: 'fall', direction: -1, y: 540 },
+  { kind: 'fall', direction: -1, y: 600 },
+  { kind: 'fall', direction: 1, y: 660 },
+  { kind: 'fall', direction: -1, y: 540 },
+  { kind: 'walk', x: 205 }, { kind: 'jump', x: 205, y: 480 }, { kind: 'jump', x: 205, y: 420 },
 ];
 
 export async function runTimberStages(page: Page, stages: readonly TimberPilotStage[], timeout = 45_000): Promise<object> {

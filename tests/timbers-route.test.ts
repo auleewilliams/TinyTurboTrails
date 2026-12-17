@@ -54,7 +54,7 @@ function pilot() {
   return { scene, player, run, tick, walk, jump, drop };
 }
 
-function climbRight(route: ReturnType<typeof pilot>): void {
+function toMiddle(route: ReturnType<typeof pilot>): void {
   const { player, tick, walk, jump } = route;
   for (let i = 0; i < 17; i++) tick(1);
   expect(player.x).toBeLessThan(155);
@@ -62,6 +62,11 @@ function climbRight(route: ReturnType<typeof pilot>): void {
   walk(385); jump(960, 385); jump(900, 385);
   walk(500);
   for (const y of [840, 780, 720, 660]) jump(y, 500);
+}
+
+function climbRight(route: ReturnType<typeof pilot>): void {
+  toMiddle(route);
+  const { walk, jump } = route;
   walk(400);
   for (const y of [600, 540, 480, 420, 360, 300, 240, 180]) jump(y, 400);
 }
@@ -136,10 +141,15 @@ it('keeps the lower finish-X crossing inert and gives a standing, short-held jum
   expect(route.scene.screenState).toBe('playing');
 });
 
-it('walks off real return edges from finish to roots and recovers every missed TREE tile', () => {
+it('returns for every missed TREE tile and finishes both climbs with all gems, stars and hearts', () => {
   const route = pilot();
-  const { scene, player, tick, walk, drop, run } = route;
-  climbRight(route);
+  const { scene, player, tick, walk, jump, drop, run } = route;
+  toMiddle(route);
+  // Take the right-hand gems on the way up. Leave the spring and all
+  // four letters for the return journey.
+  walk(400); jump(600, 400); walk(360); walk(425);
+  jump(540, 400); jump(480, 400); walk(300); walk(400);
+  for (const y of [420, 360, 300, 240, 180]) jump(y, 400);
   finishAndRetrace(route);
   expect(scene.education.letterCount).toBe(0);
   expect(player.vx).toBe(0);
@@ -159,7 +169,7 @@ it('walks off real return edges from finish to roots and recovers every missed T
   drop(580, -1, 540, 540);
   drop(660, 1, 600, 690);
   drop(580, -1, 660, 540);
-  walk(260);
+  walk(425);
   expect(run.checkpointId).toBe('timber-checkpoint-middle');
   walk(570);
   drop(620, 1, 720, 650);
@@ -177,40 +187,40 @@ it('walks off real return edges from finish to roots and recovers every missed T
   walk(220);
   expect(scene.education.hasLetter('timbers-letter-t')).toBe(true);
   expect(scene.education.letterCount).toBe(4);
+  expect(scene.specialTotal).toBe(0);
+  expect(run.health).toBe(MAX_HEALTH);
   expect(scene.session.results.has('timbers')).toBe(true);
-  // From this same finished run, retry all three optional stars on the climb back.
-  walk(270);
-  route.jump(1020, 270);
-  walk(255); route.jump(960, 175); walk(115);
+  // Revisit the side branches, including the low catch past the first slime.
+  walk(270); jump(1020, 270);
+  walk(255); jump(960, 175); walk(115);
   expect(scene.specialTotal).toBe(1);
   drop(210, 1, 1020, 270);
-  walk(385); route.jump(960, 385); route.jump(900, 385);
-  walk(500);
-  for (const y of [840, 780, 720, 660]) route.jump(y, 500);
-  walk(260);
+  walk(410); jump(960, 410); walk(500); jump(900, 500); walk(540);
+  walk(300); jump(900, 200); walk(220); jump(840, 140);
+  drop(160, 1, 900, 215);
+  walk(350); jump(840, 350); jump(780, 350); walk(320); walk(550);
+  walk(440); jump(720, 440); walk(490); jump(660, 490);
+  walk(425);
   expect(run.checkpointId).toBe('timber-checkpoint-middle');
-  walk(100);
-  for (let frame = 0; frame < 180; frame++) {
-    tick(0, frame === 0, frame < 30);
-    if (scene.specialTotal === 2 && player.onGround && player.y + 34 === 510) break;
-  }
+  // Collect the catch gem past the balcony and bounce again after the star is gone.
+  walk(80);
   expect(scene.specialTotal).toBe(2);
-  walk(180); drop(200, 1, 540, 230); drop(280, 1, 600, 310);
-  walk(400);
-  for (const y of [540, 480, 420]) route.jump(y, 400);
+  walk(365); walk(175); walk(205);
+  jump(480, 205); jump(420, 205); jump(420, 300);
   walk(500);
   expect(run.checkpointId).toBe('timber-checkpoint-canopy');
   walk(400);
-  for (const y of [360, 300]) route.jump(y, 400);
-  walk(245); route.jump(300, 150); walk(110);
+  for (const y of [360, 300]) jump(y, 400);
+  walk(245); jump(300, 150); walk(110);
   expect(scene.specialTotal).toBe(3);
-  drop(200, 1, 360, 230); route.jump(300, 280);
-  walk(400);
-  for (const y of [240, 180]) route.jump(y, 400);
+  drop(200, 1, 360, 230); jump(300, 280);
+  walk(400); jump(240, 400); walk(440); jump(180, 440);
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
   expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(3);
+  expect(run.collectedGems.size).toBe(run.gemTotal);
+  expect(run.health).toBe(MAX_HEALTH);
   expect(scene.session.results.has('timbers')).toBe(true);
 });
 
@@ -274,31 +284,33 @@ it('climbs the left fork and visits the low and upper side stars with local catc
   expect(scene.screenState).toBe('finish');
 });
 
-it('takes the optional branch spring, clears its overhead reward and lands beside it', () => {
+it('retries the shortcut without Jump after running off the balcony and after missing it', () => {
   const route = pilot();
-  const { scene, player, tick, walk, jump, drop } = route;
-  for (let i = 0; i < 17; i++) tick(1);
-  jump(1020, 260);
-  walk(385); jump(960, 385); jump(900, 385);
-  walk(500);
-  for (const y of [840, 780, 720, 660]) jump(y, 500);
-  walk(100);
-  let launched = false, rewarded = false;
-  for (let frame = 0; frame < 180; frame++) {
-    tick(0, frame === 0, frame < 30);
-    launched ||= player.vy < -550 && player.y + 34 < 610;
-    rewarded ||= scene.specialTotal > 0;
-    if (rewarded && player.onGround && Math.abs(player.y + 34 - 510) < 1) break;
+  const { scene, player, tick, walk, run } = route;
+  toMiddle(route);
+  function runLeftToBalcony(releaseOnLaunch = false): void {
+    expect(player.platformId).toBe('timber-middle');
+    for (let frame = 0; frame < 120 && player.platformId !== 'timber-spring-reward'; frame++) {
+      tick(releaseOnLaunch && !player.onGround ? 0 : -1);
+    }
+    expect(player.platformId).toBe('timber-spring-reward');
+    expect(scene.specialTotal).toBe(1);
+    expect(run.health).toBe(MAX_HEALTH);
   }
-  expect(launched).toBe(true);
-  expect(rewarded).toBe(true);
-  expect(player.y + 34).toBe(510);
-  walk(180);
-  drop(200, 1, 540, 230);
-  expect(player.y + 34).toBe(540);
-  expect(player.x).toBeGreaterThan(205);
-  // The clear catch has no spring underfoot and allows a repeat approach.
-  expect(player.vy).toBe(0);
-  drop(280, 1, 600, 310);
+  runLeftToBalcony();
+  expect(run.collectedGems).toContain('timber-gem-023');
+  expect(run.collectedGems).toContain('timber-gem-024');
+  walk(60);
   expect(player.y + 34).toBe(600);
+  // Drop back onto the spring, then steer into the gap between the two
+  // landings. The middle bough should offer an immediate, harmless retry.
+  walk(285);
+  for (let frame = 0; frame < 30 && player.vy >= 0; frame++) tick();
+  expect(player.vy).toBeLessThan(0);
+  walk(315);
+  for (let frame = 0; frame < 60 && !player.onGround; frame++) tick();
+  expect(player.platformId).toBe('timber-middle');
+  expect(run.health).toBe(MAX_HEALTH);
+  walk(365);
+  runLeftToBalcony(true);
 });

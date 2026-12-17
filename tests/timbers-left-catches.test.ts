@@ -9,7 +9,7 @@ const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePress
 // These are supported-position mechanism fixtures. The native Star 3 journey
 // starts at roots and drives the same left edge with keyboard input.
 const leftApproaches = [
-  ['star-1', 115, 960], ['spring-reward', 110, 510], ['spring', 150, 600],
+  ['star-1', 115, 960], ['spring-reward', 185, 540], ['approach-1', 150, 600],
   ['star-3', 110, 300], ['star-3-catch', 110, 360], ['middle', 100, 660],
   ['fork-left-1', 300, 840], ['fork-left-2', 330, 780], ['fork-right-2', 500, 780],
   ['return-780', 600, 780], ['middle-left-catch', 100, 720],
