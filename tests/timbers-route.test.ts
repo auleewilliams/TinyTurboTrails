@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { TREETOP_TIMBERS } from '../src/world/levels';
 import type { Player } from '../src/game/movement';
-import type { RunState } from '../src/game/interactions';
+import { entityState, MAX_HEALTH, type RunState } from '../src/game/interactions';
 
 const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePressed: false, mutePressed: false };
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic() {}, play() {}, stop() {}, dispose() {} };
@@ -12,7 +12,7 @@ function pilot() {
     { timbers: {} as never, plains: {} as never, quarry: {} as never,
       site: {} as never, frost: {} as never, cove: {} as never }, audio, TREETOP_TIMBERS);
   scene.startSelected();
-  const player = (scene as unknown as { player: Player }).player;
+  const { player, run } = scene as unknown as { player: Player; run: RunState };
   const tick = (horizontal = 0, jumpPressed = false, jumpHeld = false) =>
     scene.update(1 / 60, { ...neutral, horizontal, jumpPressed, jumpHeld });
   function walk(x: number, limit = 180): void {
@@ -51,7 +51,7 @@ function pilot() {
     }
     throw new Error(`drop stalled at edge ${edge}, x=${player.x.toFixed(1)} y=${(player.y + 34).toFixed(1)}`);
   }
-  return { scene, player, tick, walk, jump, drop };
+  return { scene, player, run, tick, walk, jump, drop };
 }
 
 function climbRight(route: ReturnType<typeof pilot>): void {
@@ -85,6 +85,43 @@ it('reaches the lookout through the right fork with ordinary input and no spring
   expect(scene.screenState).toBe('finish');
 });
 
+it.each([8, 30])('squashes all three slimes from their own boughs with a %i-frame jump', heldFrames => {
+  const { walk, jump, run, player, scene, tick } = pilot();
+  function squash(id: string, approach: number): void {
+    const slime = TREETOP_TIMBERS.entities.find(entity => entity.id === id)!;
+    const state = entityState(run, id)!;
+    walk(approach);
+    expect(player.y + 34).toBe(slime.y);
+    expect(state.squashed).toBeFalsy();
+    // Hold the direction from takeoff to contact without steering in midair.
+    const direction = Math.sign(slime.x - player.x);
+    for (let frame = 0; frame < 60 && !state.squashed; frame++) {
+      tick(direction, frame === 0, frame < heldFrames);
+      if (player.onGround) break;
+    }
+    expect(state.squashed, id).toBe(true);
+    expect(player.vy).toBeLessThan(0);
+    for (let frame = 0; frame < 60 && !player.onGround; frame++) tick();
+    expect(player.onGround).toBe(true);
+    expect(player.y + 34).toBe(slime.y);
+    expect(run.health).toBe(MAX_HEALTH);
+  }
+
+  walk(270); jump(1020, 270);
+  walk(385); jump(960, 385); jump(900, 385);
+  squash('timber-slime-1', 300);
+  walk(340); jump(840, 340); jump(780, 340);
+  walk(430); jump(720, 440); jump(660, 440);
+  walk(400); jump(600, 400); jump(540, 400);
+  squash('timber-slime-2', 400);
+  walk(400); jump(480, 400); jump(420, 400);
+  squash('timber-slime-3', 365);
+  walk(400);
+  for (const y of [360, 300, 240, 180]) jump(y, 400);
+  for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
+  expect(scene.screenState).toBe('finish');
+});
+
 it('keeps the lower finish-X crossing inert and gives a standing, short-held jump a broad landing', () => {
   const lower = pilot();
   lower.walk(600);
@@ -101,8 +138,7 @@ it('keeps the lower finish-X crossing inert and gives a standing, short-held jum
 
 it('walks off real return edges from finish to roots and recovers every missed TREE tile', () => {
   const route = pilot();
-  const { scene, player, tick, walk, drop } = route;
-  const run = (scene as unknown as { run: RunState }).run;
+  const { scene, player, tick, walk, drop, run } = route;
   climbRight(route);
   finishAndRetrace(route);
   expect(scene.education.letterCount).toBe(0);
@@ -147,7 +183,7 @@ it('walks off real return edges from finish to roots and recovers every missed T
   route.jump(1020, 270);
   walk(255); route.jump(960, 175); walk(115);
   expect(scene.specialTotal).toBe(1);
-  drop(230, 1, 1020, 270);
+  drop(210, 1, 1020, 270);
   walk(385); route.jump(960, 385); route.jump(900, 385);
   walk(500);
   for (const y of [840, 780, 720, 660]) route.jump(y, 500);
@@ -222,7 +258,7 @@ it('climbs the left fork and visits the low and upper side stars with local catc
   jump(1020, 260);
   walk(255); jump(960, 175); walk(115);
   expect(scene.specialTotal).toBe(1);
-  drop(230, 1, 1020, 270);
+  drop(210, 1, 1020, 270);
   walk(385); jump(960, 385); jump(900, 385);
   walk(340); jump(840, 340); jump(780, 340);
   walk(430); jump(720, 440); jump(660, 440);

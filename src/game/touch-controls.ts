@@ -46,10 +46,14 @@ export class TouchControls {
     }
   }
 
+  cancelGestures(): void {
+    for (const pointer of Array.from(this.pointers.keys())) this.release(pointer, true);
+  }
+
   update(enabled: boolean): void {
     if (this.enabled !== enabled) {
       this.enabled = enabled;
-      if (!enabled) for (const pointer of Array.from(this.pointers.keys())) this.release(pointer, true);
+      if (!enabled) this.cancelGestures();
       this.element.hidden = !enabled;
     }
     this.paint();

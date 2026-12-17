@@ -286,7 +286,12 @@ function drawSun(ctx: CanvasRenderingContext2D, sun: LevelSun, cameraX: number):
 /** Paths are drawn before the slabs so a rider always sees where the ride goes next. */
 export function drawPlatforms(ctx: CanvasRenderingContext2D, level: LevelData, offset: { x: number; y: number },
   platforms: readonly PlatformBody[], assets?: WorldAssets): void {
-  for (const platform of level.platforms ?? []) {
+  // Resolve contact with the lift first, but draw it over the dock when parked.
+  const supports = level.platforms ?? [];
+  const paintOrder = level.id === 'quarry'
+    ? [...supports].sort((a, b) => Number(a.from.y !== a.to.y) - Number(b.from.y !== b.to.y))
+    : supports;
+  for (const platform of paintOrder) {
     // Quarry and Sunset hide every marker; Timbers hides stationary endpoints.
     if (level.id !== 'quarry' && level.id !== 'sunset' && (level.id !== 'timbers' || platform.from.x !== platform.to.x || platform.from.y !== platform.to.y)) {
       drawPlatformPath(ctx, platform, offset);

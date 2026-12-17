@@ -30,9 +30,9 @@ it('keeps three separate, reachable side reward silhouettes with local catches',
   for (const [index, supportY] of [960, 510, 300].entries()) {
     expect(hasFixedSupport(level, { x: stars[index].x, y: supportY })).toBe(true);
   }
-  expect(level.platforms?.find(platform => platform.id === 'timber-star-3-catch')).toMatchObject({
-    from: { x: 40, y: 360 }, width: 210,
-  });
+  const catchBough = level.platforms!.find(platform => platform.id === 'timber-star-3-catch')!;
+  expect(catchBough.from).toEqual({ x: level.minX, y: 360 });
+  expect(catchBough.from.x + catchBough.width).toBeGreaterThanOrEqual(230);
   expect(level.platforms?.find(platform => platform.id === 'timber-spring-catch')).toMatchObject({
     from: { x: 130, y: 540 }, width: 150,
   });

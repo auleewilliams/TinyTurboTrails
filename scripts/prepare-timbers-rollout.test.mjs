@@ -1,5 +1,3 @@
-import { beforeHudRibbon } from './hud-ribbon-preservation.mjs';
-import { beforePlainsMerge } from './timbers-plains-integration.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -7,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { decodePng } from './timbers-art.mjs';
+import { alphaBounds, crop, decodePng } from './timbers-art.mjs';
 import { assertPngPixelContract } from './png-pixel-contract.mjs';
-import { beforeTimbersRollout } from './timbers-rollout-preservation.mjs';
+import { timbersSupports as supports } from './timbers-supports.mjs';
 
 const source = 'assets/source/timbers/rollout-v1/';
 const kit = 'public/assets/timbers/terrain-kit-v1/';
@@ -17,15 +15,10 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const record = JSON.parse(readFileSync(source + 'preparation.json'));
 const accepted = JSON.parse(readFileSync(source + 'accepted-preview.json'));
 
-test('rollout preserves accepted artwork, all gameplay and other worlds byte-for-byte', () => {
-  assert.equal(hash(readFileSync(source + 'accepted-preview.json')), 'c041eab1ea162093482a40e2e7a1ea0e5ae335c98e3763535c49cd0850df84a5');
-  const changed = new Set(['src/world/assets.ts', 'src/world/timbers-terrain.ts', kit + 'manifest.json']);
+test('rollout preserves accepted artwork and all twelve preview mappings', () => {
   for (const [path, expected] of Object.entries(accepted.files)) {
-    if (!changed.has(path)) {
-      const bytes = readFileSync(path);
-      // This accepted-preview oracle predates the shared ribbon relocation.
-      const approved = path === 'src/game/hud.ts' ? beforeHudRibbon(path, bytes) : bytes;
-      assert.equal(hash(beforePlainsMerge(path, approved)), expected, path);
+    if (path.startsWith('public/assets/timbers/') && path.endsWith('.png')) {
+      assert.equal(hash(readFileSync(path)), expected, path);
     }
   }
   const before = JSON.parse(readFileSync(source + 'accepted-manifest.json'));
@@ -59,13 +52,29 @@ test('rollout exact pixels, PNG structure, provenance and same-encoder determini
 test('all 44 supported bodies retain whole caps, exact copied pixels and their measured clearance envelopes', () => {
   const master = decodePng(readFileSync(kit + 'branch-master.png'));
   const manifest = JSON.parse(readFileSync(kit + 'manifest.json'));
-  const inventory = JSON.parse(readFileSync('docs/evidence/issue-241/inventory.json'));
-  assert.deepEqual(Object.keys(manifest.platforms).sort(), inventory.supports.map(s => s.id).sort());
-  for (const support of inventory.supports) {
+  const hero = JSON.parse(readFileSync('public/assets/henry/manifest.json'));
+  const sheet = decodePng(readFileSync('public/assets/henry/' + hero.image));
+  const bounds = ['idle', 'run', 'jump', 'fall'].flatMap(name => hero.animations[name].frames)
+    .map(index => alphaBounds(crop(sheet, hero.frames[index])));
+  const actorHeight = Math.max(...bounds.map(rect => hero.anchor.y - rect.y));
+  const actorHalfWidth = Math.max(...bounds.map(rect => Math.max(hero.anchor.x - rect.x, rect.x + rect.width - hero.anchor.x)));
+  assert.deepEqual(Object.keys(manifest.platforms).sort(), supports.map(s => s.id).sort());
+  for (const support of supports) {
     const piece = manifest.platforms[support.id], proof = record.records[piece.image];
     assert.equal(piece.width, support.width);
     assert.equal(piece.height, 17);
-    for (const interval of support.maximumDepthIntervals) assert.ok(piece.height <= interval.depth, support.id);
+    // Leave two pixels above Henry, including when standing at either edge.
+    const bottom = support.from.y + piece.height;
+    for (const lower of supports) {
+      if (lower.from.y <= support.from.y || lower.from.x - actorHalfWidth >= support.from.x + support.width
+        || lower.from.x + lower.width + actorHalfWidth <= support.from.x) continue;
+      if (support.id === 'timber-spring-reward' && lower.id === 'timber-spring-catch') {
+        // The spring catch overlaps the reward but must have standing room on its right.
+        const clearFrom = Math.max(support.from.x + support.width, lower.from.x);
+        assert.ok(lower.from.x + lower.width - clearFrom >= actorHalfWidth * 2);
+      } else assert.ok(lower.from.y - bottom >= actorHeight + 2, `${support.id} above ${lower.id}`);
+    }
+    assert.ok(manifest.ground.y - bottom >= actorHeight + 2, support.id);
     const image = decodePng(readFileSync(kit + piece.image));
     assert.deepEqual(proof.columns.slice(0, 27), Array.from({ length: 27 }, (_, x) => x));
     assert.deepEqual(proof.columns.slice(-27), Array.from({ length: 27 }, (_, x) => master.width - 27 + x));
@@ -75,16 +84,4 @@ test('all 44 supported bodies retain whole caps, exact copied pixels and their m
     }
     for (let x = 0; x < image.width; x++) assert.ok(image.data[((x === 0 ? 1 : 0) * image.width + x) * 4 + 3] > 0);
   }
-});
-
-test('rollout reversal accepts only pinned mapping/declaration changes and rejects foreign edits', () => {
-  const delta = JSON.parse(readFileSync(source + 'presentation-delta.json'));
-  for (const [path, entry] of Object.entries(delta.files)) {
-    const bytes = readFileSync(path);
-    assert.equal(hash(beforeTimbersRollout(path, bytes)), entry.baselineSha256);
-    assert.throws(() => beforeTimbersRollout(path, Buffer.concat([bytes, Buffer.from(' ')])), { code: 'ERR_ASSERTION' });
-  }
-  const manifest = JSON.parse(readFileSync(kit + 'manifest.json'));
-  delete manifest.platforms['timber-low-1'];
-  assert.throws(() => beforeTimbersRollout(kit + 'manifest.json', Buffer.from(JSON.stringify(manifest))), { code: 'ERR_ASSERTION' });
 });

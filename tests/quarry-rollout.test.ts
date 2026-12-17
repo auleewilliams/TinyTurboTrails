@@ -7,10 +7,10 @@ import { quarryShelfPieces } from '../src/world/quarry-shelves';
 import { platformBodyAt } from '../src/game/platforms';
 const manifest = () => JSON.parse(readFileSync('public/assets/quarry/rollout-v1/manifest.json', 'utf8'));
 afterEach(() => vi.unstubAllGlobals());
-it('covers exactly the remaining29 and reconciles45 authored supports with G pending', () => {
+it('covers every live Quarry support with exactly one art piece', () => {
   const m = manifest(); validateQuarryRollout(m);
   const ids = [...Object.keys(quarryRolloutPieces()), ...Object.keys(quarryPreviewPieces()), ...Object.keys(quarryShelfPieces())];
-  expect(ids).toHaveLength(45); expect(new Set(ids).size).toBe(45);
+  expect(ids).toHaveLength(34); expect(new Set(ids).size).toBe(ids.length);
   expect(ids.sort()).toEqual(QUARRY_RUN.platforms!.map(p => p.id).sort());
   expect(m.floorStatus).toBe('approved-native-floor'); expect(ids).not.toContain('quarry-right-inner-654');
   for (const id of Object.keys(m.platforms)) for (const field of ['image', 'width', 'height', 'from', 'to', 'seconds', 'pause']) {

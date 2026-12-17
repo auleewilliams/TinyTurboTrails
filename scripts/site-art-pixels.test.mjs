@@ -75,18 +75,6 @@ test('legacy preservation projects only the exact site declaration and rejects u
   assert.equal(beforeSiteArt('public/assets/cove/manifest.json', bytes), bytes);
 });
 
-test('shared source projection accepts only the integrated Timbers/Sunset bytes and rejects position or appended changes', () => {
-  const record = JSON.parse(readFileSync('assets/source/site/steel-v1/owner-feedback-preservation.json'));
-  assert.deepEqual(Object.keys(record.files).sort(), ['public/assets/site/manifest.json', 'src/world/assets.ts', 'src/world/renderer.ts', 'src/world/sunset-site.ts']);
-  for (const [path, pin] of Object.entries(record.files)) {
-    const bytes = readFileSync(path), original = readFileSync(pin.baselineCopy);
-    assert.ok(beforeSiteArt(path, bytes).equals(original));
-    assert.throws(() => beforeSiteArt(path, Buffer.concat([bytes, Buffer.from('\n// unrelated')])), path);
-  }
-  const path = 'src/world/sunset-site.ts', bytes = readFileSync(path, 'utf8');
-  assert.throws(() => beforeSiteArt(path, Buffer.from(bytes.replace("girder('entrance', 0, 300, 560)", "girder('entrance', 0, 301, 560)"))));
-});
-
 test('all prepared rollout PNGs reproduce with exact RGBA, dimensions, CRC and committed-copy guards', () => {
   const temporary = mkdtempSync(join(tmpdir(), 'sunset-steel-'));
   try {

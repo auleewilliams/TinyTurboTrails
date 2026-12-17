@@ -69,6 +69,8 @@ export interface LevelData {
   verticalCamera?: boolean;
   /** Extra forward view for wide crossing approaches, in native canvas pixels. */
   cameraLead?: number;
+  /** Look farther down between these support heights, blending over the adjacent slopes or steps. */
+  dropView?: { start: number; end: number; lead: number; transition: number };
   checkpointActivation?: 'grounded';
   /** Current mixed-route section, independent of checkpoint history. */
   sections?: readonly { x: number; name: string; minY?: number; maxY?: number }[];

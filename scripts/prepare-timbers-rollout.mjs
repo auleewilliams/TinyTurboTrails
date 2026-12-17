@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { decodePng, encodePng, assembleWood } from './timbers-art.mjs';
+import { timbersSupports } from './timbers-supports.mjs';
 
 const source = 'assets/source/timbers/rollout-v1/';
 const kit = 'public/assets/timbers/terrain-kit-v1/';
@@ -8,13 +9,12 @@ const output = process.argv[2] ?? kit;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const accepted = JSON.parse(readFileSync(source + 'accepted-preview.json'));
 const preview = JSON.parse(readFileSync(source + 'accepted-manifest.json'));
-const inventory = JSON.parse(readFileSync('docs/evidence/issue-241/inventory.json'));
 const masterBytes = readFileSync(kit + 'branch-master.png');
 if (hash(masterBytes) !== accepted.files[kit + 'branch-master.png']) throw new Error('Changed accepted branch source');
 const master = decodePng(masterBytes);
 const platforms = {}, records = {};
 mkdirSync(output, { recursive: true });
-for (const support of inventory.supports) {
+for (const support of timbersSupports) {
   const image = `branch-${support.width}.png`;
   if (!records[image]) {
     const pixels = assembleWood(master, support.width, 27), bytes = encodePng(pixels);

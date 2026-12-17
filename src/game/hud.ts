@@ -222,7 +222,8 @@ export class HudPresentation {
   }
 }
 
-export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, hint = '', notice = '', progress?: TrailProgress, ui?: InterfaceKit): void {
+export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, hint = '', notice = '',
+  progress?: TrailProgress, ui?: InterfaceKit, playerScreen?: { x: number; y: number }): void {
   ctx.save();
   plaque(ctx, ui, HUD_PLAQUES.gems);
   plaque(ctx, ui, HUD_PLAQUES.hearts);
@@ -265,10 +266,13 @@ export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, hi
   if (notice) {
     ctx.font = 'bold 10px monospace';
     const width = ctx.measureText(notice).width + 12;
-    plaque(ctx, ui, { x: 421 - width, y: HUD_NOTICE_Y, width, height: 22 });
+    // The camera can frame Henry high on screen to reveal a deep landing.
+    const nearNotice = playerScreen && playerScreen.y < HUD_NOTICE_Y + 32 && playerScreen.x + 24 > 421 - width;
+    const right = nearNotice && !hint ? 5 + width : 421;
+    plaque(ctx, ui, { x: right - width, y: HUD_NOTICE_Y, width, height: 22 });
     ctx.fillStyle = HUD_COLORS.hit;
     ctx.textAlign = 'right';
-    ctx.fillText(notice, 415, HUD_NOTICE_Y + 15);
+    ctx.fillText(notice, right - 6, HUD_NOTICE_Y + 15);
   }
   if (progress) drawTrailRibbon(ctx, progress, ui);
   ctx.restore();

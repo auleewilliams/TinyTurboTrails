@@ -30,11 +30,13 @@ subsequent explicit length/target decision remain required; code completion does
 not waive that decision or establish fun/clarity acceptance. Do not pad it with
 repeated flats. See [the current Plains worksheet](PLAINS-PLAYTEST.md). Quarry Run descends four resting levels on permanent staggered terraces, with
 three alternating vertical lifts for the return trip and a floor-only finish.
-The main descent needs no lift ride or reward collection; see the
+Two deeper drops in the middle chamber reveal the next landing before takeoff.
+The main descent needs no lift ride or reward collection. See the
 [Quarry worksheet](QUARRY-PLAYTEST.md). Treetop Timbers climbs one giant tree
 from roots to a lookout through two optional forks and a shared middle bough.
 Permanent timber branches provide the descent and local catches; the main climb
-uses ordinary jumps without spring or reward gates. See the
+uses ordinary jumps without spring or reward gates. Each forest slime has
+room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck
 checkpoints and permanent catches support the return for optional BEAM letters.

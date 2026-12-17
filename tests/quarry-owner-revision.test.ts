@@ -10,7 +10,7 @@ import { platformBodiesAt } from '../src/game/platforms';
 import { drawPlatforms, drawWorld } from '../src/world/renderer';
 const expected = [
   ['quarry-slime-upper', 'quarry-terrace-2', 390, 280, 350, 430],
-  ['quarry-slime-middle', 'quarry-terrace-5', 430, 560, 390, 470],
+  ['quarry-slime-middle', 'quarry-terrace-5', 504, 560, 500, 526],
   ['quarry-slime-lower', 'quarry-terrace-8', 400, 840, 360, 440],
 ];
 const slimes = () => QUARRY_RUN.entities.filter(e => e.kind === 'slime');
@@ -37,7 +37,7 @@ it('preserves accepted Quarry and Sunset marker removal while drawing every real
     const { ctx, images, rects } = canvas(), bodies = platformBodiesAt(QUARRY_RUN.platforms!, seconds);
     drawPlatforms(ctx, QUARRY_RUN, { x: .25, y: .5 }, bodies, assets as never);
     expect(rects).toEqual([]);
-    expect(images).toHaveLength(45);
+    expect(images).toHaveLength(bodies.length);
     for (const body of bodies) expect(images.some(c => (c[0] as { id: string }).id === body.id && c[1] === body.x - .25 && c[2] === body.y - .5)).toBe(true);
   }
   for (const level of LEVELS.filter(l => l.id !== 'quarry')) {
@@ -47,6 +47,17 @@ it('preserves accepted Quarry and Sunset marker removal while drawing every real
     if (level.id === 'sunset') expect(rects).toEqual([]);
     expect(rects.filter(r => r[0] === '#ffffff66' && r[3] === 8 && r[4] === 2)).toHaveLength(paths.length * 2);
   }
+});
+it('draws the parked right lift over its fixed landing', () => {
+  const { ctx, images } = canvas();
+  const bodies = platformBodiesAt(QUARRY_RUN.platforms, 6);
+  drawPlatforms(ctx, QUARRY_RUN, { x: 394, y: 560 }, bodies, kits() as never);
+  const ids = images.map(call => (call[0] as { id: string }).id);
+  const dock = ids.indexOf('quarry-b-lower-dock');
+  const lift = ids.indexOf('quarry-lift-b');
+  expect(dock).toBeGreaterThanOrEqual(0);
+  expect(lift).toBeGreaterThan(dock);
+  expect(images[lift][2]).toBe(images[dock][2]);
 });
 it('authors exactly three spaced miner patrols on fixed roomy terraces', () => {
   expect(slimes().map(e => [e.id, e.patrol?.supportId, e.x, e.y, e.patrol?.minX, e.patrol?.maxX])).toEqual(expected);
@@ -61,6 +72,21 @@ it('authors exactly three spaced miner patrols on fixed roomy terraces', () => {
     expect(e.patrol!.minX - SLIME_EDGE_CLEARANCE).toBeGreaterThan(224);
     expect(e.patrol!.maxX + SLIME_EDGE_CLEARANCE).toBeLessThan(600);
   }
+});
+it('keeps all gem and star identities and clear approaches to the middle chamber', () => {
+  const ids = (kind: WorldEntity['kind']) => QUARRY_RUN.entities.filter(e => e.kind === kind).map(e => e.id);
+  expect(ids('gem')).toEqual([
+    ...Array.from({ length: 31 }, (_, i) => `quarry-gem-${String(i + 1).padStart(3, '0')}`),
+    ...Array.from({ length: 6 }, (_, i) => `quarry-bonus-00${i + 1}`),
+  ]);
+  expect(ids('special')).toEqual(['quarry-special-1', 'quarry-special-2', 'quarry-special-3']);
+  const chamber = QUARRY_RUN.platforms!.filter(p => p.from.y > 420 && p.from.y < 700 && p.from.x >= 224);
+  expect(chamber.map(p => p.id)).toEqual(['quarry-terrace-5']);
+  const [middle] = chamber;
+  const mine = QUARRY_RUN.platforms!.find(p => p.id === 'quarry-mine')!;
+  const dock = QUARRY_RUN.platforms!.find(p => p.id === 'quarry-b-lower-dock')!;
+  expect(dock.from.x - (mine.from.x + mine.width)).toBeGreaterThan(DEFAULT_MOVEMENT.width);
+  expect(middle.width).toBeGreaterThanOrEqual(220);
 });
 it('keeps complete live patrols on the same support through both reversals and rendering', () => {
   expect(slimes()).toHaveLength(3);

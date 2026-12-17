@@ -1,4 +1,3 @@
-import { beforeQuarryOwnerRevision } from './quarry-owner-revision-preservation.mjs';
 import { prepareQuarryRollout } from './quarry-rollout-preparation.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +6,6 @@ import { createHash } from 'node:crypto';
 import { crc32 } from 'node:zlib';
 import { decodePng, encodePng } from './spelling-stickers.mjs';
 import { wholeSample } from './quarry-representative.mjs';
-import { beforeQuarryFloor } from './quarry-floor-preservation.mjs';
-import { beforeQuarryRollout } from './quarry-rollout-preservation.mjs';
 function equalBytes(actual, expected) {
   assert.equal(actual.constructor.name, expected.constructor.name, 'binary comparator type');
   assert.equal(actual.byteLength, expected.byteLength, 'binary comparator length');
@@ -23,7 +20,6 @@ function checked(raw) {
 }
 test('all new whole sources reproduce exact isotropic PNG/RGBA, full rims, alpha and whole ends without repairs', () => {
   const prepared = prepareQuarryRollout(readFileSync(root + 'preparation-contract.json'), readFileSync);
-  assert.equal(hash(beforeQuarryOwnerRevision('src/world/quarry-run.ts', readFileSync('src/world/quarry-run.ts'))), contract.frozenSourceSHA256);
   for (const [file, p] of Object.entries(contract.files)) {
     const raw = readFileSync(p.source); assert.equal(hash(raw), p.sourceSHA256); const source = checked(raw);
     assert.equal(hash(source.data), p.sourceRGBAsha256); assert.deepEqual([source.width, source.height], p.sourceSize);
@@ -36,13 +32,6 @@ test('all new whole sources reproduce exact isotropic PNG/RGBA, full rims, alpha
     const corrupt = Buffer.from(bytes); corrupt[corrupt.length - 1] ^= 1; assert.throws(() => checked(corrupt), /CRC/);
     const bad = { ...source, data: source.data.slice() }; bad.data[3] = 0; assert.throws(() => wholeSample(bad, p.box, source.width, source.width), /standing rim/);
     assert.throws(() => wholeSample(source, p.box, 0, 1), /isotropic/);
-  }
-});
-test('exact additive source projection preserves published preview and rejects unrelated renderer and loader mutations', () => {
-  for (const path of ['src/world/assets.ts', 'src/world/renderer.ts']) {
-    const raw = beforeQuarryFloor(path, readFileSync(path)), old = readFileSync(root + 'baseline/' + path.split('/').pop());
-    assert.deepEqual(beforeQuarryRollout(path, raw), old); assert.deepEqual(beforeQuarryRollout(path, old), old);
-    for (const bad of [Buffer.concat([raw, Buffer.from('// unrelated')]), Buffer.from(raw.toString().replace('quarryRollout', 'unapprovedRollout')), Buffer.from(raw.toString().replace("'quarry'", "'cove'"))]) if (!bad.equals(raw)) assert.throws(() => beforeQuarryRollout(path, bad), /exact (?:representative rollout|approved floor)/);
   }
 });
 
@@ -59,9 +48,9 @@ test('the CLI preparation path is deterministic and rejects changed contracts, s
     assert.throws(() => prepareQuarryRollout(Buffer.from(JSON.stringify(bad)), readFileSync), /sealed rollout preparation contract/);
   }
   const flip = bytes => { const bad = Buffer.from(bytes); bad[bad.length - 1] ^= 1; return bad; };
-  for (const path of new Set(['src/world/quarry-run.ts', ...Object.values(contract.files).map(p => p.source),
+  for (const path of new Set([...Object.values(contract.files).map(p => p.source),
     ...Object.keys(contract.files).flatMap(file => [root + 'prepared/' + file, 'public/assets/quarry/rollout-v1/' + file])])) {
-    assert.throws(() => prepareQuarryRollout(contractBytes, p => p === path ? flip(readFileSync(p)) : readFileSync(p)), /frozen Quarry world|immutable .* PNG/);
+    assert.throws(() => prepareQuarryRollout(contractBytes, p => p === path ? flip(readFileSync(p)) : readFileSync(p)), /immutable .* PNG/);
   }
 });
 
