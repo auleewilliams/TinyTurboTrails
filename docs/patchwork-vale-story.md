@@ -15,9 +15,10 @@ There is no crisis, gathering, deadline or overarching mission. Each trail is
 an independent outing: choose a place, explore, discover collectibles and
 celebrate reaching the end. Letters and word stickers are optional discoveries;
 they never gate a trail or its completion. No overall six-trail ending,
-completion obligation, quest, repair, construction or interior is promised.
-Construction, digging and enterable sub-areas remain separate future discussions
-(#186 and #192). This premise was agreed with the owner in #195 and supersedes
+completion obligation, quest, repair or construction is promised.
+Henry can make a little detour to [ring a bell in the Timbers treehouse](TIMBERS-ASCENT.md#a-treehouse-above-the-star).
+Construction and digging remain a separate discussion (#186).
+This premise was agreed with the owner in #195 and supersedes
 the earlier storm-and-gathering opening from #120.
 
 ## Starting and finishing an outing

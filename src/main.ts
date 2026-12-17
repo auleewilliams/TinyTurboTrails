@@ -74,9 +74,12 @@ if (!context) {
   const adventureStatus = (): string => {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
-    canvas.setAttribute('aria-label', scene.educationDescription || 'Tiny Turbo Trails game');
+    const description = scene.inTreehouse
+      ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${scene.educationDescription}`
+      : scene.educationDescription;
+    canvas.setAttribute('aria-label', description || 'Tiny Turbo Trails game');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
-    return ` · ${state}${scene.educationDescription ? ` · ${scene.educationDescription}` : ''}${scene.screenState === 'finish' ? ` · Gems ${scene.gemTotal}/${scene.trailGemTotal}` : ''}${debugAdventure ? ` · X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}` : ''}`;
+    return ` · ${state}${scene.inTreehouse ? ' · Treehouse' : ''}${scene.educationDescription ? ` · ${scene.educationDescription}` : ''}${scene.screenState === 'finish' ? ` · Gems ${scene.gemTotal}/${scene.trailGemTotal}` : ''}${debugAdventure ? ` · X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}` : ''}`;
   };
 
   const pauseControl = (): string => inputSource === 'touch' ? 'Tap Pause' : inputSource === 'controller' ? 'Start' : 'Escape';

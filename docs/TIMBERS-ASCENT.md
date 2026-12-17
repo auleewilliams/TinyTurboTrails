@@ -12,8 +12,7 @@ The right return zigzags around the outside of the tree and is reachable by
 walking off actual support ends. The shared Y840 right-fork/return top ends at
 X470 on descent. Catches beneath side misses keep retries local. The trunk and
 scenic stems are drawn behind Henry and have no collision. Branch platforms
-use the existing one-way platform model and wood materials; no new art assets
-or movement controls were introduced.
+use the existing one-way platform model and wood materials.
 
 The left play bound meets the outer wooden catches at X40. The Star 3 bough
 starts at X60, so a left walk-off lands on its Y360 catch; continued held-left
@@ -53,6 +52,37 @@ From the middle flag, check both ways to the canopy.
 The camera shows the spring and balcony together from the flag, leaves
 room at the bottom corners for touch controls and looks down again on
 the way out to the return branches.
+
+## A treehouse above the star
+
+The [first room experiment](https://github.com/auleewilliams/TinyTurboTrails/issues/192)
+gives Henry a reason to revisit a favourite branch even after he has its star.
+The timber cabins on the map inspired the porch. Only this open doorway leads
+inside. The other landmarks and caves keep their existing roles.
+
+- From the star balcony, jump up and left. Walk left into the lantern-lit
+  doorway. Passing it in the air or running left off the balcony skips the
+  room. The ordinary climb and the catch below the star stay open.
+- Inside, walk onto the red cushion. It launches Henry into a brass bell
+  and the birds fly out over the trees. Try Jump again after landing.
+  Each ring plays the next note of the Timbers tune at the player's pace.
+  There is no score, required pickup, timer or penalty.
+- Walk right into daylight to arrive on the same branch, facing the climb.
+  Walk left to visit again. The outdoor simulation waits during a visit,
+  including its checkpoint, hearts, collectibles and branch positions.
+  A fall outside still uses the trail checkpoint. Returning to the map,
+  replaying or reloading starts the next run outside as usual.
+
+This is one fixed view inside the trail. The room, porch, bell, cushion and
+four bird poses fit on one [art sheet](../assets/source/timbers/treehouse/README.md).
+Use the usual directions and Jump on touch, keyboard or controller. Try it
+muted and with reduced motion. Check that the bell responds visibly, the
+door remains clear of the controls and pausing works on either side.
+
+For the first iPad try, let Henry explore without pointing out the porch.
+Does he spot it, work out the cushion and find his own way back out?
+Watch whether he rings the bell again or returns after leaving. If he walks
+past, note where he was looking before giving a hint.
 
 ## Try the three slime jumps
 

@@ -103,6 +103,8 @@ it('loads each requested world atlas once', async () => {
 
   expect(Object.keys(worlds)).toEqual(['plains', 'timbers']);
   expect(worlds.timbers.timbersTree).toBeDefined();
+  expect(worlds.timbers.treehouse).toBeDefined();
+  expect(worlds.plains.treehouse).toBeUndefined();
   expect(worlds.plains.gems).toBe(worlds.timbers.gems);
   expect(new Set(requests).size).toBe(requests.length);
   const kit = JSON.parse(readFileSync(new URL('../public/assets/timbers/terrain-kit-v1/manifest.json', import.meta.url), 'utf8'));
@@ -114,6 +116,7 @@ it('loads each requested world atlas once', async () => {
     '/assets/quarry/representative-v1/manifest.json', '/assets/quarry/representative-v1/dock-60.png', '/assets/quarry/representative-v1/carriage-96.png',
     '/assets/quarry/whole-ledges-v1/manifest.json', '/assets/quarry/whole-ledges-v1/shelf-400.png', '/assets/quarry/whole-ledges-v1/shelf-240.png',
     '/assets/timbers/tree-v1/manifest.json', '/assets/timbers/tree-v1/tree.png',
+    '/assets/timbers/treehouse/atlas.webp',
     '/assets/timbers/terrain-kit-v1/manifest.json', '/assets/timbers/terrain-kit-v1/ground.png',
     ...[...new Set(Object.values(kit.platforms).map((piece) => (piece as { image: string }).image))].map(image => `/assets/timbers/terrain-kit-v1/${image}`),
   ].sort());

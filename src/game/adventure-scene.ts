@@ -4,7 +4,7 @@ import { EducationSession, TRAIL_WORDS, letterSupportY } from './education';
 import { drawLetterTile, type SpellingAssets } from '../art/spelling';
 import { drawKitButton, drawKitFrame, type InterfaceKit } from '../art/interface-kit';
 import { advanceMapMarker, drawOverworld, MAP_POINTS, OVERWORLD_LAYOUT, TrailSession, type MenuTarget } from './overworld';
-import { musicForLevel } from '../core/music';
+import { MUSIC, musicForLevel } from '../core/music';
 import type { GameAudio } from '../core/audio';
 import type { GameRumble } from '../core/rumble';
 import { FootstepCadence, isMeaningfulLanding } from './movement-audio';
@@ -22,12 +22,17 @@ import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
 import { Camera } from '../world/camera';
 import { drawWorld, drawWorldForeground } from '../world/renderer';
+import { drawPorch, drawTreehouse } from '../world/treehouse';
+import { enteringTreehouse, PORCH, TreehouseVisit } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
 import { BAG_PICKUP, drawCollectionBag, drawGameplayHud, HudPresentation } from './hud';
 import { Feedback } from './feedback';
 import { CompletionCelebration, celebrationJump, celebrationSparkles } from './celebration';
 
 export interface Rect { x: number; y: number; width: number; height: number }
+
+// A player supplies the rhythm. Skip rests so every bounce makes a sound.
+const bellNotes = MUSIC.timbers.phrases[0].filter(note => note > 0);
 
 /** Finish-screen composition: title, gem total, celebration band and action prompt stacked without overlap. */
 export const FINISH_LAYOUT = {
@@ -91,6 +96,8 @@ export class AdventureScene implements Scene {
   private run: RunState;
   private camera: Camera;
   private platforms: PlatformBody[];
+  private treehouse?: TreehouseVisit;
+  private flockAge = Infinity;
   private elapsed = 0;
   private readonly celebration = new CompletionCelebration();
   private readonly feedback = new Feedback();
@@ -135,10 +142,12 @@ export class AdventureScene implements Scene {
   get gemTotal(): number { return this.screens.gems; }
   get trailGemTotal(): number { return this.run.gemTotal; }
   get specialTotal(): number { return this.run.collectedSpecials.size; }
-  get playerX(): number { return this.player.x; }
-  get playerY(): number { return this.player.y; }
-  get playerVelocityX(): number { return this.player.vx; }
-  get playerFacing(): Facing { return this.player.facing; }
+  get inTreehouse(): boolean { return !!this.treehouse; }
+  private get activePlayer(): Player { return this.treehouse?.player ?? this.player; }
+  get playerX(): number { return this.activePlayer.x; }
+  get playerY(): number { return this.activePlayer.y; }
+  get playerVelocityX(): number { return this.activePlayer.vx; }
+  get playerFacing(): Facing { return this.activePlayer.facing; }
   get selectedLevelName(): string { return LEVELS[this.selectedIndex].name; }
   private get world(): WorldAssets { return this.worlds[this.level.atlas]; }
   enter(): void { this.elapsed = 0; }
@@ -172,8 +181,25 @@ export class AdventureScene implements Scene {
   }
 
   private stepGameplay(seconds: number, input: InputFrame): void {
+    this.events = [];
+    if (this.treehouse) {
+      const event = this.treehouse.step(seconds, input);
+      if (event === 'exit') {
+        if (this.treehouse.rings) this.flockAge = 0;
+        this.treehouse = undefined;
+        Object.assign(this.player, { x: PORCH.returnX, vx: 0, facing: 1, jumpBufferSeconds: 0 });
+        this.camera.update(this.player.x, this.player.y);
+      } else if (event === 'bell') {
+        this.audio.play('bell', bellNotes[(this.treehouse.rings - 1) % bellNotes.length] - bellNotes[0]);
+      } else if (event) {
+        this.audio.play(event);
+        if (event === 'cushion') this.rumble?.play('spring');
+      }
+      return;
+    }
     // Platforms advance first: movement then collides with where they are now, not where they were.
     const step = tickRun(this.run, seconds);
+    this.flockAge += step;
     this.feedback.tick(step);
     this.letterFlights = this.letterFlights.filter(flight => (flight.age += step) < 0.65);
     this.platforms = platformBodiesAt(this.level.platforms, this.run.seconds, step);
@@ -182,7 +208,6 @@ export class AdventureScene implements Scene {
     const previousVelocityY = this.player.vy;
     const trajectory = simulatePlayer(this.player, input, this.level, seconds, [...this.platforms, ...activeLedgePlatforms(this.run, this.level)]);
     if (previousVelocityY >= 0 && this.player.vy < -DEFAULT_MOVEMENT.jumpVelocity * 0.75) this.audio.play('jump');
-    this.events = [];
     stepEntities(this.run, this.level, this.player, seconds, this.events, previousPosition, trajectory);
     if (!this.events.some(event => event.type === 'recover') && isMeaningfulLanding(wasGrounded, previousVelocityY, this.player)) {
       this.feedback.addLanding(this.player, this.level);
@@ -233,6 +258,14 @@ export class AdventureScene implements Scene {
       || this.run.invulnerableSeconds > 0 || this.letterFlights.length > 0
       || this.feedback.effects.some(effect => effect.kind !== 'landing' && effect.kind !== 'splash'), this.player.y + DEFAULT_MOVEMENT.height);
     this.camera.update(this.player.x, this.player.y);
+    if (this.level.id === 'timbers' && enteringTreehouse(this.player, input, previousPosition.x)) {
+      this.footsteps.reset();
+      this.feedback.clear();
+      this.letterFlights = [];
+      this.hud.locationSeconds = 0;
+      this.flockAge = Infinity;
+      this.treehouse = new TreehouseVisit();
+    }
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -241,11 +274,20 @@ export class AdventureScene implements Scene {
       if (this.educationOverlay.open) this.educationOverlay.draw(ctx);
       return;
     }
+    if (this.treehouse) {
+      drawTreehouse(ctx, this.world.treehouse!, this.treehouse, this.reducedMotion);
+      this.drawHenry(ctx);
+      const progress = this.hud.progress(this.level, this.player.x, this.player.y + DEFAULT_MOVEMENT.height);
+      drawGameplayHud(ctx, this.run, '', '', progress, this.ui);
+      this.drawWordProgress(ctx);
+      return;
+    }
     drawWorld(ctx, this.world, this.level, this.camera,
       (entity) => isEntityActive(this.run, entity.id), (entity) => ({ ...entityPosition(this.run, entity),
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
       this.run.seconds, this.reducedMotion);
+    if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, this.camera.position, this.flockAge, this.reducedMotion);
     if (this.screens.state === 'playing') { this.drawLetters(ctx); this.drawHenry(ctx); }
     drawWorldForeground(ctx, this.world, this.level, this.camera);
     this.feedback.draw(ctx, this.world, this.camera.position, this.reducedMotion);
@@ -434,24 +476,27 @@ export class AdventureScene implements Scene {
   }
 
   private drawHenry(ctx: CanvasRenderingContext2D): void {
-    const hurt = this.run.invulnerableSeconds > 0;
-    const name = hurt ? 'fall' : animationFor(this.player);
+    const player = this.activePlayer;
+    const hurt = !this.treehouse && this.run.invulnerableSeconds > 0;
+    const name = hurt ? 'fall' : animationFor(player);
     const clip = this.henry.manifest.animations[name];
     const frame = this.henry.manifest.frames[animationFrame(clip, this.elapsed)];
-    const offset = this.camera.position;
+    const offset = this.treehouse ? { x: 0, y: 0 } : this.camera.position;
     ctx.save();
     // Fade only opaque sprite pixels: Henry's silhouette never becomes a rectangle.
     if (hurt) ctx.globalAlpha = this.reducedMotion ? 0.65 : Math.floor(this.run.invulnerableSeconds * 10) % 2 ? 0.45 : 1;
-    drawFacingSprite(ctx, this.run.healthFlashSeconds > 0 ? hitFlashAtlas(this.henry.atlas) : this.henry.atlas, frame,
-      this.player.x - offset.x - this.henry.manifest.anchor.x,
-      this.player.y - offset.y + 34 - this.henry.manifest.anchor.y,
-      48, 48, this.player.facing);
+    drawFacingSprite(ctx, hurt && this.run.healthFlashSeconds > 0 ? hitFlashAtlas(this.henry.atlas) : this.henry.atlas, frame,
+      player.x - offset.x - this.henry.manifest.anchor.x,
+      player.y - offset.y + DEFAULT_MOVEMENT.height - this.henry.manifest.anchor.y,
+      48, 48, player.facing);
     ctx.restore();
   }
 
   private loadLevel(level: LevelData): void {
     this.audio.stop();
     this.rumble?.stop();
+    this.treehouse = undefined;
+    this.flockAge = Infinity;
     this.educationOverlay.close();
     this.elapsed = 0;
     this.finishArmed = true;
