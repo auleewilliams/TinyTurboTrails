@@ -5,8 +5,8 @@
 A forgiving, illustrated platform game for Henry. Explore six open trails:
 Plains, Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove.
 Choose a landmark on the overworld, collect gems and reach the finish.
-Plains, Quarry Run and Treetop Timbers also offer three optional gold stars each;
-follow the slope, lift and spring signs to explore their signature challenges.
+Plains, Quarry Run, Treetop Timbers and Sunset Site each have three optional
+gold stars. Try riding the Sunset crane and jumping between the high beams.
 
 ## Published release
 

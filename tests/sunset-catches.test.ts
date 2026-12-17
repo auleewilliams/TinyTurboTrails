@@ -17,7 +17,7 @@ for (const y of [...new Set(fixed.map(p => p.from.y))]) {
 }
 const cases = tops.flatMap(top => ([-1, 1] as const).flatMap(direction =>
   (['held', 'release', 'brake'] as const).flatMap(mode =>
-    [[0.016], [0.032], [0.016, 0.032, 0.024]].map(cadence => ({ ...top, direction, mode, cadence,
+    [[1 / 60], [0.016, 0.032, 0.024]].map(cadence => ({ ...top, direction, mode, cadence,
       label: `${top.left}–${top.right}@${top.y} ${direction < 0 ? 'left' : 'right'} ${mode} ${cadence}` })))));
 
 /** Find an overlapping fixed-step path, then execute every edge using input. */

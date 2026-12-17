@@ -8,10 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { resampleWhole, trimTransparentPadding } from './site-art-pixels.mjs';
 import { assertPngPixelContract } from './png-pixel-contract.mjs';
+import { loadLevelData } from './level-data.mjs';
 import { beforeSiteArt } from './site-art-preservation.mjs';
 import { decodePng } from './spelling-stickers.mjs';
 
-test('rollout freezes every accepted preview image and every pixel of its left ground region', () => {
+test('preserves accepted steel artwork and follows the current ground contour', async () => {
   const accepted = JSON.parse(readFileSync('assets/source/site/steel-v1/accepted-preview/preparation.json'));
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   const current = JSON.parse(readFileSync('public/assets/site/steel-v1/preparation.json'));
@@ -30,9 +31,9 @@ test('rollout freezes every accepted preview image and every pixel of its left g
     const current = complete.data.subarray(y * complete.width * 4, (y * complete.width + original.width) * 4);
     assert.equal(Buffer.compare(Buffer.from(prior), Buffer.from(current)), 0, 'accepted ground row: ' + y);
   }
-  const inventory = JSON.parse(readFileSync('docs/evidence/issue-242/inventory.json'));
+  const { SUNSET_SITE } = await loadLevelData('sunset-site');
   for (let x = 0; x < complete.width; x++) {
-    const surface = inventory.terrain.find(s => x + 0.5 >= s.x1 && x + 0.5 < s.x2);
+    const surface = SUNSET_SITE.surfaces.find(s => x + 0.5 >= s.x1 && x + 0.5 < s.x2);
     const top = surface.y1 + (surface.y2 - surface.y1) * (x + 0.5 - surface.x1) / (surface.x2 - surface.x1);
     for (let y = 0; y < complete.height; y++) assert.equal(complete.data[(y * complete.width + x) * 4 + 3], y + 0.5 < top ? 0 : 255, `authored contour ${x},${y}`);
   }

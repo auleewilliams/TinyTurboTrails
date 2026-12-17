@@ -18,6 +18,9 @@ const platforms: readonly MovingPlatform[] = [
   girder('first-3', 160, 340, 380),
   girder('high-deck', 260, 470, 320),
   girder('far-dock', 650, 800, 320),
+  // Two optional running jumps. Either miss lands one ordinary hop below.
+  girder('high-span', 880, 1110, 320),
+  girder('high-runout', 1210, 1680, 320),
   girder('crane-catch', 340, 1900, 380),
   girder('first-left-1', 0, 180, 500),
   girder('first-right', 400, 560, 500),
@@ -63,10 +66,10 @@ const checkpoints = [
 
 const gemPlaces: readonly (readonly [number, number])[] = [
   [100, 560], [160, 560], [220, 560], [210, 500], [290, 500],
-  [280, 440], [350, 440], [400, 440], [200, 380], [280, 380],
+  [280, 440], [1640, 320], [400, 440], [200, 380], [280, 380],
   [300, 320], [390, 320], [430, 320], [500, 380], [570, 380],
-  [680, 320], [740, 320], [780, 320], [700, 380], [1520, 380],
-  [1620, 380], [1840, 440], [1830, 440], [1840, 500], [1920, 500],
+  [1420, 320], [778, 320], [902, 320], [700, 380], [1520, 380],
+  [1770, 380], [1880, 440], [1088, 320], [1232, 320], [1920, 500],
   [2000, 500], [2080, 500], [2060, 560], [2150, 560], [2290, 620],
   [2320, 620], [2380, 620], [2440, 620], [2480, 560], [2570, 560],
   [2600, 500], [2690, 500], [2700, 440], [2755, 440], [2870, 440],
@@ -79,6 +82,10 @@ const entities: WorldEntity[] = [
   ...gemPlaces.map(([x, supportY], index) => ({
     id: index < 56 ? `site-gem-${String(index + 1).padStart(3, '0')}` : `site-bonus-${String(index - 55).padStart(3, '0')}`,
     kind: 'gem' as const, x, y: supportY - 18, asset: 'gem', layer: 'world' as const,
+  })),
+  // Ride through the first star. The others mark the tops of the two jumps.
+  ...[[560, 296], [840, 250], [1160, 250]].map(([x, y], index) => ({
+    id: `site-special-${index + 1}`, kind: 'special' as const, x, y, asset: 'special', layer: 'world' as const,
   })),
   ...checkpoints.map(point => ({ ...point, kind: 'checkpoint' as const, asset: 'checkpoint', layer: 'world' as const })),
   ...[[100, 560, 'cave'], [1600, 380, 'stone'], [2320, 620, 'cave']].map(([x, y, asset], index) => ({
@@ -94,11 +101,11 @@ const entities: WorldEntity[] = [
   })),
 ];
 
-// Exact owner-approved +2px offsets beneath the18px steel family.
+// Leave enough room for the tops of the gems beneath the 18px steel beams.
 const steelGemOffsets = new Set([
   'site-gem-001', 'site-gem-002', 'site-gem-003', 'site-gem-004', 'site-gem-005',
-  'site-gem-006', 'site-gem-007', 'site-gem-008', 'site-gem-010', 'site-gem-014',
-  'site-gem-015', 'site-gem-019', 'site-gem-022', 'site-gem-023', 'site-gem-024',
+  'site-gem-006', 'site-gem-008', 'site-gem-010', 'site-gem-014',
+  'site-gem-015', 'site-gem-019', 'site-gem-022', 'site-gem-024',
   'site-gem-025', 'site-gem-026', 'site-gem-028', 'site-gem-032', 'site-gem-033',
   'site-gem-034', 'site-gem-035', 'site-gem-036', 'site-gem-037', 'site-gem-038',
   'site-gem-039', 'site-gem-040', 'site-gem-041', 'site-gem-042', 'site-gem-043',
@@ -125,6 +132,7 @@ export const SUNSET_SITE: LevelData = {
     { x: 2800, maxY: 175, name: 'Rooftop' },
   ],
   retrace: { x: 2930, y: 140 }, verticalCamera: true, cameraLead: 110, checkpointActivation: 'grounded',
+  crossingView: { left: 420, right: 1810, deckY: 320, catchY: 380 },
   surfaces: [
     { x1: 0, x2: 960, y1: 680, y2: 680 },
     { x1: 960, x2: 980, y1: 680, y2: 1000 },

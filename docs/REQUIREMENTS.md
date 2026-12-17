@@ -40,7 +40,9 @@ room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck
 checkpoints and permanent catches support the return for optional BEAM letters.
-Its automatic crane is optional in both directions; 62 gems and no stars remain.
+Sunset has 62 gems and three optional stars. Ride the crane through the first
+star and jump across two gaps for the others. The lower girder catches misses
+and stays walkable in both directions without waiting for the crane.
 See the [Sunset scaffold worksheet](SUNSET-SCAFFOLDS.md). Keyboard
 and standard-controller support.
 Henry starts each run with three visible hearts. Each unblocked slime contact
@@ -232,9 +234,11 @@ step; automated tests cannot satisfy it. Current controls live in the adventure 
 
 ## Optional signature challenges (#93)
 
-Plains, Quarry Run and Treetop Timbers each contain exactly three gold star
-collectibles, visually distinct from ordinary gems. Plains rewards controlled
-movement down a readable slope; Quarry offers two side-shelf out-and-back discoveries and a fixed lift approach; Timbers has a low left branch, an optional spring branch and an upper left canopy branch.
+Plains, Quarry Run, Treetop Timbers and Sunset Site each contain three gold
+stars, visually distinct from ordinary gems. Plains rewards controlled movement
+down a slope. Quarry offers two side shelves and a fixed lift approach. Timbers
+has a low left branch, an optional spring branch and an upper left canopy branch.
+Sunset rewards a crane ride and two running jumps above a safe lower girder.
 All use existing movement and one-way platform systems.
 Stars and challenges never gate completion, require new controls, or require
 precise timing. Misses land on ordinary terrain or use existing checkpoint

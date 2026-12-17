@@ -64,6 +64,26 @@
       "image": "site-far-dock.png"
     },
     {
+      "id": "site-high-span",
+      "supportIds": [
+        "site-high-span"
+      ],
+      "x": 880,
+      "y": 320,
+      "width": 230,
+      "image": "site-high-span.png"
+    },
+    {
+      "id": "site-high-runout",
+      "supportIds": [
+        "site-high-runout"
+      ],
+      "x": 1210,
+      "y": 320,
+      "width": 470,
+      "image": "site-high-runout.png"
+    },
+    {
       "id": "site-final-left-320",
       "supportIds": [
         "site-final-left-320"

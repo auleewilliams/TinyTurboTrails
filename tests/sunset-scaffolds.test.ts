@@ -91,8 +91,7 @@ it.each(TRAIL_WORDS.find(word => word.id === 'sunset')!.pickups)('$id ignores th
 });
 
 it('frames fixed downward targets and both dock approaches in the native camera', () => {
-  const camera = new Camera({ width: 426, height: 240, worldWidth: SUNSET_SITE.width, worldHeight: SUNSET_SITE.height,
-    vertical: SUNSET_SITE.verticalCamera, lead: SUNSET_SITE.cameraLead });
+  const camera = Camera.forLevel(SUNSET_SITE);
   for (const [x, top, below] of [[350, 320, 380], [1900, 380, 440], [2020, 440, 500], [2100, 500, 560],
     [2200, 560, 620], [2820, 140, 200], [2670, 200, 260], [2550, 260, 320], [2590, 320, 380], [2720, 380, 440]] as const) {
     camera.update(x, top - 34);
@@ -101,8 +100,29 @@ it('frames fixed downward targets and both dock approaches in the native camera'
   }
   camera.reset(); camera.update(440, 286);
   expect(470 - camera.position.x).toBeGreaterThan(0);
-  expect(650 - camera.position.x).toBeLessThan(400);
+  expect(650 + 48 - camera.position.x).toBeLessThan(426);
   camera.update(740, 286);
   expect(740 - camera.position.x).toBeGreaterThan(30);
   expect(740 - camera.position.x).toBeLessThan(400);
+});
+
+it('shows each high landing and its star from the takeoff and the lower girder', () => {
+  const beam = (id: string) => SUNSET_SITE.platforms!.find(p => p.id === id)!;
+  const catchY = beam('site-crane-catch').from.y;
+  for (const [from, to] of [['site-far-dock', 'site-high-span'], ['site-high-span', 'site-high-runout']]) {
+    const launch = beam(from), landing = beam(to);
+    const edge = launch.from.x + launch.width;
+    const star = SUNSET_SITE.entities.find(e => e.kind === 'special' && e.x > edge && e.x < landing.from.x)!;
+    for (const feet of [launch.from.y, catchY]) {
+      const camera = Camera.forLevel(SUNSET_SITE);
+      camera.update(edge - 48, feet - 34);
+      const { x, y } = camera.position;
+      expect(star.y - y - 10).toBeGreaterThan(32); // Full star below the bag and counters.
+      expect(landing.from.x + 48 - x).toBeLessThan(426);
+      expect(landing.from.y - y).toBeGreaterThan(59);
+      expect(landing.from.y - y).toBeLessThan(180); // Clear of the touch buttons.
+      camera.update(landing.from.x + 48, feet - 34);
+      expect(edge - 48 - camera.position.x).toBeGreaterThan(0); // Also visible on the way back.
+    }
+  }
 });

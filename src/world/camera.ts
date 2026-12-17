@@ -3,7 +3,7 @@ import type { LevelData } from './level';
 
 export interface CameraBounds {
   width: number; height: number; worldWidth: number; worldHeight: number;
-  vertical?: boolean; lead?: number; dropView?: LevelData['dropView'];
+  vertical?: boolean; lead?: number; dropView?: LevelData['dropView']; crossingView?: LevelData['crossingView'];
 }
 
 export class Camera {
@@ -13,7 +13,8 @@ export class Camera {
   static forLevel(level: LevelData): Camera {
     return new Camera({
       width: 426, height: 240, worldWidth: level.width, worldHeight: level.height,
-      vertical: level.verticalCamera || level.progressAxis === 'y', lead: level.cameraLead, dropView: level.dropView,
+      vertical: level.verticalCamera || level.progressAxis === 'y', lead: level.cameraLead,
+      dropView: level.dropView, crossingView: level.crossingView,
     });
   }
   constructor(private readonly bounds: CameraBounds) {
@@ -26,8 +27,7 @@ export class Camera {
   update(targetX: number, targetY: number): void {
     const screenX = targetX - this.x;
     const screenY = targetY - this.y;
-    if (screenX < this.deadZone.left) this.x = targetX - this.deadZone.left;
-    if (screenX > this.deadZone.right) this.x = targetX - this.deadZone.right;
+    let { left, right } = this.deadZone;
     const drop = this.bounds.dropView;
     let lead = 0;
     if (drop) {
@@ -36,8 +36,27 @@ export class Camera {
       lead = drop.lead * Math.max(0, 1 - outside / drop.transition);
     }
     // Leave room for Henry's hat under the HUD, even when riding back up.
-    const top = Math.max(48, this.deadZone.top - lead);
-    const bottom = this.deadZone.bottom - lead;
+    let top = Math.max(48, this.deadZone.top - lead);
+    let bottom = this.deadZone.bottom - lead;
+    const crossing = this.bounds.crossingView;
+    if (crossing) {
+      // See both landings when turning back for a missed pickup. Blend
+      // over half a screen at either end, independently of jump height.
+      const inside = Math.min(targetX - crossing.left, crossing.right - targetX);
+      const center = this.bounds.width / 2;
+      const blend = Math.max(0, Math.min(1, inside / center));
+      left += (center - left) * blend;
+      right += (center - right) * blend;
+      // Hold the decks still until Henry's hat approaches the HUD.
+      // Continue following the player below the crossing.
+      const below = targetY + DEFAULT_MOVEMENT.height - crossing.catchY;
+      const weight = Math.max(0, Math.min(blend, 1 - below / 60));
+      const framed = Math.max(48, targetY - crossing.deckY + 136);
+      top += (framed - top) * weight;
+      bottom += (framed - bottom) * weight;
+    }
+    if (screenX < left) this.x = targetX - left;
+    if (screenX > right) this.x = targetX - right;
     if (screenY < top) this.y = targetY - top;
     if (screenY > bottom) this.y = targetY - bottom;
     this.x = Math.max(0, Math.min(this.bounds.worldWidth - this.bounds.width, this.x));
