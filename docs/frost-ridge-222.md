@@ -28,13 +28,13 @@ three reward flights is counted from setup through settled landing and repositio
 with exactly one spring launch; the right-side landing returns over the spring by a jump. Main-route jumps can bypass it in either
 direction. SNOW keeps its original identities on snow at x110, x1190, x2620 and
 x5320. S moved away from the starting body so a zero-letter journey is possible.
-The summit return point is x5410, left of the arch at x5520. Deliberate departure
-at or left of x5360 rearms the finish; an airborne crossing cannot finish.
+Walking through the arch at x5520 finishes the trail. A jump over the arch
+finishes on landing anywhere beyond it on the flat summit. Henry's centre
+stops 18px before the right edge so his whole landing stays in view.
+**Find more letters** returns Henry to x5410. He can run all the way to the
+edge again without triggering the celebration. Going back to x5360 or farther
+left rearms the finish.
 
-The review correction traverses the complete x5520–5580 finish band through
-ordinary input while unrearmed, then deliberately departs and returns. An
-always-armed test seam must fail that same witness. The unrearmed traversal
-requires x > 5360 throughout, since x <= 5360 rearms the existing finish.
 The spring adverse-input control uses landing target 3050 and requires the
 third attempt's exact two-launch error through the unchanged pilot. The five
 positive all-gem cadence journeys retain exactly one launch per attempt.
@@ -101,8 +101,9 @@ native identity changes. Native discovery retires the generated Frost slime/patr
 The shared renderer adds only Frost's snow-top presentation within the existing
 platform drawer. It adds no import or fixture dependency. Cached previews already
 use the vertical-camera/platform path; native framing and renderer fixture checks
-remain part of validation. Source checks are in [the route tests](../tests/frost-route.test.ts)
-and [native journeys](../tests/frost-ridge.spec.ts).
+remain part of validation. See the [route tests](../tests/frost-route.test.ts),
+[input simulations](../tests/frost-serialized-pilot.test.ts) and
+[finish and return tests](../tests/finish-first.test.ts).
 
 Review, full CI and artifact verification belong to the coordinator and are
 pending unless separately recorded. Owner enjoyment, stopping feel, frustration,

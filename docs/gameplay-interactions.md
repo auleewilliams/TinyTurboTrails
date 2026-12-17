@@ -217,18 +217,22 @@ confirmation returns to the same results with Next trail (or final Map) selected
 and focused. World simulation remains paused throughout assembly and success,
 without catch-up; no word, collection, penalty or session reward rules change.
 
-Find more letters appears while any pickup is missing. It closes the activity
-and places Henry 28px before finish, with zero velocity and grounded feet, while
-retaining the identical `RunState`, all progress and completion result. No level
-load/restart or missing-letter teleport occurs. The finish latch stays disarmed
-until Henry moves at least 70px before finish; a fresh crossing shows the same
-results again, without reopening the activity, and Build your word re-enters it. Input-driven simulation coverage retraces the actual terrain of all
-six trails, including reverse pit-edge jumps, springs and platform areas, to all
-four missed letters without recovery, then returns to finish. No position writes
-occur after the initial finish fixture. The finish never opens the activity by
-itself; Build your word opens it, and incomplete Leave activity, completed Done,
-or Escape/Start returns to the
-results with Next trail (or Map on the final trail) selected.
+On Frost Ridge and Sandy Cove, walking through the arch finishes the trail.
+Jumping over it starts the celebration as soon as Henry lands at the arch's
+height, even at the far edge of the trail.
+
+**Find more letters** appears while any pickup is missing. It closes the
+activity and puts Henry back on solid ground at the trail's return spot.
+The default spot is 28px before the finish. Henry keeps the same `RunState`,
+progress and result. The finish stays inactive until he leaves the finish
+area. On Frost Ridge and Sandy Cove he can safely walk past the arch again
+before heading back down the trail.
+
+Finishing again shows the results. **Build your word** reopens the activity.
+**Leave activity**, **Done** or Escape/Start returns to the results with
+Next trail (or Map on the final trail) selected. Input simulations retrace
+all six trails, including reverse pit-edge jumps, springs and platform areas,
+to collect four missed letters without recovery and return to the finish.
 
 The overworld STICKERS button, E or standard D-pad Up (button 12) opens the
 six-sticker collection in a three-column, two-row grid. Each trail shows its own

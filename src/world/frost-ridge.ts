@@ -2,6 +2,7 @@ import { surfaceY, type Surface, type Terrain } from '../game/movement';
 import type { LevelData, WorldEntity } from './level';
 import { withSlimePatrols, SLIME_SPEED } from './slimes';
 
+const width = 5600;
 // Ice carries movement; the connected snow shelves hold every decision.
 const contour: readonly (readonly [number, number])[] = [
   [0, 500], [160, 500], [360, 560], [700, 560], [780, 500], [880, 500],
@@ -10,10 +11,10 @@ const contour: readonly (readonly [number, number])[] = [
   [2500, 560], [2600, 540], [2800, 540], [3000, 540], [3080, 492],
   [3220, 492], [3300, 444], [3450, 444], [3650, 480], [4200, 480],
   [4380, 480], [4460, 432], [4580, 432], [4660, 384], [4780, 384],
-  [4860, 336], [4980, 336], [5060, 288], [5180, 288], [5260, 240], [5600, 240],
+  [4860, 336], [4980, 336], [5060, 288], [5180, 288], [5260, 240], [width, 240],
 ];
 const terrain: Terrain = {
-  minX: 0, maxX: 5600,
+  minX: 0, maxX: width - 18, // Leave room for Henry's outstretched arms at the summit.
   surfaces: contour.slice(1).map(([x2, y2], index): Surface => {
     const [x1, y1] = contour[index];
     const ice = x1 >= 160 && x2 <= 360 || x1 >= 1550 && x2 <= 2350 || x1 >= 3450 && x2 <= 3650;
@@ -42,9 +43,9 @@ const returns = [
 
 export const FROST_RIDGE: LevelData = withSlimePatrols({
   id: 'frost', name: 'FROST RIDGE', atlas: 'frost',
-  width: 5600, height: 680, ...terrain,
+  width, height: 680, ...terrain,
   start: { x: 60, y: 500 },
-  finish: { x: 5520, y: 240, asset: 'finish-arch', supportOnly: true, boundedWidth: 60,
+  finish: { x: 5520, y: 240, asset: 'finish-arch', supportOnly: true,
     rearmBelowY: 300, rearmLeftX: 5360 },
   retrace: { x: 5410, y: 240 }, verticalCamera: true, cameraLead: 60, checkpointActivation: 'grounded',
   sections: [{ x: 0, name: 'FIRST SLIDE' }, { x: 700, name: 'FIR CLIMB' },
