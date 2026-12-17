@@ -4,6 +4,7 @@
 
 - [Play, controls and development commands](../README.md)
 - [Contributor and testing rules](../AGENTS.md)
+- [Security policy and private reporting](../SECURITY.md)
 - [Canonical product requirements](REQUIREMENTS.md)
 - [Adventure, map and finish navigation](plains-adventure.md)
 - [Patchwork Vale exploration premise and owner checklist](patchwork-vale-story.md)

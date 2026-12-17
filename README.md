@@ -113,7 +113,8 @@ elsewhere). The static bundle needs an HTTP server; opening `index.html` as a
 local file is unsupported. No credentials or runtime generation are needed.
 
 [Documentation index](docs/README.md) · [Requirements](docs/REQUIREMENTS.md) ·
-[Art and provenance](docs/art/README.md) · [Audio](docs/AUDIO.md)
+[Art and provenance](docs/art/README.md) · [Audio](docs/AUDIO.md) ·
+[Security policy](SECURITY.md)
 
 The [2026-09-17 certification](docs/RELEASE-VERIFICATION-2026-09-17.md) is historical
 and does not certify later features. The [trail milestone record](docs/evidence/trail-milestone/README.md)
