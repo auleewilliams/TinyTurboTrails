@@ -263,17 +263,17 @@
     },
     {
       "name": "site-first-right.png",
-      "width": 160,
+      "width": 240,
       "height": 18,
-      "sha256": "42233a9f6411f351d58a81db7602d830243efd702edd42055ada9b813106f42a",
-      "pixelSha256": "9bb20f3c7d7bad1b796513dce2863b14a9d47b56b29ad687340f1ea06e9dc246"
+      "sha256": "c60755ef4f03702b9839caec248efcd44ea1d97267b149a4c1ce4df2a26de30e",
+      "pixelSha256": "c11f2fef33c2ddac4f3735a72d2656f5cb8653a833279952c12c5edece72ac9f"
     },
     {
       "name": "site-descent-left-1.png",
-      "width": 420,
+      "width": 500,
       "height": 18,
-      "sha256": "b210a2c40661cdbb18a66a4221297f47ed6acbe9ae07f5b705c357a9c6dcd854",
-      "pixelSha256": "af88d6a7cdc88ff7a04e4b356b99964e1d3b6a89f689cf1e41c01cd73cb5a045"
+      "sha256": "d6263877b5d468e4a9c24573d20bc6edab0fe95f9d94383e1fca2d0ff9c73213",
+      "pixelSha256": "6b2f3603fd97907d4417c935302877cc1d39955aa8f2934e5c12eea26a41960a"
     },
     {
       "name": "site-final-outside-500.png",
@@ -305,10 +305,10 @@
     },
     {
       "name": "site-descent-outside.png",
-      "width": 320,
+      "width": 360,
       "height": 18,
-      "sha256": "79bda66443d471e8ed4462f1e5c4bf22eb4d941801cd629c3d0cfada492b91b9",
-      "pixelSha256": "18c0fd650a56678b01971d9c761378c5b044332033db5d57d0d850b6b1afceba"
+      "sha256": "3a303ffa912d887bf591fa0bbd7c452c43a9ede1eb658b214c3509dd6fa71559",
+      "pixelSha256": "c562f6ae69cb4d263e5dcead4292e5b84e536496540fd6db2de29bc52861e07c"
     },
     {
       "name": "site-descent-3.png",

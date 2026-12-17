@@ -77,6 +77,7 @@ it('keeps a supported finish fixture independent of every reward and rejects fin
 });
 
 import { Camera } from '../src/world/camera';
+import { SLIME_BODY_WIDTH } from '../src/world/slimes';
 
 it.each(TRAIL_WORDS.find(word => word.id === 'sunset')!.pickups)('$id ignores the same X on another shelf and collects only at its drawn support height', pickup => {
   // Prepositioned contact fixture, separate from full input journeys above.
@@ -90,7 +91,7 @@ it.each(TRAIL_WORDS.find(word => word.id === 'sunset')!.pickups)('$id ignores th
   expect(route.scene.educationDescription).toContain(`${pickup.letter} → bag`);
 });
 
-it('frames fixed downward targets and both dock approaches in the native camera', () => {
+it('frames downward targets, the return stomp below E and both dock approaches', () => {
   const camera = Camera.forLevel(SUNSET_SITE);
   for (const [x, top, below] of [[350, 320, 380], [1900, 380, 440], [2020, 440, 500], [2100, 500, 560],
     [2200, 560, 620], [2820, 140, 200], [2670, 200, 260], [2550, 260, 320], [2590, 320, 380], [2720, 380, 440]] as const) {
@@ -98,6 +99,11 @@ it('frames fixed downward targets and both dock approaches in the native camera'
     expect(below - camera.position.y).toBeGreaterThan(30);
     expect(below - camera.position.y).toBeLessThan(240);
   }
+  // On landing beside E, the player can see the slime to the left before turning.
+  const slime = SUNSET_SITE.entities.find(entity => entity.id === 'site-slime-3')!;
+  camera.reset(); camera.update(1940, 440 - 34);
+  expect(slime.patrol!.minX - camera.position.x).toBeGreaterThanOrEqual(SLIME_BODY_WIDTH / 2);
+  expect(slime.y - camera.position.y).toBeLessThan(210);
   camera.reset(); camera.update(440, 286);
   expect(470 - camera.position.x).toBeGreaterThan(0);
   expect(650 + 48 - camera.position.x).toBeLessThan(426);

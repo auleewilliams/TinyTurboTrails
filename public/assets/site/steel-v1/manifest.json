@@ -222,7 +222,7 @@
       ],
       "x": 400,
       "y": 500,
-      "width": 160,
+      "width": 240,
       "image": "site-first-right.png"
     },
     {
@@ -231,9 +231,9 @@
         "site-descent-left-1",
         "site-descent-e"
       ],
-      "x": 1700,
+      "x": 1620,
       "y": 500,
-      "width": 420,
+      "width": 500,
       "image": "site-descent-left-1.png"
     },
     {
@@ -283,9 +283,9 @@
         "site-descent-outside",
         "site-descent-left-2"
       ],
-      "x": 1580,
+      "x": 1540,
       "y": 560,
-      "width": 320,
+      "width": 360,
       "image": "site-descent-outside.png"
     },
     {

@@ -69,8 +69,8 @@ export interface LevelData {
   verticalCamera?: boolean;
   /** Extra forward view for wide crossing approaches, in native canvas pixels. */
   cameraLead?: number;
-  /** Keep a high crossing and its lower return deck in view together. */
-  crossingView?: { left: number; right: number; deckY: number; catchY: number };
+  /** Frame both decks, then follow the descent while keeping both directions visible. */
+  crossingView?: { left: number; right: number; descentX: number; deckY: number; catchY: number };
   /** Look farther down between these support heights, blending over the adjacent slopes or steps. */
   dropView?: { start: number; end: number; lead: number; transition: number };
   checkpointActivation?: 'grounded';

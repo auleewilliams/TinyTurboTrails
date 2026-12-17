@@ -20,14 +20,14 @@ All six trails use the same lavender slime body, contact damage and speed
 hat, Quarry miner helmet, Timbers leaf cap, Sunset hard hat, Frost bobble hat,
 and Cove snorkel mask. Sandy Cove no longer uses bouncing jellyfish.
 
-`withSlimePatrols` authors a short route for every slime (at most 120 pixels).
-It clips routes to connected walkable terrain, with a 20-pixel edge clearance
-for the whole 32-pixel body, and keeps them clear of checkpoints, springs and
-marked landing bands. `validateLevel` rejects routes that cross cliffs or lack
-edge clearance. Some narrow routes are shorter to preserve safe landings.
+`withSlimePatrols` clips ground patrols to connected walkable terrain and
+keeps them clear of checkpoints, springs and marked landing bands. Quarry
+and [Sunset Site](SUNSET-SCAFFOLDS.md#three-optional-stomps) bind patrols
+to fixed shelves instead. Each patrol keeps the center of the 32-pixel body
+at least 20 pixels from either edge. Timbers slimes hop in place.
 
 The run owns each slime's position and direction. `advancePatrols` walks between
-its bounds, reverses at each end, and grounds it on the current terrain. The
+its bounds, reverses at each end, and follows its terrain or fixed shelf. The
 per-frame delta is clamped so a long frame cannot teleport a slime past Henry.
 Both gameplay scenes use `stepEntities`: patrols move before contact resolution.
 Pausing freezes movement; `startNewRun` restores authored positions and directions.
