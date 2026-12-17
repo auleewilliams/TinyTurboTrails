@@ -105,7 +105,7 @@ test.describe('tablet touch prototype', () => {
   };
 
   for (const viewport of [{ width: 1366, height: 1024 }, { width: 1024, height: 600 }]) {
-    test(`bottom-corner overlay stays on the full vertical-trail camera at ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
+    test(`bottom-corner overlay stays on the full vertical-trail camera at ${viewport.width}x${viewport.height}`, async ({ page }) => {
       test.setTimeout(90_000);
       await installTimberKeyboardPilot(page);
       await page.setViewportSize(viewport);
@@ -120,16 +120,12 @@ test.describe('tablet touch prototype', () => {
       await page.getByRole('button', { name: 'Play TREETOP TIMBERS', exact: true }).click();
       await expect(page.locator('#touch-controls')).toBeVisible();
       await clearCamera(page);
-      await info.attach('vertical-trail-overlay-start', { body: await page.screenshot(), contentType: 'image/png' });
       expect(await runTimberStages(page, TIMBER_ASCENT_RIGHT.slice(0, 5))).toMatchObject({ done: true, error: '' });
       await clearCamera(page);
-      await info.attach('low-landing-y900-overlay', { body: await page.screenshot(), contentType: 'image/png' });
       expect(await runTimberStages(page, TIMBER_DESCENT_ALL.slice(18))).toMatchObject({ done: true, error: '' });
       await clearCamera(page);
-      await info.attach('return-to-roots-overlay', { body: await page.screenshot(), contentType: 'image/png' });
       expect(await runTimberStages(page, TIMBER_REASCENT.slice(0, 5))).toMatchObject({ done: true, error: '' });
       await clearCamera(page);
-      await info.attach('re-entry-from-roots-overlay', { body: await page.screenshot(), contentType: 'image/png' });
       await page.locator('#pause').click();
       await clearCamera(page);
       await expect(page.locator('#touch-controls')).toBeHidden();
@@ -139,7 +135,7 @@ test.describe('tablet touch prototype', () => {
     });
   }
 
-  test('tablet controls hold, cancel and clear across pause, focus, resize and mode changes', async ({ page }, info) => {
+  test('tablet controls hold, cancel and clear across pause, focus, resize and mode changes', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await openAdventure(page, '/?touch=1&debug=1');
@@ -176,12 +172,10 @@ test.describe('tablet touch prototype', () => {
     await expect(page.locator('[data-touch="right"]')).toHaveAttribute('data-held', 'false');
     await page.mouse.up();
     await page.waitForTimeout(300);
-    await info.attach('tablet-gameplay', { body: await page.screenshot({ path: info.outputPath('tablet-gameplay.png') }), contentType: 'image/png' });
     await page.locator('#pause').click();
     await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
     await expect(page.locator('#touch-controls')).toBeHidden();
     await clearCamera(page);
-    await info.attach('tablet-pause', { body: await page.screenshot({ path: info.outputPath('tablet-pause.png') }), contentType: 'image/png' });
     await page.getByRole('button', { name: 'Resume', exact: true }).click();
     await expect(page.locator('#touch-controls')).toBeVisible();
     const resumed = await position(page);
@@ -314,7 +308,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await installTrailPilot(page);
   await page.goto('/?debug=1');
   await expect(page.locator('#status')).toContainText('Title');
-  const capture = async (state: string): Promise<void> => {
+  const checkViewports = async (state: string): Promise<void> => {
     for (const viewport of VIEWPORT_CASES) {
       await page.setViewportSize(viewport);
       await expect.poll(async () => (await page.locator('main').boundingBox())?.height).toBe(viewport.height);
@@ -326,20 +320,15 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
           canvas: document.querySelector('canvas')!.getBoundingClientRect().toJSON() }))),
         contentType: 'application/json',
       });
-      // Full-window evidence records dimensions and the rendered DOM/canvas together.
-      await info.attach(`${state}-${viewport.width}x${viewport.height}`, {
-        body: await page.screenshot({ path: info.outputPath(`${state}-${viewport.width}x${viewport.height}.png`) }),
-        contentType: 'image/png',
-      });
     }
   };
-  await capture('map');
+  await checkViewports('map');
   await page.getByRole('button', { name: 'QUARRY RUN', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Play QUARRY RUN', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'PLAINS', exact: true }).click();
   await page.getByRole('button', { name: 'Play PLAINS', exact: true }).click();
   await expect(page.locator('#status')).toContainText('Playing');
-  await capture('gameplay');
+  await checkViewports('gameplay');
   // Focused settings must not send Space through to jump or menu confirmation.
   const standingY = (await page.locator('#status').innerText()).match(/Y \d+/)![0];
   await page.locator('#pause').click();
@@ -351,7 +340,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await expect(page.locator('#status')).toContainText(standingY);
   await page.locator('#pause').click();
-  await capture('pause');
+  await checkViewports('pause');
   await page.keyboard.press('t');
   await expect(page.getByRole('button', { name: 'Keep playing', exact: true })).toBeVisible();
   await expectClearViewport(page);
@@ -364,12 +353,14 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   }, dangerXs(PLAINS_LEVEL));
   try {
     await expect(page.locator('#status')).toContainText('Finish', { timeout: 35_000 });
-  } finally {
+  } catch (error) {
+    // Keep the pilot's input log only when the route fails, for debugging.
     await writeFile(info.outputPath('trail-pilot-input.jsonl'), await page.evaluate(() =>
       (window as unknown as { trailPilot: { inputEvents: object[] } }).trailPilot.inputEvents.map(event => JSON.stringify(event)).join('\n') + '\n'));
+    throw error;
   }
   await expectResultsFirst(page);
-  await capture('finish');
+  await checkViewports('finish');
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Play PLAINS', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
@@ -456,8 +447,6 @@ test('production canvas loads, scales and recovers from focus loss', async ({ pa
   await expect(page.locator('#status')).toHaveText('Foundation preview · Escape to pause · M to mute');
   expect(errors).toEqual([]);
   await info.attach('browser-version', { body: browser.version(), contentType: 'text/plain' });
-  console.log(`${info.project.name}: ${browser.version()}`);
-  await page.screenshot({ path: info.outputPath('foundation.png') });
 });
 
 for (const url of ['/', '/?scene=adventure']) {
@@ -520,7 +509,7 @@ test('adventure exposes retry when a required asset fails to load', async ({ pag
   await expect(page.locator('#status')).toContainText('Adventure preview · Title', { timeout: 15000 });
 });
 
-test('adventure can complete the forgiving route and replay directly with a fresh camera', { lock: 'native-route' }, async ({ page }, info) => {
+test('adventure can complete the forgiving route and replay directly with a fresh camera', { lock: 'native-route' }, async ({ page }) => {
   test.setTimeout(200_000);
   await page.setViewportSize({ width: 426, height: 300 });
   await openAdventure(page, '/?scene=adventure&debug=1');
@@ -561,7 +550,6 @@ test('adventure can complete the forgiving route and replay directly with a fres
   await page.keyboard.press('Space');
   await expect(page.locator('#status')).toContainText('Adventure preview · Playing', { timeout: 15000 });
   await expect(page.locator('#status')).toContainText('X 60');
-  await info.attach('replay-starting-view', { body: await page.locator('canvas').screenshot({ path: info.outputPath('replay-starting-view.png') }), contentType: 'image/png' });
 });
 
 test('adventure pause freezes progress and reload starts a fresh in-memory run', async ({ page }) => {
@@ -671,7 +659,7 @@ test('default main menu accepts controller primary-button start, Start pause and
 });
 
 
-test('all six trail previews show cached gameplay and the map requests no story artwork', async ({ page }, info) => {
+test('all six trail previews show cached gameplay and the map requests no story artwork', async ({ page }) => {
   test.setTimeout(90_000);
   const storyRequests: string[] = [];
   page.on('request', request => { if (request.url().includes('/assets/story/')) storyRequests.push(request.url()); });
@@ -709,7 +697,6 @@ test('all six trail previews show cached gameplay and the map requests no story 
       const reference = (window as unknown as { trailPreviewProbe: { pixels?: Uint8ClampedArray } }).trailPreviewProbe.pixels;
       return Boolean(reference && pixels.every((value, index) => value === reference[index]));
     })).toBe(true);
-    await info.attach(`${level.id}-map`, { body: await canvas.screenshot({ path: info.outputPath(`${level.id}-map.png`) }), contentType: 'image/png' });
   }
   await page.getByRole('button', { name: 'PLAINS', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Replay story', exact: true })).toHaveCount(0);
@@ -902,7 +889,7 @@ async function retryToMap(page: Page): Promise<void> {
 }
 
 
-test('trail map supports keyboard, pointer and controller without timed screens or repeated starts', async ({ page }, info) => {
+test('trail map supports keyboard, pointer and controller without timed screens or repeated starts', async ({ page }) => {
   await installTrailPilot(page);
   await page.goto('/?debug=1');
   const canvas = page.locator('canvas');
@@ -943,7 +930,6 @@ test('trail map supports keyboard, pointer and controller without timed screens 
   await expect(status).toContainText('X 60');
   await page.evaluate(() => { (window as unknown as { trailPad: { buttons: { pressed: boolean }[] } }).trailPad.buttons[0].pressed = false; });
   await expect(canvas).toHaveAttribute('aria-label', /Letter bag|Tiny Turbo Trails game/);
-  await info.attach('map-start-play', { body: await canvas.screenshot(), contentType: 'image/png' });
 });
 
 
@@ -962,7 +948,7 @@ async function startInputTimbers(page: Page): Promise<void> {
 }
 
 
-test('educational manual assembly keyboard Space places actual letters and earns only after TREE', async ({ page }, info) => {
+test('educational manual assembly keyboard Space places actual letters and earns only after TREE', async ({ page }) => {
   test.setTimeout(120_000);
   await startInputTimbers(page);
   expect(await runTimberStages(page, TIMBER_ONLY_E2_ASCENT)).toMatchObject({ done: true, error: '' });
@@ -977,10 +963,8 @@ test('educational manual assembly keyboard Space places actual letters and earns
   await page.setViewportSize({ width: 426, height: 300 });
   const frames = async () => page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await frames();
-  const capture = async (name: string) => { await page.screenshot({ path: info.outputPath(`keyboard-${name}.png`) }); };
-  await capture('assembly-native');
   await page.setViewportSize({ width: 320, height: 240 }); await frames();
-  await expectClearViewport(page); await capture('assembly-small');
+  await expectClearViewport(page);
   await page.setViewportSize({ width: 426, height: 300 }); await frames();
   const frozen = await page.locator('canvas').screenshot();
   await frames(); await frames();
@@ -1011,9 +995,8 @@ test('educational manual assembly keyboard Space places actual letters and earns
   await frames(); await frames();
   expect((await page.locator('canvas').screenshot()).equals(success)).toBe(true);
   await expect(page.getByRole('button', { name: /^Letter / })).toHaveCount(0);
-  await capture('earned-sticker-native');
   await page.setViewportSize({ width: 320, height: 240 }); await frames();
-  await expectClearViewport(page); await capture('earned-sticker-small');
+  await expectClearViewport(page);
   await activate('Done', true);
   for (let frame = 0; frame < 8; frame++) {
     await page.keyboard.down('Space');
@@ -1035,7 +1018,7 @@ test('educational manual assembly keyboard Space places actual letters and earns
   await expect(page.locator('#status')).toContainText('1/6 stickers');
 });
 
-test('visible Pause exposes independent settings with native focus and no held activation leak', async ({ page }, info) => {
+test('visible Pause exposes independent settings with native focus and no held activation leak', async ({ page }) => {
   await openAdventure(page, '/?debug=1');
   const pause = page.getByRole('button', { name: 'Pause', exact: true });
   const resume = page.getByRole('button', { name: 'Resume', exact: true });
@@ -1084,7 +1067,6 @@ test('visible Pause exposes independent settings with native focus and no held a
     await expect(resume).toBeVisible();
     await page.keyboard.up('Enter');
     await expectClearViewport(page);
-    await info.attach(`visible-pause-${width}`, { body: await page.screenshot(), contentType: 'image/png' });
     await resume.focus(); await page.keyboard.down('Space');
     await expect(page.locator('#game')).toBeFocused();
     await page.keyboard.down('Space'); await page.keyboard.up('Space');

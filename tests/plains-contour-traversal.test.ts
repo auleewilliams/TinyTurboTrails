@@ -22,7 +22,6 @@ it.each([[1 / 60], [1 / 30], [1 / 60, 1 / 30]])('controlled ordinary-input fixtu
     if (direction === 1 && player.x >= 1035) { direction = -1; held = 0; pollAt = elapsed; }
     if (direction === -1 && player.x <= 600) { finished = true; break; }
   }
-  console.log(JSON.stringify({ kind: 'new unchanged-movement ordinary-input fixture, not browser replay', cadence, elapsed, windows: covered.size }));
   expect(finished, 'ordinary input completes outward and return fixture').toBe(true);
   const missing = joins.flatMap(join => [1, -1].flatMap(direction => [-1, 1].filter(side => !covered.has(`${join}:${direction}:${side}`)).map(side => `${join}:${direction}:${side}`)));
   expect(missing, 'every 8px side window, both directions, feet strictly <1px').toEqual([]);

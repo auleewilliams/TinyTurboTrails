@@ -25,7 +25,5 @@ for (const cadence of cadences) for (const attempt of ['held-right', 'entrance-e
     expect(route.scene.screenState).toBe('playing');
     expect(route.events.some(e => e.type === 'checkpoint' && /yard|scaffold/.test(e.entityId ?? ''))).toBe(false);
     for (const support of ['site-high-deck', 'site-crane-catch', 'site-yard', 'site-final-base-catch']) expect(route.supports.has(support), support).toBe(false);
-    console.info(JSON.stringify({ attempt, cadence, supports: [...route.supports], outcome: route.scene.screenState,
-      checkpoints: route.events.filter(e => e.type === 'checkpoint'), finalAttempt: failure }));
   });
 }

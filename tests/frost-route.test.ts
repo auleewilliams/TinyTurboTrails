@@ -89,7 +89,6 @@ it.each(exits)('measures release/reversal/held movement and boundary jumps at sn
     if(command===-1) { expect(p.vx).toBeLessThan(0); expect(max-edge).toBeLessThan(30); }
     if(command===1) { expect(p.x-edge).toBeGreaterThan(180); expect(p.vx).toBeGreaterThan(150); }
     expect(p.onGround).toBe(true);
-    console.info('Frost stopping', {edge,speed,command,maxForward:max-edge,finalX:p.x,finalV:p.vx});
   }
   for(const onset of [-12,0,12]) {
     const p=createPlayer(edge+onset,FROST_RIDGE); p.vx=220;
