@@ -71,7 +71,7 @@ test('generation metadata retains actual prompts and all requested/reported disc
 });
 
 test('real prepared stone pixels cover every support top and respect native depth, repeats and hollow taper', () => {
-  const names = ['game/movement.ts', 'game/platforms.ts', 'world/sandy-cove.ts', 'world/cove-terrain.ts'];
+  const names = ['game/movement.ts', 'game/platforms.ts', 'world/slimes.ts', 'world/sandy-cove.ts', 'world/cove-terrain.ts'];
   const code = names.map(name => transformSync(name, readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
     .replace(/^import .*;\n/gm, '').replace(/\bexport /g, ''), {}).code).join('\n');
   const { draw, bodies, validate, repeat } = new Function(`${code}\nreturn { draw: drawCovePlatform, bodies: platformBodiesAt(SANDY_COVE.platforms,0), validate: validateCoveTerrain, repeat: coveRepeatColumn };`)();

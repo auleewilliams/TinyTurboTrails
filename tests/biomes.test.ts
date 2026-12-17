@@ -34,18 +34,17 @@ it('keeps three connected ice descents followed by clear ordinary snow runouts',
   }
 });
 
-it('keeps Cove shallow water harmless and slimes on firm ground', () => {
+it('keeps Cove shallow water harmless and snorkel patrols above dry beach', () => {
   const patches = SANDY_COVE.surfaces.filter((s) => s.material);
   expect(patches.some((s) => s.material === 'sand')).toBe(true);
   expect(patches.some((s) => s.material === 'water')).toBe(true);
   expect(patches.every((s) => s.y1 === s.y2)).toBe(true);
   const slimes = SANDY_COVE.entities.filter((e) => e.kind === 'slime');
-  expect(slimes).toHaveLength(0); // Retired patrols stay out of every forced bank/landing.
+  expect(slimes).toHaveLength(3);
   for (const slime of slimes) {
-    expect(slime.bounce).toBeUndefined();
-    expect(slime.patrol).toBeDefined();
-    expect(surfaceAt(SANDY_COVE, slime.x).material).toBeUndefined();
-    expect(patches.every((s) => slime.x < s.x1 - 120 || slime.x > s.x2 + 120)).toBe(true);
+    const { minX, maxX } = slime.patrol!;
+    expect(patches.every(s => maxX < s.x1 - 120 || minX > s.x2 + 120)).toBe(true);
+    expect(SANDY_COVE.checkpoints.every(c => maxX < c.x - 120 || minX > c.x + 120)).toBe(true);
   }
   expect(SANDY_COVE.entities.filter((e) => e.kind === 'hazard')).toHaveLength(0);
 });

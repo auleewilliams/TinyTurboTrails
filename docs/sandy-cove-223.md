@@ -18,8 +18,12 @@ There are 42 gems, no stars, and the existing four SAND pickup identities.
 
 Every platform is stationary and one-way. Scenery remains pass-through. There
 are no new water mechanics, crumbling supports, or compulsory spring launches.
-The previous Cove slimes are retired so their patrols cannot obstruct banks,
-checkpoint footprints or optional landing/retry zones.
+Three snorkelling slimes now patrol low rocks above the beach. Look for them
+on the last dune before Palm hollow, just beyond the first flag and between
+the pools and Sheltered bay. Henry can run underneath in either direction.
+For an easy stomp, stop at the gem below a rock and tap Jump. A running jump
+works too. The [contact rules](gameplay-interactions.md#slime-squash-142)
+keep the banks, flags and letter route clear.
 
 The spring uses the existing separation/contact behavior: ordinary input can
 steer onto clear standing space and jump back across it. Returning hands-off to
@@ -35,7 +39,10 @@ stops 18px before the right edge so his whole landing stays in view.
 again without triggering the celebration. Going back to x3960 or farther left
 or descending to y250 rearms the finish. The final trail still defaults to Map.
 
-## Coverage purpose ledger
+## Coverage purpose ledger at the time of #223
+
+This section records the original rework. The later snorkel encounters use
+the shared patrol and squash tests again, alongside Cove route and camera tests.
 
 The configured suite has 570 native identities: 546 of the original 549 remain,
 three obsolete Cove patrol identities are explicitly retired, and 24 new Cove
