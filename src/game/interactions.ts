@@ -220,8 +220,7 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
       events.push({ type: 'squash', entityId: state.id });
     }
     player.y = first.top - CONTACT.feet;
-    launchSpring(player, SQUASH_BOUNCE_VELOCITY);
-    player.squashBounce = true;
+    launchSpring(player, SQUASH_BOUNCE_VELOCITY, true);
   }
   for (const entity of level.entities) {
     const state = entityState(run, entity.id);
@@ -239,7 +238,10 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
       continue;
     }
     if (entity.kind === 'spring') {
-      applySpring(run, player, entity.id, events, touching);
+      // A step spring sits on a one-way bough. Cross it freely from below
+      // and leave from the same height on a walk-on or a landing.
+      const contact = touching && (!entity.stepSpring || (player.onGround && feet === y));
+      applySpring(run, player, entity.id, events, contact, entity.stepSpring);
       continue;
     }
     if (!state?.active || !touching) continue;
@@ -315,7 +317,7 @@ export function damagePlayer(run: RunState, player: Player, direction: number, e
   const away = Math.sign(direction) || (player.vx >= 0 ? -1 : 1);
   player.vx = away * -220;
   player.vy = -220;
-  player.squashBounce = false;
+  player.automaticBounce = false;
   player.onGround = false;
   detachFromGround(player);
   run.invulnerableSeconds = 1;
@@ -327,7 +329,8 @@ export function damagePlayer(run: RunState, player: Player, direction: number, e
 }
 
 /** Call every step, including separation, so each contact launches exactly once. */
-export function applySpring(run: RunState, player: Player, entityId: string, events: RunEvent[], touching = true): void {
+export function applySpring(run: RunState, player: Player, entityId: string, events: RunEvent[],
+  touching = true, fullHeight = false): void {
   if (!touching) {
     run.springContacts.delete(entityId);
     return;
@@ -335,7 +338,7 @@ export function applySpring(run: RunState, player: Player, entityId: string, eve
   if (run.springContacts.has(entityId)) return;
   if (!run.entities.some((entity) => entity.id === entityId && entity.active)) return;
   run.springContacts.add(entityId);
-  launchSpring(player, DEFAULT_MOVEMENT.springVelocity);
+  launchSpring(player, DEFAULT_MOVEMENT.springVelocity, fullHeight);
   events.push({ type: 'spring', entityId });
 }
 
@@ -356,7 +359,7 @@ export function recoverFromFall(run: RunState, player: Player, events: RunEvent[
   player.y = spawn.y - DEFAULT_MOVEMENT.height;
   player.vx = 0;
   player.vy = 0;
-  player.squashBounce = false;
+  player.automaticBounce = false;
   player.onGround = true;
   player.coyoteSeconds = DEFAULT_MOVEMENT.coyoteSeconds;
   player.jumpBufferSeconds = 0;

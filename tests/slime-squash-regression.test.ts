@@ -86,7 +86,7 @@ it('gives a much lower apex than even a released normal jump and rearms variable
   const start = player.y; let apex = start;
   for (let frame = 0; frame < 60; frame++) { simulatePlayer(player, neutral, level, 1 / 60); apex = Math.min(apex, player.y); }
   expect(start - apex).toBeLessThan(24);
-  expect(player.squashBounce).toBe(false); expect(player.onGround).toBe(true);
+  expect(player.automaticBounce).toBe(false); expect(player.onGround).toBe(true);
   const ground = player.y; let jumpApex = ground;
   for (let frame = 0; frame < 60; frame++) {
     simulatePlayer(player, { ...neutral, jumpPressed: frame === 0 }, level, 1 / 60);
@@ -157,5 +157,5 @@ it.each(['Replay', 'Next trail', 'Map', 'pause return', 'change trail'] as const
   expect(scene.screenState).toBe('playing');
   expect(live.run).not.toBe(oldRun);
   expect(live.run.entities).toEqual(createRun(live.level).entities);
-  expect(live.player.squashBounce).not.toBe(true);
+  expect(live.player.automaticBounce).not.toBe(true);
 });

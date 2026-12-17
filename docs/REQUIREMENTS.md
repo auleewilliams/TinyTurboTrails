@@ -34,8 +34,9 @@ Two deeper drops in the middle chamber reveal the next landing before takeoff.
 The main descent needs no lift ride or reward collection. See the
 [Quarry worksheet](QUARRY-PLAYTEST.md). Treetop Timbers climbs one giant tree
 from roots to a lookout through two optional forks and a shared middle bough.
-Permanent timber branches provide the descent and local catches; the main climb
-uses ordinary jumps without spring or reward gates. Each forest slime has
+Permanent timber branches provide the descent and local catches. The main climb
+uses ordinary jumps. A spring at the middle flag skips two hops to the star
+balcony, with a catch one branch below for another try. Each forest slime has
 room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck

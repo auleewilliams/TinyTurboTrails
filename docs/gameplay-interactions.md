@@ -15,6 +15,11 @@ gameplay scenes report separation to rearm the spring. Contact state is per spri
 and clears on recovery or a new run. Replay resets the camera and immediately starts the same trail. Fall recovery places Henry at the latest checkpoint
 or the start, clears both velocities and gives a short safe-protection window.
 
+On the [Timbers middle bough](TIMBERS-ASCENT.md#the-middle-fork), Henry
+can pass up through the spring from below. Walking or landing on it gives a
+full bounce even with Jump released. He can steer during the flight. Other
+springs keep their usual contact and jump-release behaviour.
+
 All six trails use the same lavender slime body, contact damage and speed
 (36 world pixels per second). The theme selects only an accessory: Plains straw
 hat, Quarry miner helmet, Timbers leaf cap, Sunset hard hat, Frost bobble hat,
@@ -51,8 +56,8 @@ with no horizontal velocity write. Any successful squash suppresses damage for
 that simulation step only, including mixed unsquashed contacts; there is no new
 invulnerability timer. Sequential squashes reset to the same impulse. Unlike
 normal jumps, automatic squash arcs ignore jump-release extra gravity. Launch
-clears coyote time, buffered jump and platform carry; landing, ordinary jumps,
-springs, damage and recovery leave the automatic-bounce mode.
+clears coyote time, buffered jump and platform carry. Landing, ordinary jumps,
+variable-height springs, damage and recovery leave the automatic-bounce mode.
 
 Flattened state is separate from `active`: the sprite stays visible while contacts
 and patrols ignore it. Run-owned presentation reaches the final pose in 0.16s,

@@ -67,8 +67,8 @@ it.each(['Checkpoint reached!', 'Upper workings'])('keeps "%s" clear of Henry ri
   expect(plaques.at(-1)![0]).toBe(5);
 });
 
-it('keeps the usual framing on other trails at the same heights as the Quarry drops', () => {
-  for (const level of LEVELS.filter(level => level.id !== 'quarry')) {
+it('keeps the usual framing away from the Quarry drops and Timbers fork', () => {
+  for (const level of LEVELS.filter(level => level.id !== 'quarry' && !level.forkView)) {
     const camera = Camera.forLevel(level);
     const standard = new Camera({
       width: 426, height: 240, worldWidth: level.width, worldHeight: level.height,
