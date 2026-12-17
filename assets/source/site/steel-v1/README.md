@@ -62,7 +62,14 @@ camera offsets from exposing strip boundaries. The ground is likewise a native
 world bitmap, preserving the authored steep contour. The original preview covers
 x[0,980) and remains frozen as `ground.png`. `ground-full.png` extends the same
 material across all five terrain segments while preserving every accepted left
-bank pixel. All39fixed supports and the ferry now use this accepted family.
+bank pixel. The original rollout covered 39 fixed supports and the ferry.
+
+For [the crane crossing](https://github.com/auleewilliams/TinyTurboTrails/issues/270),
+the same preparation script assembled two more native beams, 230 and 470
+pixels wide, from the existing steel cells. Both retain the original caps,
+depth and palette. No new source artwork was generated. The script reads
+the live [Sunset layout](../../../../src/world/sunset-site.ts) for support
+and ground geometry. The source revision identifies the original artwork.
 
 The complete executed resampling/cell/source/output hashes are in
 [preparation.json](../../../../public/assets/site/steel-v1/preparation.json).
@@ -71,12 +78,9 @@ The script suite checks every prepared PNG's decoded RGBA and dimensions, PNG
 structure/CRC, committed-copy equality and deterministic regeneration. Small
 negative controls cover premultiplication, pale pixels, alpha and edge retention.
 
-## Scoped preservation
+## Rollout history
 
-[preservation.json](preservation.json) retains the preview binding;
-[rollout-preservation.json](rollout-preservation.json) and `baseline/` bind the four
-changed existing production files for the rollout to the inspected main revision. They are a new
-projection before the immutable Cove preservation oracles; the old evidence is
-unchanged. Unknown bytes, duplicate declarations and unauthorized position edits
-fail. Separate layout/source tests pin all supports, paths, checkpoints, rewards,
-other trails and accepted/shared art.
+[preservation.json](preservation.json) records the original preview.
+[rollout-preservation.json](rollout-preservation.json) and `baseline/` document
+the files used for the original rollout. The current layout tests compare
+each rendered steel run with the playable support beneath it.

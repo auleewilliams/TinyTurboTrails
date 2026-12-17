@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { loadLevelData } from './level-data.mjs';
 import { decodePng, encodePng } from './spelling-stickers.mjs';
 import { resampleWhole, trimTransparentPadding, extractCell } from './site-art-pixels.mjs';
 
 const sourceRoot = 'assets/source/site/steel-v1';
 const output = resolve(process.argv[2] ?? 'public/assets/site/steel-v1');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const inventory = JSON.parse(await readFile('docs/evidence/issue-242/inventory.json', 'utf8'));
+const { SUNSET_SITE } = await loadLevelData('sunset-site');
+const { sourceRevision } = JSON.parse(await readFile(`${sourceRoot}/accepted-preview/preparation.json`, 'utf8'));
 const preparations = [];
 const source = async (number, numerator, denominator = 1) => {
   const file = `call-${String(number).padStart(2, '0')}-original.png`;
@@ -41,14 +43,13 @@ const paste = (target, piece, x, y, flip = false) => {
   }
 };
 const runs = [];
-for (const support of inventory.platforms.filter(p => p.from.x === p.to.x && p.from.y === p.to.y).sort((a, b) => a.from.y - b.from.y || a.from.x - b.from.x)) {
+for (const support of SUNSET_SITE.platforms.filter(p => p.from.x === p.to.x && p.from.y === p.to.y).sort((a, b) => a.from.y - b.from.y || a.from.x - b.from.x)) {
   const previous = runs.at(-1);
   if (previous && previous.y === support.from.y && support.from.x <= previous.x + previous.width) {
     previous.width = Math.max(previous.width, support.from.x + support.width - previous.x);
     previous.supportIds.push(support.id);
   } else runs.push({ id: support.id, supportIds: [support.id], x: support.from.x, y: support.from.y, width: support.width });
 }
-assert.equal(runs.length, 31);
 await mkdir(output, { recursive: true });
 const artifacts = [];
 const save = async (name, image) => {
@@ -78,7 +79,7 @@ const overlay = (targetIndex, sourceImage, sx, sy) => {
   for (let c = 0; c < 3; c++) ground.data[targetIndex + c] = Math.round((sourceImage.data[sourceIndex + c] * alpha + ground.data[targetIndex + c] * (255 - alpha)) / 255);
 };
 for (let y = 680; y < ground.height; y++) for (let x = 0; x < ground.width; x++) {
-  const surface = inventory.terrain.find(s => x + 0.5 >= s.x1 && x + 0.5 < s.x2);
+  const surface = SUNSET_SITE.surfaces.find(s => x + 0.5 >= s.x1 && x + 0.5 < s.x2);
   assert.ok(surface);
   const top = surface.y1 + (surface.y2 - surface.y1) * (x + 0.5 - surface.x1) / (surface.x2 - surface.x1);
   if (y + 0.5 < top) continue;
@@ -98,7 +99,7 @@ await save('ground-full.png', ground);
 await writeFile(resolve(output, 'manifest.json'), JSON.stringify({ version: 1, phase: 'rollout', depth: 18, runs,
   ferry: { id: 'site-crane-ferry', image: 'ferry.png', width: 96, height: 18, visibleDepth: 15 },
   ground: { image: 'ground-full.png', width: 3120, height: 1064, from: 0, to: 3120 } }, null, 2) + '\n');
-await writeFile(resolve(output, 'preparation.json'), JSON.stringify({ sourceRevision: inventory.sourceRevision, preparations,
+await writeFile(resolve(output, 'preparation.json'), JSON.stringify({ sourceRevision, preparations,
   plannedCells: { left: [0, 0, 20, 18], center: [20, 0, 20, 18], half: [40, 0, 10, 18], right: [113, 0, 20, 18] },
   sourcePreservation: 'Every source pixel participates in whole-image resampling. Only zero-alpha exterior output padding is trimmed. Whole ferry is padded below to18; its entire15px silhouette remains. All defining fixed-beam end plates remain in20px caps.',
   artifacts }, null, 2) + '\n');

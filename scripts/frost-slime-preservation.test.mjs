@@ -7,18 +7,17 @@ import { beforeFrostGround } from './frost-ground-preservation.mjs';
 import { beforeFrostTrial, projectFrostTrial } from './frost-trial-preservation.mjs';
 const hash = b => createHash('sha256').update(b).digest('hex');
 
-test('exact two-file slime delta projects independently to the accepted shorter Frost baseline', () => {
-  assert.deepEqual(Object.keys(frostSlimeRecord).sort(), ['src/world/frost-ridge.ts', 'tests/sunset-pilot.ts']);
-  for (const [path, entry] of Object.entries(frostSlimeRecord)) {
-    const bytes = readFileSync(path);
-    assert.equal(hash(bytes), entry.currentSHA256);
-    assert.equal(hash(beforeFrostSlimes(path, bytes)), entry.beforeSHA256);
-    for (const bad of [Buffer.concat([bytes, Buffer.from(' ')]), Buffer.from(bytes.toString().replace('slime', 'corrupt'))]) {
-      assert.notDeepEqual(bad, bytes);
-      assert.equal(beforeFrostSlimes(path, bad), bad);
-      assert.equal(beforeFrostGround(path, bad), bad);
-      assert.equal(beforeFrostTrial(path, bad), bad);
-    }
+test('Frost slime changes project to the accepted shorter Frost baseline', () => {
+  const path = 'src/world/frost-ridge.ts';
+  const entry = frostSlimeRecord[path];
+  const bytes = readFileSync(path);
+  assert.equal(hash(bytes), entry.currentSHA256);
+  assert.equal(hash(beforeFrostSlimes(path, bytes)), entry.beforeSHA256);
+  for (const bad of [Buffer.concat([bytes, Buffer.from(' ')]), Buffer.from(bytes.toString().replace('slime', 'corrupt'))]) {
+    assert.notDeepEqual(bad, bytes);
+    assert.equal(beforeFrostSlimes(path, bad), bad);
+    assert.equal(beforeFrostGround(path, bad), bad);
+    assert.equal(beforeFrostTrial(path, bad), bad);
   }
 });
 

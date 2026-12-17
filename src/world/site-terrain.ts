@@ -4,7 +4,8 @@ import type { LevelData } from './level';
 export const SITE_FIXED_SUPPORT_IDS = [
   'site-entrance', 'site-first-low-right', 'site-first-1',
   'site-first-b', 'site-first-3', 'site-high-deck',
-  'site-far-dock', 'site-crane-catch', 'site-first-left-1',
+  'site-far-dock', 'site-high-span', 'site-high-runout',
+  'site-crane-catch', 'site-first-left-1',
   'site-first-right', 'site-lower-catch', 'site-descent-outside',
   'site-descent-base-catch', 'site-descent-1', 'site-descent-e',
   'site-descent-3', 'site-yard', 'site-descent-left-1',
@@ -34,7 +35,7 @@ export interface SiteTerrainAssets {
 
 export function validateSiteTerrain(value: unknown): asserts value is SiteTerrainManifest {
   const data = value as SiteTerrainManifest;
-  if (!data || data.version !== 1 || data.phase !== 'rollout' || data.depth !== 18 || !Array.isArray(data.runs) || data.runs.length !== 31
+  if (!data || data.version !== 1 || data.phase !== 'rollout' || data.depth !== 18 || !Array.isArray(data.runs)
     || data.ferry?.id !== 'site-crane-ferry' || data.ferry.image !== 'ferry.png' || data.ferry.width !== 96 || data.ferry.height !== 18 || data.ferry.visibleDepth !== 15
     || data.ground?.image !== 'ground-full.png' || data.ground.width !== 3120 || data.ground.height !== 1064 || data.ground.from !== 0 || data.ground.to !== 3120) {
     throw new Error('Invalid Sunset steel metadata');

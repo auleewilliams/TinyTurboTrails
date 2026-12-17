@@ -157,6 +157,20 @@
       "pixelSha256": "f6eaf02f69fae370ab0c8d53977cf834fbeb0999bbd1cc941970ca4c342de804"
     },
     {
+      "name": "site-high-span.png",
+      "width": 230,
+      "height": 18,
+      "sha256": "54986821660347f0de552386ea0d6b479e10b90279b2359ab61acba0b479cfc8",
+      "pixelSha256": "4855c8bf67d8f8430b7a3d21d292db51464d949a74316bb5c7b306959b62abe8"
+    },
+    {
+      "name": "site-high-runout.png",
+      "width": 470,
+      "height": 18,
+      "sha256": "02f12c5ee9215e01a0e9184693ff35866b6a949aac3af4e66b806017d55a816e",
+      "pixelSha256": "e084f416eddb3365b479ad612cb6e91838cc803da6220624d548ff4e209aeeec"
+    },
+    {
       "name": "site-final-left-320.png",
       "width": 200,
       "height": 18,

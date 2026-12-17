@@ -41,8 +41,8 @@ function landingClearOfHazard(level: LevelData, band: { x: number; width: number
   }
 }
 
-it('authors exactly nine stars on three trails and keeps other trails optional', () => {
-  expect(LEVELS.map(level => level.entities.filter(entity => entity.kind === 'special').length)).toEqual([3, 3, 3, 0, 0, 0]);
+it('gives each star trail three optional pickups', () => {
+  expect(LEVELS.map(level => level.entities.filter(entity => entity.kind === 'special').length)).toEqual([3, 3, 3, 3, 0, 0]);
   for (const level of LEVELS) expect(() => validateLevel(level)).not.toThrow();
   expect(() => validateLevel({ ...LEVELS[0], entities: LEVELS[0].entities.filter(entity => entity.id !== 'plains-special-1') })).toThrow('exactly three');
 });
@@ -126,7 +126,7 @@ it('keeps authored landing bands as non-textual route guidance', () => {
   ]);
 });
 
-it.each(LEVELS.slice(0, 3))('$name collects through contact once, separately, and retains stars through both recovery paths', level => {
+it.each(LEVELS.filter(level => level.entities.some(e => e.kind === 'special')))('$name collects through contact once, separately, and retains stars through both recovery paths', level => {
   const run = createRun(level);
   const player = createPlayer(level.start.x, level);
   const events: RunEvent[] = [];
@@ -173,7 +173,7 @@ it.each(['Replay', 'Next trail', 'Map'])('%s clears specials on the next run whi
   scene.activateFinish(action);
   if (action === 'Map') { expect(scene.screenState).toBe('title'); scene.startSelected(); }
   expect(scene.screenState).toBe('playing'); expect(scene.specialTotal).toBe(0);
-  expect(live.run.specialTotal).toBe(action === 'Next trail' ? 0 : 3);
+  expect(live.run.specialTotal).toBe(3);
 });
 
 // Timbers now uses a vertical fork and its input-only star pilots live in
