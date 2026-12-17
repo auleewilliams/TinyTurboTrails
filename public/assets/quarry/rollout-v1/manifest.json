@@ -78,21 +78,6 @@
       "seconds": 1,
       "pause": 0
     },
-    "quarry-terrace-6": {
-      "image": "shelf-220.png",
-      "width": 220,
-      "height": 25,
-      "from": {
-        "x": 180,
-        "y": 630
-      },
-      "to": {
-        "x": 180,
-        "y": 630
-      },
-      "seconds": 1,
-      "pause": 0
-    },
     "quarry-terrace-7": {
       "image": "shelf-180.png",
       "width": 180,
@@ -437,6 +422,21 @@
       },
       "seconds": 4,
       "pause": 1.5
+    },
+    "quarry-b-lower-dock": {
+      "image": "shelf-180.png",
+      "width": 180,
+      "height": 28,
+      "from": {
+        "x": 640,
+        "y": 700
+      },
+      "to": {
+        "x": 640,
+        "y": 700
+      },
+      "seconds": 1,
+      "pause": 0
     }
   }
 }

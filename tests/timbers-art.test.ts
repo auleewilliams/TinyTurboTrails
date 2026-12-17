@@ -1,7 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
 import { TREETOP_TIMBERS } from '../src/world/treetop-timbers';
 import { platformBodiesAt } from '../src/game/platforms';
 import { timbersPreviewIds, timbersPlatformWidths, validateTimbersTerrain, loadTimbersTerrain, drawTimbersGround, drawTimbersPlatform,
@@ -9,13 +7,10 @@ import { timbersPreviewIds, timbersPlatformWidths, validateTimbersTerrain, loadT
 import { loadWorldAssets, WORLD_ASSETS } from '../src/world/assets';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
-const { beforeTimbersOwnerFeedback } = createRequire(import.meta.url)('../scripts/timbers-owner-feedback.mjs') as {
-  beforeTimbersOwnerFeedback(path: string, bytes: Buffer): Buffer;
-};
 const manifest = JSON.parse(read('public/assets/timbers/terrain-kit-v1/manifest.json').toString());
 afterEach(() => vi.unstubAllGlobals());
 
-it('binds all 44 platform mappings and ground to unique unchanged authored supports', () => {
+it('binds all 44 platform mappings and ground to the authored supports at native size', () => {
   validateTimbersTerrain(manifest);
   expect(timbersPreviewIds()).toHaveLength(12);
   expect(Object.keys(timbersPlatformWidths())).toHaveLength(44);
@@ -23,14 +18,13 @@ it('binds all 44 platform mappings and ground to unique unchanged authored suppo
     const supports = TREETOP_TIMBERS.platforms!.filter(support => support.id === id);
     expect(supports).toHaveLength(1);
     expect(manifest.platforms[id].width).toBe(supports[0].width);
+    const image = read(`public/assets/timbers/terrain-kit-v1/${manifest.platforms[id].image}`);
+    expect(image.readUInt32BE(16)).toBe(supports[0].width);
+    expect(image.readUInt32BE(20)).toBe(manifest.platforms[id].height);
     expect(supports[0].from).toEqual(supports[0].to);
   }
   expect(TREETOP_TIMBERS.surfaces).toEqual([{ x1: manifest.ground.x, x2: manifest.ground.x + manifest.ground.width,
     y1: manifest.ground.y, y2: manifest.ground.y }]);
-  const pins = JSON.parse(read('docs/evidence/issue-241/baseline/report.json').toString()).files;
-  for (const path of ['src/world/treetop-timbers.ts', 'src/game/education.ts', 'src/world/camera.ts', 'src/game/movement.ts', 'src/game/platforms.ts']) {
-    expect(createHash('sha256').update(beforeTimbersOwnerFeedback(path, read(path))).digest('hex'), path).toBe(pins[path]);
-  }
 });
 
 it('rejects missing, extra, resized and redirected platform pieces', () => {

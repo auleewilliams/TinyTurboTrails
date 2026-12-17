@@ -283,7 +283,7 @@ it('draws the roots and real timber branch tops without stone slab art', () => {
 it('aligns lookout and Star 3 catch wood tops to their collision bodies', () => {
   const assets: WorldAssets = { atlas: {} as HTMLImageElement, gems: {} as HTMLImageElement, manifest: timberManifest };
   const platforms = TREETOP_TIMBERS.platforms!.map(platform => platformBodyAt(platform, 0));
-  for (const [offsetY, x, worldY, width] of [[0, 250, 180, 340], [270, 40, 360, 210]]) {
+  for (const [offsetY, x, worldY, width] of [[0, 250, 180, 340], [270, 40, 360, 200]]) {
     const { ctx, rects } = recordingContext();
     drawWorld(ctx, assets, TREETOP_TIMBERS, { position: { x: 0, y: offsetY } } as Camera,
       undefined, undefined, platforms);

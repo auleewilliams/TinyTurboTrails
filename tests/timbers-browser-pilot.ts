@@ -64,7 +64,7 @@ export const TIMBER_ONLY_E2_ASCENT: readonly TimberPilotStage[] = [
 export const TIMBER_LEFT_STARS_ASCENT: readonly TimberPilotStage[] = [
   { kind: 'run', x: 150, y: 1080, frames: 60 }, { kind: 'jump', x: 260, y: 1020 },
   { kind: 'walk', x: 255 }, { kind: 'jump', x: 175, y: 960 }, { kind: 'walk', x: 115 },
-  { kind: 'drop', edge: 230, direction: 1, y: 1020, x: 270 },
+  { kind: 'drop', edge: 210, direction: 1, y: 1020, x: 270 },
   { kind: 'walk', x: 385 }, { kind: 'jump', x: 385, y: 960 }, { kind: 'jump', x: 385, y: 900 },
   { kind: 'walk', x: 340 }, { kind: 'jump', x: 340, y: 840 }, { kind: 'jump', x: 340, y: 780 },
   { kind: 'walk', x: 430 }, { kind: 'jump', x: 440, y: 720 }, { kind: 'jump', x: 440, y: 660 },

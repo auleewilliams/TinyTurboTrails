@@ -37,7 +37,7 @@ it.each(fixtures)('$lift.id boards from fixed waiting support and rides both end
 });
 
 it.each(lifts.flatMap(lift => [1, -1].flatMap(direction => [2, 3.5, 4.8, 7.7, 9.2].map(phase => ({ lift, direction, phase })))))
-('$lift.id catches a slip locally on side $direction at phase $phase', ({ lift, direction, phase }) => {
+('$lift.id keeps the rider safe on side $direction at phase $phase', ({ lift, direction, phase }) => {
   const deck = platformBodyAt(lift, phase);
   // Explicit already-riding failure fixture. The separate end-to-end route proves boarding.
   const player = createPlayer(deck.x + deck.width / 2, QUARRY_RUN, deck.y);
@@ -50,6 +50,13 @@ it.each(lifts.flatMap(lift => [1, -1].flatMap(direction => [2, 3.5, 4.8, 7.7, 9.
     detached ||= player.x < deck.x - DEFAULT_MOVEMENT.width / 2 || player.x > deck.x + deck.width + DEFAULT_MOVEMENT.width / 2;
     if (detached && player.onGround && player.platformId !== lift.id) { caught = true; break; }
   }
+  if (direction === 1 && deck.x + deck.width === QUARRY_RUN.maxX) {
+    expect(detached).toBe(false);
+    expect(player.x).toBe(QUARRY_RUN.maxX);
+    expect(player.platformId).toBe(lift.id);
+    expect(player.y + DEFAULT_MOVEMENT.height).toBeCloseTo(platformBodyAt(lift, time).y);
+    return;
+  }
   expect(detached).toBe(true);
   expect(caught).toBe(true);
   expect(player.y + 34 - deck.y).toBeLessThanOrEqual(160);
@@ -60,9 +67,10 @@ it.each(lifts.flatMap(lift => [1, -1].flatMap(direction => [2, 3.5, 4.8, 7.7, 9.
 
 it('keeps catch shelves permanent and provides fixed recovery with zero ride velocity', () => {
   const catches = QUARRY_RUN.platforms!.filter(p => /-(inner|outer)-/.test(p.id));
-  expect(catches.length).toBeGreaterThan(20);
+  expect(catches).toHaveLength(17);
   // The slip/ride matrix above checks the actual moving-deck handoff.
   for (const catcher of catches) {
+    expect(catcher.id).toMatch(/^quarry-left-/);
     expect(catcher.to).toEqual(catcher.from);
     expect(catcher.from.y).toBeLessThanOrEqual(980);
     expect(catcher.from.x).toBeGreaterThanOrEqual(0);
@@ -84,17 +92,15 @@ it('keeps catch shelves permanent and provides fixed recovery with zero ride vel
   }
 });
 
-it.each(lifts)('$id catches walking into an absent berth and permits a local jump back', lift => {
+it.each(lifts.filter(lift => lift.from.x < QUARRY_RUN.width / 2))('$id catches walking into an absent berth and permits a local jump back', lift => {
   for (const y of [lift.from.y, lift.to.y]) {
     // Phase and local position fixture only. No reward/route reachability claim.
-    const right = lift.from.x > 500;
-    const waitX = right ? lift.from.x - 25 : lift.from.x + lift.width + 20;
+    const waitX = lift.from.x + lift.width + 20;
     const player = createPlayer(waitX, QUARRY_RUN, y);
     let time = y === lift.from.y ? 4 : 0;
-    const toward = right ? 1 : -1;
     for (let i = 0; i < 20; i++) {
       time += 1 / 60;
-      simulatePlayer(player, { ...still, horizontal: toward }, QUARRY_RUN, 1 / 60, platformBodiesAt(QUARRY_RUN.platforms, time, 1 / 60));
+      simulatePlayer(player, { ...still, horizontal: -1 }, QUARRY_RUN, 1 / 60, platformBodiesAt(QUARRY_RUN.platforms, time, 1 / 60));
     }
     for (let i = 0; i < 45; i++) {
       time += 1 / 60;
@@ -114,5 +120,33 @@ it.each(lifts)('$id catches walking into an absent berth and permits a local jum
       if (player.onGround && Math.abs(player.y + 34 - y) < 1 && Math.abs(player.x - waitX) < 8) returned = true;
     }
     expect(returned, `${lift.id} dock ${y}`).toBe(true);
+  }
+});
+
+it.each([1 / 60, 1 / 30, 0.1])('recovers a missed right lift from either dock without a jump (dt=%f)', dt => {
+  const lift = lifts.find(p => p.id === 'quarry-lift-b')!;
+  const dock = QUARRY_RUN.platforms!.find(p => p.id === 'quarry-b-lower-dock')!;
+  expect(dock.from.x).toBeLessThan(lift.to.x);
+  expect(dock.from.x + dock.width).toBe(QUARRY_RUN.maxX);
+  expect(dock.from.y).toBe(lift.to.y);
+  for (const y of [lift.from.y, lift.to.y]) {
+    // Step into the shaft while the carriage is parked at the opposite end.
+    const player = createPlayer(lift.from.x - 25, QUARRY_RUN, y);
+    let time = y === lift.from.y ? 5.5 : 0;
+    const step = (horizontal: number) => {
+      time += dt;
+      simulatePlayer(player, { ...still, horizontal }, QUARRY_RUN, dt, platformBodiesAt(QUARRY_RUN.platforms, time, dt));
+      expect(player.y + DEFAULT_MOVEMENT.height).toBeLessThanOrEqual(lift.to.y + 0.01);
+    };
+    for (let frame = 0; frame < Math.ceil(1 / dt); frame++) step(player.x < lift.from.x + 28 ? 1 : 0);
+    expect(player.platformId).toBe(y === lift.from.y ? lift.id : dock.id);
+    for (let frame = 0; frame < Math.ceil(platformCycleSeconds(lift) / dt); frame++) {
+      if (player.platformId === lift.id && player.y + DEFAULT_MOVEMENT.height <= lift.from.y + 0.01) break;
+      step(0);
+    }
+    expect(player.platformId).toBe(lift.id);
+    expect(player.y + DEFAULT_MOVEMENT.height).toBeCloseTo(lift.from.y);
+    for (let frame = 0; frame < Math.ceil(0.6 / dt); frame++) step(player.x > lift.from.x - 15 ? -1 : 0);
+    expect(player.platformId).toBe('quarry-b-upper-dock');
   }
 });

@@ -18,6 +18,10 @@
 - [LAN deployment and rollback](DEPLOYMENT.md)
 - [CI reliability](CI-RELIABILITY.md)
 
+## Design proposals
+
+- [Gameplay review and playtest plan for the six trails](gameplay-review.md)
+
 ## Published release
 
 - [v0.1.0 — First playable six-trail release](https://github.com/auleewilliams/TinyTurboTrails/releases/tag/v0.1.0):

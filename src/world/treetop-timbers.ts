@@ -10,9 +10,11 @@ function bough(id: string, left: number, right: number, y: number): MovingPlatfo
 const platforms: readonly MovingPlatform[] = [
   bough('low-1', 240, 440, 1020),
   bough('low-2', 360, 560, 960),
-  bough('star-1', 60, 230, 960),
+  // Catch a continued leftward run after the first slime bounce.
+  bough('star-1', 40, 210, 960),
   bough('fork', 170, 620, 900),
-  bough('fork-left-1', 180, 400, 840),
+  // Leave the drop to the first slime open between the left catch and fork.
+  bough('fork-left-1', 280, 420, 840),
   bough('fork-right-1', 470, 640, 840),
   bough('fork-left-2', 260, 470, 780),
   bough('fork-right-2', 420, 620, 780),
@@ -23,10 +25,10 @@ const platforms: readonly MovingPlatform[] = [
   bough('approach-2', 320, 560, 540),
   bough('spring-reward', 40, 200, 510),
   bough('spring-catch', 130, 280, 540),
-  bough('approach-3', 240, 460, 480),
+  bough('approach-3', 220, 440, 480),
   bough('canopy', 180, 620, 420),
   bough('upper-1', 330, 550, 360),
-  bough('star-3-catch', 40, 250, 360),
+  bough('star-3-catch', 40, 240, 360),
   bough('upper-2', 230, 450, 300),
   bough('star-3', 60, 200, 300),
   bough('upper-3', 350, 530, 240),
@@ -43,7 +45,7 @@ const platforms: readonly MovingPlatform[] = [
   ...[300, 420, 540, 660, 780, 900, 1020].map(y => bough(`outer-catch-${y}`, 700, 820, y)),
   bough('middle-left-catch', 40, 290, 720),
   bough('middle-left-catch-2', 40, 250, 780),
-  bough('middle-left-catch-3', 40, 250, 840),
+  bough('middle-left-catch-3', 40, 160, 840),
 ];
 
 const checkpoints = [
@@ -56,24 +58,24 @@ const checkpoints = [
 // branch approach or landing and retain stable collectible IDs.
 const gemPlaces: readonly (readonly [number, number])[] = [
   [260, 1080], [330, 1020], [410, 1020], [410, 960], [500, 960],
-  [205, 960], [320, 900], [370, 900], [540, 900],
-  [240, 840], [350, 840], [530, 840], [320, 780], [440, 780], [550, 780],
+  [185, 960], [320, 900], [370, 900], [540, 900],
+  [140, 840], [350, 840], [530, 840], [320, 780], [440, 780], [550, 780],
   [440, 720], [490, 720], [160, 660], [360, 660], [540, 660],
   [310, 600], [390, 600], [165, 600], [175, 510],
-  [370, 540], [480, 540], [300, 480], [410, 480],
-  [270, 420], [410, 420], [400, 360], [320, 300], [440, 240],
+  [370, 540], [445, 540], [300, 480], [410, 480],
+  [210, 420], [410, 420], [400, 360], [320, 300], [440, 240],
 ];
 
 const entities: WorldEntity[] = [
   // Reused round bushes sit on branch tops, behind Henry and collectibles.
-  ...[[300, 1020], [590, 900], [205, 840], [590, 780],
-    [300, 660], [520, 540], [590, 420], [275, 180]].map(([x, y], index) => ({
+  ...[[300, 1020], [590, 900], [90, 840], [590, 780],
+    [300, 660], [620, 540], [590, 420], [275, 180]].map(([x, y], index) => ({
     id: `timber-bush-${index + 1}`, kind: 'decoration' as const,
     x, y, asset: 'bush', layer: 'back' as const,
   })),
-  // Gentle in-place hops use the existing creature behavior. Ground-following
-  // patrols would move these slimes off their elevated branch and onto the roots.
-  ...[[200, 900], [80, 720], [210, 420]].map(([x, y], index) => ({
+  // Each hop sits under a gap in the tier above so a normal jump from
+  // the same bough can reach the slime on the way down.
+  ...[[200, 900], [500, 540], [265, 420]].map(([x, y], index) => ({
     id: `timber-slime-${index + 1}`, kind: 'slime' as const,
     x, y, asset: 'slime', layer: 'world' as const,
     bounce: { amplitude: 6, seconds: 2 },

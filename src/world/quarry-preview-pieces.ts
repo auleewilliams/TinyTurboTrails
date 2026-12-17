@@ -2,21 +2,17 @@ import type { PlatformBody } from '../game/movement';
 export interface QuarryPreviewPiece { image: string; width: number; height: number; from: { x: number; y: number }; to: { x: number; y: number }; seconds: number; pause: number }
 export interface QuarryPreviewManifest { version: number; scope: string; platforms: Record<string, QuarryPreviewPiece> }
 export interface QuarryPreviewAssets { manifest: QuarryPreviewManifest; images: Record<string, HTMLImageElement> }
-/** Twelve additions only; the accepted four-S resources remain independent. */
 export function quarryPreviewPieces(): Record<string, QuarryPreviewPiece> {
-  const pieces: Record<string, QuarryPreviewPiece> = {};
-  for (const [id, y] of [['quarry-b-upper-dock', 420], ['quarry-b-lower-dock', 700]] as const) pieces[id] = { image: 'dock-60.png', width: 60, height: 12, from: { x: 600, y }, to: { x: 600, y }, seconds: 1, pause: 0 };
-  for (const y of [444, 514, 584, 654, 724]) for (const side of ['inner', 'outer']) {
-    if (y === 654 && side === 'inner') continue;
-    const width = side === 'inner' ? 108 : 112, x = side === 'inner' ? 600 : 708;
-    pieces[`quarry-right-${side}-${y}`] = { image: `catch-${width}.png`, width, height: 24, from: { x, y }, to: { x, y }, seconds: 1, pause: 0 };
-  }
-  pieces['quarry-lift-b'] = { image: 'carriage-96.png', width: 96, height: 17, from: { x: 660, y: 420 }, to: { x: 660, y: 700 }, seconds: 4, pause: 1.5 };
-  return pieces;
+  return {
+    'quarry-b-upper-dock': { image: 'dock-60.png', width: 60, height: 12,
+      from: { x: 664, y: 420 }, to: { x: 664, y: 420 }, seconds: 1, pause: 0 },
+    'quarry-lift-b': { image: 'carriage-96.png', width: 96, height: 17,
+      from: { x: 724, y: 420 }, to: { x: 724, y: 700 }, seconds: 4, pause: 1.5 },
+  };
 }
 export function validateQuarryPreviewPieces(value: unknown): asserts value is QuarryPreviewManifest {
   const data = value as QuarryPreviewManifest, expected = quarryPreviewPieces();
-  if (!data || data.version !== 1 || data.scope !== 'remaining12-original-representative-preview' || !data.platforms || Object.keys(data.platforms).length !== 12) throw new Error('Invalid Quarry preview coverage');
+  if (!data || data.version !== 1 || data.scope !== 'lift-b-and-upper-dock' || !data.platforms || Object.keys(data.platforms).length !== Object.keys(expected).length) throw new Error('Invalid Quarry preview coverage');
   for (const [id, piece] of Object.entries(expected)) {
     const p = data.platforms[id];
     if (!p || p.image !== piece.image || p.width !== piece.width || p.height !== piece.height || p.from?.x !== piece.from.x || p.from.y !== piece.from.y || p.to?.x !== piece.to.x || p.to.y !== piece.to.y || p.seconds !== piece.seconds || p.pause !== piece.pause) throw new Error(`Invalid Quarry preview piece: ${id}`);
