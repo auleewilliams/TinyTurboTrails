@@ -11,8 +11,9 @@ Retracing the trail keeps the rewards and any completed run.
 At the first flag, look for a star over the moving carriage. Board it and let
 go of the direction button. It carries Henry through the star to the A dock.
 Run right and jump at the gem near the edge. The next gem marks the landing.
-Repeat across the wider gap, then follow the gems down to the first beam
-of the descent. Turn left on that beam for E.
+Repeat across the wider gap. On the long beam, jump at the next gem to
+bounce off the hard hat. Follow the gems down to the first beam of the
+descent. Turn left on that beam for E.
 
 The gaps are 80 and 100 pixels wide. The first landing gives Henry room to
 stop or keep running. The camera shows both directions, including the stars
@@ -23,6 +24,24 @@ walking. The lower route works both ways even when the crane is away.
 For an iPad playtest, start at the first scaffold and let the player choose
 a route without a hint. Watch where they jump, what they do after a miss
 and whether they repeat the crossing once the stars are gone.
+
+## Three optional stomps
+
+- **At B**, keep running right off the beam. Henry lands on the first hard
+  hat and bounces toward a gem. Turn back and jump up to resume the climb.
+- **After the second high jump**, the slime patrols between two gems. Either
+  gem marks a running jump toward it. If Henry bumps into its side, there
+  is room to turn around and try from the other direction.
+- **At E**, run left off the edge. The last slime is one beam down. The
+  camera keeps it in sight as Henry lands beside E.
+
+The side beams extend past the bounce so Henry has room to stop. To come
+back up, jump where two gems line up under the last high beam or at the
+gem two tiers below E. Both spots put Henry clear of the patrol.
+
+To skip all three, keep climbing at B, cross on the lower girder and
+continue right through the descent. The yard and checkpoint approaches
+stay clear.
 
 ## Layout and recovery
 
@@ -91,8 +110,9 @@ preserves the rollout notes and the checks used before the crane experiment.
   without crane or letters, the return for BEAM, checkpoint reactivation and
   the view of each landing and star.
 - [Exploration](../tests/sunset-exploration.test.ts) covers a single run that
-  finishes, returns for letters, rides the crane and collects all 62 gems and
-  three stars. It also checks a missed jump and a nearby retry at both gaps.
+  finishes, returns for letters, rides the crane, stomps all three slimes
+  and collects all 62 gems and three stars. It also checks retries at both
+  gaps and a return stomp after a side hit on the high beam.
 - [Fixed edges](../tests/sunset-catches.test.ts) check both ends of each
   combined top with held, released and reversed input at steady and irregular
   frame rates. The player can jump back up from the catch.

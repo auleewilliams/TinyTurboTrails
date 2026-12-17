@@ -1,14 +1,14 @@
 import { expect, it, vi } from 'vitest';
 import { LEVELS } from '../src/world/levels';
 import { validateLevel, type LevelData } from '../src/world/level';
-import { SLIME_SPEED, SLIME_EDGE_CLEARANCE, slimeGroundBounds, withSlimePatrols } from '../src/world/slimes';
+import { SLIME_SPEED, SLIME_EDGE_CLEARANCE, slimeFixedSupport, slimeGroundBounds, withSlimePatrols } from '../src/world/slimes';
 import { advancePatrols, createRun, entityState, startNewRun, stepEntities } from '../src/game/interactions';
 import { createPlayer, surfaceY } from '../src/game/movement';
 import { drawSlime } from '../src/world/renderer';
 
 // Elevated Timbers hops have their own full support/contact/reset coverage in
 // treetop-timbers.test.ts. Every slime on the other trails still requires a patrol.
-it.each(LEVELS.filter(level => level.id !== 'timbers' && level.id !== 'quarry' && level.entities.some(entity => entity.kind === 'slime')))('$name ground patrols have the common speed, a short safe route and no bounce', (level) => {
+it.each(LEVELS.filter(level => level.id !== 'timbers' && level.id !== 'quarry' && level.entities.some(entity => entity.kind === 'slime')))('$name patrols have the common speed, a short safe route and no bounce', (level) => {
   const slimes = level.entities.filter((entity) => entity.kind === 'slime');
   expect(slimes.length).toBeGreaterThan(0);
   expect(() => validateLevel(level)).not.toThrow();
@@ -18,7 +18,11 @@ it.each(LEVELS.filter(level => level.id !== 'timbers' && level.id !== 'quarry' &
     expect(patrol.maxX - patrol.minX).toBeGreaterThan(0);
     expect(patrol.maxX - patrol.minX).toBeLessThanOrEqual(120);
     expect(slime.bounce).toBeUndefined();
-    const bounds = slimeGroundBounds(level, slime.x);
+    const support = slimeFixedSupport(level, slime);
+    const bounds = support ? {
+      minX: support.from.x + SLIME_EDGE_CLEARANCE,
+      maxX: support.from.x + support.width - SLIME_EDGE_CLEARANCE,
+    } : slimeGroundBounds(level, slime.x);
     expect(patrol.minX).toBeGreaterThanOrEqual(bounds.minX);
     expect(patrol.maxX).toBeLessThanOrEqual(bounds.maxX);
     for (const checkpoint of level.checkpoints) {
@@ -44,9 +48,9 @@ it.each(LEVELS.filter(level => level.id !== 'timbers' && level.id !== 'quarry'))
     advancePatrols(run, level, 0.1);
     expect(state.x).toBe(patrol.minX);
     expect(state.direction).toBe(1);
-    expect(state.y).toBe(surfaceY(level, state.x));
+    expect(state.y).toBe(slimeFixedSupport(level, slime)?.from.y ?? surfaceY(level, state.x));
     const contactRun = createRun(level);
-    const henry = createPlayer(slime.x, level);
+    const henry = createPlayer(slime.x, level, slime.y);
     stepEntities(contactRun, level, henry, 0, []);
     expect(contactRun.health).toBe(2);
     expect(entityState(contactRun, slime.id)!.active).toBe(true);
@@ -57,7 +61,7 @@ it.each(LEVELS.filter(level => level.id !== 'timbers' && level.id !== 'quarry'))
       const state = entityState(run, slime.id)!;
       expect(state.x).toBeGreaterThanOrEqual(slime.patrol!.minX);
       expect(state.x).toBeLessThanOrEqual(slime.patrol!.maxX);
-      expect(state.y).toBe(surfaceY(level, state.x));
+      expect(state.y).toBe(slimeFixedSupport(level, slime)?.from.y ?? surfaceY(level, state.x));
     }
   }
   startNewRun(run, level);

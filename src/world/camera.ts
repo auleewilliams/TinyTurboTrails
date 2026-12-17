@@ -48,9 +48,11 @@ export class Camera {
       left += (center - left) * blend;
       right += (center - right) * blend;
       // Hold the decks still until Henry's hat approaches the HUD.
-      // Continue following the player below the crossing.
+      // Release the vertical framing before the descent. Keep the horizontal
+      // view centered long enough to see the ledge behind the player.
       const below = targetY + DEFAULT_MOVEMENT.height - crossing.catchY;
-      const weight = Math.max(0, Math.min(blend, 1 - below / 60));
+      const beforeDescent = (crossing.descentX - targetX) / center;
+      const weight = Math.max(0, Math.min(blend, beforeDescent, 1 - below / 60));
       const framed = Math.max(48, targetY - crossing.deckY + 136);
       top += (framed - top) * weight;
       bottom += (framed - bottom) * weight;

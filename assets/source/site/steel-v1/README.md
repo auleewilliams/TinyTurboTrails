@@ -71,6 +71,11 @@ depth and palette. No new source artwork was generated. The script reads
 the live [Sunset layout](../../../../src/world/sunset-site.ts) for support
 and ground geometry. The source revision identifies the original artwork.
 
+The [hard-hat stomps](../../../../docs/SUNSET-SCAFFOLDS.md#three-optional-stomps)
+use longer landings on both sides of the crossing. The same script assembled
+the 240-pixel first landing, the 500-pixel joined beam below E and its
+360-pixel catch from the original cells. All three keep the 18-pixel depth.
+
 The complete executed resampling/cell/source/output hashes are in
 [preparation.json](../../../../public/assets/site/steel-v1/preparation.json).
 `node scripts/prepare-site-art.mjs <temporary-output-directory>` reproduces it.
