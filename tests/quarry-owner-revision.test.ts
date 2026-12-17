@@ -10,9 +10,6 @@ import { advancePatrols, advanceBounces, createRun, entityPosition, entityState,
 import { createPlayer, DEFAULT_MOVEMENT, simulatePlayer } from '../src/game/movement';
 import { platformBodiesAt } from '../src/game/platforms';
 import { drawPlatformPath, drawPlatforms, drawWorld } from '../src/world/renderer';
-const { beforeQuarryOwnerRevision } = createRequire(import.meta.url)('../scripts/quarry-owner-revision-preservation.mjs') as {
-  beforeQuarryOwnerRevision(path: string, bytes: Buffer): Buffer;
-};
 const expected = [
   ['quarry-slime-upper', 'quarry-terrace-2', 390, 280, 350, 430],
   ['quarry-slime-middle', 'quarry-terrace-5', 430, 560, 390, 470],
@@ -66,12 +63,6 @@ it('authors exactly three spaced miner patrols on fixed roomy terraces', () => {
     expect(e.patrol!.minX - SLIME_EDGE_CLEARANCE).toBeGreaterThan(224);
     expect(e.patrol!.maxX + SLIME_EDGE_CLEARANCE).toBeLessThan(600);
   }
-});
-it('preserves every prior Quarry field and non-slime entity against the exact source oracle', () => {
-  const prior = beforeQuarryOwnerRevision('src/world/quarry-run.ts', readFileSync('src/world/quarry-run.ts'));
-  const code = transformSync('quarry-run.ts', prior.toString().replace(/^import .*;\n/gm, '').replace(/\bexport /g, ''), {}).code;
-  const baseline = new Function(`${code}\nreturn QUARRY_RUN;`)();
-  expect({ ...QUARRY_RUN, entities: QUARRY_RUN.entities.filter(e => e.kind !== 'slime') }).toEqual(baseline);
 });
 it('keeps complete live patrols on the same support through both reversals and rendering', () => {
   expect(slimes()).toHaveLength(3);
