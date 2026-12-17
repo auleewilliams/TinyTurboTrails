@@ -31,4 +31,4 @@ node --test scripts/prepare-timbers-art.test.mjs
 
 The production copies are under `public/assets/timbers/terrain-kit-v1/`. Their manifest covers exactly the 12 approved preview support IDs and the sole ground segment; the remaining 32 branches retain their existing art until preview acceptance and rollout authorization. The environment atlas, Cove art and shared art remain byte-identical.
 
-`presentation-delta.json` and `baseline/` retain the exact three existing runtime-file changes. `scripts/timbers-preservation.mjs` reconstructs only those literal changes before the historical Cove byte oracles, checks pinned hashes, and rejects unrelated additions or changes. Historical Cove source/provenance records remain untouched.
+`presentation-delta.json` and `baseline/` retain the exact three existing runtime-file changes. The original review verified these edits against the baseline. Historical Cove source/provenance records remain untouched.

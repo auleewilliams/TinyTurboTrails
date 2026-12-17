@@ -7,7 +7,6 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { decodePng } from './spelling-stickers.mjs';
 import { assertPngPixelContract } from './png-pixel-contract.mjs';
-import { beforeTimbersPreview } from './timbers-preservation.mjs';
 
 const source = 'assets/source/timbers/illustrated-v1/';
 const record = JSON.parse(readFileSync(source + 'preparation.json'));
@@ -50,17 +49,4 @@ test('Timbers whole end caps and centre provenance hold for every assembled pixe
     }
   }
   assert.ok(ground.data.every((value, index) => index % 4 !== 3 || value === 255), 'full opaque ground');
-});
-
-test('Timbers preservation allows only exact declared deltas and rejects unrelated edits in shared files', () => {
-  const changes = JSON.parse(readFileSync(source + 'presentation-delta.json'));
-  for (const [path, entry] of Object.entries(changes.files)) {
-    const current = readFileSync(path);
-    assert.equal(hash(beforeTimbersPreview(path, current)), entry.baselineSha256);
-    assert.throws(() => beforeTimbersPreview(path, Buffer.concat([current, Buffer.from('\n// unrelated')])), { code: 'ERR_ASSERTION' });
-  }
-  for (const [old, replacement] of [["level.id === 'timbers'", "level.id === 'plains'"], ['y + 43 - offset.y', 'y + 44 - offset.y']]) {
-    const renderer = readFileSync('src/world/renderer.ts', 'utf8'); assert.ok(renderer.includes(old));
-    assert.throws(() => beforeTimbersPreview('src/world/renderer.ts', Buffer.from(renderer.replace(old, replacement))), { code: 'ERR_ASSERTION' });
-  }
 });

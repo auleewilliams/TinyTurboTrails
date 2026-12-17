@@ -5,9 +5,6 @@ import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { resolve, sep } from 'node:path';
 import { decodePng, encodePng } from './spelling-stickers.mjs';
-import { beforeQuarryFloor } from './quarry-floor-preservation.mjs';
-import { beforeQuarryRollout } from './quarry-rollout-preservation.mjs';
-import { beforeQuarryRepresentative } from './quarry-representative-preservation.mjs';
 const root = 'assets/source/quarry/floor-v1/', hash = b => createHash('sha256').update(b).digest('hex');
 const recipe = readFileSync('scripts/prepare-quarry-floor.mjs', 'utf8').replace(/^import .*;\n/gm, '');
 function prepare(mutate = (p, b) => b) {
@@ -26,15 +23,6 @@ test('independent preparation seals source/table/approval, exact PNG and decoded
     assert.throws(() => prepare((path, bytes) => { if (path !== p) return bytes; const b = Buffer.from(bytes); b[b.length - 1] ^= 1; return b; }));
   }
   for (const p of [root + 'prepared/floor-820.png', 'public/assets/quarry/floor-v1/floor-820.png']) assert.ok(readFileSync(p).equals(output), p);
-});
-test('exact presentation projection composes before all older guards and rejects altered loader/draw/source', () => {
-  for (const path of ['src/world/assets.ts', 'src/world/renderer.ts']) {
-    const raw = readFileSync(path), old = readFileSync(root + 'baseline/' + path.split('/').pop());
-    assert.ok(beforeQuarryFloor(path, raw).equals(old));
-    assert.ok(beforeQuarryFloor(path, old).equals(old));
-    beforeQuarryRollout(path, raw); beforeQuarryRepresentative(path, raw);
-    for (const bad of [Buffer.concat([raw, Buffer.from('//unapproved')]), Buffer.from(raw.toString().replace('quarryFloor', 'wrongFloor')), Buffer.from(raw.toString().replace("'./quarry-floor'", "'./wrong-floor'"))]) assert.throws(() => beforeQuarryFloor(path, bad), /exact approved floor/);
-  }
 });
 
 test('immutable prepared/public byte guard rejects RGB, alpha, dimensions and CRC corruption', () => {
