@@ -6,7 +6,7 @@ import { SANDY_COVE } from '../src/world/sandy-cove';
 import { platformBodiesAt } from '../src/game/platforms';
 import type { WorldAssets } from '../src/world/assets';
 
-it('uses generated kit pixels for all seven fixed Cove supports instead of slab rectangles', () => {
+it('uses generated kit pixels for every fixed Cove support', () => {
   const drawImage = vi.fn();
   const ctx = { drawImage, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, fillRect() {},
     translate() {}, scale() {}, fillStyle: '' } as unknown as CanvasRenderingContext2D;

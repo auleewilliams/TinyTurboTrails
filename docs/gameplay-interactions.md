@@ -20,14 +20,14 @@ can pass up through the spring from below. Walking or landing on it gives a
 full bounce even with Jump released. He can steer during the flight. Other
 springs keep their usual contact and jump-release behaviour.
 
-All six trails use the same lavender slime body, contact damage and speed
-(36 world pixels per second). The theme selects only an accessory: Plains straw
-hat, Quarry miner helmet, Timbers leaf cap, Sunset hard hat, Frost bobble hat,
-and Cove snorkel mask. Sandy Cove no longer uses bouncing jellyfish.
+All six trails use the same lavender slime body. Patrolling slimes walk at
+36 world pixels per second. Plains slimes wear straw hats, Quarry slimes wear
+miner helmets and Timbers slimes wear leaf caps. Look for hard hats at Sunset
+Site, bobble hats on Frost Ridge and snorkel masks in Sandy Cove.
 
 `withSlimePatrols` clips ground patrols to connected walkable terrain and
-keeps them clear of checkpoints, springs and marked landing bands. Quarry
-and [Sunset Site](SUNSET-SCAFFOLDS.md#three-optional-stomps) bind patrols
+keeps them clear of checkpoints, springs and marked landing bands. Quarry,
+[Sunset Site](SUNSET-SCAFFOLDS.md#three-optional-stomps) and Sandy Cove bind patrols
 to fixed shelves instead. Each patrol keeps the center of the 32-pixel body
 at least 20 pixels from either edge. Timbers slimes hop in place.
 
@@ -40,15 +40,21 @@ Pausing freezes movement; `startNewRun` restores authored positions and directio
 ### Slime squash (#142)
 
 Falling feet sweep across the slime's top before ordinary damage resolves. Both
-scenes pass the movement integrator's resolved substep trajectory, so a terrain
-or platform stop cannot turn a missed top into a false squash later in the step.
+scenes use the path Henry actually travelled in each movement step, including
+where he stopped on the ground or a platform.
 The same post-patrol live position is used for rendering, tops and ordinary contacts.
 Top-edge overlap includes Henry's 9px half-width, the 16px body half-width and
 4px extra horizontal forgiveness (29px centre separation). The top is 20px above
 the ground anchor; the legacy damage window's 8px overlap above that plane does
-not hurt descending feet before they can land. Side/underneath contacts still
-use ordinary damage. High-speed falls that terrain has already stopped can still
+not hurt descending feet before they can land. Side and underneath contacts
+normally cause damage. High-speed falls that terrain has already stopped can still
 squash when the pre-movement feet crossed the top.
+
+The three [Sandy Cove](sandy-cove-223.md#route-and-recovery) rock patrols opt
+into `jumpThrough`. Henry can jump up through a snorkelling slime just as he
+can jump through its rock. A tap that clears only the rock also counts as a
+stomp if Henry lands within the same 29px reach. Walking into a slime on
+the rock still costs a heart. A miss underneath is safe to retry.
 
 First swept impact wins; tied tops (within 1e-8 of the step fraction) squash
 together, ordered by stable entity ID. One fixed 260px/s upward impulse is applied,
@@ -93,7 +99,7 @@ start protection, play damage sound/rumble, block Henry or provide standable top
 Their IDs, coordinates, artwork, layer and availability remain unchanged. The
 shared `stepEntities` resolver is the only former static-prop damage path; terrain
 and platform collision never used these props. All six trails share this rule.
-Slimes retain side/underneath damage, invulnerability and top squash/bounce rules.
+Slimes follow the [squash and damage rules](#slime-squash-142).
 No solid-obstacle design is implemented; #191 holds the deferred discussion.
 
 ## Clarity and recovery (#89–#91)

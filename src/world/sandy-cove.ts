@@ -1,6 +1,7 @@
 import type { MovingPlatform } from '../game/platforms';
 import { surfaceY, type Surface, type Terrain } from '../game/movement';
 import type { LevelData, WorldEntity } from './level';
+import { SLIME_SPEED } from './slimes';
 
 const width = 4200;
 // A continuous, reversible shoreline. Only the explicitly marked short patches slow walking.
@@ -36,6 +37,14 @@ const gems = [100, 180, 260, 330, 450, 550, 680, 780, 900, 1140, 1260, 1360,
   1480, 1590, 1660, 1750, 1850, 1950, 2050, 2150, 2260, 2420, 2530, 2640,
   2760, 2870, 2940, 3060, 3160, 3300, 3540, 3640, 3750, 3850, 3990, 4090];
 
+// Each rock sits above a beach gem. Leave a clear walk underneath and room
+// on either end to climb up, turn around and take another jump.
+const snorkelRocks = [780, 1480, 2760].map((x, index): MovingPlatform => {
+  const width = 140;
+  const top = { x: x - width / 2, y: surfaceY(terrain, x) - 54 };
+  return { id: `cove-snorkel-rock-${index + 1}`, from: top, to: top, width, seconds: 1 };
+});
+
 const platforms: readonly MovingPlatform[] = [
   ['cove-hollow-shelf', 980, 297, 140],
   ['cove-pool-stone-1', 1700, 283, 100],
@@ -54,6 +63,8 @@ export const SANDY_COVE: LevelData = {
   finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true,
     rearmBelowY: 250, rearmLeftX: 3960 },
   retrace: { x: 4030, y: 200 }, verticalCamera: true, cameraLead: 45,
+  // Frame the rocks below the HUD and give a returning player the same run-up.
+  crossingView: { left: 360, right: 3180, descentX: 3050, deckY: 292, catchY: 420 },
   checkpointActivation: 'grounded',
   sections: [
     { x: 0, name: 'Beach dunes' }, { x: 900, name: 'Palm hollow' },
@@ -66,9 +77,14 @@ export const SANDY_COVE: LevelData = {
     sky: '#a9e8ec', ground: '#eacb85', edge: '#87603c',
     parallax: [150, 700, 1240, 1800, 2320].map((x) => ({ asset: 'hills', x, y: 110, scale: 3 })),
   },
-  checkpoints, platforms,
+  checkpoints, platforms: [...platforms, ...snorkelRocks],
   entities: [
     { id: 'cove-spring-1', kind: 'spring', asset: 'spring', x: 3420, y: 272, layer: 'world' },
+    ...snorkelRocks.map((rock, index): WorldEntity => {
+      const x = rock.from.x + rock.width / 2;
+      return { id: `cove-slime-${index + 1}`, kind: 'slime', asset: 'slime', layer: 'world', x, y: rock.from.y,
+        patrol: { supportId: rock.id, jumpThrough: true, minX: x - 14, maxX: x + 14, speed: SLIME_SPEED } };
+    }),
     ...gems.map((x, index) => ({ ...grounded('gem', 'gem', x, index), y: ({ 1750: 283, 2260: 285, 2420: 284 }[x] ?? surfaceY(terrain, x)) - 18 })),
     ...[[1065, 279], [950, 318], [3380, 172], [3240, 242], [3420, 160], [3460, 172]]
       .map(([x, y], index): WorldEntity => ({ id: `cove-bonus-${index + 1}`, kind: 'gem', asset: 'gem', x, y, layer: 'world' })),

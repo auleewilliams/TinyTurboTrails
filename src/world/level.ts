@@ -12,6 +12,8 @@ export interface EntityPatrol {
   speed: number;
   /** Opt-in grounding on one permanent authored shelf; never a moving platform. */
   supportId?: string;
+  /** Pass through from below and squash on landing, even with a short hop. */
+  jumpThrough?: boolean;
 }
 export interface WorldEntity {
   id: string;
@@ -196,6 +198,9 @@ function validatePatrol(level: LevelData, entity: WorldEntity): void {
   if (entity.x < patrol.minX || entity.x > patrol.maxX) throw new Error(`patrol excludes its own entity: ${entity.id}`);
   if (patrol.speed <= 0 || patrol.speed > MAX_PATROL_SPEED) throw new Error(`patrol speed must stay catchable: ${entity.id}`);
   if (![patrol.minX, patrol.maxX, patrol.speed].every(Number.isFinite)) throw new Error(`invalid patrol numbers: ${entity.id}`);
+  if (patrol.jumpThrough && patrol.supportId === undefined) {
+    throw new Error(`jump-through patrol requires a fixed support: ${entity.id}`);
+  }
   if (patrol.supportId !== undefined) {
     const support = slimeFixedSupport(level, entity)!;
     if (patrol.minX < support.from.x + SLIME_EDGE_CLEARANCE

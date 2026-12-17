@@ -195,13 +195,19 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
     const state = entityState(run, entity.id);
     if (entity.kind !== 'slime' || !state?.active || state.squashed) continue;
     const top = state.y - SLIME_TOP_HEIGHT;
+    const onShelf = entity.patrol?.jumpThrough && player.platformId === entity.patrol.supportId;
     for (const [index, segment] of trajectory.entries()) {
       const fromFeet = segment.from.y + CONTACT.feet, toFeet = segment.to.y + CONTACT.feet;
-      if (!segment.falling || toFeet <= fromFeet || fromFeet > top || toFeet < top) continue;
-      const fraction = (top - fromFeet) / (toFeet - fromFeet);
+      if (!segment.falling || toFeet === fromFeet) continue;
+      // A short tap can land on the one-way rock without clearing the whole
+      // slime. Use the resolved landing, including the platform's 1px snap.
+      const landed = onShelf && toFeet === state.y;
+      if (!landed && (fromFeet > top || toFeet < top)) continue;
+      const impactY = landed && fromFeet > top ? state.y : top;
+      const fraction = (impactY - fromFeet) / (toFeet - fromFeet);
       const impactX = segment.from.x + (segment.to.x - segment.from.x) * fraction;
       if (Math.abs(impactX - state.x) <= 16 + DEFAULT_MOVEMENT.width / 2 + SLIME_EDGE_FORGIVENESS) {
-        tops.push({ state, top, restY: entity.patrol ? slimeGroundY(level, entity, state.x) : entity.y,
+        tops.push({ state, top: impactY, restY: entity.patrol ? slimeGroundY(level, entity, state.x) : entity.y,
           fraction: (index + fraction) / trajectory.length });
         break;
       }
@@ -250,8 +256,9 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
     // Static obstacle props (legacy 'hazard' kind) are pass-through scenery.
     // Only live, unsquashed slimes retain contact damage; solid props are not implemented.
     else if (!squashed && entity.kind === 'slime' && !state.squashed
-      // Keep the legacy side/underneath window, but do not hit descending feet
-      // in its 8px overlap above the squash plane before they can cross it.
+      // A jump-through patrol can only hit Henry sideways on the rock.
+      && (!entity.patrol?.jumpThrough || player.onGround)
+      // Give descending feet in the 8px overlap time to cross the squash plane.
       && !(descending && feet < y - SLIME_TOP_HEIGHT)) {
       damagePlayer(run, player, x - player.x, events, level, entity.id);
     }
