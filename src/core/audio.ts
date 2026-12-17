@@ -1,6 +1,6 @@
 import type { MusicId } from './music';
 
-export type SoundEffect = 'footstep' | 'landing' | 'jump' | 'gem' | 'spring' | 'squash' | 'damage' | 'checkpoint' | 'complete';
+export type SoundEffect = 'footstep' | 'landing' | 'jump' | 'gem' | 'spring' | 'cushion' | 'bell' | 'squash' | 'damage' | 'checkpoint' | 'complete';
 
 /** All methods remain safe if audio is unavailable. */
 export interface GameAudio {
@@ -8,7 +8,7 @@ export interface GameAudio {
   setMuted(muted: boolean): void;
   setSuspended(suspended: boolean): void;
   startMusic(track?: MusicId): void;
-  play(effect: SoundEffect): void;
+  play(effect: SoundEffect, semitones?: number): void;
   stop(): void;
   dispose(): void;
 }
@@ -18,7 +18,7 @@ export class SilentAudio implements GameAudio {
   setMuted(_muted: boolean): void {}
   setSuspended(_suspended: boolean): void {}
   startMusic(_track?: MusicId): void {}
-  play(_effect: SoundEffect): void {}
+  play(_effect: SoundEffect, _semitones?: number): void {}
   stop(): void {}
   dispose(): void {}
 }

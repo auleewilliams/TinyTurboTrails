@@ -1,16 +1,18 @@
 import { expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
+import type { GameAudio } from '../src/core/audio';
 import { TREETOP_TIMBERS } from '../src/world/levels';
 import type { Player } from '../src/game/movement';
 import { entityState, MAX_HEALTH, type RunState } from '../src/game/interactions';
+import { CUSHION_X, TreehouseVisit } from '../src/game/treehouse';
 
 const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePressed: false, mutePressed: false };
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic() {}, play() {}, stop() {}, dispose() {} };
 
-function pilot() {
+function pilot(play: GameAudio['play'] = audio.play) {
   const scene = new AdventureScene({} as HTMLImageElement, {} as never,
     { timbers: {} as never, plains: {} as never, quarry: {} as never,
-      site: {} as never, frost: {} as never, cove: {} as never }, audio, TREETOP_TIMBERS);
+      site: {} as never, frost: {} as never, cove: {} as never }, { ...audio, play }, TREETOP_TIMBERS);
   scene.startSelected();
   const { player, run } = scene as unknown as { player: Player; run: RunState };
   const tick = (horizontal = 0, jumpPressed = false, jumpHeld = false) =>
@@ -313,4 +315,77 @@ it('retries the shortcut without Jump after running off the balcony and after mi
   expect(run.health).toBe(MAX_HEALTH);
   walk(365);
   runLeftToBalcony(true);
+});
+
+it('visits the treehouse, rings a tune, then continues the climb with the same rewards', () => {
+  const notes: number[] = [];
+  const route = pilot((effect, pitch = 0) => { if (effect === 'bell') notes.push(pitch); });
+  const { scene, tick, walk, jump, player, run } = route;
+  toMiddle(route);
+  walk(425); walk(185);
+  jump(480, 155);
+  expect(scene.inTreehouse).toBe(false);
+  for (let i = 0; i < 60 && !scene.inTreehouse; i++) tick(-1);
+  expect(scene.inTreehouse).toBe(true);
+  const progress = () => ({
+    checkpoint: run.checkpointId, hearts: run.health, gems: [...run.collectedGems],
+    stars: scene.specialTotal, letters: scene.education.letterCount, time: run.seconds,
+  });
+  const before = progress();
+  expect(before).toMatchObject({ checkpoint: 'timber-checkpoint-middle', stars: 1, hearts: MAX_HEALTH });
+  for (let i = 0; i < 90 && !notes.length; i++) tick(-1);
+  for (let i = 0; i < 60; i++) tick();
+  expect(notes).toHaveLength(1);
+  tick(0, true, true);
+  for (let i = 0; i < 60; i++) tick(0, false, true);
+  expect(notes).toHaveLength(2);
+  expect(notes[1]).not.toBe(notes[0]);
+
+  for (let i = 0; i < 120 && scene.inTreehouse; i++) tick(1);
+  expect(scene.inTreehouse).toBe(false);
+  expect(player.onGround).toBe(true);
+  expect(player.platformId).toBe('timber-spring');
+  expect(progress()).toEqual(before);
+  walk(205); jump(420, 205);
+  expect(player.platformId).toBe('timber-canopy');
+});
+
+it('accepts a running jump, an immediate exit and another visit, then resets on leaving the trail', () => {
+  const route = pilot();
+  const { scene, tick, walk, player } = route;
+  toMiddle(route);
+  walk(425);
+  for (let i = 0; i < 120 && player.platformId !== 'timber-spring-reward'; i++) tick(-1);
+  tick(-1, true, true);
+  for (let i = 0; i < 60 && !scene.inTreehouse; i++) tick(-1, false, true);
+  expect(scene.inTreehouse).toBe(true);
+  for (let i = 0; i < 30 && scene.inTreehouse; i++) tick(1);
+  expect(scene.inTreehouse).toBe(false);
+  for (let i = 0; i < 60 && !scene.inTreehouse; i++) tick(-1);
+  expect(scene.inTreehouse).toBe(true);
+  scene.returnToTrails();
+  scene.startSelected();
+  expect(scene.inTreehouse).toBe(false);
+  expect(scene.specialTotal).toBe(0);
+  expect(scene.playerX).toBe(TREETOP_TIMBERS.start.x);
+});
+
+it('rings only once on an early leap and lets Henry walk all the way back out', () => {
+  const visit = new TreehouseVisit();
+  const cadence = [0.016, 0.032, 0.012, 0.008];
+  let frame = 0;
+  const move = (horizontal: number, jumpPressed = false, jumpHeld = false) =>
+    visit.step(cadence[frame++ % cadence.length], { horizontal, jumpPressed, jumpHeld });
+  while (frame < 60 && visit.player.x > CUSHION_X + 70) move(-1);
+  // Jump from the floor before reaching the cushion, then brake over it.
+  expect(move(-1, true, true)).toBe('jump');
+  for (let i = 0; i < 90; i++) move(visit.player.x > CUSHION_X + 20 ? -1 : 0, false, true);
+  expect(visit.rings).toBe(1);
+  expect(visit.player.onGround).toBe(true);
+  for (let i = 0; i < 90; i++) move(-1);
+  expect(visit.player.x).toBeLessThan(CUSHION_X);
+  let exited = false;
+  for (let i = 0; i < 150 && !exited; i++) exited = move(1) === 'exit';
+  expect(exited).toBe(true);
+  expect(visit.rings).toBe(1);
 });

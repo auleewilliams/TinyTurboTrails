@@ -49,12 +49,18 @@ export class Camera {
       const focus = Math.min(farEdge, targetX - fork.centerX + this.bounds.width / 2);
       left += Math.max(0, focus - left) * blend;
       right += (farEdge - right) * blend;
+      // Reveal the porch as Henry approaches the star. Keep the roof below
+      // the counters and let the spring arc play out against a steady view.
+      const porch = Math.max(0, Math.min(1, (fork.centerX - targetX) / 110,
+        (fork.baseY - feet) / 100, (feet - fork.balconyY + 160) / 100));
+      left += Math.max(0, targetX - left) * porch;
       // At the fork keep the balcony clear of the HUD. Leave more room
       // under Henry at the edges of the screen for the touch controls.
       const framedX = Math.min(targetX, right, Math.max(left, screenX));
       const sideRoom = Math.min(framedX, this.bounds.width - framedX);
       const maxLift = Math.max(56, Math.min(94, sideRoom * 0.8));
-      const lift = Math.max(0, Math.min(maxLift, (feet - fork.balconyY) * 0.8)) * blend;
+      const lift = Math.max(0, Math.min(maxLift, (feet - fork.balconyY) * 0.8) * blend,
+        Math.min(67, feet - fork.balconyY + 67) * porch);
       top += lift;
       bottom = Math.min(this.bounds.height - DEFAULT_MOVEMENT.height - 18, bottom + lift);
     }
