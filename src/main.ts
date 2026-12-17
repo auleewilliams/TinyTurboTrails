@@ -111,8 +111,9 @@ if (!context) {
   };
 
   const resize = (): void => {
-    // Rotation and viewport changes release gestures before the controls move.
-    touch.update(false);
+    // A layout observer can run after a frame. Cancel stale fingers without
+    // hiding the controls until the next frame.
+    touch.cancelGestures();
     pendingJump = false;
     const padding = getComputedStyle(main);
     const size = touchMode
