@@ -70,9 +70,10 @@ Flattened state is separate from `active`: the sprite stays visible while contac
 and patrols ignore it. Run-owned presentation reaches the final pose in 0.16s,
 compressing the existing complete costume to 40% height and 120% width at its
 ground anchor. Reduced motion shows the final pose immediately. Rendering never
-advances timers. Both scenes emit one quiet squish per successful step (not per
-tied slime), with no repeat sound, popup or reward. Pit and health recovery keep
-flattened state; every fresh run recreates all entities.
+advances timers. Both scenes emit one quiet squish per successful step, even
+for tied contacts. Only Competitive awards points for each squashed slime
+and shows them at its position. Pit and health recovery keep flattened state.
+Every fresh run recreates all entities.
 
 These numeric values are provisional, not owner-approved tuning. The continuous
 physics apex is about 22.5px above contact, versus 86.7px for a held normal jump;
@@ -117,8 +118,8 @@ recovery teleports are never swept. The active flag gains a checked gold pennant
 a short burst and a two-second message only when the checkpoint changes. Health
 is not refilled on activation. All six registered levels use this rule.
 
-`Feedback` owns presentation lifetimes (at most 24 effects): gem sparkles/+1 last
-0.65s, checkpoint bursts 0.8s, spring compression/release and dust 0.3s. Dust only
+`Feedback` owns at most 24 effects. Pickup and point labels last 0.65s,
+checkpoint bursts 0.8s, spring compression/release and dust 0.3s. Dust only
 starts when an airborne player lands with prior downward velocity above 180px/s.
 The shipped level dust cell is reused. Damage uses the existing health flash and
 one-second invulnerability timers; brightness is clipped to sprite alpha and the
@@ -148,10 +149,11 @@ Rendering reads run-owned phases and never advances timers.
 
 ## Optional special stars (#93)
 
-[Signature challenges](signature-challenges.md) documents the three trails,
+[Signature challenges](signature-challenges.md) documents the original three trails,
 approaches, safe returns, separate once-only star counter, checkpoint retention
-and fresh-run resets. `special` is an additional pickup event; its bounded 0.65s
-sparkle uses `+1 STAR` and the existing pickup sound. Stars never gate the finish.
+and fresh-run resets. The `special` pickup event plays the existing sound.
+Its 0.65s sparkle shows `+1 STAR` in Casual and the points earned during scoring.
+Stars never gate the finish.
 
 ## Optional six-trail spelling (#189)
 
@@ -185,13 +187,11 @@ Gem and optional-star pixel icons sit beside numeric counts; hearts retain
 their full, empty and recently-hit colours. These shorter plaques reuse the
 existing interface image and its text-safe slices, without new generated art.
 
-Once per run, the existing hint lane briefly introduces the bottom ribbon:
-“Trail: Henry = you; posts = saves; flag = end”. Movement/jump teaching,
-location/checkpoint notices, damage recovery and pickup feedback take priority.
-The cue receives four seconds of unobstructed active presentation time; pause,
-activities and results do not spend it. Replay or starting another trail resets
-the cue. The ribbon remains at (285, 221), 136 × 14, with unchanged position,
-checkpoint and finish-boundary mapping. See [#212 evidence](evidence/issue-212/README.md).
+The top ribbon shows Henry's position, activated checkpoints and the finish.
+In [Competitive mode](plains-adventure.md#competitive-mode) it also shows the
+score and run clock. Scoring uses the run's collected IDs, squashed entities
+and simulation time. The first finish freezes those values and the bonus
+even when **Find more letters** resumes the world clock.
 
 Finishing any of the six trails marks completion and opens results. Build your word
 deliberately opens the optional assembly.

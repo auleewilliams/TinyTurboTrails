@@ -14,6 +14,9 @@ import { loadWorldAssetMap, loadWorldAssets } from './world/assets';
 import { WorldPreviewScene } from './world/preview-scene';
 import { GameplayPreviewScene, loadGameplayAssets } from './game/gameplay-preview';
 import { AdventureScene } from './game/adventure-scene';
+import { formatRunTime } from './game/scoring';
+import { ScoreSession } from './game/score-session';
+import { ScoreDialog } from './game/score-dialog';
 import { MenuOverlay } from './game/menu-overlay';
 import { TouchControls } from './game/touch-controls';
 import { PauseMenu, drawFocusPause } from './game/pause-menu';
@@ -44,6 +47,8 @@ if (!context) {
   const rumble = input.rumble;
   const scenes = new SceneHost(() => { audio.stop(); rumble.stop(); });
   const menu = new MenuOverlay(canvas);
+  const scores = new ScoreSession();
+  const scoreDialog = new ScoreDialog(main, scores);
   const touch = new TouchControls(touchElement, input);
   let focused = !document.hidden && document.hasFocus();
   let userPaused = false;
@@ -74,12 +79,31 @@ if (!context) {
   const adventureStatus = (): string => {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
+    const education = scene.educationDescription;
     const description = scene.inTreehouse
-      ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${scene.educationDescription}`
-      : scene.educationDescription;
+      ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${education}`
+      : education;
+    const score = scene.educationOverlay.open ? undefined : scene.competitiveScore;
+    const time = score ? formatRunTime(score.elapsedTenths) : '';
+    const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
     canvas.setAttribute('aria-label', description || 'Tiny Turbo Trails game');
+    // The running clock is available on demand. Only announce the time at the finish.
+    if (score) canvas.setAttribute('aria-description', `${points} · Time ${time}`);
+    else canvas.removeAttribute('aria-description');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
-    return ` · ${state}${scene.inTreehouse ? ' · Treehouse' : ''}${scene.educationDescription ? ` · ${scene.educationDescription}` : ''}${scene.screenState === 'finish' ? ` · Gems ${scene.gemTotal}/${scene.trailGemTotal}` : ''}${debugAdventure ? ` · X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}` : ''}`;
+    const details = [state];
+    if (scene.playMode === 'Competitive' && !scene.educationOverlay.open) details.push(scene.playMode);
+    if (scene.inTreehouse) details.push('Treehouse');
+    if (education) details.push(education);
+    if (scene.screenState === 'finish') details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
+    if (score?.finished && scene.screenState === 'finish') {
+      if (scene.trailStarTotal) details.push(`Stars ${score.stars}/${scene.trailStarTotal}`);
+      details.push(`Slimes ${score.slimes}`, `Time ${time}`, `Time bonus ${score.timeBonus}`);
+    }
+    if (points) details.push(points);
+    if (score?.finished && scene.screenState === 'finish' && scores.status) details.push(scores.status);
+    if (debugAdventure) details.push(`X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}`);
+    return ` · ${details.join(' · ')}`;
   };
 
   const pauseControl = (): string => inputSource === 'touch' ? 'Tap Pause' : inputSource === 'controller' ? 'Start' : 'Escape';
@@ -93,7 +117,7 @@ if (!context) {
 
   const refreshPause = (): void => {
     input.setFocused(focused);
-    const paused = !focused || userPaused || (educationScene()?.educationOverlay.open ?? false);
+    const paused = !focused || userPaused || scoreDialog.open || (educationScene()?.educationOverlay.open ?? false);
     clock.setPaused(paused);
     audio.setSuspended(paused);
     rumble.setSuspended(paused);
@@ -204,7 +228,9 @@ if (!context) {
     syncTouchControls();
     let controls: InputFrame = input.poll();
     if (inputSource !== (controls.source ?? 'keyboard')) { inputSource = controls.source ?? 'keyboard'; refreshPause(); }
-    if (focused) {
+    const hadScores = scoreDialog.open;
+    if (focused && hadScores) scoreDialog.update(controls);
+    else if (focused && !scores.view) {
       if (controls.pausePressed) {
         if (educationScene()?.educationOverlay.open) educationScene()!.educationOverlay.close();
         else if (userPaused && pauseMenu.confirming) pauseMenu.cancel();
@@ -219,31 +245,35 @@ if (!context) {
         if (!userPaused) controls = input.poll();
       }
     }
-    if (focused && !userPaused) educationScene()?.handleEducationInput(controls);
+    if (focused && !userPaused && !hadScores && !scores.view) educationScene()?.handleMenuInput(controls);
+    scoreDialog.sync(inputSource);
     const educationOpen = educationScene()?.educationOverlay.open ?? false;
     const nextEducationRevision = educationScene()?.educationOverlay.revision ?? 0;
-    if (nextEducationRevision !== educationRevision) {
+    if (nextEducationRevision !== educationRevision || hadScores !== scoreDialog.open) {
       // Pointer and polled entry share this boundary, before any opening-frame step.
       // A finish activity may open inside advance and close before this frame.
       // Force a suspension boundary even when the final overlay state is closed.
       clock.setPaused(true);
       clearGameplayInput(); controls = input.poll(); educationRevision = nextEducationRevision; refreshPause();
     }
-    if (focused && !userPaused && !educationOpen) pendingJump ||= controls.jumpPressed;
+    if (focused && !userPaused && !educationOpen && !scoreDialog.open) pendingJump ||= controls.jumpPressed;
     refreshRumble();
     clock.advance(now, (seconds) => {
       scenes.update(seconds, { ...controls, jumpPressed: pendingJump });
       refreshRumble();
       pendingJump = false;
     });
-    if (assetState === 'ready' && focused && !userPaused && adventure) status.textContent = previewStatus();
+    if (assetState === 'ready' && focused && !userPaused && adventure) {
+      const message = previewStatus();
+      if (status.textContent !== message) status.textContent = message;
+    }
     context.imageSmoothingEnabled = false;
     scenes.render(context);
     const scene = scenes.activeScene instanceof AdventureScene ? scenes.activeScene : undefined;
     syncTouchControls();
-    pauseButton.style.visibility = !focused || userPaused || scene?.educationOverlay.open ? 'hidden' : '';
+    pauseButton.style.visibility = !focused || userPaused || scoreDialog.open || scene?.educationOverlay.open ? 'hidden' : '';
     const trailPaused = focused && userPaused;
-    menu.update(scene, !focused || userPaused, trailPaused ? pauseMenu.targets : [], inputSource);
+    if (!scoreDialog.open) menu.update(scene, !focused || userPaused, trailPaused ? pauseMenu.targets : [], inputSource);
     if (trailPaused) pauseMenu.draw(context, inputSource, ui);
     else if (!focused || userPaused) drawFocusPause(context, inputSource, ui);
     request = requestAnimationFrame(frame);
@@ -280,7 +310,7 @@ if (!context) {
     ]).then(([titleArtwork, henry, worlds, landmarks, mapBackground, spelling, kit]) => {
       if (disposed) return;
       ui = kit;
-      scenes.change(new AdventureScene(titleArtwork, henry, worlds, audio, DEFAULT_LEVEL, landmarks, mapBackground, rumble, spelling, kit));
+      scenes.change(new AdventureScene(titleArtwork, henry, worlds, audio, DEFAULT_LEVEL, landmarks, mapBackground, rumble, spelling, kit, scores));
       assetState = 'ready';
       refreshPause();
     }).catch(() => {
@@ -351,6 +381,7 @@ if (!context) {
     touch.dispose();
     scenes.dispose();
     menu.dispose();
+    scoreDialog.dispose();
     canvas.removeEventListener('pointerdown', unlockAudio);
     pauseButton.removeEventListener('click', openPause);
     pauseButton.removeEventListener('keydown', pauseKeyDown);

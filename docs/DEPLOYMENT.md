@@ -1,163 +1,203 @@
 # Deployment
 
-For local development/play and current controls, see [the root README](../README.md).
-This guide owns LAN deployment only; the presentation milestone does not deploy changes.
+See the [README](../README.md) for local play and controls. The production
+Compose project runs inside the existing Debian LXC on Proxmox. Only nginx
+publishes a host port. The server needs Docker with Compose and the two
+configuration files, with no source checkout, Node installation or API keys.
 
+| Service | Image under `ghcr.io/auleewilliams/` | Where it listens |
+| --- | --- | --- |
+| `tiny-turbo-trails` | `tiny-turbo-trails` | nginx port 80, host `HOST_PORT` (default 8080) |
+| `scores` | `tiny-turbo-trails-scores` | Node port 8787 on the Compose network only |
 
-Tiny Turbo Trails runs on the home network as a static build served by nginx
-inside a Docker container, on an LXC container on the Proxmox host. This is
-LAN-only: no TLS, no port forwarding, no public DNS. `docker-compose.yml`
-leaves room for a reverse proxy to be added later for HTTPS and a public
-hostname, without rebuilding the image: a ready-to-use `Caddyfile` sits
-alongside it, wired up by uncommenting the `caddy` service in
-`docker-compose.yml` (see the comment there for the one line change that
-routes external traffic through Caddy instead of straight to the game).
-Not needed, and not enabled, for the current LAN-only deploy below.
+Point the Cloudflare Tunnel route for `tinyturbotrails.scrollracks.com` at
+the same HTTP origin as the game. Use `http://127.0.0.1:8080` if the connector
+runs on the Docker host, or the reachable LXC address from a separate
+connector. Keep `/api/` on that origin. Bypass any Cloudflare cache rule on
+`/api/*`. There is no public database port or separate API hostname.
 
-The Proxmox host itself never needs Node.js or a checkout of the source.
-GitHub Actions builds the image and pushes it to GHCR on every push to
-`main` that passes typecheck, the unit suite, the build and the browser
-suite; the LXC container only ever pulls a built image.
+nginx resolves `scores` at request time with Docker DNS. The game still loads
+if the API is starting, has stopped, or was never installed. All API responses,
+including gateway errors, use `Cache-Control: no-store`. Casual does not call
+the service. Competitive still scores locally during an outage. The optional
+Caddy configuration in Compose is available for LAN HTTPS.
 
-## Publishing eligibility and ordering
+## First setup and upgrades from the single container
 
-The `publish` job requires successful `check` results and a push to `main`.
-PRs build and smoke-test the container but never log in to GHCR or publish.
-Default permissions are `contents: read`; only `publish` adds `packages: write`.
+1. Use the existing LXC, or create an unprivileged Debian LXC with Docker
+   nesting enabled (`features: nesting=1,keyctl=1`) and a stable LAN address.
+   Install Docker Engine and the Compose plugin.
+2. Copy `docker-compose.yml` and `.env.example` to the deployment directory.
+   For a new installation, copy `.env.example` to `.env`. Preserve the existing
+   `.env`, directory and Compose project name on upgrades. Set `HOST_PORT` if
+   the game uses a different port.
+3. If either GHCR package is private, grant the deployment account read access
+   to both packages. Log in using a token with `read:packages` supplied outside
+   this repository.
 
-All publishing uses the `ghcr-main-publish` concurrency group without cancelling
-an active publisher. The job first checks for an existing full commit-SHA tag:
-reruns reuse its registry digest instead of rebuilding or overwriting it. Only
-an explicit registry `MANIFEST_UNKNOWN` response allows a new SHA image build;
-registry/authentication errors stop the job.
+```sh
+echo "$GHCR_TOKEN" | docker login ghcr.io -u <your-github-username> --password-stdin
+```
 
-After the build, the job reads `refs/heads/main` through the GitHub API while
-still holding the lock. Only an exact match with the checked commit promotes
-its digest to `latest`. An older build finishing after a newer one keeps its
-SHA tag and skips `latest`. If main advances during the build, the old run also
-skips promotion even if the newer checks later fail; the previous `latest`
-remains available. A push between the freshness read and registry write can
-make the promoted image temporarily behind main, but the lock prevents it from
-overtaking a newer publisher. This policy assumes ordinary forward main history
-and that all writers use this workflow; external manual tag writes are outside
-its ordering guarantee.
+4. From the deployment directory, prepare the backup folder before the first
+   start. The service runs as uid and gid 1000 inside the LXC. Have an owner
+   with permission to set ownership run the first command.
 
-GitHub concurrency can replace a pending job and does not guarantee queue order.
-A cancelled pending publisher may have no SHA image. Rerun that successful main
-workflow to create its SHA image; only the current main revision can advance
-`latest`. Do not rerun workflows from before this guard was introduced: their
-old publishing definition has neither the lock nor the freshness check. Before
-the first merge of this change, confirm no legacy publishers remain active.
+```sh
+install -d -m 0700 -o 1000 -g 1000 score-backups
+docker compose config --quiet
+docker compose pull
+docker compose up -d --wait
+docker compose ps
+```
 
-Run `npm run test:ci` for the mocked registry and overlapping-run scenarios.
-These tests do not push tags. The first normal main publish must still verify
-GHCR authentication, SHA/digest preservation, and promotion in the real registry.
-See [the investigation and verification record](CI-RELIABILITY.md).
+5. Check `/healthz` and `/api/boards/plains` through the LAN address and the
+   tunnel. The first should say `ok`. The second should return JSON containing
+   `weekly` and `allTime` with a `no-store` header. Check for a dated file in
+   `score-backups/`. The API logs a failed backup and keeps serving players.
 
-## First-time LXC setup
-
-1. On the Proxmox host, create an unprivileged Debian LXC container:
-   - 2 vCPU, 1 GB RAM, 8 GB disk (generous for a static site).
-   - Enable nesting so Docker can run inside the container: set
-     `features: nesting=1,keyctl=1` (Datacenter → container → Options →
-     Features, or `pct set <vmid> -features nesting=1,keyctl=1`).
-   - Give it a static IP or a DHCP reservation, and note the LAN hostname
-     you'll use to reach it (for example `tinyturbotrails.lan`).
-2. Inside the container, install Docker and the compose plugin (Docker's
-   convenience script works well for a fresh Debian container):
-   ```sh
-   curl -fsSL https://get.docker.com | sh
-   ```
-   This installs both the `docker` CLI and the `docker compose` plugin.
-3. If `ghcr.io/auleewilliams/tiny-turbo-trails` is a private package, log in
-   to GHCR with a personal access token that has `read:packages`:
-   ```sh
-   echo "$GHCR_TOKEN" | docker login ghcr.io -u <your-github-username> --password-stdin
-   ```
-   Making the package public removes the need for this step.
-4. Copy `docker-compose.yml` and `.env.example` from this repository onto the
-   container (scp, or a shallow git checkout — the container does not need
-   the full source, only these two files), and copy `.env.example` to `.env`,
-   adjusting `HOST_PORT` if 8080 is already in use on this host.
-5. Pull and start the service:
-   ```sh
-   docker compose pull
-   docker compose up -d
-   ```
-6. From another machine on the LAN, open `http://<lan-hostname-or-ip>:8080/`
-   (or whatever `HOST_PORT` was set to) and confirm the title screen, the
-   level picker and audio all work.
+```sh
+curl -i http://127.0.0.1:8080/healthz
+curl -i http://127.0.0.1:8080/api/boards/plains
+docker compose logs --tail=50 scores
+ls -l score-backups
+```
 
 ## Deploying an update
 
-Once a change lands on `main` and CI publishes a new image:
+After a checked main build has published both images, run these commands from
+the same Compose directory.
 
 ```sh
 docker compose pull
 docker compose up -d
+docker compose ps
 ```
 
-`index.html` and unversioned files under `/assets/` (including manifests and
-atlases) use `Cache-Control: no-cache`, allowing storage but requiring
-revalidation. Only Vite's fingerprinted output under `/build-assets/` uses
-year-long immutable caching. Keep stable public filenames out of that directory.
-A normal browser reload picks up subsequent deployments. Browsers that already
-cached assets with the old year-long policy need a one-time hard refresh or
-cache clear; new response headers cannot invalidate an already-fresh cached copy.
-The service has
-`restart: unless-stopped`, so it also comes back on its own after the LXC
-container or the Proxmox host reboots.
+The `scores` named volume holds `/data/scores.sqlite` across image updates,
+container replacement and host reboots. Both services use `restart: unless-stopped`.
+**Do not run `docker compose down -v`. It deletes the score volume.** Changing
+the Compose project name can attach a new empty volume. Inspect the project
+and its volumes before attempting a restore.
+
+`index.html` and stable `/assets/` files require revalidation. Only fingerprinted
+`/build-assets/` files use year-long immutable caching. A normal reload picks
+up subsequent deployments. A browser holding an old year-long cached copy
+may need a one-time hard refresh.
+
+## Backups and restore
+
+The score service uses SQLite `VACUUM INTO` for a consistent snapshot at
+startup and checks hourly for the first missing UTC day. It keeps seven dated
+`scores-YYYY-MM-DD.sqlite` snapshots in the host's `./score-backups` directory,
+outside the named volume. Copy these off the host as part of the site's backup
+routine. Volume storage and backups on the same host share a failure risk.
+
+To take an extra snapshot while the game is running, use the command below.
+It prints a `manual-<timestamp>.sqlite` filename. Manual copies are retained
+until the owner removes them.
+
+```sh
+docker compose run --rm --no-deps scores backup
+```
+
+For recovery, choose a file already in `score-backups/`. Stop the writer first.
+The restore command checks SQLite integrity and required columns, saves a
+manual copy of the current readable database and replaces the file atomically.
+The game stays up. Runs in progress lose their submission tokens during a
+service restart.
+
+```sh
+ls -lt score-backups
+docker compose stop scores
+docker compose run --rm --no-deps scores restore scores-YYYY-MM-DD.sqlite
+docker compose up -d --wait scores
+curl -fsS http://127.0.0.1:8080/api/boards/plains
+```
+
+Replace the sample name, port and trail with your own. Compare a known row
+with the backup's expected board. Check both periods because a restored score
+from an earlier week can appear only under **All time**. If the source is
+damaged, pick a different backup. If the live database is damaged, preserve
+the stopped volume for investigation and restore into a fresh volume.
+
+## Moderation and fair play
+
+There is no in-game reset or public removal endpoint. To remove an entry,
+first take a manual backup. The example removes **all** results for `ABC`
+on Plains in the current rules version, including older results that could
+otherwise reappear on either board. Initials can be shared by multiple people.
+
+```sh
+docker compose run --rm --no-deps scores remove plains ABC
+curl -fsS http://127.0.0.1:8080/api/boards/plains
+```
+
+Trail IDs are `plains`, `quarry`, `timbers`, `sunset`, `frost` and `cove`.
+Use exactly three uppercase letters. Reapply removals after restoring an
+older backup if needed.
+
+* A Competitive run starts with a random, single-use token valid for six
+  hours. The service verifies counts, plausible minimum times and wall time,
+  then computes points with the same rules as the game. A qualifying run
+  gets ten minutes to choose initials. A blocked or already better name
+  can be corrected without changing the score.
+* The SQLite database stores trail, initials, points, counts, elapsed time,
+  submission date and rules version. No accounts or IPs are stored with scores.
+  nginx disables API access logging. The service rate-limits in memory at
+  60 requests per minute per address. It uses `CF-Connecting-IP` from the
+  tunnel, falling back to nginx's `X-Real-IP` or the socket address.
+* A direct LAN client can supply a false Cloudflare header. A determined
+  player can report plausible counts and timings. Treat the boards as a
+  friendly competition. Run one score service instance so temporary tokens
+  and limits stay together.
+* Keep schema changes additive for rollback. Bump `SCORE_RULES_VERSION` in
+  `src/game/leaderboard.ts` when changing the scoring rules to start fresh
+  boards without deleting older scores.
+
+## Publishing and rollback
+
+The `publish` job requires successful `check` results and a push to `main`.
+PRs build and smoke-test both images without signing into GHCR. Default
+permissions are `contents: read`. Only `publish` adds `packages: write`.
+
+All publishers share the `ghcr-main-publish` concurrency group. For each image,
+reruns reuse an existing full commit-SHA digest. Only an explicit registry
+`MANIFEST_UNKNOWN` response permits a new build. Authentication and ambiguous
+registry errors stop publication. After both SHA images are available, the job
+reads `refs/heads/main` under the same lock. Only a matching checked revision
+promotes the service and then the game to `latest`. The two registry writes
+are separate. If one fails, rerun the checked workflow and check both tags
+before deploying.
+
+A newer push between the freshness read and the writes can leave `latest`
+temporarily behind main. The lock prevents an older publisher from overtaking
+a newer one, assuming ordinary forward main history and the same workflow
+for all publishers. A cancelled pending publisher might have no SHA image.
+Rerun the successful checked main workflow to create it. Avoid rerunning older
+workflows that predate these guards. See [CI reliability](CI-RELIABILITY.md).
+
+To roll back, replace `latest` on **both** services with the same known-good
+full commit SHA and repeat the pull and update commands. If returning to a
+revision before score support, use that revision's static service definition
+and leave the score volume intact. Switch back to matching current tags when
+ready. Check `docker compose logs -f tiny-turbo-trails scores` for failures.
 
 ## Deployment regression checks
 
-With Docker and Playwright Chromium installed, run:
+With Docker and Playwright Chromium installed, run the following locally.
 
 ```sh
+npm run test:ci
 docker build -t tiny-turbo-trails:ci .
+docker build --target scores -t tiny-turbo-trails-scores:ci .
 npm run test:deployment
 ```
 
-The test warms a browser cache from the production image, builds a second image
-with changed metadata and atlas pixels at the same URLs, replaces the container
-on the same port, and verifies that an ordinary reload receives both changes.
-It also checks HTML, manifest, atlas and fingerprinted JS/CSS response headers,
-MIME types, `/healthz`, and real 404s. CI runs this before publishing. Set
-`DEPLOYMENT_IMAGE` to test a different locally available base image.
-
-## Rolling back
-
-Each published image retains its full commit-SHA tag. `latest` advances only
-when that checked commit is still the current `main` head at promotion time.
-To roll back, pin the previous known-good SHA instead of `latest` in
-`docker-compose.yml`:
-
-```yaml
-services:
-  tiny-turbo-trails:
-    image: ghcr.io/auleewilliams/tiny-turbo-trails:<previous-sha>
-```
-
-then `docker compose pull && docker compose up -d`. Switch the tag back to
-`latest` once a fixed build is out.
-
-## Checking logs
-
-```sh
-docker compose logs -f tiny-turbo-trails
-```
-
-`docker compose ps` shows container status and the healthcheck result
-(`/healthz`, an nginx-only route that returns `200 ok` and does not touch the
-app). An unhealthy container usually means the image failed to start nginx;
-check the logs above for the reason.
-
-## Ports
-
-| What | Where |
-| --- | --- |
-| Container internal | `80` (nginx) |
-| Host, by default | `8080`, overridable via `HOST_PORT` in `.env` |
-| Health check | `/healthz` on the same port, returns `200` |
-
-No other ports are used. There is no database, backend or persistent volume;
-the container is stateless and disposable.
+The smoke test checks warm browser caches across a replacement, response
+headers and MIME types, real 404s, `/healthz`, startup without the service,
+the API proxy, a score preserved across container replacement, owner removal
+and a successful SQLite restore. It uses temporary containers and volumes.
+Set `DEPLOYMENT_IMAGE` and `SCORES_IMAGE` to test other locally built images.
+The mocked registry checks never push tags. Verify real GHCR access and both
+digests on the first main publish.

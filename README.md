@@ -20,7 +20,8 @@ an early playable milestone, not a claim that development is finished; newer
 
 ## Play locally
 
-Install Node.js 22.12 or newer, then run:
+Use Node.js 22.13 or newer for built-in SQLite. On Node 22.12 set
+`NODE_OPTIONS=--experimental-sqlite` first.
 
 ```sh
 npm ci
@@ -32,9 +33,27 @@ not open. Both `/` and `/?scene=adventure` start on the trail map with Plains se
 Henry explores Patchwork Vale: choose any of the six open trails and play.
 Stop the local server with Ctrl+C. An adult sets this up for local play.
 
-For an already configured home server, open its LAN address instead; no local
-development server is needed. [LAN setup and updates](docs/DEPLOYMENT.md) cover
-Docker/nginx deployment and rollback. Public internet hosting is outside scope.
+**Casual** is the default. Choose **Competitive** on the map to play a timed
+trail. Each gem earns 100 points, each squashed slime 200 and each star 1,000.
+Finish quickly for a [time bonus](docs/plains-adventure.md#competitive-mode).
+The timer counts up and you can always finish. Reloading returns you to Casual.
+
+Each trail has **This week** and **All time** top 10s. Choose **Scores** on
+the Competitive map or results screen. The week starts on Monday at 00:00 UTC.
+A qualifying finish opens three letter slots after Henry cheers. Type three
+letters and press Enter, or use the arrows and **Post score**. Choose **Skip**
+to leave the boards unchanged. Each set of initials keeps its best score on
+each board. The earlier score wins a tie.
+
+Posted initials, points and time are public. The service also saves the trail,
+pickup and slime counts, submission date and scoring version. It stores no
+accounts or IP addresses. Casual sends no score requests. If the service is
+unavailable, Competitive still shows your result.
+
+Local development and preview share a playtest database at
+`~/.local/share/tiny-turbo-trails/playtest.sqlite`. Set `SCORES_DB=:memory:`
+to try the game with a temporary board. See [deployment](docs/DEPLOYMENT.md)
+for Docker, Cloudflare Tunnel, backups and moderation.
 
 ## Controls
 
@@ -61,6 +80,11 @@ See [tablet mockups and verification](docs/evidence/issue-251/README.md).
 
 | Action | Keyboard | Standard controller | Pointer |
 | --- | --- | --- | --- |
+| Change mode on the map | Down arrow | D-pad down | Casual / Competitive |
+| Competitive scores | L | Right bumper | Scores |
+| Initials | Type A–Z, or arrows, then Enter | Left/right for slot, up/down for letter, face button to post | Arrows and Post score |
+| Skip initials / close scores | Escape | Start | Skip / Back |
+| This week / All time | Left/right | D-pad / left stick | Board buttons |
 | Choose trail / finish action | Left/Right or A/D | D-pad / left stick | Click landmark / action |
 | Play / confirm | Space; Tab and Enter on buttons | Any face button | Play / action button |
 | Move | Left/Right or A/D | D-pad / left stick | Experimental tablet: hold ◀ / ▶ |
@@ -72,7 +96,7 @@ See [tablet mockups and verification](docs/evidence/issue-251/README.md).
 Pause also offers settings on the map, results and diagnostic previews. Sound and rumble are independent, session-only choices; On/Off text reports their state while the gold plank marks menu selection. Return to Trails appears only during a live run and asks for confirmation before resetting it. Keyboard keycaps and a neutral four-position controller cue retain the existing bindings.
 
 Henry celebrates each finish with a jump and cheer (a still pose with reduced motion).
-Results come first: no activity covers the finish. Its buttons read Next trail, Map,
+Results come first. The usual actions are Next trail, Map,
 Build your word and Replay, matching their accessible names. Next trail is selected and starts the next registered trail;
 on Sandy Cove, the final trail, Map is selected instead (there is no wrap-around). Map returns to the map, Build your word
 opens the optional word activity, and Replay starts the same trail fresh. Correct manual word assembly shows the completed word, its earned trail sticker and a focused Done button. Done returns to results with Next trail (or Map) selected and focused. Incomplete work still offers Leave activity and, when needed, Find more letters. Checkpoint recovery retains gems and special
@@ -80,8 +104,8 @@ stars; replay, changing trails and reload clear the run's stars. Completion
 badges and each trail's best gem/star results last for this page session only;
 the selected trail's map panel shows those results. Replaying with fewer pickups
 keeps the earlier best for each kind. Reloading clears all
-session results. Nothing is saved
-to browser storage or a server. See the [adventure guide](docs/plains-adventure.md).
+session results and the last initials you used. The game never saves to browser
+storage. See the [adventure guide](docs/plains-adventure.md).
 
 ## Develop
 
@@ -89,7 +113,7 @@ to browser storage or a server. See the [adventure guide](docs/plains-adventure.
 npm run dev           # Local server without opening a browser
 npm test              # Vitest regression suite
 npm run typecheck
-npm run build         # Production bundle in dist/
+npm run build         # Game in dist/ and score service in dist-server/
 npm run preview       # Serve the production bundle after building
 npx playwright install --with-deps chromium firefox webkit
 npm run test:browser  # Production-build browser checks
@@ -97,7 +121,7 @@ npm run test:browser  # Production-build browser checks
 
 ### Run and debug in VS Code
 
-After `npm ci`, open the repository folder in VS Code with Node.js 22.12 or newer
+After `npm ci`, open the repository folder in VS Code with Node.js 22.13 or newer
 on PATH and Google Chrome installed. Select **Tiny Turbo Trails (Vite + Chrome)**
 in Run and Debug, then press **F5**. VS Code starts Vite and opens the adventure
 in a Chrome debug session once the server is ready. Set breakpoints in `src/` to
