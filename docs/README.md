@@ -16,7 +16,7 @@
 - [Timbers ascent and playtest notes](TIMBERS-ASCENT.md)
 - [Art direction and provenance](art/README.md)
 - [Music and effects](AUDIO.md)
-- [LAN deployment and rollback](DEPLOYMENT.md)
+- [Deployment, score backups and rollback](DEPLOYMENT.md)
 - [CI reliability](CI-RELIABILITY.md)
 
 ## Design proposals

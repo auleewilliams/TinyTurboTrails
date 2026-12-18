@@ -3,6 +3,7 @@ import { drawRewardResult } from './reward-result';
 import { drawKitButton, drawKitFrame, type InterfaceKit } from '../art/interface-kit';
 
 export interface MenuTarget { label: string; description?: string; x: number; y: number; width: number; height: number; selected?: boolean; pressed?: boolean; action: () => void; focus?: () => void; nativeSpace?: boolean;
+  returnToSelection?: boolean;
   drag?: { start: (x: number, y: number) => void; move: (x: number, y: number) => void;
     end: (x: number, y: number) => void; cancel: () => void };
 }
@@ -30,9 +31,16 @@ export const OVERWORLD_LAYOUT = {
   preview: { x: 287, y: 84, width: 126, height: 71 },
   results: { baseline: 174, gemCenter: 320, starCenter: 382, center: 350 },
   play: { x: 298, y: 180, width: 104, height: 27 },
+  competitivePlay: { x: 288, y: 180, width: 54, height: 27 },
+  scores: { x: 345, y: 180, width: 68, height: 27 },
   stickers: { x: 282, y: 7, width: 79, height: 29 },
+  modes: [
+    { label: 'Casual', description: 'Explore at your own pace.', x: 108, y: 19, width: 65, height: 26 },
+    { label: 'Competitive', description: 'Earn points and a time bonus for finishing quickly.', x: 177, y: 19, width: 96, height: 26 },
+  ],
 } as const;
 
+export type PlayMode = typeof OVERWORLD_LAYOUT.modes[number]['label'];
 export interface TrailResult { readonly gems: number; readonly stars: number }
 
 /** Cosmetic page-session data. Never passed to simulation or serialized. */
@@ -54,14 +62,22 @@ export class TrailSession {
 
 export function drawOverworld(ctx: CanvasRenderingContext2D, levels: readonly LevelData[], selected: number,
   results: ReadonlyMap<string, TrailResult>, title: HTMLImageElement, gemAtlas: HTMLImageElement, landmarks?: HTMLImageElement,
-  preview?: HTMLCanvasElement, background?: HTMLImageElement, ui?: InterfaceKit): void {
+  preview?: HTMLCanvasElement, background?: HTMLImageElement, ui?: InterfaceKit, mode: PlayMode = 'Casual', scoresLabel = 'Scores'): void {
   ctx.save();
   ctx.fillStyle = '#dde5c1'; ctx.fillRect(0, 0, 426, 240);
   if (background) ctx.drawImage(background, 0, 0, 426, 240);
   // Keep the approved artwork intact and proportional, with a separate map heading.
   ctx.drawImage(title, 8, 0, 94, 94 * title.naturalHeight / title.naturalWidth);
-  ctx.fillStyle = '#17333b'; ctx.font = 'bold 12px monospace'; ctx.fillText('PATCHWORK VALE', 123, 23);
-  ctx.font = '9px monospace'; ctx.fillText('Tiny Trails • All open', 123, 37);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#17333b'; ctx.font = 'bold 12px monospace'; ctx.fillText('PATCHWORK VALE', 190, 14);
+  ctx.font = 'bold 10px monospace';
+  for (const choice of OVERWORLD_LAYOUT.modes) {
+    const active = choice.label === mode;
+    drawKitButton(ctx, ui, { ...choice, selected: active }, { fill: '#17333b', selectedFill: '#ffda75' });
+    ctx.fillStyle = active ? '#17333b' : '#e9f2df';
+    ctx.fillText(active ? `✓ ${choice.label}` : choice.label, choice.x + choice.width / 2, choice.y + 17);
+  }
+  ctx.textAlign = 'left';
   ctx.strokeStyle = '#788c63'; ctx.lineWidth = 2;
   for (let i = 1; i < MAP_POINTS.length; i++) {
     const [ax, ay] = MAP_POINTS[i - 1]; const [bx, by] = MAP_POINTS[i];
@@ -96,7 +112,7 @@ export function drawOverworld(ctx: CanvasRenderingContext2D, levels: readonly Le
     ctx.fillText(LANDMARK_LABELS[index], x + 11, y + 41);
     ctx.textAlign = 'left';
   });
-  const { panel, preview: previewBounds, results: row, play, stickers } = OVERWORLD_LAYOUT;
+  const { panel, preview: previewBounds, results: row, stickers, scores } = OVERWORLD_LAYOUT;
   // Control backings only; their labels are drawn by the scene with live input hints.
   drawKitButton(ctx, ui, stickers, { fill: '#17333b', selectedFill: '#17333b' });
   drawKitFrame(ctx, ui, 'plaque', panel.x, panel.y, panel.width, panel.height, { fill: '#17333b' });
@@ -120,7 +136,13 @@ export function drawOverworld(ctx: CanvasRenderingContext2D, levels: readonly Le
     drawRewardResult(ctx, 'gem', `${result.gems}/${gems}`, stars ? row.gemCenter : row.center, row.baseline, level.atlas, gemAtlas);
     if (stars) drawRewardResult(ctx, 'star', `${result.stars}/${stars}`, row.starCenter, row.baseline, level.atlas, gemAtlas);
   } else ctx.fillText(['Over grassy hills', 'Along quarry paths', 'Through tall trees', 'Past the busy yard', 'Over snowy hills', 'Down to the seaside'][selected], 350, 175);
+  const play = mode === 'Competitive' ? OVERWORLD_LAYOUT.competitivePlay : OVERWORLD_LAYOUT.play;
   drawKitButton(ctx, ui, { ...play, selected: true }, { fill: '#ffda75', selectedFill: '#ffda75' });
-  ctx.fillStyle = '#17333b'; ctx.font = 'bold 12px monospace'; ctx.fillText('PLAY', 350, 198);
+  ctx.fillStyle = '#17333b'; ctx.font = 'bold 12px monospace'; ctx.fillText('PLAY', play.x + play.width / 2, 198);
+  if (mode === 'Competitive') {
+    drawKitButton(ctx, ui, scores, { fill: '#17333b', selectedFill: '#ffda75' });
+    ctx.fillStyle = '#e9f2df'; ctx.font = 'bold 10px monospace';
+    ctx.fillText(scoresLabel, scores.x + scores.width / 2, 197);
+  }
   ctx.restore();
 }

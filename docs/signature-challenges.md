@@ -1,13 +1,15 @@
 # Optional star challenges (#93)
 
-There are exactly three special stars in each of Plains, Quarry Run and Treetop
-Timbers. Other trails omit them. A star uses its center as the pickup anchor and
+Plains, Quarry Run, Treetop Timbers and [Sunset Site](SUNSET-SCAFFOLDS.md)
+each have three special stars. Frost Ridge and Sandy Cove have none.
+A star uses its center as the pickup anchor and
 the existing forgiving feet-contact window (18px horizontal, 28px vertical).
 `RunState.collectedSpecials` is independent of gems; inactive entity IDs prevent
 repeated pickup events. Recovery does not reactivate a collected star. Fresh runs
 and level changes replace the set; reload recreates the scene. No browser storage
-is used. The bounded feedback system adds `+1 STAR` and reuses the pickup sound;
-per-level music and checkpoint music continuity are unchanged.
+is used. The pickup sound is the same in both modes. The label shows `+1 STAR`
+in Casual and `+1000` while [Competitive scoring](plains-adventure.md#competitive-mode)
+is active.
 
 | Trail | Approach and rewards | Miss / return |
 | --- | --- | --- |
@@ -17,14 +19,15 @@ per-level music and checkpoint music continuity are unchanged.
 
 The optional shelves use the existing platform collision model. Plains' contour-following gold landing
 bands remain visible; the in-level text signboards and posts were removed in #170.
-All nine rewards can be collected and each trail
+All nine rewards on the three routes above can be collected and each trail
 finished with ordinary directional/jump input from the actual level start.
 The deterministic unit pilot and browser keyboard pilot provide automated
 verification, not firsthand child playtesting. The input-only browser pilot
 freezes animation frames for evidence capture without changing run state.
 
-The HUD keeps gems, hearts and stars in separate panels. Finish places gems and
-stars side by side above the existing celebration and three navigation actions.
+The HUD keeps gems, hearts and stars in separate panels. Casual results show
+gems and stars side by side. Competitive results show each on its own line
+with the points earned.
 No result row is added to trails without stars. Artwork provenance is in
 [the star source record](../assets/source/specials/PROVENANCE.md).
 

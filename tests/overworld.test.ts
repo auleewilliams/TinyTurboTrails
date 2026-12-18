@@ -229,7 +229,8 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('labels every landmark
     const words = level.name.split(' ');
     expect(texts).toContainEqual({ text: words.slice(0, -1).join(' ') || words[0], x: 350, y: 63 });
     if (words.length > 1) expect(texts).toContainEqual({ text: words.at(-1)!, x: 350, y: 76 });
-    expect(scene.menuTargets).toHaveLength(8);
+    expect(scene.menuTargets.find(target => target.label === 'Casual')?.pressed).toBe(true);
+    expect(scene.menuTargets.find(target => target.label === 'Competitive')?.pressed).toBe(false);
     expect(scene.menuTargets.some(target => /story|replay|view/i.test(target.label))).toBe(false);
     expect(scene.menuTargets[6].label).toBe(`Play ${level.name}`);
   }

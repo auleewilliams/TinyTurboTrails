@@ -1,4 +1,7 @@
 node_modules/
 dist/
+dist-server/
+score-backups/
+*.sqlite*
 playwright-report/
 test-results/

@@ -128,13 +128,10 @@ the complete game, native menu targets and controls, with no document overflow.
 
 ## Out of scope
 
-No mining, building, crafting, loops, charged dashes, additional biome artwork
-beyond the shipped trail presentation, phone-specific touch support,
-public hosting or persistent progress. Public hosting means a public domain, TLS or exposure
-beyond the home LAN; running the built container on a home server for LAN-only
-access (issue #77) is self-hosting, not public hosting, and is in scope. Nothing
-about progress or persistence changes: the game remains in-memory only when
-self-hosted.
+Mining, building, crafting, loops, charged dashes, additional biome artwork
+beyond the shipped trail presentation, phone-specific touch support, player
+accounts and persistent adventure progress are out of scope. The game supports
+LAN and public hosting through the same nginx endpoint.
 
 ## Asset generation
 
@@ -149,6 +146,49 @@ preserve collected gems and special stars. Current health is also memory-only an
 respawn, replay and level selection. Replay, reload or closing the page starts a
 fresh run. Level changes also clear special stars. Do not persist checkpoints,
 gems, stars or health in browser storage.
+Only posted Competitive results persist on the server. Initials for the next
+prompt and the mode selection last for the current page. Do not use browser
+storage for either.
+
+## Competitive mode (#280)
+
+The trail map starts in **Casual** on each page load. Casual keeps its original
+play, feedback and results without a score or timer. Choose **Competitive** or
+**Casual** with the map buttons, or switch with Down arrow or D-pad down.
+Keep the choice across replays, returns to the map and trail changes.
+
+Each Competitive run covers one trail. Show elapsed simulation time and earned
+points during play. Count each gem, star and squashed slime once per run.
+Checkpoint recovery keeps these points. Mistakes cost time only. Pause and
+focus loss stop the clock. Hearts, unlimited retries, movement, letter collection
+and word building work in both modes.
+
+At the first finish, add a nonnegative time bonus and lock the counts, time,
+bonus and total. Show the breakdown alongside the celebration and usual actions.
+**Find more letters** can resume exploration without changing that result.
+Replay, Next trail and fresh starts from the map reset scoring and timing.
+The [initial values](plains-adventure.md#competitive-mode) are for playtesting.
+
+Each trail has two independent top 10s, **This week** and **All time**. Weeks
+begin Monday at 00:00 UTC. Rank the best score per set of initials separately
+for each period, highest first, with earlier submissions winning ties.
+Show **Scores** on the Competitive map and results. Casual makes no score requests.
+
+After the celebration, offer three uppercase A–Z slots only to runs that can
+place on at least one board. Others see the points needed to qualify. Support
+direct typing, keyboard and controller arrows, touch arrows for each letter,
+confirmation and **Skip**. Prefill the last initials used on this page. If a
+previous result already matches or beats the score on both boards, offer to
+keep it or choose other letters. Reject blocked initials on the server and
+allow another choice. Recheck the cutoff when the player posts.
+
+Use a single-use run token. Check counts against the current trail and elapsed
+time against plausible minimum and server wall time. Recompute points with
+the shared rules. Store only the trail, initials, total, counts, elapsed time,
+submission date and scoring version. Limit requests by IP in memory only.
+When the API is unavailable, show **Leaderboard unavailable** and preserve
+normal play and results. The owner manages entries and backups on the server.
+See [deployment](DEPLOYMENT.md) for storage, restoration and moderation.
 
 ## Gameplay clarity and forgiving recovery
 
@@ -165,8 +205,9 @@ the checkpoint celebration. Short movement/jump hints follow the input actually
 used, disappear after learning or a timeout, and fall back to keyboard after a
 controller disconnect. Full controls remain available while paused.
 
-Gem pickups sparkle with “+1”; meaningful landings use the shipped dust art;
-springs compress/release on their existing launch event. Damage brightens Henry's
+Gem pickups sparkle with “+1” in Casual and show earned points during scoring.
+Meaningful landings use the shipped dust art. Springs compress and release on
+their existing launch event. Damage brightens Henry's
 sprite and fades it during protection, preserving his silhouette. Presentation
 has bounded counts and lifetimes, freezes on pause, clears on replay/level changes,
 and reduces nonessential motion with the system preference. Effects never change
@@ -297,7 +338,8 @@ one soft playful squish; successful squashes take priority over same-step damage
 
 Slimes stay visibly flattened, harmless, nonblocking and stationary on the ground,
 with recognisable accessories and a quick squash animation. They cannot trigger
-another bounce or sound. There is no reward, extra collectible or popup. Both pit
+another bounce or sound. Casual gives no reward or popup. In Competitive, a
+first squash shows the points earned. Neither mode adds a collectible. Both pit
 and health checkpoint recovery retain flattened state for the current run;
 restart, replay, map re-entry and starting another trail restore upright slimes.
 All state remains in memory. No weapons, construction/digging tools (#186), or

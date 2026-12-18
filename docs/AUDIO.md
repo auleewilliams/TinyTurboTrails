@@ -128,5 +128,5 @@ slimes flatten together, and never repeats for an already flattened slime. The
 at voice gain 0.12 (below the 0.48 reward/damage cues). It uses the existing
 unlock, mute, suspension, voice cap and cleanup paths. Audition the `squash`
 button at `/?audio`. Successful squash contacts do not also play a terrain
-landing thump. No reward effect accompanies a squash. The quiet rounded score
+landing thump. Neither mode adds a separate reward sound for a squash. The quiet rounded score
 and automated lifecycle checks do not substitute for owner listening review.

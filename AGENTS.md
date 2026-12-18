@@ -10,7 +10,8 @@ into `core`, `game`, `world`, and `art` modules. Static processed assets are in
 
 ## Build, Test, and Development Commands
 
-Use Node.js 22.12 or newer.
+Use Node.js 22.13 or newer for built-in SQLite. With Node 22.12, set
+`NODE_OPTIONS=--experimental-sqlite` before running the commands below.
 
 ```sh
 npm ci                 # Install the lockfile's exact dependencies
@@ -122,6 +123,9 @@ duplicates. Verify the published issue and return its URL.
 
 ## Configuration & Asset Notes
 
-The game has no backend, credentials, runtime image-generation dependency, or
-persistent save store. Keep generated/processed assets project-local, preserve
-their provenance notes, and do not add API keys or browser-storage persistence.
+Only Competitive leaderboard submissions persist. The optional TypeScript API
+in `src/server/` uses Node SQLite and shares scoring rules with the game. Keep
+Casual independent of the API. Use `SCORES_DB=:memory:` for isolated playtests.
+Keep run progress, settings and initials in page memory. Do not add API keys,
+accounts, browser-storage persistence or runtime image generation. Keep processed
+assets project-local and preserve their provenance notes.

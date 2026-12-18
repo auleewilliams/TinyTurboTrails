@@ -19,8 +19,9 @@ type Live = { player: Player; run: RunState; celebration: { seconds: number } };
 const last = LEVELS.length - 1;
 const labelsFor = (index: number) => index < last ? ['Next trail', 'Map', 'Build your word', 'Replay'] : ['Map', 'Build your word', 'Replay'];
 
-function finished(index: number) {
+function finished(index: number, competitive = false) {
   const scene = new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index], landmarks);
+  if (competitive) scene.menuTargets.find(candidate => candidate.label === 'Competitive')!.action();
   scene.startSelected();
   const live = scene as unknown as Live;
   live.player.x = LEVELS[index].finish.x;
@@ -43,6 +44,54 @@ function finishText(scene: AdventureScene) {
   return text;
 }
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+it('locks the Competitive tally at the first finish but still lets Henry retrace for pickups', () => {
+  const { scene, live } = finished(0, true);
+  const first = scene.competitiveScore!;
+  expect(first).toMatchObject({ finished: true, gems: 0, total: first.timeBonus });
+  const tally = () => finishText(scene).map(line => line.text);
+  const firstScreen = tally();
+  expect(firstScreen).toContain(`SCORE ${first.total.toLocaleString('en-US')}`);
+  scene.activateFinish('Build your word');
+  target(scene, 'Find more letters').action();
+  const gem = LEVELS[0].entities.filter(entity => entity.kind === 'gem').at(-1)!;
+  Object.assign(live.player, { x: gem.x, y: gem.y - 34 });
+  for (let frame = 0; frame < 60; frame++) scene.update(1 / 60, neutral);
+  expect(live.run.collectedGems.has(gem.id)).toBe(true);
+  expect(live.run.seconds).toBeGreaterThan(1);
+  expect(scene.competitiveScore).toEqual(first);
+  live.player.x = LEVELS[0].finish.x;
+  scene.update(1 / 60, neutral);
+  expect(scene.screenState).toBe('finish');
+  expect(scene.competitiveScore).toEqual(first);
+  expect(tally()).toEqual(firstScreen);
+  expect(scene.session.results.get(LEVELS[0].id)?.gems).toBeGreaterThan(0);
+});
+
+it('omits the star row on a Competitive trail without stars', () => {
+  const { scene } = finished(last, true);
+  const tally = finishText(scene).map(line => line.text);
+  expect(tally).toEqual(expect.arrayContaining(['Gems', 'Slimes', 'Time bonus']));
+  expect(tally).not.toContain('Stars');
+});
+
+it('keeps the mode but clears points and time on replay, next trail and a new map start', () => {
+  for (const action of ['Replay', 'Next trail', 'Map']) {
+    const { scene } = finished(0, true);
+    scene.activateFinish(action);
+    if (action === 'Map') {
+      expect(scene.competitiveScore).toBeUndefined();
+      expect(target(scene, 'Competitive').pressed).toBe(true);
+      scene.startSelected();
+    }
+    scene.handleMenuInput({ ...neutral, modePressed: true });
+    expect(scene.competitiveScore).toMatchObject({ total: 0, elapsedTenths: 0, finished: false });
+    scene.returnToTrails();
+    target(scene, 'Casual').action();
+    scene.startSelected();
+    expect(scene.competitiveScore).toBeUndefined();
+  }
+});
 
 it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name shows results first with Build your word, Next trail/Map and Replay', ({ index }) => {
   const { scene } = finished(index);

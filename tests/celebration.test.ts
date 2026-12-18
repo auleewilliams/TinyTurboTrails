@@ -88,17 +88,19 @@ function finishRecording(scene: AdventureScene) {
   return { images, text };
 }
 
-it('starts on the trail map with Plains selected and only map, Play and sticker targets', () => {
+it('starts on the trail map with Plains and Casual selected', () => {
   const scene = make(); const live = scene as unknown as Live;
   expect(scene.screenState).toBe('title');
   expect(scene.selectedLevelName).toBe(LEVELS[0].name);
   expect(scene).not.toHaveProperty('storyDescription');
-  expect(scene.menuTargets.map(target => target.label)).toEqual([...LEVELS.map(level => level.name), `Play ${LEVELS[0].name}`, 'Open stickers']);
+  expect(scene.menuTargets.map(target => target.label)).toEqual([...LEVELS.map(level => level.name), `Play ${LEVELS[0].name}`, 'Open stickers', 'Casual', 'Competitive']);
+  expect(scene.playMode).toBe('Casual');
   // A long wait on the map, a stray retired story edge and held input never start or advance a trail.
   scene.update(500, { ...neutral, storyPressed: true } as never);
   expect(scene.screenState).toBe('title'); expect(live.run.seconds).toBe(0);
   scene.update(1 / 60, { ...neutral, jumpPressed: true, jumpHeld: true });
   expect(scene.screenState).toBe('playing'); expect(scene.selectedLevelName).toBe(LEVELS[0].name);
+  expect(scene.competitiveScore).toBeUndefined();
 });
 
 it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name finishes with its landmark, cheer and ordinary results', ({ index }) => {

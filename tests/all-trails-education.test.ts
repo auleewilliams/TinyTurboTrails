@@ -127,8 +127,8 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id exposes mix
       const label = `Letter ${pickup.letter}${duplicates.length > 1 ? ` ${duplicates.indexOf(pickup) + 1}` : ''}`;
       for (const name of [label, `Space ${slot + 1}: empty`]) {
         scene.menuTargets.find(target => target.label === name)!.focus!();
-        scene.handleEducationInput(neutral);
-        scene.handleEducationInput({ ...neutral, jumpPressed: true, source: 'controller' });
+        scene.handleMenuInput(neutral);
+        scene.handleMenuInput({ ...neutral, jumpPressed: true, source: 'controller' });
       }
     }
   }
@@ -152,8 +152,8 @@ it('shows all six independent sticker statuses on the map without changing trail
   const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => texts.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
   scene.educationOverlay.draw(ctx);
   for (const word of words) expect(texts.some(text => text.endsWith(` ${word}`))).toBe(true);
-  scene.handleEducationInput(neutral);
-  scene.handleEducationInput({ ...neutral, source: 'controller', jumpPressed: true });
+  scene.handleMenuInput(neutral);
+  scene.handleMenuInput({ ...neutral, source: 'controller', jumpPressed: true });
   expect(scene.educationOverlay.open).toBe(false);
   expect(scene.selectedLevelName).toBe(LEVELS[0].name);
 });
