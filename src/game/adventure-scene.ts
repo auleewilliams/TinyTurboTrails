@@ -19,12 +19,13 @@ import { hitFlashAtlas } from '../art/hit-flash';
 import { drawFacingSprite } from '../art/sprite';
 import { animationFor, createPlayer, simulatePlayer, surfaceY, DEFAULT_MOVEMENT, type Facing, type PlatformBody, type Player } from './movement';
 import { platformBodiesAt } from './platforms';
-import { activeLedgePlatforms, createRun, entityPosition, isEntityActive, recoverFromFall, stepEntities, tickRun, type RunEvent, type RunState } from './interactions';
+import { activeLedgePlatforms, createRun, entityPosition, isEntityActive, nearbySandPile, recoverFromFall, stepEntities, tickRun, type EntityState, type RunEvent, type RunState } from './interactions';
 import { ScreenController } from './screens';
 import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
 import { Camera } from '../world/camera';
 import { drawWorld, drawWorldForeground } from '../world/renderer';
+import { drawBuildPrompt, drawScoop, sandcastleTarget, SCOOP_SECONDS } from '../world/sandcastle';
 import { drawPorch, drawTreehouse } from '../world/treehouse';
 import { enteringTreehouse, PORCH, TreehouseVisit } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
@@ -155,6 +156,15 @@ export class AdventureScene implements Scene {
   get trailStarTotal(): number { return this.run.specialTotal; }
   get specialTotal(): number { return this.run.collectedSpecials.size; }
   get inTreehouse(): boolean { return !!this.treehouse; }
+  private get sandPile(): EntityState | undefined {
+    if (this.screenState !== 'playing' || this.educationOverlay.open) return;
+    return nearbySandPile(this.run, this.level, this.player);
+  }
+  get sandcastleDescription(): string {
+    const pile = this.sandPile;
+    if (!pile) return '';
+    return pile.builtAt === undefined ? 'Build a sandcastle with E, D-pad Up or a tap.' : 'Sandcastle built!';
+  }
   private get activePlayer(): Player { return this.treehouse?.player ?? this.player; }
   get playerX(): number { return this.activePlayer.x; }
   get playerY(): number { return this.activePlayer.y; }
@@ -310,7 +320,8 @@ export class AdventureScene implements Scene {
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
       this.run.seconds, this.reducedMotion);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, this.camera.position, this.flockAge, this.reducedMotion);
-    if (this.screens.state === 'playing') { this.drawLetters(ctx); this.drawHenry(ctx); }
+    const pile = this.sandPile;
+    if (this.screens.state === 'playing') { this.drawLetters(ctx); this.drawHenry(ctx, pile); }
     drawWorldForeground(ctx, this.world, this.level, this.camera);
     this.feedback.draw(ctx, this.world, this.camera.position, this.reducedMotion);
     if (this.screens.state === 'playing') {
@@ -321,6 +332,9 @@ export class AdventureScene implements Scene {
       drawGameplayHud(ctx, this.run, this.hud.hint, notice, progress, this.ui,
         { x: this.player.x - camera.x, y: this.player.y - camera.y }, this.competitiveScore);
       this.drawWordProgress(ctx);
+      if (pile && pile.builtAt === undefined && this.world.sandcastle) {
+        drawBuildPrompt(ctx, this.world.sandcastle, this.ui, sandcastleTarget(pile, camera, this.inputSource), this.inputSource);
+      }
       if (this.educationOverlay.open) this.educationOverlay.draw(ctx);
     } else if (this.screens.state === 'finish') {
       this.drawFinish(ctx);
@@ -343,9 +357,18 @@ export class AdventureScene implements Scene {
     this.audio.startMusic(musicForLevel(this.level.id));
   }
 
-  /** Menu edges are consumed once per rendered frame, even between simulation steps. */
+  private useSpade(): void {
+    // Recheck the player's reach on activation, even for a previously displayed button.
+    const pile = this.sandPile;
+    if (!pile || pile.builtAt !== undefined) return;
+    pile.builtAt = this.run.seconds;
+    this.audio.play('sandcastle');
+  }
+
+  /** Menu and activity edges are consumed once per frame, even between simulation steps. */
   handleMenuInput(input: InputFrame): void {
     if (this.educationOverlay.open) this.educationOverlay.update(input);
+    else if (this.screenState === 'playing' && input.activityPressed) this.useSpade();
     else if (this.mode === 'Competitive' && input.scoresPressed && (this.screenState === 'title' || this.screenState === 'finish')) {
       void this.scores?.browse(LEVELS[this.selectedIndex]);
     }
@@ -475,6 +498,12 @@ export class AdventureScene implements Scene {
 
   get menuTargets(): MenuTarget[] {
     if (this.educationOverlay.open) return this.educationOverlay.targets;
+    const pile = this.sandPile;
+    if (pile && pile.builtAt === undefined) return [{
+      ...sandcastleTarget(pile, this.camera.position, this.inputSource), label: 'Build a sandcastle',
+      description: 'Use the spade here with E, D-pad Up or a tap.', nativeSpace: true,
+      action: () => this.useSpade(),
+    }];
     if (this.screens.state === 'title') return [
       ...LEVELS.map((level, index) => ({ label: level.name, x: MAP_POINTS[index][0] - 35, y: MAP_POINTS[index][1] - 30,
         description: this.session.description(level),
@@ -527,20 +556,30 @@ export class AdventureScene implements Scene {
     return this.previews.get(level.id)?.canvas;
   }
 
-  private drawHenry(ctx: CanvasRenderingContext2D): void {
+  private drawHenry(ctx: CanvasRenderingContext2D, pile?: EntityState): void {
     const player = this.activePlayer;
     const hurt = !this.treehouse && this.run.invulnerableSeconds > 0;
     const name = hurt ? 'fall' : animationFor(player);
     const clip = this.henry.manifest.animations[name];
     const frame = this.henry.manifest.frames[animationFrame(clip, this.elapsed)];
     const offset = this.treehouse ? { x: 0, y: 0 } : this.camera.position;
+    const scoopAge = pile?.builtAt === undefined ? undefined : this.run.seconds - pile.builtAt;
+    const digging = !this.reducedMotion && scoopAge !== undefined && scoopAge < SCOOP_SECONDS;
+    // Turn in place for the scoop without changing steering or turning mid-stride.
+    let facing = player.facing;
+    if (digging && pile && name === 'idle' && Math.abs(player.x - pile.x) > 8) {
+      facing = player.x < pile.x ? 1 : -1;
+    }
     ctx.save();
     // Fade only opaque sprite pixels: Henry's silhouette never becomes a rectangle.
     if (hurt) ctx.globalAlpha = this.reducedMotion ? 0.65 : Math.floor(this.run.invulnerableSeconds * 10) % 2 ? 0.45 : 1;
     drawFacingSprite(ctx, hurt && this.run.healthFlashSeconds > 0 ? hitFlashAtlas(this.henry.atlas) : this.henry.atlas, frame,
       player.x - offset.x - this.henry.manifest.anchor.x,
       player.y - offset.y + DEFAULT_MOVEMENT.height - this.henry.manifest.anchor.y,
-      48, 48, player.facing);
+      48, 48, facing);
+    if (digging && this.world.sandcastle) {
+      drawScoop(ctx, this.world.sandcastle, player.x - offset.x, player.y + DEFAULT_MOVEMENT.height - offset.y, facing, scoopAge);
+    }
     ctx.restore();
   }
 

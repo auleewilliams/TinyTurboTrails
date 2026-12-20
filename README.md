@@ -61,7 +61,8 @@ Desktop/laptop play is supported using a keyboard or standard controller.
 An experimental tablet touch prototype targets a 13-inch iPad Air in landscape,
 with Safari as the initial browser. Physical iPad usability and performance have
 not yet been validated; phone support and a portrait-specific redesign are deferred.
-Pointer input supports menus, Pause/settings and optional word-building. Resizable desktop
+Pointer input supports menus, Pause/settings, word-building and the optional
+[Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186). Resizable desktop
 windows and fullscreen preserve the 426×240 camera's proportions. See the
 [device and browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 
@@ -89,6 +90,7 @@ See [tablet mockups and verification](docs/evidence/issue-251/README.md).
 | Play / confirm | Space; Tab and Enter on buttons | Any face button | Play / action button |
 | Move | Left/Right or A/D | D-pad / left stick | Experimental tablet: hold ◀ / ▶ |
 | Jump | Space | Any face button | Experimental tablet: hold Jump |
+| Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
 | Pause / resume | Escape; Tab + Enter/Space on Pause / Resume | Start | Pause / Resume button |
 | Sound on/off | M; pause-menu Sound button | Choose Sound while paused, then a face button | Pause → Sound |
 | Rumble on/off | Pause-menu Controller rumble button | Choose Rumble while paused, then a face button | Pause → Rumble |

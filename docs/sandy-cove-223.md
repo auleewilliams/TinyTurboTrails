@@ -39,6 +39,39 @@ stops 18px before the right edge so his whole landing stays in view.
 again without triggering the celebration. Going back to x3960 or farther left
 or descending to y250 rearms the finish. The final trail still defaults to Map.
 
+## Build a sandcastle (#186)
+
+On the way down from **S**, look for a turquoise spade and red bucket in
+the soft sand before the first snorkelling slime. Stand beside the mound
+and press **E** or **D-pad Up**, or tap **Build** or the pile. Henry scoops
+the sand into a little castle with a blue pennant.
+
+The [first tool](https://github.com/auleewilliams/TinyTurboTrails/issues/186)
+is optional in both modes. The mound supplies the spade and all the sand.
+There's nothing to collect, equip or aim. The prompt appears within 46 world
+pixels of the centre from either side while Henry is on the beach. One fresh
+press builds the castle. Walking past, jumping onto it or holding a button
+on approach leaves it alone. Henry can keep moving throughout the 0.32-second
+scoop. The walls rise over 0.24 seconds, then the flag appears with a sparkle.
+A short [sound cue](AUDIO.md) accompanies the build. Reduced motion shows the
+completed castle immediately.
+
+Both the mound and castle are scenery. The whole beach stays walkable in
+both directions. The spade only works here and has no effect on slimes.
+Building earns no points, gems, letters or sticker and never stops the clock.
+Keep the castle through pause, focus loss, health or fall recovery and
+**Find more letters**. Replay, starting again from the map, switching trails
+and reloading give Henry a fresh mound.
+
+### Playtest
+
+Walk past, turn around and build from the other side. Try a jump as the
+castle appears. Check that the prompt stays clear of Henry and the touch
+controls. Repeat muted and with reduced motion. Recover at a flag, retrace
+for a letter and replay to check which visits keep the castle. On a
+controller and on the iPad, let Henry play without directions first.
+Does he spot the spade, work out how to use it and recognise what he made?
+
 ## Coverage purpose ledger at the time of #223
 
 This section records the original rework. The later snorkel encounters use
