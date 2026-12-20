@@ -79,11 +79,12 @@ These numeric values are provisional, not owner-approved tuning. The continuous
 physics apex is about 22.5px above contact, versus 86.7px for a held normal jump;
 fixed-step integration is slightly lower. Owner playtesting must judge bounce
 feel, edge forgiveness, accessory readability and sound balance. No physical
-controller or child playtest is claimed by automated coverage. Tools belong to
-separate #186; Explore mode is not a dependency. Artwork provenance and the
+controller or child playtest is claimed by automated coverage. The
+[Sandy Cove spade](sandy-cove-223.md#build-a-sandcastle-186) has no effect
+on slimes. Artwork provenance and the
 reproducible atlas processor remain in `assets/source/slimes/PROVENANCE.md`.
 
-Every accepted interaction emits a small event (`gem`, `special`, `checkpoint`, `damage`,
+Trail contacts emit small events (`gem`, `special`, `checkpoint`, `damage`,
 `spring`, `squash` or `recover`). The `/?scene=gameplay` preview consumes those events to
 exercise the HUD-facing path and maps them to local synthesized audio. The
 preview uses the Plains level and generated atlases; the complete map, pause/result screens and finish handling are available at `/`.
@@ -160,7 +161,7 @@ Stars never gate the finish.
 Maths is deferred to [issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).
 There is no activity sign/spot at the former x=2350 location, no in-trail activity
 entry route, question generator, answer control or number-leaf sticker artwork.
-E / standard D-pad Up has no activity effect while playing.
+During play, E or standard D-pad Up only uses the spade beside the Sandy Cove mound.
 
 `EducationSession` belongs to `AdventureScene`, outside `RunState`. Its collected
 IDs, correct placements and earned stickers are independent for each trail and

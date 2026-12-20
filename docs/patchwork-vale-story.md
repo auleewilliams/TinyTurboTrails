@@ -15,9 +15,9 @@ There is no crisis, gathering, deadline or overarching mission. Each trail is
 an independent outing: choose a place, explore, discover collectibles and
 celebrate reaching the end. Letters and word stickers are optional discoveries;
 they never gate a trail or its completion. No overall six-trail ending,
-completion obligation, quest, repair or construction is promised.
-Henry can make a little detour to [ring a bell in the Timbers treehouse](TIMBERS-ASCENT.md#a-treehouse-above-the-star).
-Construction and digging remain a separate discussion (#186).
+completion obligation, quest or repair is promised.
+Henry can [ring a bell in the Timbers treehouse](TIMBERS-ASCENT.md#a-treehouse-above-the-star)
+or [build a sandcastle in Sandy Cove](sandy-cove-223.md#build-a-sandcastle-186).
 This premise was agreed with the owner in #195 and supersedes
 the earlier storm-and-gathering opening from #120.
 

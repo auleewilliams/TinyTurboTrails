@@ -12,6 +12,7 @@ export const EFFECTS: Readonly<Record<SoundEffect, EffectScore>> = {
   spring: { tones: [[130, 0.22, 'triangle', 1100]], volume: 0.48 },
   cushion: { tones: [[155, 0.15, 'triangle', 470]], volume: 0.22 },
   bell: { tones: [[1568, 0.055, 'sine'], [784, 0.72, 'sine']], volume: 0.32 },
+  sandcastle: { tones: [[180, 0.13, 'triangle', 75], [240, 0.16, 'triangle', 440], [659, 0.12, 'sine'], [880, 0.26, 'sine']], volume: 0.22 },
   squash: { tones: [[230, 0.09, 'sine', 65], [130, 0.045, 'triangle', 200]], volume: 0.12 },
   damage: { tones: [[170, 0.12, 'sawtooth', 55], [95, 0.13, 'square', 35]], volume: 0.48 },
   checkpoint: { tones: [[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [784, 0.22, 'triangle']], volume: 0.48 },

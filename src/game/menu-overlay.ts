@@ -115,11 +115,12 @@ export class MenuOverlay {
         width: `${target.width / 426 * 100}%`, height: `${target.height / 240 * 100}%` });
       if (!button.isConnected) this.element.append(button);
     });
-    // Focus follows the selection inside the activity, and on results once focus is in this menu.
-    if (pauseOpen || activityOpen || restoreFocus || rebuildWithFocus || (finishFocus && this.element.contains(document.activeElement))) {
+    // Resume to gameplay so the next Space still jumps beside an optional action.
+    if (leavingPause && (!targets.length || scene?.screenState === 'playing')) {
+      this.canvas.focus({ preventScroll: true });
+    } else if (pauseOpen || activityOpen || restoreFocus || rebuildWithFocus || (finishFocus && this.element.contains(document.activeElement))) {
       this.element.querySelectorAll('button')[Math.max(0, targets.findIndex(target => target.selected))]?.focus({ preventScroll: true });
     }
-    if (leavingPause && !targets.length) this.canvas.focus({ preventScroll: true });
   }
   dispose(): void { this.cancelDrag(); this.element.remove(); }
 }

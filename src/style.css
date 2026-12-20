@@ -20,7 +20,8 @@ canvas { position: absolute; display: block; image-rendering: pixelated; image-r
 /* Deliberate bottom-corner overlay; only button backgrounds are translucent. */
 #touch-rail[hidden], #touch-controls[hidden], #touch-toggle[hidden] { display: none; }
 .touch-mode main { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#touch-rail { position: absolute; left: var(--camera-left); top: var(--camera-top); width: var(--camera-width); height: var(--camera-height); pointer-events: none; }
+/* Movement and jump take priority over a nearby spade on narrow screens. */
+#touch-rail { position: absolute; z-index: 1; left: var(--camera-left); top: var(--camera-top); width: var(--camera-width); height: var(--camera-height); pointer-events: none; }
 #touch-controls { display: flex; align-items: flex-end; justify-content: space-between; height: 100%; padding: 16px 32px; pointer-events: none; }
 .touch-directions { display: flex; gap: 16px; }
 #touch-controls button, #touch-toggle { border: 1px solid #bfd5ce; background: #17333b; color: var(--ui-ink); cursor: pointer;

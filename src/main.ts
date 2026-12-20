@@ -80,9 +80,10 @@ if (!context) {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
     const education = scene.educationDescription;
+    const sandcastle = scene.sandcastleDescription;
     const description = scene.inTreehouse
       ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${education}`
-      : education;
+      : [education, sandcastle].filter(Boolean).join(' · ');
     const score = scene.educationOverlay.open ? undefined : scene.competitiveScore;
     const time = score ? formatRunTime(score.elapsedTenths) : '';
     const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
@@ -95,6 +96,7 @@ if (!context) {
     if (scene.playMode === 'Competitive' && !scene.educationOverlay.open) details.push(scene.playMode);
     if (scene.inTreehouse) details.push('Treehouse');
     if (education) details.push(education);
+    if (sandcastle) details.push(sandcastle);
     if (scene.screenState === 'finish') details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
     if (score?.finished && scene.screenState === 'finish') {
       if (scene.trailStarTotal) details.push(`Stars ${score.stars}/${scene.trailStarTotal}`);

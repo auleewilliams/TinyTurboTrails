@@ -133,6 +133,9 @@ for returning to find letters. Check walking, jumping, landing and re-entry.
   and reset it on a fresh run. No inventory, materials or new button.
   Test these two feature ideas separately after the routes are fun.
 
+  **Decision for #186.** The owner chose a [walk-through sandcastle](sandy-cove-223.md#build-a-sandcastle-186)
+  with an explicit spade action. Jumping and landing leave the pile alone.
+
 ## How to decide what ships
 
 1. Fix and test the three forest jumps and the two finish edges in small
