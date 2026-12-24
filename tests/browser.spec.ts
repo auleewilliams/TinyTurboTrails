@@ -221,6 +221,7 @@ test.describe('tablet touch prototype', () => {
     const context = await browser.newContext({ viewport: { width: 1366, height: 1024 }, hasTouch: true });
     const page = await context.newPage();
     try {
+      await installTrailPilot(page);
       await openAdventure(page, '/?debug=1');
       await expect(page.locator('#touch-toggle')).toHaveAttribute('aria-pressed', 'true');
       await page.getByRole('button', { name: 'Competitive', exact: true }).tap();
@@ -229,15 +230,27 @@ test.describe('tablet touch prototype', () => {
       await page.getByRole('button', { name: 'Scores', exact: true }).tap();
       await expect(page.getByRole('dialog')).toContainText('Leaderboard unavailable');
       await page.getByRole('button', { name: 'Back', exact: true }).tap();
-      await page.getByRole('button', { name: 'Play PLAINS', exact: true }).tap();
+      await page.getByRole('button', { name: 'SANDY COVE', exact: true }).tap();
+      await page.getByRole('button', { name: 'Play SANDY COVE', exact: true }).tap();
       await expect(page.locator('#touch-controls')).toBeVisible();
       await expect(page.locator('#game')).toHaveAttribute('aria-description', /Score 0 · Time /);
+      const pile = LEVELS.find(level => level.id === 'cove')!.entities.find(entity => entity.kind === 'sand-pile')!;
+      await page.evaluate(x => {
+        Object.assign((window as unknown as { trailPilot: object }).trailPilot, { active: true, pauseAt: x });
+      }, pile.x);
+      const build = page.getByRole('button', { name: 'Build a sandcastle' });
+      await expect(build).toBeVisible();
       await clearCamera(page);
       await page.locator('#pause').tap();
       await expect(page.locator('#touch-controls')).toBeHidden();
+      await expect(build).toHaveCount(0);
       await page.getByRole('button', { name: 'Sound', exact: true }).tap();
       await page.getByRole('button', { name: 'Resume', exact: true }).tap();
       await expect(page.locator('#touch-controls')).toBeVisible();
+      await expect(page.locator('#game')).toBeFocused();
+      await build.tap();
+      await expect(build).toHaveCount(0);
+      await expect(page.locator('#game')).toHaveAccessibleName(/Sandcastle built/);
       await info.attach('tablet-touch-capability', { body: JSON.stringify(await page.evaluate(() => ({ coarse: matchMedia('(any-pointer: coarse)').matches, touchPoints: navigator.maxTouchPoints }))), contentType: 'application/json' });
     } finally { await context.close(); }
   });

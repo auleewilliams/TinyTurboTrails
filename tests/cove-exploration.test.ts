@@ -1,10 +1,13 @@
 import { expect, it } from 'vitest';
 import { createPlayer, surfaceAt, surfaceY } from '../src/game/movement';
-import { createRun, damagePlayer, recoverFromFall } from '../src/game/interactions';
+import { createRun, damagePlayer, entityPosition, recoverFromFall } from '../src/game/interactions';
+import { scoreRun } from '../src/game/scoring';
 import { SANDY_COVE } from '../src/world/sandy-cove';
 import { hasFixedSupport, validateLevel } from '../src/world/level';
 import { covePilot, coveRewards, COVE_LOWER, COVE_SUPPORT_APPROACH, walk, jump, drop } from './cove-pilot';
+import { neutral } from './sunset-pilot';
 
+const sandPile = SANDY_COVE.entities.find(entity => entity.kind === 'sand-pile')!;
 const snorkels = SANDY_COVE.entities.filter(entity => entity.kind === 'slime');
 const rewardPlatforms = SANDY_COVE.platforms!.filter(p => !snorkels.some(s => s.patrol?.supportId === p.id));
 
@@ -48,6 +51,41 @@ it.each([[.016],[.032],[.01,.022,.016]].map(cadence=>({cadence})))('earns all 42
 it('bounds the unsafe landing negative control to an actual second spring launch',()=>{
   expect(()=>coveRewards([.016],true)).toThrow(/second spring launch violation: [2-9]/);
 });
+it('requires a fresh spade action on the beach and lets Henry jump through the finished castle', () => {
+  const { scene, run, runState, player, tick } = covePilot([.01, .022, .016]);
+  const useSpade = () => scene.handleMenuInput({ ...neutral, activityPressed: true });
+  const prompt = () => scene.menuTargets.find(target => target.label === 'Build a sandcastle');
+  useSpade();
+  run([walk(sandPile.x - 32)]);
+  const previousTap = prompt()!.action;
+  tick(0, true);
+  expect(prompt()).toBeUndefined();
+  useSpade();
+  run([walk(sandPile.x + 80)]);
+  previousTap();
+  run([walk(sandPile.x + 32)]);
+  expect(prompt()).toBeDefined();
+
+  const score = scoreRun(SANDY_COVE.id, runState, false);
+  const letters = scene.education.letterCount;
+  useSpade();
+  expect(scene.sandcastleDescription).toContain('Sandcastle built');
+  expect(prompt()).toBeUndefined();
+  expect(scoreRun(SANDY_COVE.id, runState, false)).toEqual(score);
+  expect(scene.education.letterCount).toBe(letters);
+  tick();
+  useSpade();
+  previousTap();
+  expect(entityPosition(runState, sandPile).buildAge).toBeGreaterThan(0);
+  run([jump(sandPile.x, sandPile.y), walk(sandPile.x - 32)]);
+  expect(player.platformId).toBeNull();
+  expect(scene.sandcastleDescription).toContain('Sandcastle built');
+  run(COVE_LOWER);
+  scene.activateFinish('Replay');
+  run([walk(sandPile.x)]);
+  expect(prompt()).toBeDefined();
+});
+
 it('turns a quick tap from each beach gem into one safe bounce and a landing on the rock', () => {
   const route = covePilot([.01, .022, .016]);
   for (const slime of snorkels) {
@@ -111,8 +149,11 @@ it.each(rewardPlatforms.map((platform,index)=>({platform,index})))('misses the a
     expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
   }
 });
-it('retains actual earned rewards and completion through zero-motion start and checkpoint recovery and earlier reactivation',()=>{
-  const route=covePilot();route.run(COVE_LOWER);const gems=new Set(route.runState.collectedGems);
+it('keeps the castle, earned rewards and completion through retracing and checkpoint recovery',()=>{
+  const route = covePilot();
+  route.run([walk(sandPile.x)]);
+  route.scene.menuTargets.find(target => target.label === 'Build a sandcastle')!.action();
+  route.run(COVE_LOWER);const gems=new Set(route.runState.collectedGems);
   route.scene.activateFinish('Build your word');route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   for(const cp of [...SANDY_COVE.checkpoints].reverse()) {
     route.run([walk(cp.x)]);expect(route.runState.checkpointId).toBe(cp.id);
@@ -125,6 +166,8 @@ it('retains actual earned rewards and completion through zero-motion start and c
       expect(route.runState.collectedGems).toEqual(gems);expect(route.scene.session.results.has('cove')).toBe(true);
     }
   }
+  route.run([walk(sandPile.x)]);
+  expect(route.scene.sandcastleDescription).toContain('Sandcastle built');
   const all=coveRewards();
   for(const cause of ['fall','health']) {
     if(cause==='fall') recoverFromFall(all.runState,all.player,[],SANDY_COVE);

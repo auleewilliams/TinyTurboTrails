@@ -111,7 +111,7 @@ when the leaderboard is unavailable.
 | Treetop Timbers | Roots, two fork choices, a middle bough and canopy climb to a lookout; permanent branch return |
 | Sunset Site | Construction equipment, gravel, girders and an optional crane ferry |
 | Frost Ridge | Snowy mountain, authored ice patches and safe snow runouts |
-| Sandy Cove | Palms, sand, harmless shallow water and patrolling snorkel slimes |
+| Sandy Cove | Palms, an optional [sandcastle](sandy-cove-223.md#build-a-sandcastle-186), shallow water and patrolling snorkel slimes |
 
 All retain forgiving, deterministic routes. Target human play duration is 3–5
 minutes with exploration; automated traversal speed does not establish this.

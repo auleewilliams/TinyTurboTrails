@@ -59,7 +59,7 @@ the effect also remains available through the preview and interface.
 
 Footsteps and landing thumps are also wired in both gameplay scenes. A footstep
 is a 35ms triangle sweep from 180 to 70Hz at voice gain 0.045; a landing is a
-95ms sine sweep from 110 to 45Hz at gain 0.075. Other effects retain gain 0.48.
+95ms sine sweep from 110 to 45Hz at gain 0.075.
 Footsteps accumulate 48px strides from existing horizontal velocity: 80px/s
 walking gives about 1.67 steps/s; full-speed 220px/s running gives about 4.58.
 Only grounded movement counts, with a 12px/s deadband. Stationary platform rides
@@ -73,6 +73,10 @@ airborne, is now grounded, and his previous downward velocity exceeded 180px/s.
 Small contacts and standing still emit neither. Recovery from a pit does not
 create a landing cue. Both new effects use the normal unlock, mute, focus-loss
 suspension, voice cap and node cleanup paths. Surface timbres remain uniform.
+
+The Sandy Cove spade plays `sandcastle` once when Henry starts digging. Two
+short triangle sweeps lead into a rising pair of sine notes at gain 0.22.
+The cue shares the usual mute and pause controls and is available in `/?audio`.
 
 ## Verification (2026-09-14)
 
