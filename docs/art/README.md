@@ -105,6 +105,10 @@ markings for soft sand/shallow water. Material marks follow the authored ground
 segments exactly. Water itself never damages Henry. Atlas anchors align the
 visible bases and checkpoint posts to their collision positions.
 
+The [Sandy Cove sandcastle sheet](../../assets/source/cove/sandcastle/PROVENANCE.md)
+contains the mound, spade, castle and pennant for the optional beach interaction.
+The spelling sticker uses separate artwork.
+
 Gameplay clarity (#89–#91) reuses each shipped atlas's `dust` cell for meaningful
 landings and its existing spring sprite for event-driven compression/release.
 Small code-drawn sparkles, outlined pixel hearts and a checked gold checkpoint

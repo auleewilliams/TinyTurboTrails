@@ -79,6 +79,8 @@ export const SANDY_COVE: LevelData = {
   },
   checkpoints, platforms: [...platforms, ...snorkelRocks],
   entities: [
+    // Leave both sides of the mound walkable and every pickup in front of it.
+    { ...grounded('sand-pile', 'sandcastle', 590, 0), layer: 'back' },
     { id: 'cove-spring-1', kind: 'spring', asset: 'spring', x: 3420, y: 272, layer: 'world' },
     ...snorkelRocks.map((rock, index): WorldEntity => {
       const x = rock.from.x + rock.width / 2;

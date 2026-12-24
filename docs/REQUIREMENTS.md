@@ -78,7 +78,7 @@ the level's own theme colors.
 Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
-Pointer input operates menus, Pause/settings and optional word-building.
+Pointer input operates menus, Pause/settings, word-building and the Sandy Cove spade.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 
@@ -303,8 +303,8 @@ The [story reference](patchwork-vale-story.md) defines Henry Turbo as an
 explorer of Patchwork Vale. Each of the six trails is an independent outing:
 choose a place, explore, discover collectibles and celebrate reaching the end.
 There is no crisis, gathering, mission, overall ending or completion obligation,
-and the game promises no quests, repairs, construction, interiors or new
-progression. Letters and stickers remain optional and never gate completion.
+and the game promises no quests, repairs or new progression. Letters, stickers,
+the treehouse and the sandcastle remain optional and never gate completion.
 
 Both `/` and `/?scene=adventure` start and reload directly on the trail map with
 Plains selected; there is no opening picture story, story replay, reunion picture
@@ -342,10 +342,18 @@ another bounce or sound. Casual gives no reward or popup. In Competitive, a
 first squash shows the points earned. Neither mode adds a collectible. Both pit
 and health checkpoint recovery retain flattened state for the current run;
 restart, replay, map re-entry and starting another trail restore upright slimes.
-All state remains in memory. No weapons, construction/digging tools (#186), or
-Explore mode are introduced. Exact bounce/edge tuning and child-facing readability
+All state remains in memory. Slime interactions are independent of the Sandy Cove
+spade and require no weapon or special mode. Exact bounce/edge tuning and child-facing readability
 remain owner playtest decisions; implementation values are documented in
 `gameplay-interactions.md` rather than treated as approved requirements.
+
+## Optional construction in Sandy Cove (#186)
+
+At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
+use the supplied spade with E, standard D-pad Up or a tap to dig and build a
+sandcastle. Both states are walk-through scenery. Building changes no score,
+collectible, enemy or route. The castle survives recovery and retracing for
+letters. Each new run starts with the pile.
 
 ## Optional spelling across all six trails (#189)
 
@@ -363,7 +371,8 @@ checkpoint/health/pit recovery, replay, map return and trail changes in memory;
 reload clears it. No browser storage, new gates or changes to gems/stars/totals.
 
 The in-trail HUD shows a bag and collected count. Four pickups can be collected
-in any order; a brief letter flight gives feedback. Collection never fills the
+in any order; a brief letter flight to the bag gives feedback (with reduced
+motion the tile fades where it was caught instead). Collection never fills the
 word or awards a sticker. Finishing shows the ordinary celebration and results;
 only the deliberate Build your word action opens the optional activity, and skipping it
 keeps completion and every collected letter. In the activity,

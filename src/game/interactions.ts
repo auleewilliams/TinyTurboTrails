@@ -34,6 +34,8 @@ export interface EntityState {
   fromBelow?: boolean;
   ledgePhase?: CrumblingLedgePhase;
   ledgeSeconds?: number;
+  /** Run time of the one spade action. The pile stays visible as a castle. */
+  builtAt?: number;
 }
 
 export interface RunState {
@@ -93,6 +95,14 @@ export function entityState(run: RunState, entityId: string): EntityState | unde
   return run.entities.find((candidate) => candidate.id === entityId);
 }
 
+/** The prompt and all input methods use the same reach, including on the sloping bank. */
+export function nearbySandPile(run: RunState, level: LevelData, player: Player): EntityState | undefined {
+  if (!player.onGround || player.platformId !== null) return;
+  const pile = level.entities.find(entity => entity.kind === 'sand-pile');
+  if (!pile || Math.abs(player.x - pile.x) > 46 || Math.abs(player.y + DEFAULT_MOVEMENT.height - pile.y) > 8) return;
+  return entityState(run, pile.id);
+}
+
 export function activeLedgePlatforms(run: RunState, level: LevelData): CollisionPlatform[] {
   return level.entities.flatMap((entity) => {
     if (entity.kind !== 'crumbling-ledge' || entity.width === undefined) return [];
@@ -109,9 +119,10 @@ export function ledgeWarningProgress(run: RunState, entityId: string): number {
 }
 
 /** Where the entity is right now, plus deterministic presentation state for drawing. */
-export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number } {
+export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; buildAge?: number } {
   const state = entityState(run, entity.id);
   const position = state ? { x: state.x, y: state.y } : { x: entity.x, y: entity.y };
+  if (state?.builtAt !== undefined) return { ...position, buildAge: run.seconds - state.builtAt };
   if (state?.squashed) return { ...position, squashProgress: 1 - (state.squashSeconds ?? 0) / SQUASH_SECONDS };
   return entity.kind === 'crumbling-ledge'
     ? { ...position, warningProgress: ledgeWarningProgress(run, entity.id) }
