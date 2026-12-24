@@ -56,7 +56,51 @@ kind's best count independently; a worse replay never lowers it. The selected
 trail's map panel shows symbol-and-count results beneath its preview. Unvisited
 trails have no result placeholder, and trails without stars have no star result.
 Accessible landmark descriptions include the same session counts. Reload clears
-every badge and result; there is no storage or server save.
+these badges and counts. Posted Competitive scores stay on the server.
+
+## Competitive mode
+
+Choose **Competitive** on the map, or press Down arrow or D-pad down to switch
+modes. Every trail starts with zero points and a fresh clock. The progress bar
+shows your points and elapsed time in minutes, seconds and tenths. Pause or
+switch away from the game to stop the clock. Returning to the map keeps the
+mode for this page session. Reloading selects Casual again.
+
+Each gem earns **100 points**, each squashed slime **200** and each gold star
+**1,000**. Each one counts once, even after returning to a checkpoint. Letters
+and stickers are optional. Reaching the finish adds one bonus point for each
+tenth of a second left in the trail's bonus window. You can keep playing after
+the bonus reaches zero without losing any points.
+
+| Trail | Bonus reaches zero at | Starting bonus |
+| --- | ---: | ---: |
+| Plains | 2:00 | 1,200 |
+| Quarry Run | 1:30 | 900 |
+| Treetop Timbers | 1:30 | 900 |
+| Sunset Site | 3:00 | 1,800 |
+| Frost Ridge | 3:30 | 2,100 |
+| Sandy Cove | 2:30 | 1,500 |
+
+These are starting values for playtesting. The windows allow roughly six times
+the duration of a simulated direct route, rounded up to the next 30 seconds.
+For example, finishing Plains in 0:45.0 adds 750 points.
+
+The first finish locks the result. **Find more letters** keeps that final score
+and time on screen while Henry explores. More pickups can still improve the
+map's gem and star counts. **Replay** starts a new attempt.
+
+If you qualify for the weekly or all-time top 10, enter three initials after
+the celebration. Type them or use left/right to choose a slot and up/down to
+change the letter. Touch players can tap the arrows on each tile. **Post score**
+shares your initials, points and time. **Skip** returns to the results. If those
+initials already have an equal or higher score on both boards, keep that score
+or pick other letters. The game remembers the last initials for this page only.
+
+Use **Scores** on the Competitive map or results to see the selected trail.
+Each board ranks the best score per set of initials, with earlier ties first.
+**This week** starts on Monday at midnight UTC. If you miss the cutoff, the
+results show how many more points you needed. You can finish and replay even
+when the leaderboard is unavailable.
 
 ## Trails
 
@@ -67,7 +111,7 @@ every badge and result; there is no storage or server save.
 | Treetop Timbers | Roots, two fork choices, a middle bough and canopy climb to a lookout; permanent branch return |
 | Sunset Site | Construction equipment, gravel, girders and an optional crane ferry |
 | Frost Ridge | Snowy mountain, authored ice patches and safe snow runouts |
-| Sandy Cove | Palms, sand, harmless shallow water and patrolling snorkel slimes |
+| Sandy Cove | Palms, an optional [sandcastle](sandy-cove-223.md#build-a-sandcastle-186), shallow water and patrolling snorkel slimes |
 
 All retain forgiving, deterministic routes. Target human play duration is 3–5
 minutes with exploration; automated traversal speed does not establish this.
@@ -81,8 +125,9 @@ The visible Pause button and Escape/Start open the shared pause surface. Resume
 keeps its primary position; Sound and Rumble show separate On/Off states. Settings
 are also reachable from map/results and diagnostic previews. Only a live trail
 offers Return to Trails, with confirmation. M still toggles sound globally.
-Escape/Start resume or cancel a pending return confirmation. Focus loss pauses simulation and audio; returning
-clears elapsed time and held input, preserving a deliberate pause. Each trail
+Escape/Start resume or cancel a pending return confirmation. Focus loss pauses
+simulation and audio. Returning clears held input, preserves any deliberate
+pause and resumes the run clock from the same time once play continues. Each trail
 has its own local synthesized score. Music stops at the finish and resets on
 Replay/Next trail. See [audio](AUDIO.md) for unlock and silent fallback.
 
@@ -95,7 +140,7 @@ is separate from automated acceptance and remains pending until reported.
 
 ## Optional stars
 
-Plains, Quarry Run and Treetop Timbers each offer three optional gold stars.
+Plains, Quarry Run, Treetop Timbers and Sunset Site each offer three optional gold stars.
 Follow the gold stars; the gold ground markings show safe return/landing areas.
 The in-level text signboards and posts were removed in #170.
 Use the same move and jump controls. Checkpoint recovery

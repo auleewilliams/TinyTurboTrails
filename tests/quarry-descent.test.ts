@@ -1,4 +1,4 @@
-import { QUARRY_DESCENT, QUARRY_RETURN, QUARRY_STARS, type QuarryWaypoint } from './quarry-route';
+import { QUARRY_B_DETOUR, QUARRY_DESCENT, QUARRY_RETURN, QUARRY_STARS, type QuarryWaypoint } from './quarry-route';
 import { expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { SilentAudio } from '../src/core/audio';
@@ -36,6 +36,7 @@ function createScene() {
 }
 function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
   const live = scene as unknown as { player: Player; run: RunState; events: { type: string }[] };
+  const supports: string[] = [];
   for (const target of route) {
     let elapsed = 0, jumped = false, reached = false;
     for (; elapsed < 900 && scene.screenState === 'playing'; elapsed++) {
@@ -45,6 +46,7 @@ function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
       const jump = Boolean(target.jump && !jumped && p.onGround);
       if (jump) jumped = true;
       scene.update(1 / 60, { ...neutral, horizontal, jumpPressed: jump, jumpHeld: Boolean(target.jump && elapsed < 24) });
+      if (p.platformId && p.platformId !== supports.at(-1)) supports.push(p.platformId);
       expect(live.events.some(e => e.type === 'recover'), target.tag).toBe(false);
       const dock = target.waitFor;
       const deck = dock && platformBodiesAt(QUARRY_RUN.platforms, live.run.seconds).find(p => p.id === dock.id)!;
@@ -53,10 +55,40 @@ function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
     }
     expect(reached, `${target.tag}: x=${live.player.x}, feet=${live.player.y + 34}`).toBe(true);
   }
+  return supports;
 }
+
+it('takes two deep drops through the miner shelf between the upper and mine flags', () => {
+  const { scene, live } = createScene();
+  drive(scene, QUARRY_DESCENT.slice(0, 4));
+  expect(live.run.checkpointId).toBe('quarry-checkpoint-upper');
+  const health = live.run.health;
+  const supports = drive(scene, QUARRY_DESCENT.slice(4, 6));
+  expect(supports).toEqual(['quarry-upper', 'quarry-terrace-5', 'quarry-mine']);
+  expect(live.run.checkpointId).toBe('quarry-checkpoint-mine');
+  expect(live.run.health).toBe(health);
+});
+
+it('can jump to the second star and back without a lift, with a safe landing for an early jump', () => {
+  const { scene, live } = createScene();
+  drive(scene, QUARRY_DESCENT.slice(0, 4));
+  const detour = drive(scene, QUARRY_B_DETOUR);
+  expect(detour).toEqual(['quarry-upper', 'quarry-b-upper-dock', 'quarry-upper']);
+  expect([...live.run.collectedSpecials]).toEqual(['quarry-special-2']);
+  const miss = drive(scene, [
+    { x: 500, y: 420, tag: 'early takeoff' },
+    { x: 614, y: 560, jump: true, tag: 'short of the dock' },
+  ]);
+  expect(miss).toEqual(['quarry-upper', 'quarry-terrace-5']);
+  drive(scene, QUARRY_DESCENT.slice(5, 6));
+  expect(live.run.checkpointId).toBe('quarry-checkpoint-mine');
+  expect(scene.specialTotal).toBe(1);
+});
+
 it('descends through every broad terrace with actual inputs, without any letter, star or lift ride', () => {
   const { scene, live } = createScene();
-  drive(scene, QUARRY_DESCENT);
+  const supports = drive(scene, QUARRY_DESCENT);
+  expect(supports.filter(id => id.startsWith('quarry-lift-'))).toEqual([]);
   expect(scene.education.letterCount).toBe(0);
   expect(scene.specialTotal).toBe(0);
   expect(live.run.checkpointId).toBe(QUARRY_RUN.checkpoints[2].id);
@@ -74,7 +106,8 @@ it('retraces from the actual finish action through C, B, A, all missed ROCK lett
   scene.activateFinish('Build your word');
   scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
   expect(scene.playerX).toBe(470);
-  drive(scene, QUARRY_RETURN);
+  const supports = drive(scene, QUARRY_RETURN);
+  expect(supports.filter(id => id.startsWith('quarry-lift-'))).toEqual(['quarry-lift-c', 'quarry-lift-b', 'quarry-lift-a']);
   expect(scene.education.letterCount).toBe(4);
   expect(live.run.checkpointId).toBe(QUARRY_RUN.checkpoints[0].id);
   expect(scene.session.results.has('quarry')).toBe(true);

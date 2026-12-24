@@ -1,9 +1,23 @@
-export interface CameraBounds { width: number; height: number; worldWidth: number; worldHeight: number; vertical?: boolean; lead?: number }
+import { DEFAULT_MOVEMENT } from '../game/movement';
+import type { LevelData } from './level';
+
+export interface CameraBounds {
+  width: number; height: number; worldWidth: number; worldHeight: number;
+  vertical?: boolean; lead?: number; dropView?: LevelData['dropView']; crossingView?: LevelData['crossingView'];
+  forkView?: LevelData['forkView'];
+}
 
 export class Camera {
   private x = 0;
   private y = 0;
   private readonly deadZone = { left: 110, right: 250, top: 74, bottom: 166 };
+  static forLevel(level: LevelData): Camera {
+    return new Camera({
+      width: 426, height: 240, worldWidth: level.width, worldHeight: level.height,
+      vertical: level.verticalCamera || level.progressAxis === 'y', lead: level.cameraLead,
+      dropView: level.dropView, crossingView: level.crossingView, forkView: level.forkView,
+    });
+  }
   constructor(private readonly bounds: CameraBounds) {
     // A descending trail needs the next 70px landing below Henry before takeoff.
     // Keep the established horizontal framing; leave sky room above Quarry's rim.
@@ -14,10 +28,65 @@ export class Camera {
   update(targetX: number, targetY: number): void {
     const screenX = targetX - this.x;
     const screenY = targetY - this.y;
-    if (screenX < this.deadZone.left) this.x = targetX - this.deadZone.left;
-    if (screenX > this.deadZone.right) this.x = targetX - this.deadZone.right;
-    if (screenY < this.deadZone.top) this.y = targetY - this.deadZone.top;
-    if (screenY > this.deadZone.bottom) this.y = targetY - this.deadZone.bottom;
+    const feet = targetY + DEFAULT_MOVEMENT.height;
+    let { left, right } = this.deadZone;
+    const drop = this.bounds.dropView;
+    let lead = 0;
+    if (drop) {
+      const outside = Math.max(0, drop.start - feet, feet - drop.end);
+      lead = drop.lead * Math.max(0, 1 - outside / drop.transition);
+    }
+    // Leave room for Henry's hat under the HUD, even when riding back up.
+    let top = Math.max(48, this.deadZone.top - lead);
+    let bottom = this.deadZone.bottom - lead;
+    const fork = this.bounds.forkView;
+    if (fork) {
+      // Pan towards the choice on the way up. Keep the outside return in view
+      // when walking out to the right, and follow Henry again above the fork.
+      const blend = Math.max(0, Math.min(1, (fork.exitX - targetX) / 80,
+        1 - (feet - fork.baseY) / 180, 1 + (feet - fork.balconyY) / 120));
+      const farEdge = this.bounds.width - 48;
+      const focus = Math.min(farEdge, targetX - fork.centerX + this.bounds.width / 2);
+      left += Math.max(0, focus - left) * blend;
+      right += (farEdge - right) * blend;
+      // Reveal the porch as Henry approaches the star. Keep the roof below
+      // the counters and let the spring arc play out against a steady view.
+      const porch = Math.max(0, Math.min(1, (fork.centerX - targetX) / 110,
+        (fork.baseY - feet) / 100, (feet - fork.balconyY + 160) / 100));
+      left += Math.max(0, targetX - left) * porch;
+      // At the fork keep the balcony clear of the HUD. Leave more room
+      // under Henry at the edges of the screen for the touch controls.
+      const framedX = Math.min(targetX, right, Math.max(left, screenX));
+      const sideRoom = Math.min(framedX, this.bounds.width - framedX);
+      const maxLift = Math.max(56, Math.min(94, sideRoom * 0.8));
+      const lift = Math.max(0, Math.min(maxLift, (feet - fork.balconyY) * 0.8) * blend,
+        Math.min(67, feet - fork.balconyY + 67) * porch);
+      top += lift;
+      bottom = Math.min(this.bounds.height - DEFAULT_MOVEMENT.height - 18, bottom + lift);
+    }
+    const crossing = this.bounds.crossingView;
+    if (crossing) {
+      // See both landings when turning back for a missed pickup. Blend
+      // over half a screen at either end, independently of jump height.
+      const inside = Math.min(targetX - crossing.left, crossing.right - targetX);
+      const center = this.bounds.width / 2;
+      const blend = Math.max(0, Math.min(1, inside / center));
+      left += (center - left) * blend;
+      right += (center - right) * blend;
+      // Hold the decks still until Henry's hat approaches the HUD.
+      // Release the vertical framing before the descent. Keep the horizontal
+      // view centered long enough to see the ledge behind the player.
+      const below = feet - crossing.catchY;
+      const beforeDescent = (crossing.descentX - targetX) / center;
+      const weight = Math.max(0, Math.min(blend, beforeDescent, 1 - below / 60));
+      const framed = Math.max(48, targetY - crossing.deckY + 136);
+      top += (framed - top) * weight;
+      bottom += (framed - bottom) * weight;
+    }
+    if (screenX < left) this.x = targetX - left;
+    if (screenX > right) this.x = targetX - right;
+    if (screenY < top) this.y = targetY - top;
+    if (screenY > bottom) this.y = targetY - bottom;
     this.x = Math.max(0, Math.min(this.bounds.worldWidth - this.bounds.width, this.x));
     this.y = Math.max(this.bounds.vertical ? -64 : 0, Math.min(this.bounds.worldHeight - this.bounds.height, this.y));
   }

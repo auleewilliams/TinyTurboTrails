@@ -37,10 +37,9 @@ Actual 320px CSS gameplay at the middle bough and spring:
 
 The [exact follow-up delta](evidence/issue-241/owner-feedback/presentation-delta.json)
 pins all four changed runtime/asset-declaration files against `039866f`.
-`scripts/timbers-owner-feedback.mjs` checks each complete current file, reverses
-only the recorded edits, then checks the complete historical file. This layer
-feeds the existing Timbers/Plains/Cove historical preservation tests. It rejects
-unrelated changes and historical input instead of relaxing the old byte pins.
+The original review checked the four files against that record. Later trail
+changes retired the comparison of whole source files. See the
+[current Timbers route](TIMBERS-ASCENT.md) for the updated slime approaches.
 
 New focused checks cover stationary/moving platform markers, the actual bush
 sprite and unchanged backdrop, full sprite support, pickup/checkpoint clearance,

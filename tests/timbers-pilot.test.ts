@@ -21,21 +21,17 @@ it('places all 33 gem identities above real root or branch support', () => {
   }
 });
 
-it('keeps three separate, reachable side reward silhouettes with local catches', () => {
-  expect(stars.map(star => [star.id, star.x, star.y])).toEqual([
-    ['timbers-special-1', 115, 935],
-    ['timbers-special-2', 110, 485],
-    ['timbers-special-3', 110, 275],
-  ]);
-  for (const [index, supportY] of [960, 510, 300].entries()) {
-    expect(hasFixedSupport(level, { x: stars[index].x, y: supportY })).toBe(true);
+it('supports each star and catches a run off the left of its bough', () => {
+  for (const star of stars) {
+    const top = star.y + 25;
+    expect(hasFixedSupport(level, { x: star.x, y: top })).toBe(true);
+    const branch = level.platforms!.find(platform => platform.from.y === top
+      && platform.from.x <= star.x && platform.from.x + platform.width >= star.x)!;
+    if (branch.from.x === level.minX) continue;
+    expect(level.platforms!.some(platform => platform.from.x === level.minX
+      && platform.from.x + platform.width >= branch.from.x
+      && platform.from.y > top && platform.from.y <= top + 60), star.id).toBe(true);
   }
-  expect(level.platforms?.find(platform => platform.id === 'timber-star-3-catch')).toMatchObject({
-    from: { x: 40, y: 360 }, width: 210,
-  });
-  expect(level.platforms?.find(platform => platform.id === 'timber-spring-catch')).toMatchObject({
-    from: { x: 130, y: 540 }, width: 150,
-  });
 });
 
 it('separates every star silhouette and contact from all 33 gem identities', () => {
@@ -50,12 +46,4 @@ it('separates every star silhouette and contact from all 33 gem identities', () 
     expect(run.collectedSpecials, star.id).toContain(star.id);
     expect(run.collectedGems, star.id).toEqual(new Set());
   }
-});
-
-it('keeps the sole optional spring below Star 2 and off the ordinary main branch', () => {
-  const springs = level.entities.filter(entity => entity.kind === 'spring');
-  expect(springs).toMatchObject([{ id: 'timber-spring-1', x: 100, y: 600 }]);
-  expect(level.platforms?.find(platform => platform.id === 'timber-approach-1')).toMatchObject({
-    from: { x: 230, y: 600 }, width: 220,
-  });
 });

@@ -25,7 +25,7 @@ export function timbersPlatformWidths(): Record<string, number> {
     'timber-low-2': 200,
     'timber-star-1': 170,
     'timber-fork': 450,
-    'timber-fork-left-1': 220,
+    'timber-fork-left-1': 140,
     'timber-fork-right-1': 170,
     'timber-fork-left-2': 210,
     'timber-fork-right-2': 200,
@@ -39,7 +39,7 @@ export function timbersPlatformWidths(): Record<string, number> {
     'timber-approach-3': 220,
     'timber-canopy': 440,
     'timber-upper-1': 220,
-    'timber-star-3-catch': 210,
+    'timber-star-3-catch': 200,
     'timber-upper-2': 220,
     'timber-star-3': 140,
     'timber-upper-3': 180,
@@ -64,7 +64,7 @@ export function timbersPlatformWidths(): Record<string, number> {
     'timber-outer-catch-1020': 120,
     'timber-middle-left-catch': 250,
     'timber-middle-left-catch-2': 210,
-    'timber-middle-left-catch-3': 210,
+    'timber-middle-left-catch-3': 120,
   };
 }
 

@@ -46,7 +46,6 @@ for (const checkpoint of FROST_RIDGE.checkpoints) for (const active of [false, t
       snowColumn: snowColumn.slice(1), baseRows, baseEdge: base.y + 1, groundTop, footBottom,
       gap: groundTop - footBottom, activeRects: rects.filter(r => r[2] === 22 && r[3] === 13),
       sourceSnowRGBA: [...terrain.data.slice(Number(snowColumn[1]) * 4, Number(snowColumn[1]) * 4 + 4)] };
-    console.info('FROST_CHECKPOINT_CPU_RASTER ' + JSON.stringify(witness));
     if (process.env.FROST_CHECKPOINT_EVIDENCE) writeFileSync(`${process.env.FROST_CHECKPOINT_EVIDENCE}/${checkpoint.id}-${active ? 'active' : 'inactive'}.json`, JSON.stringify(witness, null, 2));
     expect(checkpoint.y).toBe(surfaceY(FROST_RIDGE, checkpoint.x));
     expect(base.y).toBe(40); expect(base.xs).toHaveLength(19);

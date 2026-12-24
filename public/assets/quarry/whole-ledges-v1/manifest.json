@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "four-fixed-shelves-pilot",
+  "scope": "fixed-shelves",
   "platforms": {
     "quarry-upper": {
       "image": "shelf-400.png",
@@ -11,11 +11,6 @@
       "image": "shelf-400.png",
       "width": 400,
       "height": 45
-    },
-    "quarry-terrace-4": {
-      "image": "shelf-160.png",
-      "width": 160,
-      "height": 32
     },
     "quarry-terrace-5": {
       "image": "shelf-240.png",

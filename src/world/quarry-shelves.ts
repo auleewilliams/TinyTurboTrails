@@ -4,18 +4,17 @@ export interface QuarryShelfPiece { image: string; width: number; height: number
 export interface QuarryShelvesManifest { version: number; scope: string; platforms: Record<string, QuarryShelfPiece> }
 export interface QuarryShelvesAssets { manifest: QuarryShelvesManifest; images: Record<string, HTMLImageElement> }
 
-/** This is deliberately a four-ID pilot, not a complete Quarry kit. */
+/** Wide fixed shelves shared by the upper workings and mine. */
 export function quarryShelfPieces(): Record<string, QuarryShelfPiece> {
   return {
     'quarry-upper': { image: 'shelf-400.png', width: 400, height: 45 },
     'quarry-mine': { image: 'shelf-400.png', width: 400, height: 45 },
-    'quarry-terrace-4': { image: 'shelf-160.png', width: 160, height: 32 },
     'quarry-terrace-5': { image: 'shelf-240.png', width: 240, height: 37 },
   };
 }
 export function validateQuarryShelves(value: unknown): asserts value is QuarryShelvesManifest {
   const data = value as QuarryShelvesManifest, expected = quarryShelfPieces();
-  if (!data || data.version !== 1 || data.scope !== 'four-fixed-shelves-pilot' || !data.platforms
+  if (!data || data.version !== 1 || data.scope !== 'fixed-shelves' || !data.platforms
     || Object.keys(data.platforms).length !== Object.keys(expected).length) throw new Error('Invalid Quarry shelf coverage');
   for (const [id, piece] of Object.entries(expected)) {
     const actual = data.platforms[id];

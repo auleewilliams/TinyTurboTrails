@@ -30,8 +30,12 @@ export interface EntityState {
   direction: 1 | -1;
   squashed?: boolean;
   squashSeconds?: number;
+  /** Whether Henry took off below this jump-through patrol's rock. */
+  fromBelow?: boolean;
   ledgePhase?: CrumblingLedgePhase;
   ledgeSeconds?: number;
+  /** Run time of the one spade action. The pile stays visible as a castle. */
+  builtAt?: number;
 }
 
 export interface RunState {
@@ -91,6 +95,14 @@ export function entityState(run: RunState, entityId: string): EntityState | unde
   return run.entities.find((candidate) => candidate.id === entityId);
 }
 
+/** The prompt and all input methods use the same reach, including on the sloping bank. */
+export function nearbySandPile(run: RunState, level: LevelData, player: Player): EntityState | undefined {
+  if (!player.onGround || player.platformId !== null) return;
+  const pile = level.entities.find(entity => entity.kind === 'sand-pile');
+  if (!pile || Math.abs(player.x - pile.x) > 46 || Math.abs(player.y + DEFAULT_MOVEMENT.height - pile.y) > 8) return;
+  return entityState(run, pile.id);
+}
+
 export function activeLedgePlatforms(run: RunState, level: LevelData): CollisionPlatform[] {
   return level.entities.flatMap((entity) => {
     if (entity.kind !== 'crumbling-ledge' || entity.width === undefined) return [];
@@ -107,9 +119,10 @@ export function ledgeWarningProgress(run: RunState, entityId: string): number {
 }
 
 /** Where the entity is right now, plus deterministic presentation state for drawing. */
-export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number } {
+export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; buildAge?: number } {
   const state = entityState(run, entity.id);
   const position = state ? { x: state.x, y: state.y } : { x: entity.x, y: entity.y };
+  if (state?.builtAt !== undefined) return { ...position, buildAge: run.seconds - state.builtAt };
   if (state?.squashed) return { ...position, squashProgress: 1 - (state.squashSeconds ?? 0) / SQUASH_SECONDS };
   return entity.kind === 'crumbling-ledge'
     ? { ...position, warningProgress: ledgeWarningProgress(run, entity.id) }
@@ -190,28 +203,42 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
   const feet = player.y + CONTACT.feet;
   const lastSegment = trajectory[trajectory.length - 1];
   const descending = lastSegment?.falling && lastSegment.to.y > lastSegment.from.y;
-  const tops: { state: EntityState; top: number; restY: number; fraction: number }[] = [];
+  const stomps: { state: EntityState; impactY: number; restY: number; fraction: number }[] = [];
   for (const entity of level.entities) {
     const state = entityState(run, entity.id);
     if (entity.kind !== 'slime' || !state?.active || state.squashed) continue;
     const top = state.y - SLIME_TOP_HEIGHT;
+    let throughShelf = false;
+    if (entity.patrol?.jumpThrough) {
+      // Remember which side Henry started on. Knockback from a sideways
+      // bump on the rock must not turn into an automatic second stomp.
+      const fromBelow = state.fromBelow ?? (previous.y + CONTACT.feet > state.y);
+      throughShelf = fromBelow && player.platformId === entity.patrol.supportId;
+      state.fromBelow = player.onGround ? undefined : fromBelow;
+    }
     for (const [index, segment] of trajectory.entries()) {
       const fromFeet = segment.from.y + CONTACT.feet, toFeet = segment.to.y + CONTACT.feet;
-      if (!segment.falling || toFeet <= fromFeet || fromFeet > top || toFeet < top) continue;
-      const fraction = (top - fromFeet) / (toFeet - fromFeet);
+      if (!segment.falling || toFeet === fromFeet) continue;
+      // A short tap can land on the one-way rock without clearing the whole
+      // slime. Use the resolved landing, including the platform's 1px snap.
+      const crossedTop = fromFeet <= top && toFeet >= top;
+      const landedThroughShelf = throughShelf && toFeet === state.y;
+      if (!crossedTop && !landedThroughShelf) continue;
+      const impactY = crossedTop ? top : state.y;
+      const fraction = (impactY - fromFeet) / (toFeet - fromFeet);
       const impactX = segment.from.x + (segment.to.x - segment.from.x) * fraction;
       if (Math.abs(impactX - state.x) <= 16 + DEFAULT_MOVEMENT.width / 2 + SLIME_EDGE_FORGIVENESS) {
-        tops.push({ state, top, restY: entity.patrol ? slimeGroundY(level, entity, state.x) : entity.y,
+        stomps.push({ state, impactY, restY: entity.patrol ? slimeGroundY(level, entity, state.x) : entity.y,
           fraction: (index + fraction) / trajectory.length });
         break;
       }
     }
   }
-  tops.sort((a, b) => a.fraction - b.fraction || (a.state.id < b.state.id ? -1 : a.state.id > b.state.id ? 1 : 0));
-  const first = tops[0];
+  stomps.sort((a, b) => a.fraction - b.fraction || (a.state.id < b.state.id ? -1 : a.state.id > b.state.id ? 1 : 0));
+  const first = stomps[0];
   const squashed = first !== undefined;
   if (first) {
-    const tied = tops.filter(candidate => Math.abs(candidate.fraction - first.fraction) <= 1e-8)
+    const tied = stomps.filter(candidate => Math.abs(candidate.fraction - first.fraction) <= 1e-8)
       .sort((a, b) => a.state.id < b.state.id ? -1 : a.state.id > b.state.id ? 1 : 0);
     for (const { state, restY } of tied) {
       state.squashed = true;
@@ -219,9 +246,8 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
       state.squashSeconds = SQUASH_SECONDS;
       events.push({ type: 'squash', entityId: state.id });
     }
-    player.y = first.top - CONTACT.feet;
-    launchSpring(player, SQUASH_BOUNCE_VELOCITY);
-    player.squashBounce = true;
+    player.y = first.impactY - CONTACT.feet;
+    launchSpring(player, SQUASH_BOUNCE_VELOCITY, true);
   }
   for (const entity of level.entities) {
     const state = entityState(run, entity.id);
@@ -239,7 +265,10 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
       continue;
     }
     if (entity.kind === 'spring') {
-      applySpring(run, player, entity.id, events, touching);
+      // A step spring sits on a one-way bough. Cross it freely from below
+      // and leave from the same height on a walk-on or a landing.
+      const contact = touching && (!entity.stepSpring || (player.onGround && feet === y));
+      applySpring(run, player, entity.id, events, contact, entity.stepSpring);
       continue;
     }
     if (!state?.active || !touching) continue;
@@ -248,8 +277,9 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
     // Static obstacle props (legacy 'hazard' kind) are pass-through scenery.
     // Only live, unsquashed slimes retain contact damage; solid props are not implemented.
     else if (!squashed && entity.kind === 'slime' && !state.squashed
-      // Keep the legacy side/underneath window, but do not hit descending feet
-      // in its 8px overlap above the squash plane before they can cross it.
+      // A jump-through patrol can only hit Henry sideways on the rock.
+      && (!entity.patrol?.jumpThrough || player.onGround)
+      // Give descending feet in the 8px overlap time to cross the squash plane.
       && !(descending && feet < y - SLIME_TOP_HEIGHT)) {
       damagePlayer(run, player, x - player.x, events, level, entity.id);
     }
@@ -315,7 +345,7 @@ export function damagePlayer(run: RunState, player: Player, direction: number, e
   const away = Math.sign(direction) || (player.vx >= 0 ? -1 : 1);
   player.vx = away * -220;
   player.vy = -220;
-  player.squashBounce = false;
+  player.automaticBounce = false;
   player.onGround = false;
   detachFromGround(player);
   run.invulnerableSeconds = 1;
@@ -327,7 +357,8 @@ export function damagePlayer(run: RunState, player: Player, direction: number, e
 }
 
 /** Call every step, including separation, so each contact launches exactly once. */
-export function applySpring(run: RunState, player: Player, entityId: string, events: RunEvent[], touching = true): void {
+export function applySpring(run: RunState, player: Player, entityId: string, events: RunEvent[],
+  touching = true, fullHeight = false): void {
   if (!touching) {
     run.springContacts.delete(entityId);
     return;
@@ -335,13 +366,14 @@ export function applySpring(run: RunState, player: Player, entityId: string, eve
   if (run.springContacts.has(entityId)) return;
   if (!run.entities.some((entity) => entity.id === entityId && entity.active)) return;
   run.springContacts.add(entityId);
-  launchSpring(player, DEFAULT_MOVEMENT.springVelocity);
+  launchSpring(player, DEFAULT_MOVEMENT.springVelocity, fullHeight);
   events.push({ type: 'spring', entityId });
 }
 
 export function recoverFromFall(run: RunState, player: Player, events: RunEvent[], level: LevelData): void {
   run.springContacts.clear();
   for (const state of run.entities) {
+    if (state.fromBelow !== undefined) state.fromBelow = undefined;
     if (state.ledgePhase === undefined) continue;
     state.active = true;
     state.ledgePhase = 'stable';
@@ -356,7 +388,7 @@ export function recoverFromFall(run: RunState, player: Player, events: RunEvent[
   player.y = spawn.y - DEFAULT_MOVEMENT.height;
   player.vx = 0;
   player.vy = 0;
-  player.squashBounce = false;
+  player.automaticBounce = false;
   player.onGround = true;
   player.coyoteSeconds = DEFAULT_MOVEMENT.coyoteSeconds;
   player.jumpBufferSeconds = 0;

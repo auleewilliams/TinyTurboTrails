@@ -68,7 +68,7 @@ function caller(start: string, end: string): string {
 
 it.each([[1366, 1024], [1024, 600], [852, 480], [1024, 1366], [2048, 768]])
 ('shipped resize fits the full camera and binds overlay coordinates at %ix%i', (width, height) => {
-  const { input, controls: touch, captures, pointer } = setup();
+  const { input, controls: touch, captures, pointer, element } = setup();
   const properties = new Map<string, string>();
   const main = { clientWidth: width, clientHeight: height,
     style: { setProperty: (key: string, value: string) => properties.set(key, value) } };
@@ -92,8 +92,11 @@ it.each([[1366, 1024], [1024, 600], [852, 480], [1024, 1366], [2048, 768]])
   const cameraBottom = parseFloat(canvas.style.top) + size.height;
   expect(properties.get('class:touch-letterbox')).toBe(String(height - 20 - cameraBottom >= 112));
   expect(captures.size).toBe(0);
-  touch.update(true); pointer('pointerup', 10, 1); pointer('pointerup', 20, 2);
+  expect(element.hidden).toBe(false);
+  pointer('pointerup', 10, 1); pointer('pointerup', 20, 2);
   expect(input.poll()).toMatchObject({ horizontal: 0, jumpHeld: false, jumpPressed: false });
+  pointer('pointerdown', 30, 1);
+  expect(input.poll().horizontal).toBe(1);
   touch.dispose(); input.dispose();
 });
 

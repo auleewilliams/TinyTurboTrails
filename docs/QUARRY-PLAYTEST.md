@@ -7,14 +7,24 @@ continuous floor. Three automatically cycling, 96px lifts connect rim ↔ upper
 workings on the left, upper workings ↔ mine on the right, and mine ↔ floor on
 the left. Travel takes four seconds, with a 1.5-second pause at each endpoint.
 
-The world is 820×1080. The wider envelope leaves waiting ledges and local catches
-on both sides of each shaft. B's fixed waiting ledges connect to the main
-landings by short jumps; the gap beside them is the main descent. No reward
-trail leads into an absent carriage. Catch bridges use the existing one-way
-platform representation. Collision preserves an attached moving carriage when
-it crosses a fixed catch; free falls land on the highest crossed support.
-Movement samples each platform at the collision substep, fixing a maximum-step
-upward detachment exposed by this layout. No platform timing engine was replaced.
+The world is 820×1080. The two left lifts retain their one-way catches.
+The right lift runs against the wall. Its lower dock spans the entire shaft,
+so Henry can wait on solid ground and board as it arrives. The carriage
+draws over the rock and carries Henry up from their shared top.
+
+## Try the middle chamber
+
+1. Walk right from the upper flag. The camera looks down far enough to see
+   the wide shelf at Y560 before Henry leaves Y420. Follow the gems down,
+   then jump left over the miner and drop to the mine at Y700. Check that
+   both landings are easy to pick out with the touch controls visible.
+2. Try the other choice at the upper flag. Jump across the 104px opening
+   to the star. Step right while the lift is away. Wait on the lower dock
+   or the carriage and ride back up. Check that the notices leave Henry
+   visible and that the lift is easy to spot when parked.
+3. Jump left from the star dock with a short run-up. A miss leads back to
+   the broad shelf. From the mine, walk off the right edge into the 80px
+   gap before the lower dock to continue towards the floor.
 
 R/O/C/K retain their identities and use explicit support heights. The three
 checkpoints require grounded contact on their own resting level, can reactivate
@@ -55,11 +65,17 @@ claims of complete input routes. `tests/vertical-support.test.ts` supplies
 unsupported/edge/moving-support negatives, shelf discrimination, letter
 render/contact/flight agreement, floor-only finish and retained HUD history.
 
-The browser pilot observes shipped debug text and actual platform/character
-canvas draws, and dispatches ordinary keyboard input. It does not read or write
-the scene, player, run or education session. Native canvas size is asserted
-before routes and after evidence resizing. Actual input journey captures cover
-native, 320px and desktop views; renderer fixtures remain separately labelled.
+`tests/quarry-framing.test.ts` checks the view at each landing and the
+position of notices during the return ride. `tests/quarry-owner-revision.test.ts`
+checks that the parked lift draws over the lower dock. The shared browser
+suite checks the trail preview and start. Use the steps above to try the
+full descent and return on a device.
+
+## Historical browser evidence
+
+The original browser pilot used keyboard input and recorded canvas draws
+at native, 320px and desktop sizes. The smaller browser suite introduced
+in #267 retired this pilot.
 
 Raw RED/GREEN logs, initial failed cohorts, native reports, discovery logs,
 source/build hashes and screenshots live in the task evidence directory:
@@ -92,20 +108,13 @@ world-fixture coverage, not browser coverage.
 
 The obsolete Quarry spring/pit/ferry/crumbling counts and X-sorted routes were
 replaced with tests for its current permanent supports, three vertical lifts
-and real vertical return. Shared damage, heart, patrol and controller-rumble
-browser tests use Sunset's unchanged first flat patrol (x620–700, support168),
-with a safe stationary stop on the same flat. Their health, contact, pulse and
-post-Resume neutral-poll assertions remain. The existing 1800-frame/30-second
-three-hit unit bound remains unchanged. Other trail geometry is unchanged.
+and real vertical return. At the time, shared damage and controller-rumble
+browser tests used the first flat patrol on Sunset Site. Those browser tests
+were also retired in #267.
 
-## Owner acceptance still required
+## What to watch during play
 
-- [ ] Owner-led enjoyment, clarity, waiting and retries, with iteration.
-- [ ] Human exploratory duration; automated/simulated time is not this measure.
-- [ ] Physical-controller and child checks, if the owner chooses to perform them.
-- [ ] Conditional native Safari/hardware/assistive-technology checks.
-
-These checks remain unperformed unless the owner records observations. Keep
-issue 219 open for that acceptance; the implementation PR uses `Refs #219`.
-Fresh independent Claude review, exact-revision CI/artifact readback and merge
-remain coordinator responsibilities. No release or deployment is part of this work.
+At the upper flag, see whether a player spots the landing below and the
+optional star across the gap. On the way back, watch where they wait for
+the right lift and whether a missed jump leads to another try. Record time
+spent exploring separately from the automated route duration.

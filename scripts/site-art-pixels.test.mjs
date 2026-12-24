@@ -8,10 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { resampleWhole, trimTransparentPadding } from './site-art-pixels.mjs';
 import { assertPngPixelContract } from './png-pixel-contract.mjs';
+import { loadLevelData } from './level-data.mjs';
 import { beforeSiteArt } from './site-art-preservation.mjs';
 import { decodePng } from './spelling-stickers.mjs';
 
-test('rollout freezes every accepted preview image and every pixel of its left ground region', () => {
+test('preserves accepted steel artwork and follows the current ground contour', async () => {
   const accepted = JSON.parse(readFileSync('assets/source/site/steel-v1/accepted-preview/preparation.json'));
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   const current = JSON.parse(readFileSync('public/assets/site/steel-v1/preparation.json'));
@@ -30,9 +31,9 @@ test('rollout freezes every accepted preview image and every pixel of its left g
     const current = complete.data.subarray(y * complete.width * 4, (y * complete.width + original.width) * 4);
     assert.equal(Buffer.compare(Buffer.from(prior), Buffer.from(current)), 0, 'accepted ground row: ' + y);
   }
-  const inventory = JSON.parse(readFileSync('docs/evidence/issue-242/inventory.json'));
+  const { SUNSET_SITE } = await loadLevelData('sunset-site');
   for (let x = 0; x < complete.width; x++) {
-    const surface = inventory.terrain.find(s => x + 0.5 >= s.x1 && x + 0.5 < s.x2);
+    const surface = SUNSET_SITE.surfaces.find(s => x + 0.5 >= s.x1 && x + 0.5 < s.x2);
     const top = surface.y1 + (surface.y2 - surface.y1) * (x + 0.5 - surface.x1) / (surface.x2 - surface.x1);
     for (let y = 0; y < complete.height; y++) assert.equal(complete.data[(y * complete.width + x) * 4 + 3], y + 0.5 < top ? 0 : 255, `authored contour ${x},${y}`);
   }
@@ -73,18 +74,6 @@ test('legacy preservation projects only the exact site declaration and rejects u
     assert.throws(() => beforeSiteArt(path, changed));
   }
   assert.equal(beforeSiteArt('public/assets/cove/manifest.json', bytes), bytes);
-});
-
-test('shared source projection accepts only the integrated Timbers/Sunset bytes and rejects position or appended changes', () => {
-  const record = JSON.parse(readFileSync('assets/source/site/steel-v1/owner-feedback-preservation.json'));
-  assert.deepEqual(Object.keys(record.files).sort(), ['public/assets/site/manifest.json', 'src/world/assets.ts', 'src/world/renderer.ts', 'src/world/sunset-site.ts']);
-  for (const [path, pin] of Object.entries(record.files)) {
-    const bytes = readFileSync(path), original = readFileSync(pin.baselineCopy);
-    assert.ok(beforeSiteArt(path, bytes).equals(original));
-    assert.throws(() => beforeSiteArt(path, Buffer.concat([bytes, Buffer.from('\n// unrelated')])), path);
-  }
-  const path = 'src/world/sunset-site.ts', bytes = readFileSync(path, 'utf8');
-  assert.throws(() => beforeSiteArt(path, Buffer.from(bytes.replace("girder('entrance', 0, 300, 560)", "girder('entrance', 0, 301, 560)"))));
 });
 
 test('all prepared rollout PNGs reproduce with exact RGBA, dimensions, CRC and committed-copy guards', () => {

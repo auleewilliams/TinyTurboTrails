@@ -1,4 +1,5 @@
 import { MAX_HEALTH, type RunEvent, type RunState } from './interactions';
+import { formatRunTime, type CompetitiveScore } from './scoring';
 import type { InputFrame, InputSource } from '../core/input';
 import type { EducationSession } from './education';
 import type { LevelData } from '../world/level';
@@ -70,10 +71,11 @@ function ribbonX(position: number): number {
   return position >= 1 ? finishX : Math.min(finishX - 1, Math.round(startX + position * (finishX - startX)));
 }
 
-export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailProgress, ui?: InterfaceKit): void {
+export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailProgress, ui?: InterfaceKit, score?: CompetitiveScore): void {
   const { y, startX, finishX, railY } = TRAIL_RIBBON;
   ctx.save();
-  plaque(ctx, ui, TRAIL_RIBBON);
+  // In Competitive the extra line fits entirely within the existing pouch height.
+  plaque(ctx, ui, score ? { ...TRAIL_RIBBON, height: BAG_PLAQUE.height } : TRAIL_RIBBON);
   ctx.fillStyle = HUD_COLORS.ink;
   ctx.fillRect(startX, railY - 1, finishX - startX + 1, 3);
   ctx.fillStyle = HUD_COLORS.empty;
@@ -105,6 +107,15 @@ export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailPr
   ctx.fillStyle = HUD_COLORS.ink;
   ctx.fillRect(markerX - 1, y + 5, 3, 1);
   ctx.fillRect(markerX, y + 6, 1, 1);
+  if (score) {
+    ctx.font = 'bold 10px monospace';
+    ctx.fillStyle = HUD_COLORS.hit;
+    ctx.textAlign = 'left';
+    ctx.fillText(score.finished ? `FINAL ${score.total}` : `${score.total} PTS`, startX - 1, y + 23, 52);
+    ctx.fillStyle = HUD_COLORS.ink;
+    ctx.textAlign = 'right';
+    ctx.fillText(formatRunTime(score.elapsedTenths), finishX + 3, y + 23, 42);
+  }
   ctx.restore();
 }
 const AREAS: Record<string, readonly string[]> = {
@@ -222,7 +233,8 @@ export class HudPresentation {
   }
 }
 
-export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, hint = '', notice = '', progress?: TrailProgress, ui?: InterfaceKit): void {
+export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, hint = '', notice = '',
+  progress?: TrailProgress, ui?: InterfaceKit, playerScreen?: { x: number; y: number }, score?: CompetitiveScore): void {
   ctx.save();
   plaque(ctx, ui, HUD_PLAQUES.gems);
   plaque(ctx, ui, HUD_PLAQUES.hearts);
@@ -265,11 +277,14 @@ export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, hi
   if (notice) {
     ctx.font = 'bold 10px monospace';
     const width = ctx.measureText(notice).width + 12;
-    plaque(ctx, ui, { x: 421 - width, y: HUD_NOTICE_Y, width, height: 22 });
+    // The camera can frame Henry high on screen to reveal a deep landing.
+    const nearNotice = playerScreen && playerScreen.y < HUD_NOTICE_Y + 32 && playerScreen.x + 24 > 421 - width;
+    const right = nearNotice && !hint ? 5 + width : 421;
+    plaque(ctx, ui, { x: right - width, y: HUD_NOTICE_Y, width, height: 22 });
     ctx.fillStyle = HUD_COLORS.hit;
     ctx.textAlign = 'right';
-    ctx.fillText(notice, 415, HUD_NOTICE_Y + 15);
+    ctx.fillText(notice, right - 6, HUD_NOTICE_Y + 15);
   }
-  if (progress) drawTrailRibbon(ctx, progress, ui);
+  if (progress) drawTrailRibbon(ctx, progress, ui, score);
   ctx.restore();
 }

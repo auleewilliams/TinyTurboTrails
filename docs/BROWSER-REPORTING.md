@@ -50,11 +50,12 @@ native report config when reproducing another run.
 
 ## Retrieve and verify CI artifacts
 
-The existing `browser-test-results` artifact uploads all of `test-results/` with
-`if: always()`, including failed browser runs. The report, configured list and
-reconciled summary are non-hidden files beside existing screenshots/traces.
-Reconciliation also runs after a browser failure; it cannot make a failed browser
-step successful. Upload still runs if reconciliation fails.
+The `browser-test-results` artifact uploads all of `test-results/` only when the
+job fails (`if: failure()`), and GitHub keeps it for 7 days. Passing runs upload
+nothing. The report, configured list and reconciled summary are non-hidden files
+beside the failure screenshots/traces. Reconciliation also runs after a browser
+failure; it cannot make a failed browser step successful. Upload still runs if
+reconciliation fails.
 
 ```sh
 gh run view RUN_ID --repo auleewilliams/TinyTurboTrails --json headSha,conclusion,jobs

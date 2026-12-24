@@ -6,9 +6,9 @@ import { QUARRY_RUN } from '../src/world/levels';
 import { platformBodyAt } from '../src/game/platforms';
 const manifest = () => JSON.parse(readFileSync('public/assets/quarry/representative-v1/manifest.json', 'utf8'));
 afterEach(() => vi.unstubAllGlobals());
-it('requires exactly twelve additions, their fixed geometry and unchanged B motion; rejects missing/extra/duplicate sources', () => {
+it('requires the upper dock and B lift to match the authored chamber', () => {
   const m = manifest(); validateQuarryPreviewPieces(m);
-  expect(Object.keys(m.platforms)).toHaveLength(12);
+  expect(Object.keys(m.platforms).sort()).toEqual(['quarry-b-upper-dock', 'quarry-lift-b']);
   expect(m.platforms).not.toHaveProperty('quarry-right-inner-654');
   for (const [id, piece] of Object.entries(quarryPreviewPieces())) {
     const authored = QUARRY_RUN.platforms!.find(p => p.id === id)!;
@@ -21,7 +21,7 @@ it('requires exactly twelve additions, their fixed geometry and unchanged B moti
   }
   const extra = structuredClone(m); extra.platforms['quarry-lift-a'] = extra.platforms['quarry-lift-b']; expect(() => validateQuarryPreviewPieces(extra)).toThrow();
 });
-it('dispatches only these twelve whole images at actual body coordinates; retains the same lift on both catch directions', () => {
+it('draws the upper dock and the entire B lift cycle at actual body coordinates', () => {
   const m = manifest(), images = Object.fromEntries(Object.keys(m.platforms).map(id => [id, {}])), calls: unknown[][] = [];
   const ctx = { drawImage: (...a: unknown[]) => calls.push(a), beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, save() {}, restore() {}, fillRect() {} };
   for (const [id] of Object.entries(quarryPreviewPieces())) {
@@ -35,7 +35,7 @@ it('dispatches only these twelve whole images at actual body coordinates; retain
   }
   expect(drawQuarryPreviewPiece(ctx as never, {} as never, { id: 'quarry-upper' } as never, { x: 0, y: 0 })).toBe(false);
 });
-it('required loading failures reject and ordinary fresh loading retries; shared immutable sources load once', async () => {
+it('retries required loading failures and requests only the active dock and lift art', async () => {
   let mode = 'metadata'; const requests: string[] = [];
   vi.stubGlobal('fetch', async () => ({ ok: mode !== 'metadata', json: async () => manifest() }));
   class FakeImage {
@@ -45,6 +45,6 @@ it('required loading failures reject and ordinary fresh loading retries; shared 
   vi.stubGlobal('Image', FakeImage);
   for (mode of ['metadata', 'image', 'dimension']) await expect(loadQuarryPreviewPieces('/assets/quarry/')).rejects.toThrow(/Quarry/);
   mode = 'good'; requests.length = 0; const kit = await loadQuarryPreviewPieces('/assets/quarry/');
-  expect(requests).toHaveLength(4); expect(kit.images['quarry-b-upper-dock']).toBe(kit.images['quarry-b-lower-dock']);
-  expect(kit.images['quarry-right-inner-444']).toBe(kit.images['quarry-right-inner-724']);
+  expect(requests).toHaveLength(2);
+  expect(Object.keys(kit.images).sort()).toEqual(['quarry-b-upper-dock', 'quarry-lift-b']);
 });

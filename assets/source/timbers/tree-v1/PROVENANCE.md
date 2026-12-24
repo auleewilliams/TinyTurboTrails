@@ -14,7 +14,7 @@ Both original PNGs are 971×1620 RGBA. `scripts/prepare-timbers-tree.mjs` applie
 
 The selected source's native substantial base is 210 contiguous pixels on row939, columns277–486 inclusive, each alpha≥128. That threshold measures support; it does not edit pixels. Rendering at world (32,140) puts the entire base edge at the real ground y1080, spanning x309–519 inside the unchanged x40–820 ground. The faint original fringe below the substantial base remains in the bitmap and is naturally occluded by the existing foreground ground draw. The tree's naturalized root flare is wider than the old polygon, within the planned scenic frame and the real ground; no collision support is widened. The six background connectors have rounded joins and ends, with four outer left regions and two right regions verified from native source alpha. They add no collision or walking surface.
 
-All existing ground/platform kit files are pinned and remain byte-identical. `baseline/` and `presentation-delta.json` record only the exact tree addition on top of the earlier uncommitted preview. `scripts/timbers-tree-preservation.mjs` reverses only those pinned changes before the older unchanged terrain-preview/Cove oracles; unrelated edits still fail. Older generation ledgers, presentation records and screenshot reports are not rewritten to claim the new tree.
+All existing ground/platform kit files are pinned and remain byte-identical. `baseline/` and `presentation-delta.json` record only the exact tree addition on top of the earlier uncommitted preview. The tree preparation check now verifies the artwork independently of later changes to the branches. Older generation ledgers, presentation records and screenshot reports are not rewritten to claim the new tree.
 
 Reproduction:
 

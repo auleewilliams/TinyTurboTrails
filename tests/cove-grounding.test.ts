@@ -1,20 +1,9 @@
-import { createRequire as wholeRequire } from 'node:module';
-const {beforeWholeBay2Level}=wholeRequire(import.meta.url)('../scripts/whole-bay2-preservation.mjs') as {beforeWholeBay2Level<T>(value:T):T};
-const {beforeWholeThree}=wholeRequire(import.meta.url)('../scripts/whole-three-preservation.mjs') as {beforeWholeThree(path:string,bytes:Buffer):Buffer};
-const {beforeSiteArt}=wholeRequire(import.meta.url)('../scripts/site-art-preservation.mjs') as {beforeSiteArt(path:string,bytes:Buffer):Buffer};
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { createRequire } from 'node:module';
-const { beforeTimbersPreview } = createRequire(import.meta.url)('../scripts/timbers-preservation.mjs') as { beforeTimbersPreview(path: string, bytes: Buffer): Buffer };
 const { decodePng } = createRequire(import.meta.url)('../scripts/spelling-stickers.mjs') as {
   decodePng(bytes: Uint8Array): { width: number; height: number; data: Uint8Array };
 };
-const { beforeWaterLanding } = createRequire(import.meta.url)('../scripts/water-landing-preservation.mjs') as {
-  beforeWaterLanding(path: string, bytes: Buffer): Buffer;
-};
-const { beforeOwnerHud } = createRequire(import.meta.url)('../scripts/hud-owner-preservation.mjs') as { beforeOwnerHud(path: string, bytes: Buffer): Buffer };
-const { beforeFrostGround } = createRequire(import.meta.url)('../scripts/frost-ground-preservation.mjs') as { beforeFrostGround(path: string, bytes: Buffer): Buffer };
 import { SANDY_COVE } from '../src/world/sandy-cove';
 import { surfaceAt, surfaceY } from '../src/game/movement';
 import { drawAsset } from '../src/world/renderer';
@@ -74,45 +63,5 @@ it('uses actual broad opaque bases for Cove contact anchors, retaining already g
   const kit = JSON.parse(read('public/assets/cove/terrain-kit/manifest.json').toString()), image = decodePng(read('public/assets/cove/terrain-kit/atlas.png'));
   for (const [name, p] of Object.entries(kit.platforms) as [string, { x: number; y: number; width: number }][]) {
     for (let x = 0; x < p.width; x++) expect(image.data[(p.y * image.width + p.x + x) * 4 + 3], `${name} visible collision top`).toBe(255);
-  }
-});
-
-it('pins every gameplay field and all non-placement decoration data to the original projection', () => {
-  const projection = (value: typeof SANDY_COVE) => ({ ...value, entities: value.entities.map(e => {
-    if (e.kind !== 'decoration') return e;
-    const { x: _x, y: _y, ...fixed } = e; return fixed;
-  }) });
-  expect(projection(beforeWholeBay2Level(SANDY_COVE))).toEqual(projection(baseline));
-  const pins = JSON.parse(read('assets/source/cove/terrain-kit/preserved-files.json').toString());
-  for (const pin of pins.files) if (!['src/world/sandy-cove.ts', 'public/assets/cove/manifest.json'].includes(pin.path)) {
-    expect(createHash('sha256').update(beforeWaterLanding(pin.path, beforeOwnerHud(pin.path, beforeWholeThree(pin.path, beforeTimbersPreview(pin.path, beforeSiteArt(pin.path, read(pin.path))))))).digest('hex'), pin.path).toBe(pin.sha256);
-    if (pin.path === 'src/world/level.ts') for (const [from, to] of [["[150, 'flowers']", "[151, 'flowers']"], ["[2342, 'flowers']", "[2343, 'flowers']"], ["[2342, 'flowers']", "[2342, 'stone']"]]) {
-      const bad = Buffer.from(read(pin.path).toString().replace(from, to));
-      expect(bad.equals(read(pin.path))).toBe(false);
-      expect(() => beforeWaterLanding(pin.path, beforeOwnerHud(pin.path, beforeWholeThree(pin.path, beforeTimbersPreview(pin.path, beforeSiteArt(pin.path, bad)))))).toThrow();
-    }
-  }
-  const original = structuredClone(pins.coveManifestBefore); original.terrainKit = 'terrain-kit/manifest.json'; original.surfaceKit = 'materials/manifest.json';
-  const visual = structuredClone(manifest);
-  for (const asset of ['stone', 'tree', 'checkpoint']) visual.anchors[asset].y = original.anchors[asset].y;
-  expect(visual).toEqual(original);
-});
-
-
-it('rejects extra source bytes and player-position mutations outside exact approved landing presentation deltas', () => {
-  const pins = JSON.parse(read('assets/source/cove/terrain-kit/preserved-files.json').toString());
-  for (const path of ['src/game/adventure-scene.ts', 'src/game/gameplay-preview.ts', 'src/game/feedback.ts']) {
-    const bytes = read(path), pin = pins.files.find((entry: { path: string }) => entry.path === path);
-    expect(createHash('sha256').update(beforeWaterLanding(path, beforeOwnerHud(path, beforeFrostGround(path, bytes)))).digest('hex'), path).toBe(pin.sha256);
-    const positionEdit = Buffer.from(bytes.toString().replace('player.x', 'player.x + 1'));
-    expect(positionEdit.equals(bytes), `${path} negative control changes input`).toBe(false);
-    const cacheEdits = path === 'src/game/adventure-scene.ts' ? [
-      Buffer.from(bytes.toString().replace('previous.identity !== identity', 'previous.identity === identity')),
-      Buffer.from(bytes.toString().replace('?.canvas;', '?.canvasChanged;')),
-    ] : [];
-    for (const bad of [Buffer.concat([bytes, Buffer.from('\n// unrelated extra source\n')]), positionEdit, ...cacheEdits]) {
-      expect(bad.equals(bytes), `${path} negative control changes input`).toBe(false);
-      expect(() => beforeWaterLanding(path, beforeOwnerHud(path, beforeFrostGround(path, bad))), path).toThrow();
-    }
   }
 });

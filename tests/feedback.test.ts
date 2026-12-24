@@ -6,6 +6,7 @@ import { PLAINS_LEVEL } from '../src/world/level';
 import { activateCheckpoint, createRun, recoverFromFall, stepEntities, type RunEvent } from '../src/game/interactions';
 import { createPlayer, surfaceY } from '../src/game/movement';
 import { fitViewport } from '../src/core/viewport';
+import { scoreRun } from '../src/game/scoring';
 
 it('consumes one gem/checkpoint/spring event per contact and expires bounded effects', () => {
   const feedback = new Feedback();
@@ -164,13 +165,53 @@ function hudDrawing(): { ctx: CanvasRenderingContext2D; rects: number[][]; texts
   const rects: number[][] = [];
   const texts: string[] = [];
   const ctx = {
-    save() {}, restore() {},
+    save() {}, restore() {}, strokeRect() {}, strokeText() {},
     fillRect: (...rect: number[]) => rects.push(rect),
     fillText: (text: string) => texts.push(text),
     measureText: (text: string) => ({ width: text.length * 6 }),
   } as unknown as CanvasRenderingContext2D;
   return { ctx, rects, texts };
 }
+
+it('shows point labels at pickups and the live slime position only while scoring', () => {
+  const feedback = new Feedback();
+  const entities = ['gem', 'special', 'slime'].map((kind, index) => ({
+    ...PLAINS_LEVEL.entities.find(entity => entity.kind === kind)!, x: 50 + index * 100, y: 120,
+  }));
+  const level = { ...PLAINS_LEVEL, entities };
+  const run = createRun(level);
+  const events: RunEvent[] = [
+    { type: 'gem', entityId: entities[0].id },
+    { type: 'special', entityId: entities[1].id },
+    { type: 'squash', entityId: entities[2].id },
+  ];
+  const slime = run.entities[2];
+  slime.x += 15;
+  const labels = () => {
+    const drawing = hudDrawing();
+    feedback.draw(drawing.ctx, {} as never, { x: 0, y: 0 }, true);
+    return drawing.texts;
+  };
+  feedback.consume(events, level);
+  expect(labels()).toEqual(['+1', '+1 STAR']);
+  feedback.clear();
+  feedback.consume(events, level, run);
+  expect(feedback.effects.at(-1)).toMatchObject({ kind: 'squash', x: slime.x, y: slime.y });
+  expect(labels()).toEqual(['+100', '+1000', '+200']);
+});
+
+it('shows points and tenths in the Competitive ribbon and marks the first finish as final', () => {
+  const run = createRun(PLAINS_LEVEL);
+  run.seconds = 65.5;
+  const progress = new HudPresentation().progress(PLAINS_LEVEL, PLAINS_LEVEL.start.x);
+  const render = (finished: boolean) => {
+    const drawing = hudDrawing();
+    drawTrailRibbon(drawing.ctx, progress, undefined, scoreRun(PLAINS_LEVEL.id, run, finished));
+    return drawing.texts;
+  };
+  expect(render(false)).toEqual(['0 PTS', '1:05.5']);
+  expect(render(true)).toEqual(['FINAL 545', '1:05.5']);
+});
 
 it.each(LEVELS)('insets the wordless $name ribbon at the top, clear of HUD panels, hints and notices at both sizes', level => {
   for (const width of [426, 320]) {

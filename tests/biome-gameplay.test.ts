@@ -61,7 +61,6 @@ it.each([FROST_RIDGE, SANDY_COVE])('can finish $name with simple slime-avoidance
   expect(effects.filter((e) => e === 'checkpoint')).toHaveLength(3);
   expect(effects.filter((e) => e === 'spring')).toHaveLength(0);
   expect(scene.educationOverlay.open).toBe(false);
-  console.info(`${level.name}: hazard-avoidance finish ${(frame / 60).toFixed(2)}s, ${scene.gemTotal} gems, no damage`);
   scene.update(1 / 60, neutral);
   // Replay sits left of the default action (Next trail, or Map on the final trail).
   scene.update(1 / 60, { ...neutral, horizontal: -1 }); scene.update(1 / 60, neutral);

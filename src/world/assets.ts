@@ -36,7 +36,7 @@ export interface WorldManifest {
   anchors?: Partial<Record<WorldAsset, { x: number; y: number }>>;
   terrainTops?: Partial<Record<WorldAsset, { left: number; right: number }>>;
 }
-export interface WorldAssets { atlas: HTMLImageElement; manifest: WorldManifest; gems: HTMLImageElement; scenery?: SceneryAssets; materials?: HTMLImageElement; backdrops?: HTMLImageElement; panorama?: HTMLImageElement; slimes?: HTMLImageElement; coveTerrain?: CoveTerrainAssets; coveMaterials?: CoveMaterialAssets; siteTerrain?: SiteTerrainAssets; timbersTerrain?: TimbersTerrainAssets; timbersTree?: TimbersTreeAssets; frostLedges?: FrostLedgeAssets; frostGround?: FrostGroundAssets; plainsContour?: PlainsContourAssets; quarryFloor?: QuarryFloorAssets; quarryShelves?: QuarryShelvesAssets; quarryRollout?: QuarryRolloutAssets; quarryPreview?: QuarryPreviewAssets }
+export interface WorldAssets { atlas: HTMLImageElement; manifest: WorldManifest; gems: HTMLImageElement; scenery?: SceneryAssets; materials?: HTMLImageElement; backdrops?: HTMLImageElement; panorama?: HTMLImageElement; slimes?: HTMLImageElement; coveTerrain?: CoveTerrainAssets; coveMaterials?: CoveMaterialAssets; sandcastle?: HTMLImageElement; siteTerrain?: SiteTerrainAssets; timbersTerrain?: TimbersTerrainAssets; timbersTree?: TimbersTreeAssets; treehouse?: HTMLImageElement; frostLedges?: FrostLedgeAssets; frostGround?: FrostGroundAssets; plainsContour?: PlainsContourAssets; quarryFloor?: QuarryFloorAssets; quarryShelves?: QuarryShelvesAssets; quarryRollout?: QuarryRolloutAssets; quarryPreview?: QuarryPreviewAssets }
 export type WorldAssetMap = Readonly<Record<string, WorldAssets>>;
 
 async function loadImage(url: string, label: string): Promise<HTMLImageElement> {
@@ -76,18 +76,20 @@ export async function loadWorldAssets(directory = 'plains'): Promise<WorldAssets
   if (soil && (soil.naturalWidth !== 64 || soil.naturalHeight !== 64)) throw new Error('Invalid Plains contour soil image dimensions');
   const plainsContour = plainsContourImage ? { image: plainsContourImage, soil } : undefined;
   const atlas = await loadImage(`${base}${manifest.image}`, 'world atlas');
-  const [{ materials, backdrops, slimes, gems }, panorama, coveTerrain, coveMaterials, siteTerrain, timbersTerrain, timbersTree, frostLedges, frostGround] = await Promise.all([
+  const [{ materials, backdrops, slimes, gems }, panorama, coveTerrain, coveMaterials, sandcastle, siteTerrain, timbersTerrain, timbersTree, treehouse, frostLedges, frostGround] = await Promise.all([
     loadPresentation(),
     manifest.panorama ? loadImage(`${base}${manifest.panorama}`, 'trail panorama') : undefined,
     loadCoveTerrain(base, manifest.terrainKit),
     loadCoveMaterials(base, manifest.surfaceKit),
+    directory === 'cove' ? loadImage(`${base}sandcastle.png`, 'Sandy Cove sandcastle') : undefined,
     loadSiteTerrain(base, manifest.siteTerrain),
     loadTimbersTerrain(base, manifest.timbersKit),
     loadTimbersTree(base, manifest.timbersTree),
+    directory === 'timbers' ? loadImage(`${base}treehouse/atlas.webp`, 'Timbers treehouse') : undefined,
     loadFrostLedges(base, manifest.frostLedges),
     loadFrostGround(base, manifest.frostGround),
   ]);
-  if (!manifest.scenery) return { atlas, manifest, materials, backdrops, panorama, slimes, gems, coveTerrain, coveMaterials, siteTerrain, timbersTerrain, timbersTree, frostLedges, frostGround, plainsContour };
+  if (!manifest.scenery) return { atlas, manifest, materials, backdrops, panorama, slimes, gems, coveTerrain, coveMaterials, sandcastle, siteTerrain, timbersTerrain, timbersTree, treehouse, frostLedges, frostGround, plainsContour };
   const sceneryUrl = `${base}${manifest.scenery}`;
   const sceneryResponse = await fetch(sceneryUrl);
   if (!sceneryResponse.ok) throw new Error('Could not load scenery metadata');
@@ -98,7 +100,7 @@ export async function loadWorldAssets(directory = 'plains'): Promise<WorldAssets
     loadImage(`${sceneryBase}${sceneryManifest.background.image}`, 'scenery background'),
     loadImage(`${sceneryBase}${sceneryManifest.foreground.image}`, 'scenery foreground'),
   ]);
-  return { atlas, manifest, materials, backdrops, panorama, slimes, gems, coveTerrain, coveMaterials, siteTerrain, timbersTerrain, timbersTree, frostLedges, frostGround, plainsContour, scenery: { background, foreground, manifest: sceneryManifest } };
+  return { atlas, manifest, materials, backdrops, panorama, slimes, gems, coveTerrain, coveMaterials, sandcastle, siteTerrain, timbersTerrain, timbersTree, treehouse, frostLedges, frostGround, plainsContour, scenery: { background, foreground, manifest: sceneryManifest } };
 }
 
 let presentation: Promise<Pick<WorldAssets, 'materials' | 'backdrops' | 'slimes' | 'gems'>> | undefined;

@@ -4,7 +4,7 @@ import { PLATFORM_MAX_SPEED, platformSpeed, type MovingPlatform } from '../game/
 import type { WorldAsset } from './assets';
 
 /** Legacy 'hazard' tags identify static artwork props, now harmless pass-through scenery (#191). */
-export type WorldEntityKind = 'gem' | 'special' | 'slime' | 'spring' | 'checkpoint' | 'hazard' | 'decoration' | 'crumbling-ledge';
+export type WorldEntityKind = 'gem' | 'special' | 'slime' | 'spring' | 'checkpoint' | 'hazard' | 'decoration' | 'crumbling-ledge' | 'sand-pile';
 /** Back-and-forth walk between two X bounds. The run owns the position; level data stays immutable. */
 export interface EntityPatrol {
   minX: number;
@@ -12,6 +12,8 @@ export interface EntityPatrol {
   speed: number;
   /** Opt-in grounding on one permanent authored shelf; never a moving platform. */
   supportId?: string;
+  /** Pass through from below and squash on landing, even with a short hop. */
+  jumpThrough?: boolean;
 }
 export interface WorldEntity {
   id: string;
@@ -23,6 +25,8 @@ export interface WorldEntity {
   patrol?: EntityPatrol;
   /** One gentle rise and fall per period, sampled from the run clock. */
   bounce?: { amplitude: number; seconds: number };
+  /** Step onto the spring for its full height, even with Jump released. */
+  stepSpring?: boolean;
   width?: number;
 }
 /** A low sun drawn behind the parallax; it drifts at a fraction of the camera so it feels far away. */
@@ -60,6 +64,7 @@ export interface LevelData {
   width: number;
   height: number;
   minX: number;
+  /** Rightmost position of Henry's centre. The ground can extend past it to the edge of the view. */
   maxX: number;
   start: { x: number; y: number };
   finish: { x: number; y: number; asset: string; supportOnly?: boolean; boundedWidth?: number; rearmBelowY?: number; rearmLeftX?: number };
@@ -69,6 +74,12 @@ export interface LevelData {
   verticalCamera?: boolean;
   /** Extra forward view for wide crossing approaches, in native canvas pixels. */
   cameraLead?: number;
+  /** Frame both decks, then follow the descent while keeping both directions visible. */
+  crossingView?: { left: number; right: number; descentX: number; deckY: number; catchY: number };
+  /** Frame a climbing fork and its upper landing together. */
+  forkView?: { centerX: number; baseY: number; balconyY: number; exitX: number };
+  /** Look farther down between these support heights, blending over the adjacent slopes or steps. */
+  dropView?: { start: number; end: number; lead: number; transition: number };
   checkpointActivation?: 'grounded';
   /** Current mixed-route section, independent of checkpoint history. */
   sections?: readonly { x: number; name: string; minY?: number; maxY?: number }[];
@@ -187,6 +198,9 @@ function validatePatrol(level: LevelData, entity: WorldEntity): void {
   if (entity.x < patrol.minX || entity.x > patrol.maxX) throw new Error(`patrol excludes its own entity: ${entity.id}`);
   if (patrol.speed <= 0 || patrol.speed > MAX_PATROL_SPEED) throw new Error(`patrol speed must stay catchable: ${entity.id}`);
   if (![patrol.minX, patrol.maxX, patrol.speed].every(Number.isFinite)) throw new Error(`invalid patrol numbers: ${entity.id}`);
+  if (patrol.jumpThrough && patrol.supportId === undefined) {
+    throw new Error(`jump-through patrol requires a fixed support: ${entity.id}`);
+  }
   if (patrol.supportId !== undefined) {
     const support = slimeFixedSupport(level, entity)!;
     if (patrol.minX < support.from.x + SLIME_EDGE_CLEARANCE
@@ -233,14 +247,15 @@ function validateCrumblingLedge(level: LevelData, entity: WorldEntity): void {
 export function hasFixedSupport(level: LevelData, point: { x: number; y: number }): boolean {
   const left = point.x - DEFAULT_MOVEMENT.width / 2;
   const right = point.x + DEFAULT_MOVEMENT.width / 2;
-  if (left < level.minX || right > level.maxX) return false;
+  if (left < level.minX || point.x > level.maxX || right > level.width) return false;
   if ((level.platforms ?? []).some(platform => platform.from.x === platform.to.x
     && platform.from.y === platform.to.y && platform.from.y === point.y
     && platform.from.x <= left && platform.from.x + platform.width >= right)) return true;
   // Sample the whole footprint, including any surface boundary under the body.
   const samples = [left, point.x, right, ...level.surfaces.flatMap(surface =>
     [surface.x1, surface.x2].filter(x => x > left && x < right))];
-  return samples.every(x => Math.abs(surfaceY(level, x) - point.y) < 0.01);
+  const ground = { minX: level.minX, maxX: level.width, surfaces: level.surfaces };
+  return samples.every(x => Math.abs(surfaceY(ground, x) - point.y) < 0.01);
 }
 
 export function validateLevel(level: LevelData): void {
@@ -254,7 +269,8 @@ export function validateLevel(level: LevelData): void {
     if (!Number.isFinite(special.y) || special.y < 0 || special.y > level.height) throw new Error(`invalid special position: ${special.id}`);
   }
   if (level.width <= 0 || level.height <= 0 || level.surfaces.length === 0) throw new Error('invalid level dimensions');
-  if (level.surfaces[0].x1 !== level.minX || level.surfaces[level.surfaces.length - 1].x2 !== level.maxX) {
+  if (level.surfaces[0].x1 !== level.minX || level.surfaces[level.surfaces.length - 1].x2 !== level.width
+    || !(level.minX < level.maxX && level.maxX <= level.width)) {
     throw new Error('surfaces must span level bounds');
   }
   for (const surface of level.surfaces) validateSurfaceMaterial(surface);
@@ -308,7 +324,7 @@ export function validateLevel(level: LevelData): void {
   if (level.retrace && (!hasFixedSupport(level, level.retrace) || level.retrace.x >= level.finish.x - 28)) {
     throw new Error('retrace requires safe fixed support outside the finish');
   }
-  if (level.finish.x <= level.start.x || level.finish.x > level.width) throw new Error('finish must follow start');
+  if (level.finish.x <= level.start.x || level.finish.x > level.maxX) throw new Error('finish must follow start and be reachable');
   validatePlatforms(level, ids);
 }
 

@@ -4,6 +4,7 @@
 
 - [Play, controls and development commands](../README.md)
 - [Contributor and testing rules](../AGENTS.md)
+- [Security policy and private reporting](../SECURITY.md)
 - [Canonical product requirements](REQUIREMENTS.md)
 - [Adventure, map and finish navigation](plains-adventure.md)
 - [Patchwork Vale exploration premise and owner checklist](patchwork-vale-story.md)
@@ -15,8 +16,12 @@
 - [Timbers ascent and playtest notes](TIMBERS-ASCENT.md)
 - [Art direction and provenance](art/README.md)
 - [Music and effects](AUDIO.md)
-- [LAN deployment and rollback](DEPLOYMENT.md)
+- [Deployment, score backups and rollback](DEPLOYMENT.md)
 - [CI reliability](CI-RELIABILITY.md)
+
+## Design proposals
+
+- [Gameplay review and playtest plan for the six trails](gameplay-review.md)
 
 ## Published release
 

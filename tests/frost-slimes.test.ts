@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { transformSync } from 'rolldown/utils';
 import { FROST_RIDGE } from '../src/world/frost-ridge';
 import { surfaceAt, surfaceY, createPlayer } from '../src/game/movement';
 import { advancePatrols, createRun, entityState, startNewRun, stepEntities, type RunEvent } from '../src/game/interactions';
@@ -78,15 +76,6 @@ it('uses shared movement, contact damage, squash bounce, harmless rest and new-r
     expect(stomp.health).toBe(3); expect(flat.x).toBe(slime.x);
     startNewRun(stomp, FROST_RIDGE); expect(stomp).toEqual(createRun(FROST_RIDGE));
   }
-});
-
-it('preserves the exact pre-restoration level semantics after removing only the three slimes', () => {
-  const record = JSON.parse(readFileSync(new URL('../assets/source/frost/slime-restoration-v1/gameplay-delta.json', import.meta.url), 'utf8'));
-  const source = record['src/world/frost-ridge.ts'].before as string;
-  const code = transformSync('baseline.ts', source.replace(/^import .*;\n/gm, '').replace('export const FROST_RIDGE', 'const FROST_RIDGE'), {}).code;
-  const baseline = new Function('surfaceY', code + '\nreturn FROST_RIDGE;')(surfaceY);
-  expect(baseline.entities.filter((e: {kind: string}) => e.kind === 'slime')).toHaveLength(0);
-  expect({ ...FROST_RIDGE, entities: FROST_RIDGE.entities.filter(e => e.kind !== 'slime') }).toEqual(baseline);
 });
 
 it.each([[0.016], [0.020], [0.024], [0.032], [0.016, 0.032, 0.024]])('retains the all-39-reward input journey with live patrols at cadence %j', (...cadence) => {

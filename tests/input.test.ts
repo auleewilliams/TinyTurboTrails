@@ -179,24 +179,27 @@ it('tracks used input rather than mere controller connection, and falls back on 
   expect(input.poll()).toMatchObject({ source: 'keyboard', jumpHeld: false, horizontal: 0 });
 });
 
-it('emits deliberate activity E / standard D-pad up edges and blocks held activity input across clear', () => {
+it.each([
+  ['KeyE', 12, 'activityPressed'],
+  ['ArrowDown', 13, 'modePressed'],
+] as const)('emits %s or D-pad button %i once and blocks held menu input across clear', (code, button, action) => {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
   const pad = { connected: true, mapping: 'standard', axes: [0, 0], buttons };
   const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [pad] } });
   const input = new BrowserInput(target as unknown as Window, () => {});
-  const key = (type: string, repeat = false) => target.dispatchEvent(Object.assign(new Event(type), { code: 'KeyE', repeat }));
-  key('keydown'); expect(input.poll().activityPressed).toBe(true);
-  key('keydown', true); expect(input.poll().activityPressed).toBe(false);
+  const key = (type: string, repeat = false) => target.dispatchEvent(Object.assign(new Event(type), { code, repeat }));
+  key('keydown'); expect(input.poll()[action]).toBe(true);
+  key('keydown', true); expect(input.poll()[action]).toBe(false);
   key('keyup');
-  buttons[12].pressed = true;
-  expect(input.poll()).toMatchObject({ activityPressed: true, source: 'controller', jumpPressed: false });
-  expect(input.poll().activityPressed).toBe(false);
+  buttons[button].pressed = true;
+  expect(input.poll()).toMatchObject({ [action]: true, source: 'controller', jumpPressed: false });
+  expect(input.poll()[action]).toBe(false);
   input.clear();
-  expect(input.poll().activityPressed).toBe(false);
-  buttons[12].pressed = false; input.poll();
-  buttons[12].pressed = true; expect(input.poll().activityPressed).toBe(true);
-  input.setFocused(false); expect(input.poll().activityPressed).toBeFalsy();
-  input.setFocused(true); expect(input.poll().activityPressed).toBe(false);
+  expect(input.poll()[action]).toBe(false);
+  buttons[button].pressed = false; input.poll();
+  buttons[button].pressed = true; expect(input.poll()[action]).toBe(true);
+  input.setFocused(false); expect(input.poll()[action]).toBeFalsy();
+  input.setFocused(true); expect(input.poll()[action]).toBe(false);
   input.dispose();
 });
 

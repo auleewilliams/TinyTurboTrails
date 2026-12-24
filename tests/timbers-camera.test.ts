@@ -2,11 +2,7 @@ import { expect, it } from 'vitest';
 import { Camera } from '../src/world/camera';
 import { TREETOP_TIMBERS } from '../src/world/levels';
 
-const bounds = { width: 426, height: 240, worldWidth: TREETOP_TIMBERS.width,
-  worldHeight: TREETOP_TIMBERS.height, vertical: true };
-
 it('frames the next actual support above each broad ascent rest and below each return edge', () => {
-  // Canvas HUD occupies the top 25px and the ribbon begins at 221px.
   const routes = [
     { from: [100, 1080], next: [260, 1020] },
     { from: [385, 960], next: [385, 900] },
@@ -23,7 +19,7 @@ it('frames the next actual support above each broad ascent rest and below each r
     { from: [510, 900], next: [650, 960] },
     { from: [540, 1020], next: [300, 1080] },
   ] as const;
-  const camera = new Camera(bounds);
+  const camera = Camera.forLevel(TREETOP_TIMBERS);
   for (const { from, next } of routes) {
     camera.update(from[0], from[1] - 34);
     const support = TREETOP_TIMBERS.platforms?.find(platform => platform.from.y === next[1]
@@ -38,8 +34,30 @@ it('frames the next actual support above each broad ascent rest and below each r
   }
 });
 
+it('shows the spring, star balcony and ordinary first step together from the middle bough', () => {
+  const level = TREETOP_TIMBERS;
+  const camera = Camera.forLevel(level);
+  const spring = level.entities.find(entity => entity.kind === 'spring')!;
+  const star = level.entities.find(entity => entity.id === 'timbers-special-2')!;
+  const first = level.platforms!.find(platform => platform.id === 'timber-spring-catch')!;
+  const middle = level.checkpoints[1];
+  // Approach from the right fork and then stop at the flag. Leave room for
+  // the whole star below the counters and the spring between the touch buttons.
+  for (const x of [500, middle.x]) {
+    camera.update(x, middle.y - 34);
+    const { x: left, y: top } = camera.position;
+    expect(star.x - left).toBeGreaterThan(16);
+    expect(star.y - top).toBeGreaterThan(25 + 16);
+    expect(spring.x - left).toBeGreaterThan(90 + 24);
+    expect(spring.x - left).toBeLessThan(350 - 24);
+    expect(spring.y - top).toBeLessThan(240 - 17);
+    expect(first.from.x + first.width - left).toBeLessThan(426);
+    expect(first.from.y - top).toBeGreaterThan(60);
+  }
+});
+
 it('starts and resets at roots, then bounds the sky above the lookout and floor below the return', () => {
-  const camera = new Camera(bounds);
+  const camera = Camera.forLevel(TREETOP_TIMBERS);
   camera.update(100, 1046);
   const roots = { ...camera.position };
   expect(1080 - roots.y).toBeLessThan(221);

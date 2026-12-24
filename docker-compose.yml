@@ -5,18 +5,28 @@ services:
     ports:
       - "${HOST_PORT:-8080}:80"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost/healthz"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/healthz"]
       interval: 30s
       timeout: 3s
       retries: 3
       start_period: 5s
 
-  # Add a reverse proxy in front of tiny-turbo-trails when the game needs to
-  # leave the LAN, so HTTPS and a public hostname are a config change rather
-  # than a rebuild of this image. The Caddyfile alongside this file is ready
-  # to use once this block and the `caddy` port on tiny-turbo-trails (change
-  # "${HOST_PORT:-8080}:80" above to "127.0.0.1:${HOST_PORT:-8080}:80" so
-  # only Caddy is reachable from outside the host) are uncommented:
+  # Only nginx is published. Cloudflare Tunnel reaches the same port as the LAN.
+  scores:
+    image: ghcr.io/auleewilliams/tiny-turbo-trails-scores:latest
+    restart: unless-stopped
+    volumes:
+      - scores:/data
+      - ./score-backups:/backups
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/boards/plains').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+
+  # Optional Caddy alternative for LAN HTTPS. Bind nginx to loopback and
+  # uncomment both the service and caddy_data volume when using it.
   #
   # caddy:
   #   image: caddy:alpine
@@ -32,5 +42,6 @@ services:
   #   depends_on:
   #     - tiny-turbo-trails
   #
-  # volumes:
-  #   caddy_data:
+volumes:
+  scores:
+  # caddy_data:

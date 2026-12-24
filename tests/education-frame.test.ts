@@ -21,6 +21,7 @@ it('retains a brief map confirmation until a simulation step even while touch co
   const harness = `
     let focused = true, userPaused = false, inputSource = 'keyboard';
     let pendingJump = false, educationRevision = 0, request = 0, pressed = false;
+    const scores = {}, scoreDialog = { open: false, sync: () => {} };
     const input = { poll: () => ({ ...neutral, jumpPressed: pressed }), clear: () => {} };
     const educationScene = () => scene;
     const scenes = { activeScene: scene, update: (seconds, controls) => scene.update(seconds, controls), render: () => {} };
@@ -62,6 +63,7 @@ it('discards activity clock debt when the finish activity opens and pointer retu
   const harness = `
     let focused = true, userPaused = false, inputSource = 'keyboard';
     let pendingJump = false, educationRevision = 0, request = 0;
+    const scores = {}, scoreDialog = { open: false, sync: () => {} };
     const input = { poll: () => ({ ...neutral }), clear: () => {} };
     const educationScene = () => scene;
     const scenes = { activeScene: scene, update: (seconds, controls) => scene.update(seconds, controls), render: () => {} };

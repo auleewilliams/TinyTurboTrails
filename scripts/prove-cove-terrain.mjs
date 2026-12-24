@@ -8,7 +8,7 @@ import { decodePng, encodePng } from './spelling-stickers.mjs';
 const destination = process.argv[2];
 if (!destination) throw new Error('Usage: node scripts/prove-cove-terrain.mjs TASK_EVIDENCE_DIRECTORY');
 await mkdir(destination, { recursive: true });
-const names = ['game/movement.ts', 'game/platforms.ts', 'world/sandy-cove.ts', 'world/cove-terrain.ts'];
+const names = ['game/movement.ts', 'game/platforms.ts', 'world/slimes.ts', 'world/sandy-cove.ts', 'world/cove-terrain.ts'];
 const code = (await Promise.all(names.map(async name => transformSync(name,
   (await readFile(`src/${name}`, 'utf8')).replace(/^import .*;\n/gm, '').replace(/\bexport /g, ''), {}).code))).join('\n');
 const { ground, platform, level, bodies, groundY } = new Function(`${code}\nreturn { ground: drawCoveGround, platform: drawCovePlatform, level: SANDY_COVE, bodies: platformBodiesAt(SANDY_COVE.platforms,0), groundY: coveGroundY };`)();

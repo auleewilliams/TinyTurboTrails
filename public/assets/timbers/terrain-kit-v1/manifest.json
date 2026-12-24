@@ -29,8 +29,8 @@
       "height": 17
     },
     "timber-fork-left-1": {
-      "image": "branch-220.png",
-      "width": 220,
+      "image": "branch-140.png",
+      "width": 140,
       "height": 17
     },
     "timber-fork-right-1": {
@@ -99,8 +99,8 @@
       "height": 17
     },
     "timber-star-3-catch": {
-      "image": "branch-210.png",
-      "width": 210,
+      "image": "branch-200.png",
+      "width": 200,
       "height": 17
     },
     "timber-upper-2": {
@@ -224,8 +224,8 @@
       "height": 17
     },
     "timber-middle-left-catch-3": {
-      "image": "branch-210.png",
-      "width": 210,
+      "image": "branch-120.png",
+      "width": 120,
       "height": 17
     }
   }

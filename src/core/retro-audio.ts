@@ -126,17 +126,17 @@ export class RetroAudio implements GameAudio {
     }
   }
 
-  play(effect: SoundEffect): void {
+  play(effect: SoundEffect, semitones = 0): void {
     if (!this.audible || !this.context) return;
     let when = this.context.currentTime + 0.005;
     const score = EFFECTS[effect];
     for (const tone of score.tones) {
-      this.tone(tone, when, score.volume);
+      this.tone(tone, when, score.volume, 2 ** (semitones / 12));
       when += tone[1];
     }
   }
 
-  private tone([hz, duration, type, endHz]: Tone, when: number, volume: number): void {
+  private tone([hz, duration, type, endHz]: Tone, when: number, volume: number, pitch = 1): void {
     if (!this.context || !this.master) return;
     while (this.voices.size >= VOICE_LIMIT) this.release(this.voices.keys().next().value!);
     let oscillator: OscillatorNode | undefined;
@@ -145,8 +145,8 @@ export class RetroAudio implements GameAudio {
       oscillator = this.context.createOscillator();
       gain = this.context.createGain();
       oscillator.type = type;
-      oscillator.frequency.setValueAtTime(hz, when);
-      if (endHz) oscillator.frequency.exponentialRampToValueAtTime(endHz, when + duration);
+      oscillator.frequency.setValueAtTime(hz * pitch, when);
+      if (endHz) oscillator.frequency.exponentialRampToValueAtTime(endHz * pitch, when + duration);
       gain.gain.setValueAtTime(0, when);
       gain.gain.linearRampToValueAtTime(volume, when + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.001, when + duration);

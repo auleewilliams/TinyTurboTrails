@@ -1,11 +1,12 @@
 import { DEFAULT_MOVEMENT, surfaceAt, surfaceY, type Player } from './movement';
-import type { RunEvent } from './interactions';
+import { entityState, type RunEvent, type RunState } from './interactions';
+import { POINTS } from './scoring';
 import type { LevelData } from '../world/level';
 import { drawAsset } from '../world/renderer';
 import type { WorldAssets } from '../world/assets';
 
-export type EffectKind = 'checkpoint' | 'gem' | 'special' | 'landing' | 'splash' | 'spring';
-export interface Effect { kind: EffectKind; x: number; y: number; age: number; duration: number; entityId?: string }
+export type EffectKind = 'checkpoint' | 'gem' | 'special' | 'squash' | 'landing' | 'splash' | 'spring';
+export interface Effect { kind: EffectKind; x: number; y: number; age: number; duration: number; entityId?: string; points?: number }
 export const MAX_EFFECTS = 24;
 
 /** Presentation only: fixed-step lifetimes, no random numbers or simulation writes. */
@@ -19,9 +20,10 @@ export class Feedback {
     for (const effect of this.effects) effect.age += seconds;
     this.effects = this.effects.filter((effect) => effect.age < effect.duration);
   }
-  add(kind: EffectKind, x: number, y: number, entityId?: string): void {
+  add(kind: EffectKind, x: number, y: number, entityId?: string, points?: number): void {
     if (this.effects.length >= MAX_EFFECTS) this.effects.shift();
-    this.effects.push({ kind, x, y, entityId, age: 0, duration: kind === 'checkpoint' ? 0.8 : kind === 'gem' || kind === 'special' ? 0.65 : 0.3 });
+    const reward = kind === 'gem' || kind === 'special' || kind === 'squash';
+    this.effects.push({ kind, x, y, entityId, points, age: 0, duration: kind === 'checkpoint' ? 0.8 : reward ? 0.65 : 0.3 });
   }
   /** Called only for meaningful impacts; resolved support wins over material below a slab. */
   addLanding(player: Readonly<Player>, level: LevelData): void {
@@ -31,12 +33,18 @@ export class Feedback {
       && surfaceAt(level, player.x).material === 'water';
     this.add(water ? 'splash' : 'landing', player.x, feet);
   }
-  consume(events: readonly RunEvent[], level: LevelData): void {
+  consume(events: readonly RunEvent[], level: LevelData, scoringRun?: RunState): void {
     for (const event of events) {
+      if (event.type === 'squash' && scoringRun) {
+        const slime = entityState(scoringRun, event.entityId);
+        if (slime) this.add('squash', slime.x, slime.y, slime.id, POINTS.squash);
+        continue;
+      }
       if (event.type !== 'checkpoint' && event.type !== 'gem' && event.type !== 'special' && event.type !== 'spring') continue;
       const entity = level.entities.find((candidate) => candidate.id === event.entityId);
       if (!entity) continue;
-      this.add(event.type, entity.x, entity.y, entity.id);
+      const points = scoringRun && (event.type === 'gem' || event.type === 'special') ? POINTS[event.type] : undefined;
+      this.add(event.type, entity.x, entity.y, entity.id, points);
       if (event.type === 'checkpoint') this.checkpointSeconds = 2;
     }
   }
@@ -82,11 +90,11 @@ export class Feedback {
         ctx.strokeRect(px - 1, py - 1, 3, 3);
         ctx.fillRect(px - 1, py - 1, 3, 3);
       }
-      if (effect.kind === 'gem' || effect.kind === 'special') {
+      if (effect.kind === 'gem' || effect.kind === 'special' || effect.kind === 'squash') {
         ctx.font = 'bold 10px monospace';
         ctx.textAlign = 'center';
-        const textY = centerY - 10 - (reducedMotion ? 0 : progress * 10);
-        const label = effect.kind === 'special' ? '+1 STAR' : '+1';
+        const textY = (effect.kind === 'squash' ? y - 4 : centerY - 10) - (reducedMotion ? 0 : progress * 10);
+        const label = effect.points ? `+${effect.points}` : effect.kind === 'special' ? '+1 STAR' : '+1';
         ctx.strokeText(label, x, textY);
         ctx.fillText(label, x, textY);
       }

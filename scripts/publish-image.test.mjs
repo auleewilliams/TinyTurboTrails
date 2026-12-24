@@ -6,6 +6,7 @@ const a = 'a'.repeat(40);
 const b = 'b'.repeat(40);
 const digestA = `sha256:${'1'.repeat(64)}`;
 const digestB = `sha256:${'2'.repeat(64)}`;
+const scoresDigest = `sha256:${'3'.repeat(64)}`;
 
 for (const order of [[a, b], [b, a]]) {
   test(`overlapping successful runs complete ${order.map((sha) => sha[0]).join(' then ')}: latest never rolls back`, async () => {
@@ -14,7 +15,7 @@ for (const order of [[a, b], [b, a]]) {
     for (const sha of order) {
       const digest = sha === a ? digestA : digestB;
       shaTags.set(sha, digest);
-      await promoteLatest({ sha, digest, readMain: async () => b, promote: async (source) => { latest = source; } });
+      await promoteLatest({ sha, digest, scoresDigest, readMain: async () => b, promote: async (source) => { latest = source; } });
     }
     assert.equal(latest, `ghcr.io/auleewilliams/tiny-turbo-trails@${digestB}`);
     assert.deepEqual([...shaTags.keys()].sort(), [a, b]);
@@ -24,7 +25,7 @@ for (const order of [[a, b], [b, a]]) {
 test('main advances during the build: old run preserves previous latest even if new checks fail', async () => {
   let head = a;
   const build = async () => { head = b; return digestA; };
-  const promoted = await promoteLatest({ sha: a, digest: await build(), readMain: async () => head,
+  const promoted = await promoteLatest({ sha: a, digest: await build(), scoresDigest, readMain: async () => head,
     promote: async () => assert.fail('Must not promote stale main') });
   assert.equal(promoted, false);
 });
@@ -32,20 +33,24 @@ test('main advances during the build: old run preserves previous latest even if 
 test('main advances after freshness read: shared lock prevents a newer publisher being overtaken', async () => {
   let head = a;
   const writes = [];
-  await promoteLatest({ sha: a, digest: digestA, readMain: async () => head,
+  await promoteLatest({ sha: a, digest: digestA, scoresDigest, readMain: async () => head,
     promote: async (source) => { head = b; writes.push(source); } });
-  await promoteLatest({ sha: b, digest: digestB, readMain: async () => head,
+  await promoteLatest({ sha: b, digest: digestB, scoresDigest, readMain: async () => head,
     promote: async (source) => { writes.push(source); } });
-  await promoteLatest({ sha: a, digest: digestA, readMain: async () => head,
+  await promoteLatest({ sha: a, digest: digestA, scoresDigest, readMain: async () => head,
     promote: async () => assert.fail('Queued old rerun must not overwrite B') });
-  assert.deepEqual(writes, [digestA, digestB].map((digest) => `ghcr.io/auleewilliams/tiny-turbo-trails@${digest}`));
+  assert.deepEqual(writes, [digestA, digestB].flatMap((digest) => [
+    `ghcr.io/auleewilliams/tiny-turbo-trails-scores@${scoresDigest}`,
+    `ghcr.io/auleewilliams/tiny-turbo-trails@${digest}`,
+  ]));
 });
 
 test('freshness API errors and malformed identities fail without writing', async () => {
   for (const readMain of [async () => { throw new Error('API failed'); }, async () => undefined]) {
-    await assert.rejects(promoteLatest({ sha: a, digest: digestA, readMain, promote: () => assert.fail() }));
+    await assert.rejects(promoteLatest({ sha: a, digest: digestA, scoresDigest, readMain, promote: () => assert.fail() }));
   }
-  await assert.rejects(promoteLatest({ sha: a, digest: '', readMain: async () => a, promote: () => assert.fail() }));
+  await assert.rejects(promoteLatest({ sha: a, digest: '', scoresDigest, readMain: async () => a, promote: () => assert.fail() }));
+  await assert.rejects(promoteLatest({ sha: a, digest: digestA, readMain: async () => a, promote: () => assert.fail() }));
 });
 
 function registry(response) {

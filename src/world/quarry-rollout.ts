@@ -2,7 +2,7 @@ import type { PlatformBody } from '../game/movement';
 export interface QuarryRolloutPiece { image: string; width: number; height: number; from: { x: number; y: number }; to: { x: number; y: number }; seconds: number; pause: number }
 export interface QuarryRolloutManifest { version: number; scope: string; floorStatus: 'approved-native-floor'; platforms: Record<string, QuarryRolloutPiece> }
 export interface QuarryRolloutAssets { manifest: QuarryRolloutManifest; images: Record<string, HTMLImageElement> }
-/** Remaining29 supports only; the accepted16 resources remain independent. G is approved in its independent floor kit. */
+/** Fixed rock pieces and the two left-side lifts. */
 export function quarryRolloutPieces(): Record<string, QuarryRolloutPiece> {
   return {
     'quarry-rim': {'image': 'shelf-360.png', 'width': 360, 'height': 41, 'from': {'x': 160, 'y': 140}, 'to': {'x': 160, 'y': 140}, 'seconds': 1, 'pause': 0},
@@ -10,7 +10,7 @@ export function quarryRolloutPieces(): Record<string, QuarryRolloutPiece> {
     'quarry-terrace-2': {'image': 'shelf-240.png', 'width': 240, 'height': 27, 'from': {'x': 280, 'y': 280}, 'to': {'x': 280, 'y': 280}, 'seconds': 1, 'pause': 0},
     'quarry-star-upper': {'image': 'star-160.png', 'width': 160, 'height': 35, 'from': {'x': 600, 'y': 280}, 'to': {'x': 600, 'y': 280}, 'seconds': 1, 'pause': 0},
     'quarry-terrace-3': {'image': 'shelf-180.png', 'width': 180, 'height': 28, 'from': {'x': 180, 'y': 350}, 'to': {'x': 180, 'y': 350}, 'seconds': 1, 'pause': 0},
-    'quarry-terrace-6': {'image': 'shelf-220.png', 'width': 220, 'height': 25, 'from': {'x': 180, 'y': 630}, 'to': {'x': 180, 'y': 630}, 'seconds': 1, 'pause': 0},
+    'quarry-b-lower-dock': {'image': 'shelf-180.png', 'width': 180, 'height': 28, 'from': {'x': 640, 'y': 700}, 'to': {'x': 640, 'y': 700}, 'seconds': 1, 'pause': 0},
     'quarry-terrace-7': {'image': 'shelf-180.png', 'width': 180, 'height': 28, 'from': {'x': 420, 'y': 770}, 'to': {'x': 420, 'y': 770}, 'seconds': 1, 'pause': 0},
     'quarry-terrace-8': {'image': 'shelf-260.png', 'width': 260, 'height': 30, 'from': {'x': 280, 'y': 840}, 'to': {'x': 280, 'y': 840}, 'seconds': 1, 'pause': 0},
     'quarry-star-lower': {'image': 'star-160.png', 'width': 160, 'height': 35, 'from': {'x': 600, 'y': 840}, 'to': {'x': 600, 'y': 840}, 'seconds': 1, 'pause': 0},

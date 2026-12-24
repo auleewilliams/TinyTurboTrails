@@ -1,7 +1,5 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { transformSync } from 'rolldown/utils';
 import { QUARRY_RUN } from '../src/world/quarry-run';
 import { LEVELS } from '../src/world/levels';
 import { validateLevel, type WorldEntity } from '../src/world/level';
@@ -9,13 +7,10 @@ import { SLIME_EDGE_CLEARANCE } from '../src/world/slimes';
 import { advancePatrols, advanceBounces, createRun, entityPosition, entityState, recoverFromFall, startNewRun, stepEntities, tickRun, type RunEvent } from '../src/game/interactions';
 import { createPlayer, DEFAULT_MOVEMENT, simulatePlayer } from '../src/game/movement';
 import { platformBodiesAt } from '../src/game/platforms';
-import { drawPlatformPath, drawPlatforms, drawWorld } from '../src/world/renderer';
-const { beforeQuarryOwnerRevision } = createRequire(import.meta.url)('../scripts/quarry-owner-revision-preservation.mjs') as {
-  beforeQuarryOwnerRevision(path: string, bytes: Buffer): Buffer;
-};
+import { drawPlatforms, drawWorld } from '../src/world/renderer';
 const expected = [
   ['quarry-slime-upper', 'quarry-terrace-2', 390, 280, 350, 430],
-  ['quarry-slime-middle', 'quarry-terrace-5', 430, 560, 390, 470],
+  ['quarry-slime-middle', 'quarry-terrace-5', 504, 560, 500, 526],
   ['quarry-slime-lower', 'quarry-terrace-8', 400, 840, 360, 440],
 ];
 const slimes = () => QUARRY_RUN.entities.filter(e => e.kind === 'slime');
@@ -42,7 +37,7 @@ it('preserves accepted Quarry and Sunset marker removal while drawing every real
     const { ctx, images, rects } = canvas(), bodies = platformBodiesAt(QUARRY_RUN.platforms!, seconds);
     drawPlatforms(ctx, QUARRY_RUN, { x: .25, y: .5 }, bodies, assets as never);
     expect(rects).toEqual([]);
-    expect(images).toHaveLength(45);
+    expect(images).toHaveLength(bodies.length);
     for (const body of bodies) expect(images.some(c => (c[0] as { id: string }).id === body.id && c[1] === body.x - .25 && c[2] === body.y - .5)).toBe(true);
   }
   for (const level of LEVELS.filter(l => l.id !== 'quarry')) {
@@ -52,6 +47,17 @@ it('preserves accepted Quarry and Sunset marker removal while drawing every real
     if (level.id === 'sunset') expect(rects).toEqual([]);
     expect(rects.filter(r => r[0] === '#ffffff66' && r[3] === 8 && r[4] === 2)).toHaveLength(paths.length * 2);
   }
+});
+it('draws the parked right lift over its fixed landing', () => {
+  const { ctx, images } = canvas();
+  const bodies = platformBodiesAt(QUARRY_RUN.platforms, 6);
+  drawPlatforms(ctx, QUARRY_RUN, { x: 394, y: 560 }, bodies, kits() as never);
+  const ids = images.map(call => (call[0] as { id: string }).id);
+  const dock = ids.indexOf('quarry-b-lower-dock');
+  const lift = ids.indexOf('quarry-lift-b');
+  expect(dock).toBeGreaterThanOrEqual(0);
+  expect(lift).toBeGreaterThan(dock);
+  expect(images[lift][2]).toBe(images[dock][2]);
 });
 it('authors exactly three spaced miner patrols on fixed roomy terraces', () => {
   expect(slimes().map(e => [e.id, e.patrol?.supportId, e.x, e.y, e.patrol?.minX, e.patrol?.maxX])).toEqual(expected);
@@ -67,11 +73,20 @@ it('authors exactly three spaced miner patrols on fixed roomy terraces', () => {
     expect(e.patrol!.maxX + SLIME_EDGE_CLEARANCE).toBeLessThan(600);
   }
 });
-it('preserves every prior Quarry field and non-slime entity against the exact source oracle', () => {
-  const prior = beforeQuarryOwnerRevision('src/world/quarry-run.ts', readFileSync('src/world/quarry-run.ts'));
-  const code = transformSync('quarry-run.ts', prior.toString().replace(/^import .*;\n/gm, '').replace(/\bexport /g, ''), {}).code;
-  const baseline = new Function(`${code}\nreturn QUARRY_RUN;`)();
-  expect({ ...QUARRY_RUN, entities: QUARRY_RUN.entities.filter(e => e.kind !== 'slime') }).toEqual(baseline);
+it('keeps all gem and star identities and clear approaches to the middle chamber', () => {
+  const ids = (kind: WorldEntity['kind']) => QUARRY_RUN.entities.filter(e => e.kind === kind).map(e => e.id);
+  expect(ids('gem')).toEqual([
+    ...Array.from({ length: 31 }, (_, i) => `quarry-gem-${String(i + 1).padStart(3, '0')}`),
+    ...Array.from({ length: 6 }, (_, i) => `quarry-bonus-00${i + 1}`),
+  ]);
+  expect(ids('special')).toEqual(['quarry-special-1', 'quarry-special-2', 'quarry-special-3']);
+  const chamber = QUARRY_RUN.platforms!.filter(p => p.from.y > 420 && p.from.y < 700 && p.from.x >= 224);
+  expect(chamber.map(p => p.id)).toEqual(['quarry-terrace-5']);
+  const [middle] = chamber;
+  const mine = QUARRY_RUN.platforms!.find(p => p.id === 'quarry-mine')!;
+  const dock = QUARRY_RUN.platforms!.find(p => p.id === 'quarry-b-lower-dock')!;
+  expect(dock.from.x - (mine.from.x + mine.width)).toBeGreaterThan(DEFAULT_MOVEMENT.width);
+  expect(middle.width).toBeGreaterThanOrEqual(220);
 });
 it('keeps complete live patrols on the same support through both reversals and rendering', () => {
   expect(slimes()).toHaveLength(3);
@@ -172,64 +187,4 @@ it('anchors optional bounce and stomp rest to the bound shelf through the same g
   stepEntities(run, level, henry, 0, [], { x: henry.x, y: henry.y - 4 });
   expect(state.squashed).toBe(true);
   expect(state.y).toBe(slime.y);
-});
-
-it('actual Quarry browser caller requires zero marker ink and retains all lift attachments before asserting', async () => {
-  const source = readFileSync('tests/browser.spec.ts', 'utf8');
-  const start = source.indexOf("test('moving platform slabs and their telegraphed paths");
-  const section = source.slice(start, source.indexOf('\n});', start) + 4);
-  const callback = section.slice(section.indexOf('async ({ page }'), -2);
-  const code = transformSync('marker-caller.ts', `const callback = ${callback};`, {}).code;
-  const { platformBodyAt } = await import('../src/game/platforms');
-  const lifts = QUARRY_RUN.platforms!.filter(p => p.from.y !== p.to.y);
-  const attachments: string[] = [];
-  const results = lifts.map(p => {
-    const body = platformBodyAt(p, 2), { ctx, rects } = canvas();
-    drawPlatforms(ctx, { ...QUARRY_RUN, platforms: [p] }, { x: body.x - 150, y: body.y - 120 }, [body], kits() as never);
-    return { id: p.id, width: body.width, cap: 96, slab: 96, telegraphed: 0, outsideDeck: 0,
-      markerCalls: rects.length, legacyOutsideDeck: 50, legacyMarkerCalls: 27, image: 'data:image/png;base64,AA==' };
-  });
-  const caller = new Function('expect', 'QUARRY_RUN', 'platformBodyAt', 'writeFile', 'RENDERER_SOURCE', 'drawWorld', `${code}\nreturn callback;`)(
-    expect, QUARRY_RUN, platformBodyAt, async () => {}, '', drawWorld);
-  await caller({ page: { goto: async () => {}, addScriptTag: async () => {}, evaluate: async () => results } },
-    { annotations: [], outputPath: (p: string) => p, attach: async (id: string) => attachments.push(id) });
-  expect(attachments).toEqual(lifts.map(p => p.id));
-  for (const property of ['outsideDeck', 'markerCalls', 'cap']) {
-    attachments.length = 0;
-    const bad = results.map((r, i) => i ? r : { ...r, [property]: property === 'cap' ? 0 : 1 });
-    await expect(caller({ page: { goto: async () => {}, addScriptTag: async () => {}, evaluate: async () => bad } },
-      { annotations: [], outputPath: (p: string) => p, attach: async (id: string) => attachments.push(id) })).rejects.toThrow();
-    expect(attachments).toEqual(lifts.map(p => p.id));
-  }
-});
-
-it('the actual browser pixel oracle detects the real legacy pips/endcaps over each shipped carriage', () => {
-  const { decodePng } = createRequire(import.meta.url)('../scripts/spelling-stickers.mjs') as {
-    decodePng(bytes: Buffer): { width: number; height: number; data: Uint8Array };
-  };
-  const source = readFileSync('tests/browser.spec.ts', 'utf8');
-  const start = source.indexOf('      const countOutsideDeck = '), end = source.indexOf('      const outsideDeck = ', start);
-  const code = transformSync('marker-oracle.ts', source.slice(start, end), {}).code;
-  const count = new Function(`${code}\nreturn countOutsideDeck;`)() as (a: Uint8ClampedArray,b: Uint8ClampedArray,w:number,h:number)=>number;
-  for (const p of QUARRY_RUN.platforms!.filter(p => p.from.y !== p.to.y)) {
-    const kit = p.id === 'quarry-lift-b' ? 'representative-v1' : 'rollout-v1';
-    const image = decodePng(readFileSync(`public/assets/quarry/${kit}/carriage-96.png`));
-    const clean = new Uint8ClampedArray(426 * 240 * 4);
-    for (let y=0;y<image.height;y++) for (let x=0;x<image.width;x++) {
-      clean.set(image.data.subarray((y*image.width+x)*4,(y*image.width+x)*4+4),((120+y)*426+150+x)*4);
-    }
-    expect(count(new Uint8ClampedArray(clean.length),clean,p.width,image.height)).toBe(0);
-    const legacy = clean.slice(), body = platformBodiesAt([p],2)[0];
-    const ctx = { fillStyle: '', fillRect(x:number,y:number,w:number,h:number) {
-      expect(this.fillStyle).toBe('#ffffff66');
-      for(let yy=Math.max(0,y);yy<Math.min(240,y+h);yy++) for(let xx=Math.max(0,x);xx<Math.min(426,x+w);xx++) {
-        // Source-over white at the actual legacy alpha, on the same native PNG raster.
-        const i=(yy*426+xx)*4, alpha=102/255, old=legacy[i+3]/255, combined=alpha+old*(1-alpha);
-        for(let c=0;c<3;c++) legacy[i+c]=(255*alpha+legacy[i+c]*old*(1-alpha))/combined;
-        legacy[i+3]=combined*255;
-      }
-    } };
-    drawPlatformPath(ctx as never,p,{x:body.x-150,y:body.y-120});
-    expect(count(clean,legacy,p.width,image.height)).toBeGreaterThan(20);
-  }
 });

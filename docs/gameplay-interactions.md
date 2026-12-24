@@ -15,19 +15,24 @@ gameplay scenes report separation to rearm the spring. Contact state is per spri
 and clears on recovery or a new run. Replay resets the camera and immediately starts the same trail. Fall recovery places Henry at the latest checkpoint
 or the start, clears both velocities and gives a short safe-protection window.
 
-All six trails use the same lavender slime body, contact damage and speed
-(36 world pixels per second). The theme selects only an accessory: Plains straw
-hat, Quarry miner helmet, Timbers leaf cap, Sunset hard hat, Frost bobble hat,
-and Cove snorkel mask. Sandy Cove no longer uses bouncing jellyfish.
+On the [Timbers middle bough](TIMBERS-ASCENT.md#the-middle-fork), Henry
+can pass up through the spring from below. Walking or landing on it gives a
+full bounce even with Jump released. He can steer during the flight. Other
+springs keep their usual contact and jump-release behaviour.
 
-`withSlimePatrols` authors a short route for every slime (at most 120 pixels).
-It clips routes to connected walkable terrain, with a 20-pixel edge clearance
-for the whole 32-pixel body, and keeps them clear of checkpoints, springs and
-marked landing bands. `validateLevel` rejects routes that cross cliffs or lack
-edge clearance. Some narrow routes are shorter to preserve safe landings.
+All six trails use the same lavender slime body. Patrolling slimes walk at
+36 world pixels per second. Plains slimes wear straw hats, Quarry slimes wear
+miner helmets and Timbers slimes wear leaf caps. Look for hard hats at Sunset
+Site, bobble hats on Frost Ridge and snorkel masks in Sandy Cove.
+
+`withSlimePatrols` clips ground patrols to connected walkable terrain and
+keeps them clear of checkpoints, springs and marked landing bands. Quarry,
+[Sunset Site](SUNSET-SCAFFOLDS.md#three-optional-stomps) and Sandy Cove bind patrols
+to fixed shelves instead. Each patrol keeps the center of the 32-pixel body
+at least 20 pixels from either edge. Timbers slimes hop in place.
 
 The run owns each slime's position and direction. `advancePatrols` walks between
-its bounds, reverses at each end, and grounds it on the current terrain. The
+its bounds, reverses at each end, and follows its terrain or fixed shelf. The
 per-frame delta is clamped so a long frame cannot teleport a slime past Henry.
 Both gameplay scenes use `stepEntities`: patrols move before contact resolution.
 Pausing freezes movement; `startNewRun` restores authored positions and directions.
@@ -35,15 +40,22 @@ Pausing freezes movement; `startNewRun` restores authored positions and directio
 ### Slime squash (#142)
 
 Falling feet sweep across the slime's top before ordinary damage resolves. Both
-scenes pass the movement integrator's resolved substep trajectory, so a terrain
-or platform stop cannot turn a missed top into a false squash later in the step.
+scenes use the path Henry actually travelled in each movement step, including
+where he stopped on the ground or a platform.
 The same post-patrol live position is used for rendering, tops and ordinary contacts.
 Top-edge overlap includes Henry's 9px half-width, the 16px body half-width and
 4px extra horizontal forgiveness (29px centre separation). The top is 20px above
 the ground anchor; the legacy damage window's 8px overlap above that plane does
-not hurt descending feet before they can land. Side/underneath contacts still
-use ordinary damage. High-speed falls that terrain has already stopped can still
+not hurt descending feet before they can land. Side and underneath contacts
+normally cause damage. High-speed falls that terrain has already stopped can still
 squash when the pre-movement feet crossed the top.
+
+The three [Sandy Cove](sandy-cove-223.md#route-and-recovery) rock patrols opt
+into `jumpThrough`. Henry can jump up through a snorkelling slime just as he
+can jump through its rock. A tap that clears only the rock also counts as a
+stomp if Henry lands within the same 29px reach. This help applies only when
+he takes off below the rock. Walking into a slime on the rock still costs a
+heart, and Henry can try a fresh jump as soon as he lands.
 
 First swept impact wins; tied tops (within 1e-8 of the step fraction) squash
 together, ordered by stable entity ID. One fixed 260px/s upward impulse is applied,
@@ -51,26 +63,28 @@ with no horizontal velocity write. Any successful squash suppresses damage for
 that simulation step only, including mixed unsquashed contacts; there is no new
 invulnerability timer. Sequential squashes reset to the same impulse. Unlike
 normal jumps, automatic squash arcs ignore jump-release extra gravity. Launch
-clears coyote time, buffered jump and platform carry; landing, ordinary jumps,
-springs, damage and recovery leave the automatic-bounce mode.
+clears coyote time, buffered jump and platform carry. Landing, ordinary jumps,
+variable-height springs, damage and recovery leave the automatic-bounce mode.
 
 Flattened state is separate from `active`: the sprite stays visible while contacts
 and patrols ignore it. Run-owned presentation reaches the final pose in 0.16s,
 compressing the existing complete costume to 40% height and 120% width at its
 ground anchor. Reduced motion shows the final pose immediately. Rendering never
-advances timers. Both scenes emit one quiet squish per successful step (not per
-tied slime), with no repeat sound, popup or reward. Pit and health recovery keep
-flattened state; every fresh run recreates all entities.
+advances timers. Both scenes emit one quiet squish per successful step, even
+for tied contacts. Only Competitive awards points for each squashed slime
+and shows them at its position. Pit and health recovery keep flattened state.
+Every fresh run recreates all entities.
 
 These numeric values are provisional, not owner-approved tuning. The continuous
 physics apex is about 22.5px above contact, versus 86.7px for a held normal jump;
 fixed-step integration is slightly lower. Owner playtesting must judge bounce
 feel, edge forgiveness, accessory readability and sound balance. No physical
-controller or child playtest is claimed by automated coverage. Tools belong to
-separate #186; Explore mode is not a dependency. Artwork provenance and the
+controller or child playtest is claimed by automated coverage. The
+[Sandy Cove spade](sandy-cove-223.md#build-a-sandcastle-186) has no effect
+on slimes. Artwork provenance and the
 reproducible atlas processor remain in `assets/source/slimes/PROVENANCE.md`.
 
-Every accepted interaction emits a small event (`gem`, `special`, `checkpoint`, `damage`,
+Trail contacts emit small events (`gem`, `special`, `checkpoint`, `damage`,
 `spring`, `squash` or `recover`). The `/?scene=gameplay` preview consumes those events to
 exercise the HUD-facing path and maps them to local synthesized audio. The
 preview uses the Plains level and generated atlases; the complete map, pause/result screens and finish handling are available at `/`.
@@ -88,7 +102,7 @@ start protection, play damage sound/rumble, block Henry or provide standable top
 Their IDs, coordinates, artwork, layer and availability remain unchanged. The
 shared `stepEntities` resolver is the only former static-prop damage path; terrain
 and platform collision never used these props. All six trails share this rule.
-Slimes retain side/underneath damage, invulnerability and top squash/bounce rules.
+Slimes follow the [squash and damage rules](#slime-squash-142).
 No solid-obstacle design is implemented; #191 holds the deferred discussion.
 
 ## Clarity and recovery (#89–#91)
@@ -105,8 +119,8 @@ recovery teleports are never swept. The active flag gains a checked gold pennant
 a short burst and a two-second message only when the checkpoint changes. Health
 is not refilled on activation. All six registered levels use this rule.
 
-`Feedback` owns presentation lifetimes (at most 24 effects): gem sparkles/+1 last
-0.65s, checkpoint bursts 0.8s, spring compression/release and dust 0.3s. Dust only
+`Feedback` owns at most 24 effects. Pickup and point labels last 0.65s,
+checkpoint bursts 0.8s, spring compression/release and dust 0.3s. Dust only
 starts when an airborne player lands with prior downward velocity above 180px/s.
 The shipped level dust cell is reused. Damage uses the existing health flash and
 one-second invulnerability timers; brightness is clipped to sprite alpha and the
@@ -136,17 +150,18 @@ Rendering reads run-owned phases and never advances timers.
 
 ## Optional special stars (#93)
 
-[Signature challenges](signature-challenges.md) documents the three trails,
+[Signature challenges](signature-challenges.md) documents the original three trails,
 approaches, safe returns, separate once-only star counter, checkpoint retention
-and fresh-run resets. `special` is an additional pickup event; its bounded 0.65s
-sparkle uses `+1 STAR` and the existing pickup sound. Stars never gate the finish.
+and fresh-run resets. The `special` pickup event plays the existing sound.
+Its 0.65s sparkle shows `+1 STAR` in Casual and the points earned during scoring.
+Stars never gate the finish.
 
 ## Optional six-trail spelling (#189)
 
 Maths is deferred to [issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).
 There is no activity sign/spot at the former x=2350 location, no in-trail activity
 entry route, question generator, answer control or number-leaf sticker artwork.
-E / standard D-pad Up has no activity effect while playing.
+During play, E or standard D-pad Up only uses the spade beside the Sandy Cove mound.
 
 `EducationSession` belongs to `AdventureScene`, outside `RunState`. Its collected
 IDs, correct placements and earned stickers are independent for each trail and
@@ -173,13 +188,11 @@ Gem and optional-star pixel icons sit beside numeric counts; hearts retain
 their full, empty and recently-hit colours. These shorter plaques reuse the
 existing interface image and its text-safe slices, without new generated art.
 
-Once per run, the existing hint lane briefly introduces the bottom ribbon:
-“Trail: Henry = you; posts = saves; flag = end”. Movement/jump teaching,
-location/checkpoint notices, damage recovery and pickup feedback take priority.
-The cue receives four seconds of unobstructed active presentation time; pause,
-activities and results do not spend it. Replay or starting another trail resets
-the cue. The ribbon remains at (285, 221), 136 × 14, with unchanged position,
-checkpoint and finish-boundary mapping. See [#212 evidence](evidence/issue-212/README.md).
+The top ribbon shows Henry's position, activated checkpoints and the finish.
+In [Competitive mode](plains-adventure.md#competitive-mode) it also shows the
+score and run clock. Scoring uses the run's collected IDs, squashed entities
+and simulation time. The first finish freezes those values and the bonus
+even when **Find more letters** resumes the world clock.
 
 Finishing any of the six trails marks completion and opens results. Build your word
 deliberately opens the optional assembly.
@@ -212,18 +225,22 @@ confirmation returns to the same results with Next trail (or final Map) selected
 and focused. World simulation remains paused throughout assembly and success,
 without catch-up; no word, collection, penalty or session reward rules change.
 
-Find more letters appears while any pickup is missing. It closes the activity
-and places Henry 28px before finish, with zero velocity and grounded feet, while
-retaining the identical `RunState`, all progress and completion result. No level
-load/restart or missing-letter teleport occurs. The finish latch stays disarmed
-until Henry moves at least 70px before finish; a fresh crossing shows the same
-results again, without reopening the activity, and Build your word re-enters it. Input-driven simulation coverage retraces the actual terrain of all
-six trails, including reverse pit-edge jumps, springs and platform areas, to all
-four missed letters without recovery, then returns to finish. No position writes
-occur after the initial finish fixture. The finish never opens the activity by
-itself; Build your word opens it, and incomplete Leave activity, completed Done,
-or Escape/Start returns to the
-results with Next trail (or Map on the final trail) selected.
+On Frost Ridge and Sandy Cove, walking through the arch finishes the trail.
+Jumping over it starts the celebration as soon as Henry lands at the arch's
+height, even at the far edge of the trail.
+
+**Find more letters** appears while any pickup is missing. It closes the
+activity and puts Henry back on solid ground at the trail's return spot.
+The default spot is 28px before the finish. Henry keeps the same `RunState`,
+progress and result. The finish stays inactive until he leaves the finish
+area. On Frost Ridge and Sandy Cove he can safely walk past the arch again
+before heading back down the trail.
+
+Finishing again shows the results. **Build your word** reopens the activity.
+**Leave activity**, **Done** or Escape/Start returns to the results with
+Next trail (or Map on the final trail) selected. Input simulations retrace
+all six trails, including reverse pit-edge jumps, springs and platform areas,
+to collect four missed letters without recovery and return to the finish.
 
 The overworld STICKERS button, E or standard D-pad Up (button 12) opens the
 six-sticker collection in a three-column, two-row grid. Each trail shows its own

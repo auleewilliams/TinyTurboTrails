@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,7 +8,12 @@ import { chromium } from '@playwright/test';
 
 // Run against the actual production image, never Vite's preview server.
 const image = process.env.DEPLOYMENT_IMAGE ?? 'tiny-turbo-trails:ci';
-const name = `ttt-cache-${process.pid}`;
+const scoresImage = process.env.SCORES_IMAGE ?? 'tiny-turbo-trails-scores:ci';
+const name = `ttt-cache-${randomUUID()}`;
+const service = `${name}-scores`;
+const network = `${name}-net`;
+const data = `${name}-data`;
+const backups = `${name}-backups`;
 const updatedImage = `${name}:updated`;
 const fixture = await mkdtemp(join(tmpdir(), 'ttt-cache-'));
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8' }).trim();
@@ -16,7 +22,7 @@ let running = false;
 let baseURL;
 
 async function start(imageName, port = '0') {
-  docker('run', '-d', '--name', name, '-p', `127.0.0.1:${port}:80`, imageName);
+  docker('run', '-d', '--name', name, '--network', network, '-p', `127.0.0.1:${port}:80`, imageName);
   running = true;
   const address = docker('port', name, '80/tcp');
   baseURL = `http://${address}`;
@@ -27,6 +33,52 @@ async function start(imageName, port = '0') {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error('Container did not become healthy');
+}
+
+async function checkScores() {
+  const board = () => fetch(`${baseURL}/api/boards/quarry`);
+  const unavailable = await board();
+  assert.ok(unavailable.status >= 500);
+  assert.equal(unavailable.headers.get('cache-control'), 'no-store');
+  assert.equal((await fetch(baseURL)).status, 200);
+
+  const mounts = ['-v', `${data}:/data`, '-v', `${backups}:/backups`];
+  const startScores = async () => {
+    docker('run', '-d', '--name', service, '--network', network, '--network-alias', 'scores', ...mounts, scoresImage);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const response = await board();
+      if (response.ok) {
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        return response.json();
+      }
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    throw new Error('nginx could not reach the scores container');
+  };
+  const post = async (path, body) => {
+    const response = await fetch(`${baseURL}/api/${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    return response.json();
+  };
+  assert.deepEqual((await startScores()).allTime, []);
+  const { token } = await post('runs', { trail: 'quarry', version: 1 });
+  await new Promise(resolve => setTimeout(resolve, 6100));
+  const { ticket } = await post('finish', { token, elapsedTenths: 60, gems: 1, stars: 0, slimes: 0 });
+  const { boards } = await post('scores', { ticket, initials: 'RUN' });
+  assert.equal(boards.allTime[0].initials, 'RUN');
+  docker('rm', '-f', service);
+  assert.deepEqual((await startScores()).allTime, boards.allTime, 'The replacement reads the named volume');
+  const owner = (...args) => docker('run', '--rm', ...mounts, scoresImage, ...args);
+  const backup = owner('backup');
+  owner('remove', 'quarry', 'RUN');
+  assert.deepEqual((await (await board()).json()).allTime, []);
+  docker('rm', '-f', service);
+  owner('restore', backup);
+  assert.deepEqual((await startScores()).allTime, boards.allTime, 'The restored backup contains the score');
+  console.log('PASS: optional scores service, proxy, persistent volume, removal and restore');
 }
 
 async function checkHeaders() {
@@ -78,6 +130,9 @@ async function readAssets(page) {
 }
 
 try {
+  docker('network', 'create', network);
+  docker('volume', 'create', data);
+  docker('volume', 'create', backups);
   const port = await start(image);
   browser = await chromium.launch();
   const page = await browser.newPage();
@@ -112,9 +167,13 @@ try {
   assert.notEqual(after.pixels, before.pixels);
   console.log('PASS: warm build A cache → deploy build B → normal reload receives B metadata and pixels');
   await checkHeaders();
+  await checkScores();
 } finally {
   await browser?.close();
   if (running) docker('rm', '-f', name);
+  if (docker('ps', '-aq', '--filter', `name=^/${service}$`)) docker('rm', '-f', service);
+  docker('volume', 'rm', '-f', data, backups);
+  docker('network', 'rm', network);
   try { docker('image', 'rm', updatedImage); } catch { /* build may not have completed */ }
   await rm(fixture, { recursive: true, force: true });
 }

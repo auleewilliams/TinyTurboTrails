@@ -1,4 +1,4 @@
-# Timbers ascent — issue 220
+# Treetop Timbers
 
 The [approved issue](https://github.com/auleewilliams/TinyTurboTrails/issues/220)
 replaces the former 10,200px horizontal Timbers trail with one 820×1180 tree.
@@ -12,15 +12,13 @@ The right return zigzags around the outside of the tree and is reachable by
 walking off actual support ends. The shared Y840 right-fork/return top ends at
 X470 on descent. Catches beneath side misses keep retries local. The trunk and
 scenic stems are drawn behind Henry and have no collision. Branch platforms
-use the existing one-way platform model and wood materials; no new art assets
-or movement controls were introduced.
+use the existing one-way platform model and wood materials.
 
 The left play bound meets the outer wooden catches at X40. The Star 3 bough
 starts at X60, so a left walk-off lands on its Y360 catch; continued held-left
-input stays on that catch. The optional spring and middle boughs also reach the
-bound, keeping their left ends supported. The low Star 1 miss reaches the root
-floor 120px below. The four gems nearest the first two stars, R tile and spring
-sit on separate supported approaches, so each reward has a distinct silhouette.
+input stays on that catch. The middle bough and the catch below the spring
+balcony also reach the bound. The low Star 1 bough reaches X40 to catch a
+long bounce past the first slime.
 
 TREE keeps its four stable pickup IDs, including separate E1 and E2 tiles.
 Thirty-three gems, three independent stars and one optional spring remain.
@@ -31,6 +29,77 @@ the lookout with zero motion, retains the run's rewards and requires deliberate
 movement before the bounded, grounded finish can reopen. The height ribbon and
 current area follow ascent and descent; previously visited posts stay marked.
 
+## The middle fork
+
+For the [iPad playtest](https://github.com/auleewilliams/TinyTurboTrails/issues/271),
+let the player choose a route without pointing out the spring. Watch which
+side they try first, where they expect to land and whether they come back
+for another bounce after collecting the star.
+
+From the middle flag, check both ways to the canopy.
+
+- **Ordinary climb.** Jump up the right side. Four ordinary hops reach the
+  canopy. The right-hand return branches still lead back to the roots.
+- **Spring.** Run left without pressing Jump. The spring carries Henry
+  through two gems to the star balcony, two hops above the flag. Two more
+  jumps reach the canopy. Releasing Left on launch lands near the right
+  end of the balcony, with room to walk over to the star.
+- **Retry.** Keep holding Left past the star. The branch one step below
+  catches Henry. Run right off that branch, turn around on the middle
+  bough and take the spring again. Neither the drop nor the retry costs a
+  heart.
+
+The camera shows the spring and balcony together from the flag, leaves
+room at the bottom corners for touch controls and looks down again on
+the way out to the return branches.
+
+## A treehouse above the star
+
+The [first room experiment](https://github.com/auleewilliams/TinyTurboTrails/issues/192)
+gives Henry a reason to revisit a favourite branch even after he has its star.
+The timber cabins on the map inspired the porch. Only this open doorway leads
+inside. The other landmarks and caves keep their existing roles.
+
+- From the star balcony, jump up and left. Walk left into the lantern-lit
+  doorway. Passing it in the air or running left off the balcony skips the
+  room. The ordinary climb and the catch below the star stay open.
+- Inside, walk onto the red cushion. It launches Henry into a brass bell
+  and the birds fly out over the trees. Try Jump again after landing.
+  Each ring plays the next note of the Timbers tune at the player's pace.
+  There is no score, required pickup, timer or penalty.
+- Walk right into daylight to arrive on the same branch, facing the climb.
+  Walk left to visit again. The outdoor simulation waits during a visit,
+  including its checkpoint, hearts, collectibles and branch positions.
+  A fall outside still uses the trail checkpoint. Returning to the map,
+  replaying or reloading starts the next run outside as usual.
+
+This is one fixed view inside the trail. The room, porch, bell, cushion and
+four bird poses fit on one [art sheet](../assets/source/timbers/treehouse/README.md).
+Use the usual directions and Jump on touch, keyboard or controller. Try it
+muted and with reduced motion. Check that the bell responds visibly, the
+door remains clear of the controls and pausing works on either side.
+
+For the first iPad try, let Henry explore without pointing out the porch.
+Does he spot it, work out the cushion and find his own way back out?
+Watch whether he rings the bell again or returns after leaving. If he walks
+past, note where he was looking before giving a hint.
+
+## Try the three slime jumps
+
+Jump towards each slime from its own branch. Try releasing Jump early and
+holding it through the top of the arc. Henry should land on the slime,
+bounce and keep all three hearts. The branches above leave room for the
+descent. The ordinary climb still works if Henry skips all three.
+
+| Where | Takeoff | Direction | Slime |
+| --- | --- | --- | --- |
+| First fork at Y900 | X300 | Left | X200 |
+| Above the middle bough at Y540 | X400 | Right | X500 |
+| Canopy at Y420 | X365 | Left | X265 |
+
+The input routes in `tests/timbers-route.test.ts` try both an 8-frame and
+a 30-frame press at 60 Hz and continue to the lookout after all three jumps.
+
 ## Baseline observations
 
 At clean base `bcf42cf066ed9fc1e78fe4b1549795e3eb1fbfc1`, the unchanged
@@ -39,36 +108,24 @@ start, around X1142, X2332 and X3521. That observed portion showed a continuous
 wood contour, shallow valleys, a spring, the timber palette and backdrop.
 The route's full length and enjoyment were not observed through that capture;
 10,200px is a source geometry fact. The original screenshots and observation
-JSON are in `/home/leew/.hermes/cache/scratch/m8-220-evidence/`.
+notes were local to that earlier review.
 
 ## Test provenance and coverage migration
 
-`tests/timbers-route.test.ts` drives ordinary input through right ascent,
-full walk-off descent, same-run TREE recovery and re-ascent, an E2-only miss,
-then retries all three stars during that same re-ascent. It also checks the
-left fork, a wrong-end catch, lower finish-X crossing and a short-held jump
-from a standing start. Its scene and player handles
-are local unit instrumentation. `tests/timbers-ascent.spec.ts` dispatches real
-keyboard events at the browser input boundary, observes shipped status and
-captures map/start/middle/summit and return views. It does not preposition the
-actor or mutate run, collection or completion state. Renderer/map fixtures in
-`tests/browser.spec.ts` are explicitly fixture evidence, not full-route proof.
+`tests/timbers-route.test.ts` drives an ordinary climb, a full walk-off
+descent for TREE and a return via the spring in one run. It checks that Henry
+finishes with all 33 gems, three stars and three hearts. Separate cases cover
+an E2-only miss, both forks, a wrong-end catch and short jumps.
+`tests/timbers-runup.test.ts` repeats the spring and recovery with steady
+and irregular input timing.
 
-Obsolete X-sorted Timbers runs in the generic milestone, old three-spring star
-pilot and all-trail spelling loop were removed only for Timbers; their vertical
-input-route replacements are in `tests/timbers-ascent.spec.ts`, and star and
-catch mechanics are checked in `tests/timbers-route.test.ts`. Timbers' older
-bag, manual assembly, missing-letter and reduced-motion browser tests were
-reanchored to input-driven tree movement. Other trails retain the original
-generic tests. The former terrain-spring/long-contour Timbers unit assertions
-were replaced with fixed-bough, optional-spring and vertical-return assertions.
-The worker handoff records exact passes, failures and any residual gaps.
+The smaller browser suite introduced in #267 retired the separate Timbers
+ascent replays. `tests/browser.spec.ts` still exercises the tree with keyboard
+input and checks that assembling TREE earns the sticker. Use the three jumps
+above to check how the encounters feel during play.
 
-## Acceptance still open
+## What to watch during play
 
-Automated traversal duration is not evidence of human exploratory duration or
-fun. Owner-led clarity, retries, summit payoff and length assessment remain
-unobserved. Child, physical-controller, native Safari and assistive-technology
-checks also remain unobserved. Keep issue 220 open for manual acceptance.
-Fresh independent Claude review, full CI/artifact readback and merge belong to
-the coordinator; the implementation PR uses `Refs #220`.
+See whether a player spots the opening over each slime, tries a second
+jump after missing, and returns to a favourite branch. The automated routes
+show which jumps work. They cannot tell us how much fun the climb is.

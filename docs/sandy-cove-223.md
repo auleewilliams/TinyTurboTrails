@@ -18,8 +18,12 @@ There are 42 gems, no stars, and the existing four SAND pickup identities.
 
 Every platform is stationary and one-way. Scenery remains pass-through. There
 are no new water mechanics, crumbling supports, or compulsory spring launches.
-The previous Cove slimes are retired so their patrols cannot obstruct banks,
-checkpoint footprints or optional landing/retry zones.
+Three snorkelling slimes now patrol low rocks above the beach. Look for them
+on the last dune before Palm hollow, just beyond the first flag and between
+the pools and Sheltered bay. Henry can run underneath in either direction.
+For an easy stomp, stop at the gem below a rock and tap Jump. A running jump
+works too. The [contact rules](gameplay-interactions.md#slime-squash-142)
+keep the banks, flags and letter route clear.
 
 The spring uses the existing separation/contact behavior: ordinary input can
 steer onto clear standing space and jump back across it. Returning hands-off to
@@ -28,13 +32,50 @@ pilot counts setup, launch, landing, settling and repositioning together, then
 checks for extra launches outside the three intentional attempts. Its negative
 control deliberately lands on the spring and requires an actual second launch.
 
-Finish activation requires grounding at the viewpoint inside x4140–4170. Return
-places Henry at x4030 with zero motion and disarms the finish. Walking through
-the whole trigger band while disarmed leaves play active. Leaving to x3960 or
-below y250 re-arms it for deliberate re-entry. The existing results-first,
-manual word activity and final-trail Map flow remain in place.
+Walking through the arch at x4140 finishes the trail. A jump over the arch
+finishes on landing anywhere beyond it on the flat viewpoint. Henry's centre
+stops 18px before the right edge so his whole landing stays in view.
+**Find more letters** returns Henry to rest at x4030. He can run to the edge
+again without triggering the celebration. Going back to x3960 or farther left
+or descending to y250 rearms the finish. The final trail still defaults to Map.
 
-## Coverage purpose ledger
+## Build a sandcastle (#186)
+
+On the way down from **S**, look for a turquoise spade and red bucket in
+the soft sand before the first snorkelling slime. Stand beside the mound
+and press **E** or **D-pad Up**, or tap **Build** or the pile. Henry scoops
+the sand into a little castle with a blue pennant.
+
+The [first tool](https://github.com/auleewilliams/TinyTurboTrails/issues/186)
+is optional in both modes. The mound supplies the spade and all the sand.
+There's nothing to collect, equip or aim. The prompt appears within 46 world
+pixels of the centre from either side while Henry is on the beach. One fresh
+press builds the castle. Walking past, jumping onto it or holding a button
+on approach leaves it alone. Henry can keep moving throughout the 0.32-second
+scoop. The walls rise over 0.24 seconds, then the flag appears with a sparkle.
+A short [sound cue](AUDIO.md) accompanies the build. Reduced motion shows the
+completed castle immediately.
+
+Both the mound and castle are scenery. The whole beach stays walkable in
+both directions. The spade only works here and has no effect on slimes.
+Building earns no points, gems, letters or sticker and never stops the clock.
+Keep the castle through pause, focus loss, health or fall recovery and
+**Find more letters**. Replay, starting again from the map, switching trails
+and reloading give Henry a fresh mound.
+
+### Playtest
+
+Walk past, turn around and build from the other side. Try a jump as the
+castle appears. Check that the prompt stays clear of Henry and the touch
+controls. Repeat muted and with reduced motion. Recover at a flag, retrace
+for a letter and replay to check which visits keep the castle. On a
+controller and on the iPad, let Henry play without directions first.
+Does he spot the spade, work out how to use it and recognise what he made?
+
+## Coverage purpose ledger at the time of #223
+
+This section records the original rework. The later snorkel encounters use
+the shared patrol and squash tests again, alongside Cove route and camera tests.
 
 The configured suite has 570 native identities: 546 of the original 549 remain,
 three obsolete Cove patrol identities are explicitly retired, and 24 new Cove

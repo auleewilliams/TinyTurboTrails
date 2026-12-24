@@ -30,15 +30,22 @@ subsequent explicit length/target decision remain required; code completion does
 not waive that decision or establish fun/clarity acceptance. Do not pad it with
 repeated flats. See [the current Plains worksheet](PLAINS-PLAYTEST.md). Quarry Run descends four resting levels on permanent staggered terraces, with
 three alternating vertical lifts for the return trip and a floor-only finish.
-The main descent needs no lift ride or reward collection; see the
+Two deeper drops in the middle chamber reveal the next landing before takeoff.
+The main descent needs no lift ride or reward collection. See the
 [Quarry worksheet](QUARRY-PLAYTEST.md). Treetop Timbers climbs one giant tree
 from roots to a lookout through two optional forks and a shared middle bough.
-Permanent timber branches provide the descent and local catches; the main climb
-uses ordinary jumps without spring or reward gates. See the
+Permanent timber branches provide the descent and local catches. The main climb
+uses ordinary jumps. A spring at the middle flag skips two hops to the star
+balcony, with a catch one branch below for another try. An optional treehouse
+above the star lets Henry bounce, ring a bell and return to the same branch
+with all trail progress intact. Each forest slime has
+room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck
 checkpoints and permanent catches support the return for optional BEAM letters.
-Its automatic crane is optional in both directions; 62 gems and no stars remain.
+Sunset has 62 gems and three optional stars. Ride the crane through the first
+star and jump across two gaps for the others. The lower girder catches misses
+and stays walkable in both directions without waiting for the crane.
 See the [Sunset scaffold worksheet](SUNSET-SCAFFOLDS.md). Keyboard
 and standard-controller support.
 Henry starts each run with three visible hearts. Each unblocked slime contact
@@ -71,7 +78,7 @@ the level's own theme colors.
 Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
-Pointer input operates menus, Pause/settings and optional word-building.
+Pointer input operates menus, Pause/settings, word-building and the Sandy Cove spade.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 
@@ -121,13 +128,10 @@ the complete game, native menu targets and controls, with no document overflow.
 
 ## Out of scope
 
-No mining, building, crafting, loops, charged dashes, additional biome artwork
-beyond the shipped trail presentation, phone-specific touch support,
-public hosting or persistent progress. Public hosting means a public domain, TLS or exposure
-beyond the home LAN; running the built container on a home server for LAN-only
-access (issue #77) is self-hosting, not public hosting, and is in scope. Nothing
-about progress or persistence changes: the game remains in-memory only when
-self-hosted.
+Mining, building, crafting, loops, charged dashes, additional biome artwork
+beyond the shipped trail presentation, phone-specific touch support, player
+accounts and persistent adventure progress are out of scope. The game supports
+LAN and public hosting through the same nginx endpoint.
 
 ## Asset generation
 
@@ -142,6 +146,49 @@ preserve collected gems and special stars. Current health is also memory-only an
 respawn, replay and level selection. Replay, reload or closing the page starts a
 fresh run. Level changes also clear special stars. Do not persist checkpoints,
 gems, stars or health in browser storage.
+Only posted Competitive results persist on the server. Initials for the next
+prompt and the mode selection last for the current page. Do not use browser
+storage for either.
+
+## Competitive mode (#280)
+
+The trail map starts in **Casual** on each page load. Casual keeps its original
+play, feedback and results without a score or timer. Choose **Competitive** or
+**Casual** with the map buttons, or switch with Down arrow or D-pad down.
+Keep the choice across replays, returns to the map and trail changes.
+
+Each Competitive run covers one trail. Show elapsed simulation time and earned
+points during play. Count each gem, star and squashed slime once per run.
+Checkpoint recovery keeps these points. Mistakes cost time only. Pause and
+focus loss stop the clock. Hearts, unlimited retries, movement, letter collection
+and word building work in both modes.
+
+At the first finish, add a nonnegative time bonus and lock the counts, time,
+bonus and total. Show the breakdown alongside the celebration and usual actions.
+**Find more letters** can resume exploration without changing that result.
+Replay, Next trail and fresh starts from the map reset scoring and timing.
+The [initial values](plains-adventure.md#competitive-mode) are for playtesting.
+
+Each trail has two independent top 10s, **This week** and **All time**. Weeks
+begin Monday at 00:00 UTC. Rank the best score per set of initials separately
+for each period, highest first, with earlier submissions winning ties.
+Show **Scores** on the Competitive map and results. Casual makes no score requests.
+
+After the celebration, offer three uppercase A–Z slots only to runs that can
+place on at least one board. Others see the points needed to qualify. Support
+direct typing, keyboard and controller arrows, touch arrows for each letter,
+confirmation and **Skip**. Prefill the last initials used on this page. If a
+previous result already matches or beats the score on both boards, offer to
+keep it or choose other letters. Reject blocked initials on the server and
+allow another choice. Recheck the cutoff when the player posts.
+
+Use a single-use run token. Check counts against the current trail and elapsed
+time against plausible minimum and server wall time. Recompute points with
+the shared rules. Store only the trail, initials, total, counts, elapsed time,
+submission date and scoring version. Limit requests by IP in memory only.
+When the API is unavailable, show **Leaderboard unavailable** and preserve
+normal play and results. The owner manages entries and backups on the server.
+See [deployment](DEPLOYMENT.md) for storage, restoration and moderation.
 
 ## Gameplay clarity and forgiving recovery
 
@@ -158,8 +205,9 @@ the checkpoint celebration. Short movement/jump hints follow the input actually
 used, disappear after learning or a timeout, and fall back to keyboard after a
 controller disconnect. Full controls remain available while paused.
 
-Gem pickups sparkle with “+1”; meaningful landings use the shipped dust art;
-springs compress/release on their existing launch event. Damage brightens Henry's
+Gem pickups sparkle with “+1” in Casual and show earned points during scoring.
+Meaningful landings use the shipped dust art. Springs compress and release on
+their existing launch event. Damage brightens Henry's
 sprite and fades it during protection, preserving his silhouette. Presentation
 has bounded counts and lifetimes, freezes on pause, clears on replay/level changes,
 and reduces nonessential motion with the system preference. Effects never change
@@ -230,9 +278,11 @@ step; automated tests cannot satisfy it. Current controls live in the adventure 
 
 ## Optional signature challenges (#93)
 
-Plains, Quarry Run and Treetop Timbers each contain exactly three gold star
-collectibles, visually distinct from ordinary gems. Plains rewards controlled
-movement down a readable slope; Quarry offers two side-shelf out-and-back discoveries and a fixed lift approach; Timbers has a low left branch, an optional spring branch and an upper left canopy branch.
+Plains, Quarry Run, Treetop Timbers and Sunset Site each contain three gold
+stars, visually distinct from ordinary gems. Plains rewards controlled movement
+down a slope. Quarry offers two side shelves and a fixed lift approach. Timbers
+has a low left branch, an optional spring branch and an upper left canopy branch.
+Sunset rewards a crane ride and two running jumps above a safe lower girder.
 All use existing movement and one-way platform systems.
 Stars and challenges never gate completion, require new controls, or require
 precise timing. Misses land on ordinary terrain or use existing checkpoint
@@ -253,8 +303,8 @@ The [story reference](patchwork-vale-story.md) defines Henry Turbo as an
 explorer of Patchwork Vale. Each of the six trails is an independent outing:
 choose a place, explore, discover collectibles and celebrate reaching the end.
 There is no crisis, gathering, mission, overall ending or completion obligation,
-and the game promises no quests, repairs, construction, interiors or new
-progression. Letters and stickers remain optional and never gate completion.
+and the game promises no quests, repairs or new progression. Letters, stickers,
+the treehouse and the sandcastle remain optional and never gate completion.
 
 Both `/` and `/?scene=adventure` start and reload directly on the trail map with
 Plains selected; there is no opening picture story, story replay, reunion picture
@@ -288,13 +338,22 @@ one soft playful squish; successful squashes take priority over same-step damage
 
 Slimes stay visibly flattened, harmless, nonblocking and stationary on the ground,
 with recognisable accessories and a quick squash animation. They cannot trigger
-another bounce or sound. There is no reward, extra collectible or popup. Both pit
+another bounce or sound. Casual gives no reward or popup. In Competitive, a
+first squash shows the points earned. Neither mode adds a collectible. Both pit
 and health checkpoint recovery retain flattened state for the current run;
 restart, replay, map re-entry and starting another trail restore upright slimes.
-All state remains in memory. No weapons, construction/digging tools (#186), or
-Explore mode are introduced. Exact bounce/edge tuning and child-facing readability
+All state remains in memory. Slime interactions are independent of the Sandy Cove
+spade and require no weapon or special mode. Exact bounce/edge tuning and child-facing readability
 remain owner playtest decisions; implementation values are documented in
 `gameplay-interactions.md` rather than treated as approved requirements.
+
+## Optional construction in Sandy Cove (#186)
+
+At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
+use the supplied spade with E, standard D-pad Up or a tap to dig and build a
+sandcastle. Both states are walk-through scenery. Building changes no score,
+collectible, enemy or route. The castle survives recovery and retracing for
+letters. Each new run starts with the pile.
 
 ## Optional spelling across all six trails (#189)
 

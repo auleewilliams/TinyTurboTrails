@@ -14,6 +14,7 @@ import type { WorldAsset, WorldAssets } from './assets';
 import { drawSceneryBackground, drawScenerySprite, foregroundPlacements, sceneryForDecoration } from './scenery';
 import { drawSurfaceMaterials } from './surface-materials';
 import { drawCoveGround, drawCovePlatform } from './cove-terrain';
+import { drawSandcastle } from './sandcastle';
 import { drawSiteGround, drawSitePlatform } from './site-terrain';
 import { drawTimbersGround, drawTimbersPlatform } from './timbers-terrain';
 import { drawTimbersTree } from './timbers-tree';
@@ -23,7 +24,7 @@ import type { SlimeAccessory } from './slimes';
 /** Scenes without run state draw the whole entity list; a run hides what it has consumed. */
 export type EntityFilter = (entity: WorldEntity) => boolean;
 /** Run state supplies live positions plus optional deterministic presentation progress. */
-export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number };
+export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number; buildAge?: number };
 
 export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: Camera,
   isVisible: EntityFilter = () => true, positionOf: EntityPosition = (entity) => entity,
@@ -97,7 +98,9 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
   for (const entity of entities) {
     if (!isVisible(entity)) continue;
     const position = positionOf(entity);
-    if (entity.kind === 'slime' && assets.slimes) {
+    if (entity.kind === 'sand-pile') {
+      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y, position.buildAge, reducedMotion);
+    } else if (entity.kind === 'slime' && assets.slimes) {
       drawSlime(ctx, assets.slimes, level.theme.slimeAccessory ?? 'straw', position.x - offset.x, position.y - offset.y,
         position.squashProgress, reducedMotion);
     } else if (entity.kind === 'gem') {
@@ -286,7 +289,12 @@ function drawSun(ctx: CanvasRenderingContext2D, sun: LevelSun, cameraX: number):
 /** Paths are drawn before the slabs so a rider always sees where the ride goes next. */
 export function drawPlatforms(ctx: CanvasRenderingContext2D, level: LevelData, offset: { x: number; y: number },
   platforms: readonly PlatformBody[], assets?: WorldAssets): void {
-  for (const platform of level.platforms ?? []) {
+  // Resolve contact with the lift first, but draw it over the dock when parked.
+  const supports = level.platforms ?? [];
+  const paintOrder = level.id === 'quarry'
+    ? [...supports].sort((a, b) => Number(a.from.y !== a.to.y) - Number(b.from.y !== b.to.y))
+    : supports;
+  for (const platform of paintOrder) {
     // Quarry and Sunset hide every marker; Timbers hides stationary endpoints.
     if (level.id !== 'quarry' && level.id !== 'sunset' && (level.id !== 'timbers' || platform.from.x !== platform.to.x || platform.from.y !== platform.to.y)) {
       drawPlatformPath(ctx, platform, offset);

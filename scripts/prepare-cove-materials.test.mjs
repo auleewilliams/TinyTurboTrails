@@ -1,11 +1,4 @@
-import { beforeTimbersPreview } from './timbers-preservation.mjs';
-import { beforeRemainingTwo } from './remaining-two-preservation.mjs';
-import { beforeWholeBay2 } from './whole-bay2-preservation.mjs';
-import { beforeBay2 } from './bay2-preservation.mjs';
-import { beforeOwnerHud } from './hud-owner-preservation.mjs';
 import { assertPngPixelContract } from './png-pixel-contract.mjs';
-import { beforeBay1 } from './bay1-preservation.mjs';
-import { beforeWaterLanding } from './water-landing-preservation.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -108,29 +101,3 @@ test('generation record preserves requested versus returned size and literal pro
   assert.deepEqual(generation.actual_size,[1448,1086]);assert.equal(generation.reported_quality,'medium');
   assert.match(read('executed-generation-prompt.txt').toString(),/UNIFORM ISOTROPIC 6x/);
 });
-
-test('current feature record pins exact presentation deltas and every unrelated1687 source/art byte', () => {
-  assert.equal(hash(read('prechange-byte-pins.json')),'9f563f442fdf0f593502af648f37ba434b6b47e338b4f4bd4876c0a801d84449','immutable1687 baseline catalog');
-  const pins=JSON.parse(read('prechange-byte-pins.json')), feature=JSON.parse(read('current-presentation.json'));
-  assert.equal(feature.baselineRevision,'1687f5525b757221b47a21287f6b8c48e5403ae0');
-  assert.deepEqual(Object.keys(feature.files).sort(),['public/assets/cove/manifest.json','src/world/assets.ts','src/world/renderer.ts','src/world/surface-materials.ts']);
-  const check=(path,bytes)=>assert.equal(hash(beforeWaterLanding(path, beforeBay1(path, beforeBay2(path, beforeWholeBay2(path, beforeRemainingTwo(path, beforeOwnerHud(path, beforeTimbersPreview(path, beforeSiteArt(path, bytes))))))))),feature.files[path]?.currentSha256??pins.files[path],path);
-  for(const[path,baseline]of Object.entries(pins.files)){
-    if(feature.files[path]){assert.equal(feature.files[path].baselineSha256,baseline);assert.equal(hash(read(feature.files[path].baselineCopy)),baseline);}
-    check(path,readFileSync(new URL(`../${path}`,import.meta.url)));
-    if (path === 'src/world/level.ts') for (const [from, to] of [["[150, 'flowers']", "[151, 'flowers']"], ["[2342, 'flowers']", "[2343, 'flowers']"], ["[2342, 'flowers']", "[2342, 'stone']"]]) {
-      const bytes = readFileSync(new URL('../' + path, import.meta.url)), bad = Buffer.from(bytes.toString().replace(from, to));
-      assert.notDeepEqual(bad, bytes);
-      assert.throws(() => check(path, bad), { code: 'ERR_ASSERTION' });
-    }
-  }
-  for(const path of ['src/world/surface-materials.ts','src/world/sandy-cove.ts','src/game/movement.ts']){
-    const bytes=readFileSync(new URL(`../${path}`,import.meta.url));
-    assert.throws(()=>check(path,Buffer.concat([bytes,Buffer.from('\n// unapproved edit')])) ,{code:'ERR_ASSERTION'});
-  }
-  const manifest=JSON.parse(readFileSync(new URL('../public/assets/cove/manifest.json',import.meta.url)));
-  for(const mutate of [m=>m.surfaceKit='other.json',m=>m.anchors.tree.y++,m=>m.extra=true]){
-    const bad=structuredClone(manifest);mutate(bad);assert.throws(()=>check('public/assets/cove/manifest.json',Buffer.from(JSON.stringify(bad))),{code:'ERR_ASSERTION'});
-  }
-});
-import { beforeSiteArt } from './site-art-preservation.mjs';

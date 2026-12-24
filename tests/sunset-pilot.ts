@@ -24,15 +24,15 @@ export const CROSS_DESCENT: readonly SunsetStage[] = [drop(260, -1, 220, 380), w
 export const FINAL_CLIMB: readonly SunsetStage[] = [walk(1760), jump(1800, 560), walk(1870), jump(1870, 500), walk(1970), jump(2000, 440), walk(2080), walk(1970), jump(1970, 380), jump(2000, 320), walk(2090), jump(2090, 260), jump(2100, 200), jump(2130, 140)].map(finalStage);
 export const MAIN_ROUTE: readonly SunsetStage[] = [...FIRST_CLIMB, ...CROSS_DESCENT, ...FINAL_CLIMB, { kind: 'finish' }];
 export const DOWN_FINAL: readonly SunsetStage[] = [drop(2080, -1, 2030, 200), walk(2000), drop(1940, -1, 1910, 260), drop(1820, -1, 1780, 320), drop(1880, 1, 1930, 380), drop(2020, 1, 2080, 440), drop(1940, -1, 1900, 500), drop(1840, -1, 1790, 560), drop(1660, -1, 1610, 620), walk(1530)].map(finalStage);
-export const UP_DESCENT: readonly SunsetStage[] = [walk(1450), jump(1430, 560), walk(1370), jump(1350, 500), walk(1120), walk(1130), jump(1140, 440), walk(1140), jump(1140, 380), walk(740), jump(740, 320), walk(740)].map(frameStage);
+export const UP_DESCENT: readonly SunsetStage[] = [walk(1450), jump(1430, 560), walk(1370), jump(1350, 500), walk(1120), walk(1130), jump(1140, 440), walk(1140), jump(1140, 380), walk(680), jump(680, 320), walk(680)].map(frameStage);
 export const BACK_FIRST: readonly SunsetStage[] = [drop(800, 1, 850, 380), walk(440), jump(440, 320), walk(350), drop(260, -1, 220, 380), drop(160, -1, 120, 440), walk(350)];
 export const ALL_RETURN: readonly SunsetStage[] = [...DOWN_FINAL, ...UP_DESCENT, ...BACK_FIRST];
 export const REASCENT: readonly SunsetStage[] = [walk(275), jump(275, 380), jump(300, 320), walk(350), ...CROSS_DESCENT, ...FINAL_CLIMB, { kind: 'finish' }];
 
 /** Initial spelling cohort intentionally misses B, retaining strict missed-ID checks. */
 export const SUNSET_MISS_B: readonly SunsetStage[] = [
-  ...FIRST_CLIMB, CROSS_DESCENT[0], walk(740), jump(740, 320), walk(740), drop(800, 1, 850, 380),
-  ...CROSS_DESCENT.slice(1, 4), walk(1840), ...CROSS_DESCENT.slice(4),
+  ...FIRST_CLIMB, CROSS_DESCENT[0], walk(680), jump(680, 320), walk(680), drop(800, 1, 850, 380),
+  ...CROSS_DESCENT.slice(1, 3), walk(1840), ...CROSS_DESCENT.slice(3),
   ...FINAL_CLIMB.slice(0, -1), walk(2720), walk(2820), FINAL_CLIMB.at(-1)!, { kind: 'finish' },
 ];
 

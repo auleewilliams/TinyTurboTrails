@@ -25,8 +25,9 @@ These results cover the foundation preview, not the future playable release.
 The production browser smoke test checks canvas backing dimensions, integer
 scaling at 1366 × 768 and 900 × 600, keyboard pause/resume, unchanged canvas pixels
 across paused frames, synthetic blur/focus events, preservation of manual pause,
-mute-state toggling, reload reset and absence of console/page errors. Browser
-screenshots are written under `test-results/`; CI uploads that directory.
+mute-state toggling, reload reset and absence of console/page errors. Failure
+screenshots and traces are written under `test-results/`; CI uploads that
+directory only when the job fails.
 
 Clock tests compare one second of simulation at 30, 60 and 144 Hz rendering,
 bound long-frame catch-up, and prove both partial-step and wall-time debt are

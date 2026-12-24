@@ -1,4 +1,3 @@
-import {beforeWholeThree} from './whole-three-preservation.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -22,6 +21,3 @@ test('two actual artifacts preserve whole uniform pool3 and EXACT hollow alpha',
  for(const channel of [0,3,(Math.floor(r[name].height/2)*r[name].width+Math.floor(r[name].width/2))*4+3,(r[name].width*r[name].height-1)*4+3]){const bad={...r[name],data:Uint8Array.from(r[name].data)};bad.data[channel]^=1;assert.throws(()=>assertPngPixelContract(encodePng(bad),committed,record));}const crc=Buffer.from(generated);crc[29]^=1;assert.throws(()=>assertPngPixelContract(crc,committed,record));assert.throws(()=>assertPngPixelContract(encodePng({...r[name],width:r[name].width-1}),committed,record));}
  assert.throws(()=>prepareRemaining(Buffer.concat([source,Buffer.from('x')]),atlas));const badAtlas=Buffer.from(atlas);badAtlas[30]^=1;assert.throws(()=>prepareRemaining(source,badAtlas));
 });
-
-import {beforeRemainingTwo} from './remaining-two-preservation.mjs';
-test('exact current projection rejects unrelated source/ID/geometry changes',()=>{const p='src/world/cove-terrain.ts',b=readFileSync(p);assert.equal(beforeRemainingTwo(p,b).equals(readFileSync('assets/source/cove/remaining-two-v1/baseline/cove-terrain.ts')),true);for(const bad of [Buffer.concat([b,Buffer.from('\n// unrelated')]),Buffer.from(b.toString().replace("body.width !== width","body.width !== width + 1")),Buffer.from(b.toString().replace("'cove-pool-stone-3'","'cove-pool-stone-1'"))])assert.throws(()=>beforeRemainingTwo(p,bad));const level=readFileSync('src/world/sandy-cove.ts');assert.equal(beforeRemainingTwo('src/world/sandy-cove.ts',level).equals(beforeWholeThree('src/world/sandy-cove.ts',level)),true);});

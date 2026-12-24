@@ -7,9 +7,9 @@ import { platformBodyAt } from '../src/game/platforms';
 
 const manifest = () => JSON.parse(readFileSync('public/assets/quarry/whole-ledges-v1/manifest.json', 'utf8'));
 afterEach(() => vi.unstubAllGlobals());
-it('requires the exact four preview IDs and complete dimensions, never a fake full-trail kit', () => {
+it('requires all three chamber shelves and complete dimensions', () => {
   const m = manifest(); validateQuarryShelves(m);
-  expect(Object.keys(m.platforms).sort()).toEqual(['quarry-mine', 'quarry-terrace-4', 'quarry-terrace-5', 'quarry-upper']);
+  expect(Object.keys(m.platforms).sort()).toEqual(['quarry-mine', 'quarry-terrace-5', 'quarry-upper']);
   for (const id of Object.keys(m.platforms)) {
     const missing = structuredClone(m); delete missing.platforms[id];
     expect(() => validateQuarryShelves(missing)).toThrow();
@@ -19,7 +19,7 @@ it('requires the exact four preview IDs and complete dimensions, never a fake fu
   const extra = structuredClone(m); extra.platforms['quarry-rim'] = m.platforms['quarry-upper'];
   expect(() => validateQuarryShelves(extra)).toThrow();
 });
-it('dispatches approved four shelves once at native size including fractional camera offsets; other IDs remain legacy', () => {
+it('draws each wide shelf once at native size including fractional camera offsets', () => {
   const m = manifest(); const images = Object.fromEntries(Object.keys(m.platforms).map(id => [id, {}]));
   const calls: unknown[][] = [];
   const ctx = { drawImage: (...a: unknown[]) => calls.push(a), beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, save() {}, restore() {}, fillRect() {} };

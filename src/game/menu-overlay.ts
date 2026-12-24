@@ -72,6 +72,7 @@ export class MenuOverlay {
     this.signature = signature;
     // Preserve focus when selection changes. Rebuild only when the screen changes.
     const existing = Array.from(this.element.querySelectorAll('button'));
+    const rebuildWithFocus = existing.length !== targets.length && this.element.contains(document.activeElement);
     if (existing.length !== targets.length) this.element.replaceChildren();
     targets.forEach((target, index) => {
       const button = existing.length === targets.length ? existing[index] : document.createElement('button');
@@ -81,7 +82,14 @@ export class MenuOverlay {
       if (target.pressed !== undefined || target.selected !== undefined) button.setAttribute('aria-pressed', String(target.pressed ?? target.selected));
       else button.removeAttribute('aria-pressed');
       button.dataset.selected = String(Boolean(target.selected));
-      button.onclick = () => target.action();
+      const activate = () => {
+        target.action();
+        // After choosing a mode, the next Space should play the selected trail.
+        if (target.returnToSelection) {
+          this.element.querySelector<HTMLButtonElement>('button[data-selected="true"]')?.focus({ preventScroll: true });
+        }
+      };
+      button.onclick = activate;
       button.style.touchAction = target.drag ? 'none' : '';
       button.onpointerdown = event => {
         this.suppressClick = false;
@@ -96,7 +104,7 @@ export class MenuOverlay {
       button.onkeydown = (event) => {
         if (!target.nativeSpace || (event.code !== 'Space' && event.code !== 'Enter')) return;
         event.preventDefault(); event.stopPropagation();
-        if (!event.repeat) target.action();
+        if (!event.repeat) activate();
       };
       button.onfocus = () => {
         if (target.focus) target.focus();
@@ -107,11 +115,12 @@ export class MenuOverlay {
         width: `${target.width / 426 * 100}%`, height: `${target.height / 240 * 100}%` });
       if (!button.isConnected) this.element.append(button);
     });
-    // Focus follows the selection inside the activity, and on results once focus is in this menu.
-    if (pauseOpen || activityOpen || restoreFocus || (finishFocus && this.element.contains(document.activeElement))) {
+    // Resume to gameplay so the next Space still jumps beside an optional action.
+    if (leavingPause && (!targets.length || scene?.screenState === 'playing')) {
+      this.canvas.focus({ preventScroll: true });
+    } else if (pauseOpen || activityOpen || restoreFocus || rebuildWithFocus || (finishFocus && this.element.contains(document.activeElement))) {
       this.element.querySelectorAll('button')[Math.max(0, targets.findIndex(target => target.selected))]?.focus({ preventScroll: true });
     }
-    if (leavingPause && !targets.length) this.canvas.focus({ preventScroll: true });
   }
   dispose(): void { this.cancelDrag(); this.element.remove(); }
 }

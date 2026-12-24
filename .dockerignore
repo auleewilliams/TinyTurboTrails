@@ -1,5 +1,9 @@
 node_modules
 dist
+dist-server
+score-backups
+**/*.sqlite*
+.env*
 test-results
 playwright-report
 .git

@@ -10,23 +10,28 @@ function bough(id: string, left: number, right: number, y: number): MovingPlatfo
 const platforms: readonly MovingPlatform[] = [
   bough('low-1', 240, 440, 1020),
   bough('low-2', 360, 560, 960),
-  bough('star-1', 60, 230, 960),
+  // Catch a continued leftward run after the first slime bounce.
+  bough('star-1', 40, 210, 960),
   bough('fork', 170, 620, 900),
-  bough('fork-left-1', 180, 400, 840),
+  // Leave the drop to the first slime open between the left catch and fork.
+  bough('fork-left-1', 280, 420, 840),
   bough('fork-right-1', 470, 640, 840),
   bough('fork-left-2', 260, 470, 780),
   bough('fork-right-2', 420, 620, 780),
   bough('shared', 360, 540, 720),
   bough('middle', 40, 620, 660),
-  bough('spring', 40, 190, 600),
-  bough('approach-1', 230, 450, 600),
-  bough('approach-2', 320, 560, 540),
-  bough('spring-reward', 40, 200, 510),
-  bough('spring-catch', 130, 280, 540),
-  bough('approach-3', 240, 460, 480),
+  // Two paths share the original branch artwork. The wide left bough at
+  // 600 catches overruns and drops Henry just past the spring for a retry.
+  // Both paths meet at 480, leaving the drop onto the second slime open.
+  bough('spring', 55, 205, 480),
+  bough('approach-1', 40, 260, 600),
+  bough('approach-2', 340, 580, 540),
+  bough('spring-reward', 135, 295, 540),
+  bough('spring-catch', 325, 475, 600),
+  bough('approach-3', 205, 425, 480),
   bough('canopy', 180, 620, 420),
   bough('upper-1', 330, 550, 360),
-  bough('star-3-catch', 40, 250, 360),
+  bough('star-3-catch', 40, 240, 360),
   bough('upper-2', 230, 450, 300),
   bough('star-3', 60, 200, 300),
   bough('upper-3', 350, 530, 240),
@@ -43,12 +48,12 @@ const platforms: readonly MovingPlatform[] = [
   ...[300, 420, 540, 660, 780, 900, 1020].map(y => bough(`outer-catch-${y}`, 700, 820, y)),
   bough('middle-left-catch', 40, 290, 720),
   bough('middle-left-catch-2', 40, 250, 780),
-  bough('middle-left-catch-3', 40, 250, 840),
+  bough('middle-left-catch-3', 40, 160, 840),
 ];
 
 const checkpoints = [
   { id: 'timber-checkpoint-fork', x: 510, y: 900 },
-  { id: 'timber-checkpoint-middle', x: 260, y: 660 },
+  { id: 'timber-checkpoint-middle', x: 425, y: 660 },
   { id: 'timber-checkpoint-canopy', x: 500, y: 420 },
 ];
 
@@ -56,24 +61,25 @@ const checkpoints = [
 // branch approach or landing and retain stable collectible IDs.
 const gemPlaces: readonly (readonly [number, number])[] = [
   [260, 1080], [330, 1020], [410, 1020], [410, 960], [500, 960],
-  [205, 960], [320, 900], [370, 900], [540, 900],
-  [240, 840], [350, 840], [530, 840], [320, 780], [440, 780], [550, 780],
-  [440, 720], [490, 720], [160, 660], [360, 660], [540, 660],
-  [310, 600], [390, 600], [165, 600], [175, 510],
-  [370, 540], [480, 540], [300, 480], [410, 480],
-  [270, 420], [410, 420], [400, 360], [320, 300], [440, 240],
+  [185, 960], [320, 900], [370, 900], [540, 900],
+  [140, 840], [350, 840], [530, 840], [320, 780], [440, 780], [550, 780],
+  [440, 720], [490, 720], [190, 480], [350, 660], [500, 660],
+  // Run left through the two gems on the launch arc into the balcony star.
+  [360, 600], [425, 600], [250, 600], [232, 540],
+  [395, 540], [95, 600], [300, 480], [405, 480],
+  [210, 420], [410, 420], [400, 360], [320, 300], [440, 240],
 ];
 
 const entities: WorldEntity[] = [
   // Reused round bushes sit on branch tops, behind Henry and collectibles.
-  ...[[300, 1020], [590, 900], [205, 840], [590, 780],
-    [300, 660], [520, 540], [590, 420], [275, 180]].map(([x, y], index) => ({
+  ...[[300, 1020], [590, 900], [90, 840], [590, 780],
+    [570, 660], [620, 540], [590, 420], [275, 180]].map(([x, y], index) => ({
     id: `timber-bush-${index + 1}`, kind: 'decoration' as const,
     x, y, asset: 'bush', layer: 'back' as const,
   })),
-  // Gentle in-place hops use the existing creature behavior. Ground-following
-  // patrols would move these slimes off their elevated branch and onto the roots.
-  ...[[200, 900], [80, 720], [210, 420]].map(([x, y], index) => ({
+  // Each hop sits under a gap in the tier above so a normal jump from
+  // the same bough can reach the slime on the way down.
+  ...[[200, 900], [500, 540], [265, 420]].map(([x, y], index) => ({
     id: `timber-slime-${index + 1}`, kind: 'slime' as const,
     x, y, asset: 'slime', layer: 'world' as const,
     bounce: { amplitude: 6, seconds: 2 },
@@ -82,11 +88,11 @@ const entities: WorldEntity[] = [
     id: `timber-gem-${String(index + 1).padStart(3, '0')}`, kind: 'gem' as const,
     x, y: supportY - 18, asset: 'gem', layer: 'world' as const,
   })),
-  ...[[115, 960], [110, 510], [110, 300]].map(([x, supportY], index) => ({
+  ...[[115, 960], [185, 540], [110, 300]].map(([x, supportY], index) => ({
     id: `timbers-special-${index + 1}`, kind: 'special' as const, x,
     y: supportY - 25, asset: 'special', layer: 'world' as const,
   })),
-  { id: 'timber-spring-1', kind: 'spring', x: 100, y: 600, asset: 'spring', layer: 'world' },
+  { id: 'timber-spring-1', kind: 'spring', x: 285, y: 660, asset: 'spring', layer: 'world', stepSpring: true },
   ...checkpoints.map(point => ({ ...point, kind: 'checkpoint' as const, asset: 'checkpoint', layer: 'world' as const })),
 ];
 
@@ -104,6 +110,7 @@ export const TREETOP_TIMBERS: LevelData = {
   start: { x: 100, y: 1080 },
   finish: { x: 530, y: 180, asset: 'finish-arch', supportOnly: true, boundedWidth: 46, rearmBelowY: 240, rearmLeftX: 300 },
   retrace: { x: 440, y: 180 }, progressAxis: 'y', checkpointActivation: 'grounded',
+  forkView: { centerX: 330, baseY: 660, balconyY: 540, exitX: 580 },
   surfaces: [{ x1: 40, x2: 820, y1: 1080, y2: 1080 }],
   checkpoints, platforms, entities,
   landingBands: [{ x: 330, width: 120 }, { x: 270, width: 150 }, { x: 440, width: 140 }],
