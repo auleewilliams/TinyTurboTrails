@@ -90,8 +90,11 @@ export class GameplayPreviewScene implements Scene {
     ctx.restore();
     drawWorldForeground(ctx, this.world, this.level, this.camera);
     this.feedback.draw(ctx, this.world, this.camera.position, this.reducedMotion);
-    drawGameplayHud(ctx, this.run, this.hud.hint, this.feedback.checkpointSeconds > 0
-      ? 'Checkpoint reached!' : this.hud.locationSeconds > 0 ? this.hud.location : '', this.hud.progress(this.level, this.player.x));
+    drawGameplayHud(ctx, this.run, {
+      hint: this.hud.hint, source: this.hud.source, player: { x: this.player.x - offset.x, y: this.player.y - offset.y },
+      notice: this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!' : this.hud.locationSeconds > 0 ? this.hud.location : '',
+      progress: this.hud.progress(this.level, this.player.x), gems: this.world.gems, atlas: this.level.atlas,
+    });
   }
 }
 

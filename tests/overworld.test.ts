@@ -1,3 +1,4 @@
+import { textContext } from './text-context';
 import { expect, it, vi } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { drawOverworld, MAP_POINTS, OVERWORLD_LAYOUT, TrailSession } from '../src/game/overworld';
@@ -91,6 +92,31 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('returns to $level.nam
   expect(make(index).session.results.size).toBe(0);
 });
 
+it('restarts the selected timed trail from the beginning while retaining letters and session bests', () => {
+  const scene = make(), level = LEVELS[0];
+  scene.handleMenuInput({ ...neutral, modePressed: true });
+  scene.startSelected();
+  const live = scene as unknown as Live;
+  const letter = scene.education.pickups[0];
+  scene.education.collect(letter.id);
+  scene.education.place(letter.id, 0);
+  scene.session.mark(level, 2, 1);
+  live.run.health = 1; live.run.checkpointId = level.checkpoints[0].id;
+  live.run.collectedGems.add(level.entities.find(item => item.kind === 'gem')!.id);
+  live.run.collectedSpecials.add(level.entities.find(item => item.kind === 'special')!.id);
+  live.run.seconds = 30; live.player.x += 100;
+  expect(scene.competitiveScore?.total).toBeGreaterThan(0);
+  scene.restartTrail();
+  expect(scene.screenState).toBe('playing');
+  expect(scene.selectedLevelName).toBe(level.name);
+  expect(live.run).toEqual(createRun(level));
+  expect(live.player).toEqual(createPlayer(level.start.x, level, level.start.y));
+  expect(scene.competitiveScore).toMatchObject({ elapsedTenths: 0, total: 0, finished: false });
+  expect(scene.education.hasLetter(letter.id)).toBe(true);
+  expect(scene.education.wordProgress).toBe('H _ _ _');
+  expect(scene.session.results.get(level.id)).toEqual({ gems: 2, stars: 1 });
+});
+
 it('retains each collectible best independently when replay results are worse', () => {
   const session = new TrailSession();
   session.mark(LEVELS[0], 12, 2);
@@ -147,6 +173,7 @@ it.each(LEVELS)('keeps $name session symbols and counts clear of previews, contr
 it.each(LEVELS.map((level, index) => ({ level, index })))('draws only visited $level.name results, omitting absent stars', ({ level, index }) => {
   const methods = ['save', 'restore', 'fillRect', 'drawImage', 'fillText', 'strokeRect', 'translate', 'scale', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'fill'];
   const ctx = Object.fromEntries(methods.map(name => [name, vi.fn()])) as unknown as CanvasRenderingContext2D;
+  ctx.measureText = value => ({ width: value.length * 6 } as TextMetrics);
   const text = vi.mocked(ctx.fillText);
   const session = new TrailSession();
   const gemAtlas = {} as HTMLImageElement;
@@ -188,18 +215,16 @@ it('keeps every landmark hit area clear of the preview, prompts and other destin
   for (let i = 0; i < targets.length; i++) {
     const a = targets[i];
     expect(a.x).toBeGreaterThanOrEqual(0); expect(a.y).toBeGreaterThanOrEqual(0);
-    expect(a.x + a.width).toBeLessThanOrEqual(426); expect(a.y + a.height).toBeLessThan(220);
+    expect(a.x + a.width).toBeLessThanOrEqual(426); expect(a.y + a.height).toBeLessThan(240);
     for (const b of targets.slice(i + 1)) expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false);
   }
 });
 
 it('describes each unvisited destination as a standalone outing, Plains over grassy hills', () => {
   const lines: string[] = [];
-  const ctx = new Proxy({} as Record<string, unknown>, { get: (target, key) => key === 'fillText'
-    ? (value: string) => lines.push(value) : Reflect.get(target, key) ?? (() => {}),
-  set: (target, key, value) => Reflect.set(target, key, value) }) as unknown as CanvasRenderingContext2D;
+  const ctx = textContext(value => lines.push(value));
   const descriptions = LEVELS.map((_, index) => { lines.length = 0; drawOverworld(ctx, LEVELS, index, new Map(), { naturalWidth: 1, naturalHeight: 1 } as HTMLImageElement, {} as HTMLImageElement); return lines.at(-2); });
-  expect(descriptions).toEqual(['Over grassy hills', 'Along quarry paths', 'Through tall trees', 'Past the busy yard', 'Over snowy hills', 'Down to the seaside']);
+  expect(descriptions).toEqual(['Over grassy hills', 'Along stone paths', 'Through tall trees', 'Past the crane', 'Over snowy hills', 'By the seaside']);
   expect(OVERWORLD_LAYOUT).not.toHaveProperty('story');
 });
 
@@ -207,11 +232,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('labels every landmark
   const scene = make();
   const shortNames = ['Plains', 'Quarry', 'Timbers', 'Sunset', 'Frost', 'Cove'];
   const texts: { text: string; x: number; y: number }[] = [];
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get: (target, key) => key === 'fillText' ? (text: string, x: number, y: number) => texts.push({ text, x, y })
-      : Reflect.get(target, key) ?? (() => {}),
-    set: (target, key, value) => Reflect.set(target, key, value),
-  }) as unknown as CanvasRenderingContext2D;
+  const ctx = textContext((text, x, y) => texts.push({ text, x, y }));
   for (const completed of [false, true]) {
     if (completed) LEVELS.forEach(trail => scene.session.mark(trail, 2, 1));
     scene.selectDestination(index);
@@ -223,7 +244,10 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('labels every landmark
       const [x, y] = MAP_POINTS[i], target = scene.menuTargets[i];
       expect(label[0].y).toBeGreaterThan(y + 32); // Below the selected frame, including its stroke.
       expect(label[0].y).toBeLessThan(target.y + target.height);
-      expect(target).toMatchObject({ label: LEVELS[i].name, x: x - 35, y: y - 30, width: 70, height: 73 });
+      expect(target.label).toBe(LEVELS[i].name);
+      expect(target.x).toBeLessThan(x);
+      expect(label[0].x).toBeGreaterThan(target.x);
+      expect(label[0].x).toBeLessThan(target.x + target.width);
       expect(target.description).toMatch(completed ? /^Session best: 2 of / : /^Ready to explore$/);
     });
     const words = level.name.split(' ');

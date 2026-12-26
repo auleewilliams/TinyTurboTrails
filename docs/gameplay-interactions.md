@@ -132,7 +132,9 @@ No new illustrated assets, audio triggers or collision behavior are introduced.
 Movement teaching lasts at most three seconds; jump teaching lasts at most four
 seconds after moving, ending immediately on a jump. Device labels follow standard
 controller actions or keyboard presses, with a keyboard fallback on disconnect.
-Pause exposes illustrated movement/jump/resume cues and separate Sound/Rumble toggles. The visible Pause control also opens settings from map/results; only live runs offer a confirmed Return to Trails. Render calls alone cannot
+Settings shows the controls and separate switches for Sound, Controller rumble
+and Touch buttons. Open it from Pause or the gear on the map or results. Pause also
+offers Start again and Map, each with a confirmation. Render calls alone cannot
 advance any effect, teaching timer or location label.
 
 ## Crumbling ledges
@@ -176,21 +178,21 @@ other pickups use terrain height. Rendering, contact and collection effects shar
 fixed crane dock, E on the descent and M beneath the roof. Contact accepts ±22px
 horizontally and ±24px between Henry's
 centre and a point 20px above ground. The bag count increases once per stable ID,
-with a 0.65-second letter flight toward the bag (a brief local cue with reduced
-motion). Collection never writes word spaces or earns rewards. These optional
+with a 0.65-second letter flight toward the bag. With reduced motion, the tile
+fades at the pickup. Collection never fills word spaces or earns rewards. These optional
 objects do not alter level entities, totals or physics.
 
-The compact gameplay pouch has four hollow/filled marks, one per pickup ID.
-Marks use collected identities, including separate Es and Ls, and remain filled
-after manual placement. The target word and letter glyphs stay out of this HUD;
-the existing brief pickup flight still identifies a letter just collected.
-Gem and optional-star pixel icons sit beside numeric counts; hearts retain
-their full, empty and recently-hit colours. These shorter plaques reuse the
-existing interface image and its text-safe slices, without new generated art.
+The pouch shows each collected letter in its word position. Repeated Es and Ls
+have separate pickup IDs. The letters remain visible after manual placement
+and on Start again or Replay. Hearts show full, empty and recently hit states
+beside the trail's gem and count. Trails with stars have three star icons.
+On other trails, the progress ribbon fills the space.
 
 The top ribbon shows Henry's position, activated checkpoints and the finish.
-In [Competitive mode](plains-adventure.md#competitive-mode) it also shows the
-score and run clock. Scoring uses the run's collected IDs, squashed entities
+In [Competitive mode](plains-adventure.md#competitive-mode) the score and run
+clock sit just below it. This panel moves aside for high jumps. Location and
+checkpoint notices choose a side clear of Henry and the panel.
+Scoring uses the run's collected IDs, squashed entities
 and simulation time. The first finish freezes those values and the bonus
 even when **Find more letters** resumes the world clock.
 
@@ -248,8 +250,7 @@ earned status or partial word, and accessible text describes all six statuses.
 Its only native target is Return to map, selected
 and focused on entry. Pointer, Tab/Enter/Space and standard face-button access
 remain. Escape, Start, E or D-pad Up also closes it. Held confirmation must be
-released before controller confirmation. Normal pause, Return to Trails and
-map navigation remain intact. Focus loss hides targets and cancels dragging.
+released before controller confirmation. Pause and map navigation remain available after closing the activity. Focus loss hides targets and cancels dragging.
 
 The shared overlay revision boundary stops simulation, animation, timers, audio
 and rumble before clock advancement. Closing clears time debt and held actions;

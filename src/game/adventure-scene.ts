@@ -1,9 +1,10 @@
+import { drawCenteredText, drawIcon, drawKey, KEY_FONT, TITLE_FONT, UI_FONT } from '../art/interface-text';
 import { frostGroundIdentity } from '../world/frost-ground';
 import { EducationOverlay } from './education-overlay';
 import { EducationSession, TRAIL_WORDS, letterSupportY } from './education';
 import { drawLetterTile, type SpellingAssets } from '../art/spelling';
 import { drawKitButton, drawKitFrame, type InterfaceKit } from '../art/interface-kit';
-import { advanceMapMarker, drawOverworld, MAP_POINTS, OVERWORLD_LAYOUT, TrailSession, type MenuTarget, type PlayMode } from './overworld';
+import { advanceMapMarker, drawOverworld, drawScoresButton, MAP_POINTS, OVERWORLD_LAYOUT, TrailSession, type MenuTarget, type PlayMode } from './overworld';
 import { bonusWindowTenths, formatRunTime, scoreRun, type CompetitiveScore } from './scoring';
 import type { ScoreSession } from './score-session';
 import { drawCompetitiveResult } from './reward-result';
@@ -29,7 +30,7 @@ import { drawBuildPrompt, drawScoop, sandcastleTarget, SCOOP_SECONDS } from '../
 import { drawPorch, drawTreehouse } from '../world/treehouse';
 import { enteringTreehouse, PORCH, TreehouseVisit } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
-import { BAG_PICKUP, drawCollectionBag, drawGameplayHud, HudPresentation } from './hud';
+import { drawCollectionBag, drawGameplayHud, drawLetterFlights, HudPresentation, LETTER_FLIGHT_SECONDS, type LetterFlight } from './hud';
 import { Feedback } from './feedback';
 import { CompletionCelebration, celebrationJump, celebrationSparkles } from './celebration';
 
@@ -41,7 +42,7 @@ const bellNotes = MUSIC.timbers.phrases[0].filter(note => note > 0);
 /** Finish-screen composition: title, gem total, celebration band and action prompt stacked without overlap. */
 export const FINISH_LAYOUT = {
   centerX: 213,
-  // Wide enough for four 12 px labels in one row inside the panel's 10 px timber frame.
+  // Title, totals and prompt sizes describe visible cap heights on the 426 × 240 grid.
   panel: { x: 16, y: 16, width: 394, height: 212 },
   title: { baseline: 52, size: 20 },
   gems: { baseline: 76, size: 10 },
@@ -57,7 +58,7 @@ export const CELEBRATION_SIZE = 48;
 
 /** Results actions in navigation order; the first is the default (Next trail, or Map on the final trail). */
 export type FinishAction = 'Next trail' | 'Map' | 'Build your word' | 'Replay';
-/** Icon actions keep the existing symbol at x + 15 and a 12 px label from x + 24; Build your word is a centred label. */
+/** Icon actions keep the existing symbol at x + 15 and a label from x + 24; Build your word is a centred label. */
 export const FINISH_ACTION_WIDTHS: Readonly<Record<FinishAction, number>> = { 'Next trail': 104, Map: 54, 'Build your word': 124, Replay: 76 };
 
 /** One centred row; widths fit each full label within the button's 6 px quiet interior. */
@@ -116,7 +117,7 @@ export class AdventureScene implements Scene {
   private selectionDirection = 0;
   readonly session = new TrailSession();
   readonly education = new EducationSession();
-  private letterFlights: { letter: string; x: number; y: number; age: number }[] = [];
+  private letterFlights: LetterFlight[] = [];
   readonly educationOverlay: EducationOverlay;
   private get hasWordActivity(): boolean { return TRAIL_WORDS.some(config => config.id === this.level.id); }
   get educationDescription(): string {
@@ -228,7 +229,7 @@ export class AdventureScene implements Scene {
     const step = tickRun(this.run, seconds);
     this.flockAge += step;
     this.feedback.tick(step);
-    this.letterFlights = this.letterFlights.filter(flight => (flight.age += step) < 0.65);
+    this.letterFlights = this.letterFlights.filter(flight => (flight.age += step) < LETTER_FLIGHT_SECONDS);
     this.platforms = platformBodiesAt(this.level.platforms, this.run.seconds, step);
     const previousPosition = { x: this.player.x, y: this.player.y };
     const wasGrounded = this.player.onGround;
@@ -300,8 +301,12 @@ export class AdventureScene implements Scene {
     }
   }
 
-  render(ctx: CanvasRenderingContext2D): void {
+  render(ctx: CanvasRenderingContext2D, backgroundOnly = false): void {
     if (this.screens.state === 'title') {
+      if (backgroundOnly && this.mapBackground) {
+        ctx.drawImage(this.mapBackground, 0, 0, 426, 240);
+        return;
+      }
       this.drawMap(ctx);
       if (this.educationOverlay.open) this.educationOverlay.draw(ctx);
       return;
@@ -309,9 +314,7 @@ export class AdventureScene implements Scene {
     if (this.treehouse) {
       drawTreehouse(ctx, this.world.treehouse!, this.treehouse, this.reducedMotion);
       this.drawHenry(ctx);
-      const progress = this.hud.progress(this.level, this.player.x, this.player.y + DEFAULT_MOVEMENT.height);
-      drawGameplayHud(ctx, this.run, '', '', progress, this.ui, undefined, this.competitiveScore);
-      this.drawWordProgress(ctx);
+      if (!backgroundOnly) this.drawHud(ctx);
       return;
     }
     drawWorld(ctx, this.world, this.level, this.camera,
@@ -323,17 +326,12 @@ export class AdventureScene implements Scene {
     const pile = this.sandPile;
     if (this.screens.state === 'playing') { this.drawLetters(ctx); this.drawHenry(ctx, pile); }
     drawWorldForeground(ctx, this.world, this.level, this.camera);
+    if (backgroundOnly) return;
     this.feedback.draw(ctx, this.world, this.camera.position, this.reducedMotion);
     if (this.screens.state === 'playing') {
-      const notice = this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!'
-        : this.hud.locationSeconds > 0 ? this.hud.location : '';
-      const progress = this.hud.progress(this.level, this.player.x, this.player.y + DEFAULT_MOVEMENT.height);
-      const camera = this.camera.position;
-      drawGameplayHud(ctx, this.run, this.hud.hint, notice, progress, this.ui,
-        { x: this.player.x - camera.x, y: this.player.y - camera.y }, this.competitiveScore);
-      this.drawWordProgress(ctx);
+      this.drawHud(ctx);
       if (pile && pile.builtAt === undefined && this.world.sandcastle) {
-        drawBuildPrompt(ctx, this.world.sandcastle, this.ui, sandcastleTarget(pile, camera, this.inputSource), this.inputSource);
+        drawBuildPrompt(ctx, this.world.sandcastle, this.ui, sandcastleTarget(pile, this.camera.position, this.inputSource), this.inputSource);
       }
       if (this.educationOverlay.open) this.educationOverlay.draw(ctx);
     } else if (this.screens.state === 'finish') {
@@ -342,6 +340,21 @@ export class AdventureScene implements Scene {
     } else if (this.screens.state === 'error') {
       this.panel(ctx, 'LOADING ERROR', `${this.screens.error} · Reload to retry`);
     }
+  }
+
+  /** A paused trail keeps the counter row above the menu, without floating notices or the clock. */
+  drawHud(ctx: CanvasRenderingContext2D, paused = false): void {
+    const progress = this.hud.progress(this.level, this.player.x, this.player.y + DEFAULT_MOVEMENT.height);
+    const camera = this.camera.position;
+    const showHints = !paused && !this.treehouse;
+    const notice = this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!'
+      : this.hud.locationSeconds > 0 ? this.hud.location : '';
+    drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
+      gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
+      hint: showHints ? this.hud.hint : '', notice: showHints ? notice : '',
+      player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
+    if (this.hasWordActivity) drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
+    if (showHints && this.letterFlights.length) drawLetterFlights(ctx, this.letterFlights, this.reducedMotion, this.spelling?.tile);
   }
 
   private retraceFromFinish(): void {
@@ -379,10 +392,6 @@ export class AdventureScene implements Scene {
     }
   }
 
-  private get scoresLabel(): string {
-    return this.inputSource === 'touch' ? 'Scores' : this.inputSource === 'controller' ? 'RB Scores' : 'L Scores';
-  }
-
   private scoresTarget(rect: Rect): MenuTarget {
     return { ...rect, label: 'Scores', nativeSpace: true,
       description: `${this.selectedLevelName} top 10 · L or controller right bumper`,
@@ -391,8 +400,7 @@ export class AdventureScene implements Scene {
 
   private drawLetters(ctx: CanvasRenderingContext2D): void {
     if (!this.hasWordActivity) return;
-    ctx.save(); ctx.textAlign = 'center';
-    ctx.font = 'bold 16px monospace';
+    ctx.save();
     for (const letter of this.education.pickups) {
       if (this.education.hasLetter(letter.id)) continue;
       const x = Math.round(letter.x - this.camera.position.x), y = Math.round(letterSupportY(letter, this.level) - 32 - this.camera.position.y);
@@ -401,38 +409,32 @@ export class AdventureScene implements Scene {
     ctx.restore();
   }
 
-  private drawWordProgress(ctx: CanvasRenderingContext2D): void {
-    if (!this.hasWordActivity) return;
-    ctx.save();
-    drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
-    for (const flight of this.letterFlights) {
-      const t = flight.age / 0.65;
-      // Reduced motion fades the tile where it was caught; parking it on the pouch hid it in the pouch art.
-      const x = this.reducedMotion ? flight.x : flight.x + (BAG_PICKUP.x - flight.x) * t;
-      const y = this.reducedMotion ? flight.y : flight.y + (BAG_PICKUP.y - flight.y) * t - Math.sin(t * Math.PI) * 25;
-      ctx.globalAlpha = this.reducedMotion ? 1 - t : 1 - t * 0.5;
-      drawLetterTile(ctx, this.spelling?.tile, flight.letter, x - 11, y - 18, 22, 24);
-    }
-    ctx.restore();
-  }
-
   private drawMap(ctx: CanvasRenderingContext2D): void {
-    drawOverworld(ctx, LEVELS, this.selectedIndex, this.session.results, this.titleArtwork, this.world.gems, this.landmarks, this.preview(), this.mapBackground, this.ui, this.mode, this.scoresLabel);
+    drawOverworld(ctx, LEVELS, this.selectedIndex, this.session.results, this.titleArtwork, this.world.gems, this.landmarks, this.preview(), this.mapBackground, this.ui, this.mode, this.inputSource);
     const target = MAP_POINTS[this.selectedIndex];
     const moving = !this.reducedMotion && Math.hypot(target[0] - this.marker.x, target[1] - this.marker.y) > 2;
     const clip = this.henry.manifest.animations[moving ? 'run' : 'idle'];
     const frame = this.henry.manifest.frames[animationFrame(clip, this.reducedMotion ? 0 : this.elapsed)];
     ctx.drawImage(this.henry.atlas, frame.x, frame.y, frame.width, frame.height,
       Math.round(this.marker.x) - 39, Math.round(this.marker.y) + 4, 28, 28);
-    ctx.fillStyle = '#17333b'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'left';
-    ctx.fillText(this.inputSource === 'touch' ? 'Tap a trail, then tap Play'
-      : this.inputSource === 'controller' ? 'D-pad ← → Trail · ↓ Mode · 1–4 Play' : '← → Trail · ↓ Mode · Space Play', 8, 234);
-    ctx.textAlign = 'right';
-    ctx.fillText(this.session.returnedSeconds > 0 ? 'Trail complete! ✓' : this.modeHint, 414, 234);
-    ctx.textAlign = 'left';
-    // Both lines sit inside the plank's quiet face (x 288-355, y 13-30), including the ↑ descent.
-    ctx.fillStyle = '#ffda75'; ctx.font = 'bold 9px monospace'; ctx.fillText('STICKERS', 288, 20);
-    ctx.font = '8px monospace'; ctx.fillText(`${this.education.stickers.length}/${TRAIL_WORDS.length} · ${this.inputSource === 'touch' ? 'Tap' : this.inputSource === 'controller' ? 'D-pad ↑' : 'E/click'}`, 288, 28);
+    ctx.fillStyle = '#17333b'; ctx.font = UI_FONT; ctx.textAlign = 'right';
+    ctx.fillText(this.session.returnedSeconds > 0 ? 'Trail complete!' : this.modeHint, 414, 235);
+    if (this.inputSource !== 'touch') {
+      const pad = this.inputSource === 'controller';
+      drawKey(ctx, 'left', 7, 230, 15); drawKey(ctx, 'right', 22, 230, 15);
+      ctx.textAlign = 'left'; ctx.fillText('Trail', 40, 235);
+      drawKey(ctx, 'DOWN', 78, 230, 32); ctx.fillText('Mode', 113, 235);
+      drawKey(ctx, pad ? 'face' : 'SPACE', 160, 230, pad ? 16 : 36);
+      ctx.fillText('Play', pad ? 180 : 200, 235);
+    }
+    const { stickers } = OVERWORLD_LAYOUT;
+    ctx.fillStyle = '#e9f2df';
+    drawCenteredText(ctx, 'Stickers', stickers.x + stickers.width / 2, 21);
+    ctx.font = KEY_FONT;
+    drawCenteredText(ctx, `${this.education.stickers.length}/${TRAIL_WORDS.length}`, stickers.x + (this.inputSource === 'touch' ? 40 : 29), 30);
+    if (this.inputSource !== 'touch') {
+      drawKey(ctx, this.inputSource === 'controller' ? 'UP' : 'E', stickers.x + 45, 27, 20);
+    }
   }
 
   selectDestination(index: number): void {
@@ -450,6 +452,13 @@ export class AdventureScene implements Scene {
     this.selectionDirection = 0;
     this.screens.start(); this.screens.loaded();
     this.audio.startMusic(musicForLevel(this.level.id));
+  }
+
+  restartTrail(): void {
+    if (this.screenState !== 'playing') return;
+    // Re-enter the normal start path, including a fresh Competitive score session.
+    this.screens.leave();
+    this.startSelected();
   }
 
   /** The final trail has no successor: Map is its default, without wrapping to a new progression. */
@@ -508,7 +517,7 @@ export class AdventureScene implements Scene {
     if (this.screens.state === 'title') return [
       ...LEVELS.map((level, index) => ({ label: level.name, x: MAP_POINTS[index][0] - 35, y: MAP_POINTS[index][1] - 30,
         description: this.session.description(level),
-        width: 70, height: 73, selected: index === this.selectedIndex, action: () => this.selectDestination(index) })),
+        width: 70, height: 77, selected: index === this.selectedIndex, action: () => this.selectDestination(index) })),
       { label: `Play ${this.selectedLevelName}`, description: `${this.mode} · ${this.modeHint}`,
         ...(this.mode === 'Competitive' ? OVERWORLD_LAYOUT.competitivePlay : OVERWORLD_LAYOUT.play), action: () => this.startSelected() },
       ...this.mode === 'Competitive' ? [this.scoresTarget(OVERWORLD_LAYOUT.scores)] : [],
@@ -624,37 +633,33 @@ export class AdventureScene implements Scene {
     const { title, gems } = FINISH_LAYOUT;
     const actions = this.finishTargets;
     drawFinishChrome(ctx, this.ui, actions);
-    ctx.textAlign = 'center';
     ctx.fillStyle = '#ffda75';
-    ctx.font = `bold ${title.size}px monospace`;
-    ctx.fillText('TRAIL COMPLETE!', FINISH_LAYOUT.centerX, title.baseline);
+    ctx.font = TITLE_FONT;
+    drawCenteredText(ctx, 'TRAIL COMPLETE!', FINISH_LAYOUT.centerX, title.baseline);
     if (this.finalScore) {
       drawCompetitiveResult(ctx, this.finalScore, this.level, this.world);
     } else {
       ctx.fillStyle = '#e9f2df';
-      ctx.font = `${gems.size}px monospace`;
-      ctx.fillText(finishGemsText(this.screens.gems, this.run.gemTotal), this.run.specialTotal ? 132 : FINISH_LAYOUT.centerX, gems.baseline);
+      ctx.font = UI_FONT;
+      drawCenteredText(ctx, finishGemsText(this.screens.gems, this.run.gemTotal), this.run.specialTotal ? 132 : FINISH_LAYOUT.centerX, gems.baseline);
       if (this.run.specialTotal) {
         ctx.fillStyle = '#ffda75';
-        ctx.fillText(`STARS ${this.specialTotal}/${this.run.specialTotal}`, 292, gems.baseline);
+        drawCenteredText(ctx, `STARS ${this.specialTotal}/${this.run.specialTotal}`, 292, gems.baseline);
       }
     }
     actions.forEach((target, index) => {
       ctx.fillStyle = index === this.finishIndex ? '#10252c' : '#e9f2df';
-      // Large symbols and full 12 px labels survive the 320px fractional downscale.
-      ctx.font = 'bold 18px monospace';
-      ctx.textAlign = 'center';
-      if (target.label === 'Map') {
-        for (const [dx, dy] of [[0, 0], [7, 0], [0, 7], [7, 7]]) ctx.fillRect(target.x + 9 + dx, target.y + 7 + dy, 5, 5);
-      } else if (target.label !== 'Build your word') ctx.fillText(target.label === 'Replay' ? '↶' : '▶', target.x + 15, target.y + 19);
-      ctx.font = 'bold 12px monospace';
+      if (target.label !== 'Build your word') {
+        const icon = target.label === 'Map' ? 'map' : target.label === 'Replay' ? 'restart' : 'play';
+        drawIcon(ctx, icon, target.x + 14, target.y + 13);
+      }
+      ctx.font = UI_FONT;
       // The rendered label is the accessible name and the input target's label.
-      if (target.label === 'Build your word') ctx.fillText(target.label, target.x + target.width / 2, target.y + 17);
+      if (target.label === 'Build your word') drawCenteredText(ctx, target.label, target.x + target.width / 2, target.y + 17);
       else { ctx.textAlign = 'left'; ctx.fillText(target.label, target.x + 24, target.y + 17); }
     });
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#e9f2df'; ctx.font = '9px monospace';
-    ctx.fillText(this.inputSource === 'touch' ? 'Tap an action' : this.inputSource === 'controller' ? 'D-pad + buttons' : '← → + Space', 213, 214);
+    ctx.fillStyle = '#e9f2df'; ctx.font = UI_FONT;
+    drawCenteredText(ctx, this.inputSource === 'touch' ? 'Tap an action' : this.inputSource === 'controller' ? 'D-pad + buttons' : 'Arrows + Space', 213, 216);
     ctx.textAlign = 'left';
     if (this.landmarks) {
       const w = this.landmarks.naturalWidth / 3, h = this.landmarks.naturalHeight / 2;
@@ -664,15 +669,9 @@ export class AdventureScene implements Scene {
       else ctx.drawImage(this.landmarks, this.selectedIndex % 3 * w, Math.floor(this.selectedIndex / 3) * h, w, h,
         x, y, width, height);
     }
-    ctx.textAlign = 'center';
-    if (this.finalScore) {
-      const target = FINISH_LAYOUT.scores;
-      drawKitButton(ctx, this.ui, target, { fill: '#34515a', selectedFill: '#ffda75' });
-      ctx.fillStyle = '#e9f2df'; ctx.font = 'bold 11px monospace';
-      ctx.fillText(this.scoresLabel, target.x + target.width / 2, target.y + 17);
-    }
-    ctx.fillStyle = '#e9f2df'; ctx.font = '10px monospace';
-    ctx.fillText((this.finalScore && this.scores?.status) || 'Another trail explored!', 213, 169);
+    if (this.finalScore) drawScoresButton(ctx, this.ui, FINISH_LAYOUT.scores, this.inputSource);
+    ctx.fillStyle = '#e9f2df'; ctx.font = UI_FONT;
+    drawCenteredText(ctx, (this.finalScore && this.scores?.status) || 'Another trail explored!', 213, 169);
     ctx.textAlign = 'left';
     ctx.save();
     if (this.finalScore) ctx.translate(68, 0);
@@ -697,13 +696,12 @@ export class AdventureScene implements Scene {
     ctx.fillRect(44, 66, 338, 92);
     ctx.strokeStyle = '#ffda75';
     ctx.strokeRect(46, 68, 334, 88);
-    ctx.textAlign = 'center';
     ctx.fillStyle = '#ffda75';
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText(title, 213, 105);
+    ctx.font = TITLE_FONT;
+    drawCenteredText(ctx, title, 213, 105);
     ctx.fillStyle = '#e9f2df';
-    ctx.font = '10px monospace';
-    ctx.fillText(subtitle, 213, 130);
+    ctx.font = UI_FONT;
+    drawCenteredText(ctx, subtitle, 213, 130);
     ctx.textAlign = 'left';
   }
 }

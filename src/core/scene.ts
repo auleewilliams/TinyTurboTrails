@@ -4,7 +4,7 @@ export interface Scene {
   enter(): void;
   exit(): void;
   update(seconds: number, input: InputFrame): void;
-  render(context: CanvasRenderingContext2D): void;
+  render(context: CanvasRenderingContext2D, backgroundOnly?: boolean): void;
 }
 
 export class SceneHost {
@@ -25,8 +25,8 @@ export class SceneHost {
     this.current?.update(seconds, input);
   }
 
-  render(context: CanvasRenderingContext2D): void {
-    this.current?.render(context);
+  render(context: CanvasRenderingContext2D, backgroundOnly = false): void {
+    this.current?.render(context, backgroundOnly);
   }
 
   dispose(): void {

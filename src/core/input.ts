@@ -17,7 +17,7 @@ export interface InputFrame {
   vertical?: number;
 }
 
-const KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'KeyA', 'KeyD', 'Space', 'Escape', 'KeyM', 'KeyT', 'KeyE', 'KeyL']);
+const KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'Space', 'Escape', 'KeyM', 'KeyT', 'KeyE', 'KeyL']);
 /** Standard-mapping face cluster (A/B/X/Y): accept any of them for jump, since some
  * controllers/browsers don't land the primary action on button 0 as expected. */
 const JUMP_BUTTONS = [0, 1, 2, 3];
@@ -27,7 +27,6 @@ export class BrowserInput {
   readonly rumble = new BrowserRumble();
   private held = new Set<string>();
   private pressed = new Set<string>();
-  private freshMovement: string[] = [];
   private previousPadJump = false;
   private previousPadPause = false;
   private previousPadActivity = false;
@@ -95,7 +94,6 @@ export class BrowserInput {
   clear = (): void => {
     this.rumble.setController(null, 'keyboard');
     this.held.clear();
-    this.freshMovement = [];
     this.pressed.clear();
     this.touchPointers.clear();
     this.touchJumpPressed = false;
@@ -107,13 +105,6 @@ export class BrowserInput {
     // Require release after focus recovery before accepting held controller input.
     this.blockedPads = true;
   };
-
-  /** Ignore menu-held controls, but retain a new movement edge alongside Escape. */
-  clearForResume(): void {
-    const fresh = this.freshMovement.filter(code => this.held.has(code));
-    this.clear();
-    fresh.forEach(code => this.held.add(code));
-  }
 
   setFocused(focused: boolean): void {
     if (focused !== this.focused) this.clear();
@@ -164,9 +155,8 @@ export class BrowserInput {
       activityPressed: this.pressed.has('KeyE') || (activity && !this.previousPadActivity),
       modePressed: this.pressed.has('ArrowDown') || (mode && !this.previousPadMode),
       scoresPressed: this.pressed.has('KeyL') || (scores && !this.previousPadScores),
-      vertical,
+      vertical: Number(this.held.has('ArrowDown')) - Number(this.held.has('ArrowUp')) || vertical,
     };
-    this.freshMovement = [...this.pressed].filter(code => ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(code));
     this.pressed.clear();
     this.touchJumpPressed = false;
     this.previousPadJump = jump;

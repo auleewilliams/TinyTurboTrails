@@ -1,3 +1,4 @@
+import { drawCenteredText, UI_FONT } from '../art/interface-text';
 import { DEFAULT_MOVEMENT, surfaceAt, surfaceY, type Player } from './movement';
 import { entityState, type RunEvent, type RunState } from './interactions';
 import { POINTS } from './scoring';
@@ -91,12 +92,10 @@ export class Feedback {
         ctx.fillRect(px - 1, py - 1, 3, 3);
       }
       if (effect.kind === 'gem' || effect.kind === 'special' || effect.kind === 'squash') {
-        ctx.font = 'bold 10px monospace';
-        ctx.textAlign = 'center';
+        ctx.font = UI_FONT;
         const textY = (effect.kind === 'squash' ? y - 4 : centerY - 10) - (reducedMotion ? 0 : progress * 10);
         const label = effect.points ? `+${effect.points}` : effect.kind === 'special' ? '+1 STAR' : '+1';
-        ctx.strokeText(label, x, textY);
-        ctx.fillText(label, x, textY);
+        drawCenteredText(ctx, label, x, textY, true);
       }
     }
     ctx.restore();

@@ -4,6 +4,7 @@ import { drawAsset, drawPlatforms, drawGem, drawLandingBands, drawSurfaceGrip, d
 import type { WorldAsset, WorldAssets } from '../src/world/assets';
 import type { HenryAssets } from '../src/art/henry';
 import type { GameAudio } from '../src/core/audio';
+import { HUD_COLORS, HUD_PLAQUES } from '../src/game/hud';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { MovementPreviewScene } from '../src/game/movement-preview';
 import { GameplayPreviewScene } from '../src/game/gameplay-preview';
@@ -517,8 +518,21 @@ it('keeps the HUD left-aligned even after a centered overlay ran', () => {
   ctx.textAlign = 'center';
   scene.render(ctx);
   expect(texts).not.toHaveLength(0);
-  for (const drawn of texts.filter(({ text }) => /^\d+$/.test(text))) expect(drawn).toMatchObject({ x: 28, textAlign: 'left' });
+  const count = texts.find(({ text }) => text === '0')!;
+  expect(count.textAlign).toBe('left');
+  expect(count.x).toBeGreaterThan(HUD_PLAQUES.health.x);
+  expect(count.x).toBeLessThan(HUD_PLAQUES.health.x + HUD_PLAQUES.health.width);
 });
+
+// Group adjacent heart pixels into pips, independent of the shape or placement of the row.
+function healthPips(rects: FilledRect[]): FilledRect[] {
+  const panel = HUD_PLAQUES.health;
+  const ink = new Set<string>([HUD_COLORS.full, HUD_COLORS.empty, HUD_COLORS.hit]);
+  const pixels = rects.filter(({ x, y, fillStyle, width, height }) =>
+    x >= panel.x && x < panel.x + panel.width && y >= panel.y && y < panel.y + panel.height
+    && width === 1 && height === 1 && ink.has(String(fillStyle))).sort((a, b) => a.x - b.x);
+  return pixels.filter((pixel, index) => !index || pixels[index - 1].x + 1 < pixel.x);
+}
 
 function renderedHealthPips(scene: AdventureScene | GameplayPreviewScene, health: number, healthFlashSeconds = 0): FilledRect[] {
   if (scene instanceof AdventureScene) scene.update(1 / 60, start);
@@ -528,7 +542,7 @@ function renderedHealthPips(scene: AdventureScene | GameplayPreviewScene, health
   run.healthFlashSeconds = healthFlashSeconds;
   const { ctx, rects } = recordingContext();
   scene.render(ctx);
-  return rects.filter(({ x, y, width, height }) => [92, 108, 124].includes(x) && y === 12 && width === 1 && height === 1);
+  return healthPips(rects);
 }
 
 it.each([
@@ -557,7 +571,7 @@ it('briefly highlights the final lost pip after lethal damage refills health', (
 
   const { ctx, rects } = recordingContext();
   scene.render(ctx);
-  const pips = rects.filter(({ x, y, width, height }) => [92, 108, 124].includes(x) && y === 12 && width === 1 && height === 1);
+  const pips = healthPips(rects);
   expect(pips.map(({ fillStyle }) => fillStyle)).toEqual(['#ffda75', '#ff5d5d', '#ff5d5d']);
 });
 

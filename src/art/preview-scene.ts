@@ -1,3 +1,4 @@
+import { UI_FONT } from './interface-text';
 import type { Scene } from '../core/scene';
 import { animationFrame } from './animation';
 import { ANIMATIONS, type HenryPreviewAssets } from './henry';
@@ -15,10 +16,10 @@ export class ArtPreviewScene implements Scene {
     ctx.fillRect(0, 0, 426, 240);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffda75';
-    ctx.font = 'bold 13px monospace';
+    ctx.font = UI_FONT;
     ctx.fillText(this.celebrate ? 'HENRY / JUMP AND CHEER' : 'HENRY / STARTER ANIMATIONS', 12, 19);
     ctx.fillStyle = '#bfd5ce';
-    ctx.font = '8px monospace';
+    ctx.font = UI_FONT;
     ctx.fillText('48px frames · native + 2x · right-facing', 12, 32);
 
     for (const [index, name] of (this.celebrate ? ['celebrate'] as const : ANIMATIONS.slice(0, 4)).entries()) {
@@ -26,7 +27,7 @@ export class ArtPreviewScene implements Scene {
       ctx.fillStyle = index % 2 ? '#dde7d3' : '#29484d';
       ctx.fillRect(x, 41, 96, 157);
       ctx.fillStyle = index % 2 ? '#29484d' : '#bfd5ce';
-      ctx.font = '9px monospace';
+      ctx.font = UI_FONT;
       ctx.fillText(name.toUpperCase(), x + 5, 53);
       const clip = manifest.animations[name];
       // Replay airborne clips after a short hold so every source pose is inspectable.
@@ -48,8 +49,8 @@ export class ArtPreviewScene implements Scene {
     // Art-direction context: the generated chunky Plains vignette from the reference.
     ctx.drawImage(reference, 840, 540, 675, 200, 308, 204, 108, 32);
     ctx.fillStyle = '#bfd5ce';
-    ctx.font = '8px monospace';
-    ctx.fillText('Esc: pause frames    M: mute', 12, 215);
-    ctx.fillText('Reference + metadata: docs/art', 12, 228);
+    ctx.font = UI_FONT;
+    ctx.fillText('Esc for Settings    M to mute', 12, 214);
+    ctx.fillText('Reference + metadata: docs/art', 12, 231);
   }
 }

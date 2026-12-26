@@ -83,7 +83,7 @@ export class ScoreDialog {
     this.tiles = this.letters.map((letter, index) => {
       const group = element('div', 'score-slot');
       const arrow = (delta: number): HTMLButtonElement => {
-        const control = button(delta > 0 ? '▲' : '▼', () => this.adjust(index, delta));
+        const control = button('', () => this.adjust(index, delta));
         control.setAttribute('aria-label', `${delta > 0 ? 'Next' : 'Previous'} letter ${index + 1}`);
         control.disabled = saving;
         return control;
@@ -113,8 +113,8 @@ export class ScoreDialog {
     submit.disabled = skip.disabled = saving;
     actions.append(skip, submit);
     this.dialog.append(message, slots, actions);
-    if (best) this.hints('Enter to edit · Esc to keep', 'A to edit · Start to keep', 'Tap a button to choose');
-    else this.hints('Type or use arrows · Enter to post', 'D-pad to edit · A to post · Start to skip', 'Tap the arrows to change letters');
+    if (best) this.hints('Enter to edit · Esc to keep', 'Face button to edit · Start to keep', 'Tap a button to choose');
+    else this.hints('Type or use arrows · Enter to post', 'D-pad to edit · Face button to post · Start to skip', 'Tap the arrows to change letters');
   }
 
   private select(index: number): void {
@@ -175,7 +175,7 @@ export class ScoreDialog {
       this.dialog.append(status);
     }
     this.dialog.append(back);
-    if (boards) this.hints('← → Switch board · Esc to go back', '← → Switch board · A to go back', '');
+    if (boards) this.hints('Left or right to switch · Esc to go back', 'Left or right to switch · Start to go back', '');
   }
 
   private row(row: BoardRow, place: number, highlight?: string): HTMLLIElement {

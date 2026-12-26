@@ -1,3 +1,4 @@
+import { textContext } from './text-context';
 import { expect, it } from 'vitest';
 import { EducationSession, TRAIL_WORDS } from '../src/game/education';
 import { EducationOverlay } from '../src/game/education-overlay';
@@ -24,7 +25,7 @@ it.each(TRAIL_WORDS)('$word completion selects only Done, replaces placement pro
   expect(overlay.title).toBe(`Completed ${config.word}`);
   expect(overlay.description).toContain(session.wordProgress);
   const text: string[] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => text.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
+  const ctx = textContext(value => text.push(value));
   overlay.draw(ctx);
   expect(text).toContain('WORD COMPLETE!'); expect(text).toContain('Done');
   for (const letter of new Set(config.word)) {

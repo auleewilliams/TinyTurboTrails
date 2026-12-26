@@ -14,15 +14,14 @@ prompts fall back to keyboard after controller disconnect. See the
 Each landmark has a short map label: Plains, Quarry, Timbers, Sunset, Frost or
 Cove. The selected panel and native buttons retain the full trail names.
 Small cream backings separate the text from the meadow and bridge the dotted
-segment beneath Timbers. Landmark targets retain their original 70 × 60 area
-and extend 13 logical pixels downward to include the labels. Henry travels
+segment beneath Timbers. Landmark targets include their labels. Henry travels
 along clear rows and landmark columns so cross-row choices cannot cover text;
 selection and Play act immediately, independently of his cosmetic travel.
 See [label evidence](evidence/issue-213/README.md) for actual-art checks and captures.
 
 The selected destination shows a cached representative render of its environment.
-Preview rendering never advances gameplay or consumes input. All world, map and
-title assets load before play; failures expose the existing Reload retry button.
+Preview rendering never advances gameplay or consumes input. The local fonts, world, map and
+title assets load before play. Failures offer **Retry loading**.
 The approved title artwork is preserved without distortion.
 
 ## Runs and completion
@@ -61,8 +60,8 @@ these badges and counts. Posted Competitive scores stay on the server.
 ## Competitive mode
 
 Choose **Competitive** on the map, or press Down arrow or D-pad down to switch
-modes. Every trail starts with zero points and a fresh clock. The progress bar
-shows your points and elapsed time in minutes, seconds and tenths. Pause or
+modes. Every trail starts with zero points and a fresh clock. The panel beneath the
+progress ribbon shows elapsed minutes, seconds and tenths beside your points. Pause or
 switch away from the game to stop the clock. Returning to the map keeps the
 mode for this page session. Reloading selects Casual again.
 
@@ -121,15 +120,19 @@ Art material choices never change collision geometry or movement tuning.
 
 ## Pause, audio and motion
 
-The visible Pause button and Escape/Start open the shared pause surface. Resume
-keeps its primary position; Sound and Rumble show separate On/Off states. Settings
-are also reachable from map/results and diagnostic previews. Only a live trail
-offers Return to Trails, with confirmation. M still toggles sound globally.
-Escape/Start resume or cancel a pending return confirmation. Focus loss pauses
-simulation and audio. Returning clears held input, preserves any deliberate
-pause and resumes the run clock from the same time once play continues. Each trail
-has its own local synthesized score. Music stops at the finish and resets on
-Replay/Next trail. See [audio](AUDIO.md) for unlock and silent fallback.
+Use Pause at the top right, Escape or Start to stop play. Resume continues the
+run. Start again asks before resetting the trail, including the Competitive
+clock and points. Collected letters and session bests stay. Map asks before
+abandoning the run. Stay and Cancel return to Pause. T opens the leave check
+and pressing T again confirms it.
+
+Choose Settings for sound, controller rumble, touch buttons and a short controls
+reminder. The gear, Escape and Start open Settings from the map and results.
+Done goes back one screen. M toggles sound. Losing focus pauses the simulation
+and audio and clears held input. A deliberate pause stays in effect when you
+return. Each trail has its own local synthesized score. Music stops at the
+finish and resets on Replay or Next trail. See [audio](AUDIO.md) for unlock
+and silent fallback.
 
 Reduced motion removes nonessential map travel and the celebration jump and sparkle travel, alongside
 the existing gameplay effect reductions. Selection remains obvious through an
@@ -156,7 +159,7 @@ grassy hills**. Like every trail, it finishes with its landmark, Henry's cheer,
 **Another trail explored!** and the ordinary results.
 
 Henry crouches, jumps, cheers and lands once before holding victory. Results
-and Next trail / Map / Build your word / Replay remain available throughout. Pause and
-focus loss freeze the sequence. Reduced motion uses still victory and fixed
+and Next trail / Map / Build your word / Replay remain available throughout.
+Opening Settings or losing focus freezes the sequence. Reduced motion uses still victory and fixed
 sparkles. Replays and new trails reset celebration and run state. See
 [story and owner checklist](patchwork-vale-story.md).

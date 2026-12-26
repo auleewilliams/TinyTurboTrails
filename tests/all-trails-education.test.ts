@@ -1,3 +1,4 @@
+import { textContext } from './text-context';
 import { covePilot, COVE_MISS_ALL, COVE_RETURN, COVE_LOWER } from './cove-pilot';
 import { frostPilot, FROST_MAIN, FROST_RETURN, FROST_REASCENT } from './frost-pilot';
 import { ALL_RETURN, MAIN_ROUTE, REASCENT, sunsetPilot } from './sunset-pilot';
@@ -114,7 +115,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id exposes mix
   expect(new Set(letters.map(target => target.x)).size).toBe(4);
   expect(letters.every(target => target.x >= 111 && target.x <= 267)).toBe(true);
   const texts: string[] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => texts.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
+  const ctx = textContext(value => texts.push(value));
   scene.educationOverlay.draw(ctx);
   expect(texts).toContain(`BUILD ${words[index]}`);
   for (const [slot, pickup] of scene.education.pickups.entries()) {
@@ -149,7 +150,7 @@ it('shows all six independent sticker statuses on the map without changing trail
   expect(scene.educationOverlay.description).toContain('Timbers TREE: find the letters');
   expect(scene.menuTargets.map(target => target.label)).toEqual(['Return to map']);
   const texts: string[] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => texts.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
+  const ctx = textContext(value => texts.push(value));
   scene.educationOverlay.draw(ctx);
   for (const word of words) expect(texts.some(text => text.endsWith(` ${word}`))).toBe(true);
   scene.handleMenuInput(neutral);

@@ -1,3 +1,4 @@
+import { textContext } from './text-context';
 import { expect, it } from 'vitest';
 import { EducationSession, LETTER_PICKUPS, letterSupportY } from '../src/game/education';
 import { AdventureScene } from '../src/game/adventure-scene';
@@ -249,22 +250,21 @@ it('clears movement and pending input on summit retrace', () => {
   expect(JSON.stringify(run)).toBe(progress);
 });
 
-it('shows a bag instead of target slots, with a brief collected letter flight and no automatic reward', () => {
+it('keeps the letter in its pouch slot after the pickup flight without awarding a sticker', () => {
   const { scene, live } = timbers();
   expect(scene.educationDescription).toBe('Letter bag: 0/4');
   Object.assign(live.player, { x: 220, y: TREETOP_TIMBERS.start.y - 34, vx: 0, vy: 0, onGround: true });
   scene.update(1 / 60, neutral);
   expect(scene.educationDescription).toContain('Letter bag: 1/4');
   const text: string[] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => text.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
-  const draw = () => (scene as unknown as { drawWordProgress(ctx: CanvasRenderingContext2D): void }).drawWordProgress(ctx);
-  draw();
-  expect(text).toContain('T');
+  const ctx = textContext(value => text.push(value));
+  scene.drawHud(ctx);
+  expect(text.filter(value => value === 'T')).toHaveLength(2);
   expect(text.join(' ')).not.toMatch(/Match TREE|_ _ _ _|Sticker!/);
   text.length = 0;
   for (let frame = 0; frame < 60; frame++) scene.update(1 / 60, neutral);
-  draw();
-  expect(text).not.toContain('T');
+  scene.drawHud(ctx);
+  expect(text.filter(value => value === 'T')).toHaveLength(1);
   expect(scene.education.stickers).toEqual([]);
 });
 
@@ -306,7 +306,7 @@ it('cancels a pending drag when select/place input takes over', () => {
   scene.educationOverlay.beginDrag(LETTER_PICKUPS[0].id, 236, 132);
   scene.menuTargets.find(target => target.label === 'Letter T')!.action();
   scene.menuTargets.find(target => target.label === 'Space 1: empty')!.action();
-  const ctx = new Proxy({}, { get: () => () => {}, set: () => true }) as CanvasRenderingContext2D;
+  const ctx = textContext();
   expect(() => scene.educationOverlay.draw(ctx)).not.toThrow();
   scene.educationOverlay.endDrag(184, 80);
   expect(scene.education.wordProgress).toBe('T _ _ _');

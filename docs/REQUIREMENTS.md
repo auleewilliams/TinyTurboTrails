@@ -86,12 +86,11 @@ Issue #251 authorizes an experimental tablet touch prototype, initially targetin
 the 13-inch iPad Air in landscape with Safari as the proposed browser. Left/right
 and held-jump controls overlay the bottom-left and bottom-right of the unchanged
 camera, using the existing illustrated buttons with translucent backgrounds and
-opaque icons. Touch mode reserves no footer: fit the full camera uniformly inside
-the device safe area and anchor controls to that rectangle on every resize.
-Leave the bottom-centre unobstructed—no full-width control panel or utility
-buttons. Pause and Touch use the existing lower-right letterbox when it fits;
-otherwise they dock at upper-right, below the HUD in play and in the top strip
-for menus/activities. No camera area is reserved for utilities.
+opaque icons. Keep the bottom centre clear. Anchor the buttons to the game
+rectangle on every resize. Hide them on menus, during activities and while
+paused. Release touches on pause, resize, focus loss or lost pointer capture.
+Enable them by default on coarse pointers, allow `?touch=1` and `?touch=0`
+to set the initial choice, and expose the session toggle in Settings.
 Corner and thumb occlusion is deliberate; low landings and recovery visibility,
 especially on vertical trails, require native observation.
 This does not establish physical iPad acceptance or expand the stable supported
@@ -109,22 +108,42 @@ immediately preceding major version of each. Bundled Playwright engines are auto
 
 ## Viewport presentation
 
-For desktop mode, fit the existing 426×240 camera with the largest uniform scale that leaves the
-visible Pause button clear of the entire canvas. Sound and rumble move into the
-shared pause surface, with independent On/Off text and accessible toggle state. Fractional
-scaling is approved: pixel widths can vary at non-integer scales, but artwork
-proportions, gameplay, HUD and menu targets must never be stretched or cropped.
-Use natural tall/wide desktop-window margins for controls wherever possible; otherwise
-choose the larger fit beside or above a rail sized to the controls plus a small
-gap, without integer-scale drops.
-Unavoidable margins use the dark UI panel color rather than a broad teal surround.
-Pause and its settings remain independently operable by pointer, native keyboard
-and standard-controller navigation in map, play and finish states. Resume receives
-native focus; leaving gameplay pause restores the canvas, and map/results restore
-the selected action. Return to Trails is available only for a live run, with the
-existing reset confirmation. Gold navigation selection never represents enablement. Status announcements stay available to assistive
-technology without duplicating the gameplay HUD. Resize and app fullscreen retain
-the complete game, native menu targets and controls, with no document overflow.
+Fit the entire 426×240 camera uniformly inside the safe area in both desktop
+and touch modes. Use the largest fitting scale, including fractional scales.
+Centre any remaining margins and use the dark panel colour there. Keep the
+complete picture and its native hit targets aligned on resize and in fullscreen.
+No space is reserved for controls outside the game. The visible Pause button
+has a native button over it with a target of at least 44 CSS pixels in each
+dimension where space allows.
+
+Use the packaged Jersey 10 face for game and interface text, including loading,
+touch and score dialogs. Use 19 logical pixels for ordinary canvas text, 38 for
+large titles and Silkscreen at 8 for key labels. Load the local fonts before
+drawing text. A required file failure offers **Retry loading**. Keep the font
+licences with the assets. Gold button artwork marks the selected action.
+Keyboard, controller and touch cues follow the current input device. Keep
+status announcements available to assistive technology.
+
+## Pause and Settings
+
+During play, Pause, Escape or controller Start opens **Resume**, **Start again**,
+**Settings** and **Map** in a vertical list. Focus Resume on entry. Use arrow
+keys, Tab, a D-pad or a stick to move, and Space, Enter or a face button to
+select. Buttons also accept clicks and taps. Escape or Start backs out one
+screen. On resume, restore focus to the game and ignore held menu input.
+
+- **Start again** asks “Start this trail again?” with Cancel selected. Confirming
+  starts the same trail in the same mode with full health and fresh pickups,
+  checkpoints, points and time. Keep letters, word placements, stickers and
+  completed session bests. A Competitive restart gets a new scorable run.
+- **Map** asks “Leave this trail?” with Stay selected. Leave returns to the
+  selected trail on the map. T while paused opens this check and a second T
+  confirms. Cancelling either check returns to Pause with the run intact.
+- **Settings** has separate switches for Sound, Controller rumble and Touch
+  buttons, a controls reminder and Done. Apply changes immediately
+  and reset them on reload. M still toggles sound. On the map and results,
+  the gear, Escape and Start open Settings directly. Done returns to the
+  originating screen and restores its selection.
 
 ## Out of scope
 
@@ -166,7 +185,7 @@ and word building work in both modes.
 At the first finish, add a nonnegative time bonus and lock the counts, time,
 bonus and total. Show the breakdown alongside the celebration and usual actions.
 **Find more letters** can resume exploration without changing that result.
-Replay, Next trail and fresh starts from the map reset scoring and timing.
+Start again, Replay, Next trail and fresh starts from the map reset scoring and timing.
 The [initial values](plains-adventure.md#competitive-mode) are for playtesting.
 
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
@@ -198,12 +217,15 @@ recovery still refills health and retains gems. A checked gold flag remains at t
 active checkpoint, with one brief burst, “Checkpoint reached!” and the existing
 sound when activation changes. Replay and level selection clear this state.
 
-The gameplay HUD separates three recognizable hearts from the gem total. Empty
-hearts remain outlined; the recently lost heart briefly highlights. Internal IDs
-are never displayed. Friendly area names appear briefly on approach, yielding to
-the checkpoint celebration. Short movement/jump hints follow the input actually
-used, disappear after learning or a timeout, and fall back to keyboard after a
-controller disconnect. Full controls remain available while paused.
+The in-game bar uses one row throughout a trail, including the treehouse.
+Three hearts share a panel with the gem total and the trail's own gem icon.
+Empty hearts keep their outlines and a lost heart flashes briefly. Show the
+star panel only on trails with stars, then the progress ribbon, four-letter
+pouch and Pause. Competitive time and points sit immediately below the ribbon.
+Keep location and checkpoint notices clear of the bar, clock and Henry.
+Show friendly area names on approach and give checkpoint feedback priority.
+Brief movement and jump hints follow the current device and disappear once
+learned or timed out. Fall back to keyboard cues on controller disconnect.
 
 Gem pickups sparkle with “+1” in Casual and show earned points during scoring.
 Meaningful landings use the shipped dust art. Springs compress and release on
@@ -290,8 +312,8 @@ recovery. Other trails have no star requirement and no empty star HUD.
 
 Count stars separately from gems, once per stable entity ID. Both pit and health
 recovery preserve them. Replay, level changes and page reload create fresh star
-state. A compact in-run `STARS n/3` indicator and a separate finish result show
-progress even at zero; Replay, Next trail and Map retain their behavior.
+state. Three star icons in the bar and a separate finish result show
+progress even at zero. Replay, Next trail and Map retain their behavior.
 All progress remains in memory, with deterministic simulation and project-local
 art/provenance. Automated reachability and visual checks do not establish Henry's
 understanding or enjoyment; no child playtest is claimed for this milestone.
@@ -370,9 +392,9 @@ cannot be credited or used twice. Letter progress survives
 checkpoint/health/pit recovery, replay, map return and trail changes in memory;
 reload clears it. No browser storage, new gates or changes to gems/stars/totals.
 
-The in-trail HUD shows a bag and collected count. Four pickups can be collected
-in any order; a brief letter flight to the bag gives feedback (with reduced
-motion the tile fades where it was caught instead). Collection never fills the
+The pouch displays each collected letter at its own word position, including
+repeated letters. Announce the collected count. Pickups work in any order.
+The tile flies to the pouch or fades where it was caught with reduced motion. Collection never fills the
 word or awards a sticker. Finishing shows the ordinary celebration and results;
 only the deliberate Build your word action opens the optional activity, and skipping it
 keeps completion and every collected letter. In the activity,

@@ -74,7 +74,8 @@ export function drawKitFrame(ctx: CanvasRenderingContext2D, kit: InterfaceKit | 
 
 /** A focusable control's backing: the warm selected plank marks the current choice. */
 export function drawKitButton(ctx: CanvasRenderingContext2D, kit: InterfaceKit | undefined,
-  target: { x: number; y: number; width: number; height: number; selected?: boolean }, fallback: { fill: string; selectedFill: string; stroke?: string }): void {
+  target: { x: number; y: number; width: number; height: number; selected?: boolean },
+  fallback: { fill: string; selectedFill: string; stroke?: string } = { fill: '#34515a', selectedFill: '#ffda75' }): void {
   drawKitFrame(ctx, kit, target.selected ? 'button-selected' : 'button', target.x, target.y, target.width, target.height,
     { fill: target.selected ? fallback.selectedFill : fallback.fill, stroke: fallback.stroke });
 }

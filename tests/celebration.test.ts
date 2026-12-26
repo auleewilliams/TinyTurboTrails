@@ -81,6 +81,7 @@ function finishRecording(scene: AdventureScene) {
   const state: Record<string, unknown> = { fillStyle: '#000', font: '10px monospace' };
   const ctx = new Proxy(state, { get: (target, key) => {
     if (key === 'drawImage') return (image: unknown, ...args: number[]) => images.push({ image, rect: args.slice(-4) });
+    if (key === 'measureText') return (value: string) => ({ width: value.length * 6 });
     if (key === 'fillText') return (value: string) => text.push(value);
     return Reflect.get(target, key) ?? (() => {});
   }, set: (target, key, value) => Reflect.set(target, key, value) }) as unknown as CanvasRenderingContext2D;
@@ -119,5 +120,5 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name finishes 
   expect(text).toContain('Another trail explored!');
   expect(text).toContain('TRAIL COMPLETE!');
   expect(text.join(' ')).not.toMatch(/friend|picture|reunion/i);
-  expect(text).toContain('← → + Space');
+  expect(text).toContain('Arrows + Space');
 });

@@ -57,27 +57,27 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 
 ## Controls
 
-Desktop/laptop play is supported using a keyboard or standard controller.
-An experimental tablet touch prototype targets a 13-inch iPad Air in landscape,
-with Safari as the initial browser. Physical iPad usability and performance have
-not yet been validated; phone support and a portrait-specific redesign are deferred.
-Pointer input supports menus, Pause/settings, word-building and the optional
-[Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186). Resizable desktop
-windows and fullscreen preserve the 426×240 camera's proportions. See the
-[device and browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
+Play on a desktop or laptop with a keyboard or standard controller. Click or
+tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+The game fits the full 426×240 picture inside the window or fullscreen safe area.
+The **Pause** button sits at the right end of the in-game bar.
 
-The adventure automatically shows touch controls on touch-capable devices. Open
-`/?touch=1` to try them with a mouse on desktop, or `/?touch=0` to start with them
-off. The **Touch: on/off** button changes the session's choice. Hold **◀ / ▶** to
-move and **Jump** to jump higher; movement and jump work together. Translucent illustrated controls sit
-inside the camera’s bottom corners: movement at left and Jump at right. The full
-camera uses its largest uniform safe-area fit; no footer is reserved. Controls
-deliberately cover small corner areas, and thumbs can obscure landings. They
-disappear in menus, activities and Pause. The bottom-centre stays unobstructed,
-including by Pause and Touch. Utilities use the existing lower-right letterbox when it fits; otherwise they dock at
-upper-right, below the HUD during play and in the top strip for menus/activities. Pause,
-focus loss and resizing release held touch controls. No choice is persisted.
-See [tablet mockups and verification](docs/evidence/issue-251/README.md).
+On the map or results, open **Settings** with the gear, Escape or Start. During
+a trail, choose **Pause → Settings**. **Sound**, **Controller rumble** and
+**Touch buttons** are independent. Changes take effect immediately and last
+until reload. **Done** takes you back to the screen you came from.
+
+Touch buttons appear automatically on touch-capable devices. Use `/?touch=1`
+to try them with a mouse or `/?touch=0` to start with them off. Hold a direction
+at bottom left and **Jump** at bottom right together to run and jump. Holding
+Jump longer takes Henry higher. The buttons hide in menus and activities.
+Pausing, changing focus or resizing releases held touches. Thumbs can cover low
+landings in the corners.
+
+Tablet controls are experimental. The target is a 13-inch iPad Air in landscape
+with Safari. Physical iPad usability and performance checks are pending. Phone
+support and portrait-specific controls are deferred. See the [device and
+browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 
 | Action | Keyboard | Standard controller | Pointer |
 | --- | --- | --- | --- |
@@ -87,15 +87,24 @@ See [tablet mockups and verification](docs/evidence/issue-251/README.md).
 | Skip initials / close scores | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
 | Choose trail / finish action | Left/Right or A/D | D-pad / left stick | Click landmark / action |
-| Play / confirm | Space; Tab and Enter on buttons | Any face button | Play / action button |
-| Move | Left/Right or A/D | D-pad / left stick | Experimental tablet: hold ◀ / ▶ |
-| Jump | Space | Any face button | Experimental tablet: hold Jump |
+| Play / confirm | Space, or Tab then Enter | Any face button | Play / action button |
+| Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
+| Jump | Space | Any face button | Hold Jump on tablet |
 | Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
-| Pause / resume | Escape; Tab + Enter/Space on Pause / Resume | Start | Pause / Resume button |
-| Sound on/off | M; pause-menu Sound button | Choose Sound while paused, then a face button | Pause → Sound |
-| Rumble on/off | Pause-menu Controller rumble button | Choose Rumble while paused, then a face button | Pause → Rumble |
+| Pause / resume a trail | Escape | Start | Pause / Resume |
+| Open Settings on the map or results | Escape | Start | Gear |
+| Choose a pause or settings action | Arrows or Tab, then Space or Enter | D-pad or stick, then a face button | Click or tap the action |
+| Back / cancel | Escape | Start | Done, Cancel or Stay |
+| Toggle sound | M or Settings → Sound | Settings → Sound | Settings → Sound |
+| Toggle rumble or touch | Settings | Settings | Settings |
+| Return to the map during a trail | T while paused, then T again to leave | Pause → Map → Leave | Pause → Map → Leave |
 
-Pause also offers settings on the map, results and diagnostic previews. Sound and rumble are independent, session-only choices; On/Off text reports their state while the gold plank marks menu selection. Return to Trails appears only during a live run and asks for confirmation before resetting it. Keyboard keycaps and a neutral four-position controller cue retain the existing bindings.
+**Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
+**Start again** asks first. Confirm to start at the beginning with full health,
+no gems, stars or checkpoints, and a fresh clock and score in Competitive.
+Collected letters stay in their word positions in the pouch. **Map** asks
+before leaving. **Cancel** and **Stay** return to Pause with the run intact.
+Gold marks the current choice. The switch labels show which settings are on.
 
 Henry celebrates each finish with a jump and cheer (a still pose with reduced motion).
 Results come first. The usual actions are Next trail, Map,

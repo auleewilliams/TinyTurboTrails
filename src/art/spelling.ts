@@ -1,3 +1,4 @@
+import { drawCenteredText, UI_FONT } from './interface-text';
 import { loadImage } from './henry';
 import { TRAIL_WORDS } from '../game/education';
 
@@ -26,9 +27,9 @@ export function drawLetterTile(ctx: CanvasRenderingContext2D, image: HTMLImageEl
   ctx.save();
   if (image) ctx.drawImage(image, x, y, width, height);
   else { ctx.fillStyle = '#ffda75'; ctx.fillRect(x, y, width, height); }
-  ctx.fillStyle = '#17333b'; ctx.textAlign = 'center';
-  ctx.font = `bold ${width >= 42 ? 17 : 16}px monospace`;
-  ctx.fillText(letter, x + width / 2, y + height / 2 + (height === 24 ? 6 : 5));
+  ctx.fillStyle = '#17333b';
+  ctx.font = UI_FONT;
+  drawCenteredText(ctx, letter, x + width / 2, y + height / 2 + 5);
   if (held) {
     // An inset frame marks the tile in hand even after focus moves to a space.
     ctx.strokeStyle = '#17333b'; ctx.lineWidth = 2;

@@ -24,11 +24,11 @@ before stopping; scheduling uses the audio clock through loop boundaries.
 
 Run `npm run dev` and open `/?audio`. Choose a Level soundtrack, then click Start music or any effect button.
 Changing the selection auditions it immediately; Start music restarts that score.
-M mutes/unmutes all audio. Pause → Sound provides the same choice through a native
-toggle; its pressed state means sound is enabled. Rumble has its own independent
-toggle. Escape/Start or the visible Pause/Resume controls pause/resume; leaving the
-window also pauses. Native menu keyboard gestures still unlock audio without
-reaching gameplay input.
+M mutes or unmutes all audio. In the preview, Escape or Start opens Settings.
+The native Sound toggle is pressed when sound is on. Controller rumble has a
+separate toggle. During a trail, Escape or Start opens Pause, where Settings
+is also available. Leaving the window pauses audio. Native menu keyboard
+gestures still unlock audio without reaching gameplay input.
 Stop audio cancels the loop and every scheduled voice; Start music restarts it.
 The regular foundation preview also starts music after a supported keyboard,
 controller or canvas pointer interaction. Browser policy may require a keyboard

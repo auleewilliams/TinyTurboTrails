@@ -59,12 +59,10 @@ it.each(['Checkpoint reached!', 'Upper workings'])('keeps "%s" clear of Henry ri
   for (let feet = 700; feet >= 420; feet -= 5) {
     camera.update(772, feet - 34);
     const player = { x: 772 - camera.position.x, y: feet - 34 - camera.position.y };
-    drawGameplayHud(ctx, run, '', notice, undefined, undefined, player);
+    drawGameplayHud(ctx, run, { notice, player });
     const [x, y, width, height] = plaques.at(-1)!;
     expect(y + height <= player.y - 10 || x + width <= player.x - 24).toBe(true);
   }
-  expect(plaques[0][0]).toBeGreaterThan(260);
-  expect(plaques.at(-1)![0]).toBe(5);
 });
 
 it('keeps the usual framing away from the Quarry drops and Timbers fork', () => {

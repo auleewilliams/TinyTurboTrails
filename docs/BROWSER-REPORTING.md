@@ -187,9 +187,11 @@ For an owner-led desktop check, use the existing [controls](../README.md#control
 - Choose/start a trail, move/jump and use finish actions with a keyboard; repeat
   with a physical standard controller when available. Check deliberate input
   after screen transitions, focus loss and controller disconnect/reconnect.
-- Use visible Pause/Resume and independent Sound/Rumble settings from map, play
-  and results with keyboard, pointer and available controller input. Check
-  On/Off text, focus return and the live-run Return to Trails confirmation.
+- Use Pause and Resume with keyboard, pointer and available controller input.
+  Try Settings from the map, Pause and results. Check the On/Off labels for
+  Sound, Controller rumble and Touch buttons, then check where Done returns
+  focus. Cancel both Start again and Map before trying each confirmation.
+  Verify a restart resets the clock and pickups while keeping letters.
   Try pointer selection and optional word-building separately from gameplay.
 
 These are check instructions, not results or new release blockers. Record date,

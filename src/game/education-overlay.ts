@@ -1,4 +1,5 @@
-import type { InputFrame } from '../core/input';
+import { drawCenteredText, TITLE_FONT, UI_FONT } from '../art/interface-text';
+import type { InputFrame, InputSource } from '../core/input';
 import type { MenuTarget } from './overworld';
 import { TRAIL_WORDS, type EducationSession, type TrailWord } from './education';
 import { drawLetterTile, type SpellingAssets } from '../art/spelling';
@@ -13,6 +14,7 @@ export class EducationOverlay {
   revision = 0;
   private armed = false;
   private assembly = false;
+  private source: InputSource = 'keyboard';
   private selected = 0;
   private direction = 0;
   private heldLetter?: string;
@@ -77,6 +79,7 @@ export class EducationOverlay {
     return `${this.session.stickers.length}/${TRAIL_WORDS.length} stickers · ${TRAIL_WORDS.map(config => `${config.name} ${config.word}: ${this.session.progressFor(config.id).hasWordSticker ? 'earned' : 'find the letters'}`).join(' · ')}`;
   }
   update(input: InputFrame): void {
+    this.source = input.source ?? 'keyboard';
     if (input.pausePressed || input.activityPressed) { this.close(); return; }
     if (!this.armed) {
       if (!input.jumpHeld && !input.jumpPressed && input.horizontal === 0) this.armed = true;
@@ -126,39 +129,39 @@ export class EducationOverlay {
   draw(ctx: CanvasRenderingContext2D): void {
     if (this.assembly) { this.drawAssembly(ctx); return; }
     ctx.save(); ctx.fillStyle = '#0c1922e8'; ctx.fillRect(0, 0, 426, 240);
-    ctx.fillStyle = '#ffda75'; ctx.textAlign = 'center'; ctx.font = 'bold 18px monospace';
-    ctx.fillText('TRAIL STICKERS', 213, 26);
+    ctx.fillStyle = '#ffda75'; ctx.font = TITLE_FONT;
+    drawCenteredText(ctx, 'TRAIL STICKERS', 213, 26);
     TRAIL_WORDS.forEach((config, index) => {
-      const x = 9 + index % 3 * 138, y = 36 + Math.floor(index / 3) * 69;
+      const x = 9 + index % 3 * 138, y = 32 + Math.floor(index / 3) * 69;
       const progress = this.session.progressFor(config.id);
       drawKitFrame(ctx, this.ui, 'plaque', x, y, STICKER_CARD.width, STICKER_CARD.height, { fill: '#17333b' });
-      ctx.save(); ctx.translate(x + 66, y + 21); ctx.scale(0.55, 0.55);
+      ctx.save(); ctx.translate(x + 66, y + 19); ctx.scale(0.5, 0.5);
       drawWordSticker(ctx, config, 0, 0, progress.hasWordSticker, this.artwork); ctx.restore();
-      // With the plaque, labels lift clear of its bottom border; underscores stay visible.
-      const lift = this.ui ? 1 : 0;
-      ctx.fillStyle = '#ffda75'; ctx.font = 'bold 10px monospace';
-      ctx.fillText(`${config.name} ${config.word}`, x + 66, y + 46 - lift);
-      ctx.fillStyle = '#e9f2df'; ctx.font = '9px monospace';
-      ctx.fillText(progress.hasWordSticker ? '✓ Earned' : progress.wordProgress, x + 66, y + 59 - lift * 2);
+      ctx.fillStyle = '#ffda75'; ctx.font = UI_FONT;
+      drawCenteredText(ctx, `${config.name} ${config.word}`, x + 66, y + 44);
+      ctx.fillStyle = '#e9f2df'; ctx.font = UI_FONT;
+      drawCenteredText(ctx, progress.hasWordSticker ? 'Earned' : progress.wordProgress, x + 66, y + 57);
     });
-    ctx.font = '9px monospace'; ctx.fillText(`${this.session.stickers.length}/${TRAIL_WORDS.length} stickers · Reload starts fresh`, 213, 175);
+    ctx.font = UI_FONT; drawCenteredText(ctx, `${this.session.stickers.length}/${TRAIL_WORDS.length} stickers · Reload starts fresh`, 213, 178);
     for (const target of this.targets) {
       drawKitButton(ctx, this.ui, target, { fill: '#ffda75', selectedFill: '#ffda75', stroke: '#bfd5ce' });
-      ctx.fillStyle = '#0c1922'; ctx.font = 'bold 13px monospace';
-      ctx.fillText(target.label, target.x + target.width / 2, target.y + target.height / 2 + 5);
+      ctx.fillStyle = '#0c1922'; ctx.font = UI_FONT;
+      drawCenteredText(ctx, target.label, target.x + target.width / 2, target.y + target.height / 2 + 5);
     }
-    ctx.font = '9px monospace'; ctx.fillStyle = '#e9f2df'; ctx.fillText('Space / face: return · Esc / Start: leave', 213, 230);
+    ctx.font = UI_FONT; ctx.fillStyle = '#e9f2df';
+    if (this.source !== 'touch') drawCenteredText(ctx, this.source === 'controller'
+      ? 'Face button or Start to return' : 'Space or Escape to return', 213, 230);
     ctx.restore();
   }
   private drawAssembly(ctx: CanvasRenderingContext2D): void {
     const complete = this.session.hasWordSticker;
     ctx.save(); ctx.fillStyle = complete ? '#0c1922' : '#0c1922f5'; ctx.fillRect(0, 0, 426, 240);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#ffda75'; ctx.font = 'bold 18px monospace';
-    ctx.fillText(complete ? 'WORD COMPLETE!' : `BUILD ${this.session.config.word}`, 213, 24);
-    ctx.font = 'bold 16px monospace';
-    [...this.session.config.word].forEach((letter, index) => ctx.fillText(letter, 132 + index * 52, 54));
-    ctx.font = '10px monospace'; ctx.fillStyle = '#e9f2df';
-    ctx.fillText(this.session.hasWordSticker ? this.earnedMessage : this.message, 213, complete ? 173 : 169);
+    ctx.fillStyle = '#ffda75'; ctx.font = TITLE_FONT;
+    drawCenteredText(ctx, complete ? 'WORD COMPLETE!' : `BUILD ${this.session.config.word}`, 213, 24);
+    ctx.font = UI_FONT;
+    [...this.session.config.word].forEach((letter, index) => drawCenteredText(ctx, letter, 132 + index * 52, 54));
+    ctx.font = UI_FONT; ctx.fillStyle = '#e9f2df';
+    drawCenteredText(ctx, this.session.hasWordSticker ? this.earnedMessage : this.message, 213, complete ? 173 : 169);
     for (const [index, target] of this.targets.entries()) {
       const isLetter = target.label.startsWith('Letter '), isSpace = target.label.startsWith('Space ');
       const glyph = isLetter ? target.label[7] : isSpace ? target.label.split(': ')[1] : '';
@@ -168,9 +171,9 @@ export class EducationOverlay {
         continue;
       }
       drawKitButton(ctx, this.ui, target, { fill: '#34515a', selectedFill: '#ffda75', stroke: '#bfd5ce' });
-      ctx.fillStyle = target.selected ? '#0c1922' : '#e9f2df'; ctx.font = isSpace ? 'bold 17px monospace' : 'bold 12px monospace';
+      ctx.fillStyle = target.selected ? '#0c1922' : '#e9f2df'; ctx.font = UI_FONT;
       const label = isSpace ? '_' : target.label;
-      ctx.fillText(label, target.x + target.width / 2, target.y + target.height / 2 + 5);
+      drawCenteredText(ctx, label, target.x + target.width / 2, target.y + target.height / 2 + 5);
     }
     if (complete) {
       // Preserve the guide and assembled word; the earned art has its own clear central space.
@@ -182,8 +185,10 @@ export class EducationOverlay {
       drawLetterTile(ctx, this.artwork?.tile, this.session.pile.find(pickup => pickup.id === this.drag!.id)!.letter,
         this.drag.x - 21, this.drag.y - 16, 42, 32, false, true);
     }
-    ctx.fillStyle = '#e9f2df'; ctx.font = '9px monospace';
-    ctx.fillText(complete ? 'Done: return to trail results' : 'Choose letter → space · Tab / arrows + Space / face', 213, 229);
+    ctx.fillStyle = '#e9f2df'; ctx.font = UI_FONT;
+    const hint = this.source === 'touch' ? 'Tap or drag a letter to its space'
+      : this.source === 'controller' ? 'Left or right to choose · Face button to select' : 'Tab or arrows to choose · Space to select';
+    drawCenteredText(ctx, complete ? 'Done: return to trail results' : hint, 213, 229);
     ctx.restore();
   }
 

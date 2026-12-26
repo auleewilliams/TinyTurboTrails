@@ -48,6 +48,7 @@ function recordingContext() {
       if (key === 'save') return () => stack.push({ ...target });
       if (key === 'restore') return () => Object.assign(target, stack.pop());
       if (key === 'drawImage') return (image: unknown, ...rect: number[]) => images.push({ image, alpha: target.globalAlpha, rect });
+      if (key === 'measureText') return (value: string) => ({ width: value.length * 6 });
       if (key === 'fillText') return (text: string) => glyphs.push(text);
       if (key === 'strokeRect') return (...rect: number[]) => frames.push(rect);
       return Reflect.get(target, key) ?? (() => {});
