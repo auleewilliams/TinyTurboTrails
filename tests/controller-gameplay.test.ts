@@ -39,7 +39,12 @@ it('a controller jump mid-gameplay actually launches the player, not just at the
 
   frameStep(0); // Prime the clock, as main.ts's first frame does.
 
-  buttons[0].pressed = true; // A starts the game from the title screen.
+  buttons[0].pressed = true; // A opens the map.
+  frameStep(16);
+  buttons[0].pressed = false;
+  frameStep(16);
+  expect(scene.screenState).toBe('map');
+  buttons[0].pressed = true;
   frameStep(16);
   buttons[0].pressed = false;
   frameStep(16);

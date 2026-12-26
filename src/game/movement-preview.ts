@@ -1,3 +1,4 @@
+import { UI_FONT } from '../art/interface-text';
 import { drawSurfaceGrip } from '../world/renderer';
 import type { Scene } from '../core/scene';
 import { animationFrame } from '../art/animation';
@@ -40,10 +41,10 @@ export class MovementPreviewScene implements Scene {
     ctx.fillStyle = '#17333b';
     ctx.fillRect(0, 0, 426, 240);
     ctx.fillStyle = '#ffda75';
-    ctx.font = 'bold 13px monospace';
+    ctx.font = UI_FONT;
     ctx.fillText('HENRY / MOVEMENT TEST COURSE', 12, 19);
     ctx.fillStyle = '#bfd5ce';
-    ctx.font = '8px monospace';
+    ctx.font = UI_FONT;
     ctx.fillText('Arrows or A/D · Space jump · spring · max speed', 12, 32);
     ctx.fillStyle = '#294f55';
     ctx.fillRect(0, 204, 426, 36);
@@ -70,7 +71,7 @@ export class MovementPreviewScene implements Scene {
     ctx.fillStyle = '#ff8d38';
     ctx.fillRect(217, 149, 6, 7);
     ctx.fillStyle = '#e9f2df';
-    ctx.font = '8px monospace';
+    ctx.font = UI_FONT;
     ctx.fillText(`vx ${Math.round(this.player.vx)}  vy ${Math.round(this.player.vy)}  ${animationFor(this.player)}`, 12, 233);
 
     const name = animationFor(this.player);

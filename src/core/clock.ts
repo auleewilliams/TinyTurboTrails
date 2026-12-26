@@ -7,6 +7,8 @@ export class SimulationClock {
   private accumulator = 0;
   private paused = false;
 
+  get isPaused(): boolean { return this.paused; }
+
   setPaused(paused: boolean): void {
     if (this.paused === paused) return;
     this.paused = paused;

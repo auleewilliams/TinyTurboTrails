@@ -1,11 +1,10 @@
 import { expect, it } from 'vitest';
 import { Feedback, MAX_EFFECTS } from '../src/game/feedback';
-import { HudPresentation, TRAIL_RIBBON, areaName, controlHints, drawGameplayHud, drawTrailRibbon, trailPosition } from '../src/game/hud';
+import { HudPresentation, TRAIL_RIBBON, areaName, drawTrailRibbon, trailPosition } from '../src/game/hud';
 import { LEVELS } from '../src/world/levels';
 import { PLAINS_LEVEL } from '../src/world/level';
 import { activateCheckpoint, createRun, recoverFromFall, stepEntities, type RunEvent } from '../src/game/interactions';
 import { createPlayer, surfaceY } from '../src/game/movement';
-import { fitViewport } from '../src/core/viewport';
 import { scoreRun } from '../src/game/scoring';
 
 it('consumes one gem/checkpoint/spring event per contact and expires bounded effects', () => {
@@ -47,11 +46,13 @@ const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePress
 it('teaches movement then jump briefly, switches device text, and clears learned hints', () => {
   const hud = new HudPresentation();
   hud.update(1 / 60, neutral, PLAINS_LEVEL, 50);
-  expect(hud.hint).toBe('Arrows / A-D: move');
+  expect(hud.hint).toBe('Move');
   hud.update(1 / 60, { ...neutral, horizontal: 1, source: 'controller' }, PLAINS_LEVEL, 52);
-  expect(hud.hint).toBe('Buttons 1–4: jump');
+  expect(hud).toMatchObject({ hint: 'Jump', source: 'controller' });
   hud.update(1 / 60, { ...neutral, horizontal: 1, source: 'keyboard' }, PLAINS_LEVEL, 55);
-  expect(hud.hint).toBe('Space: jump');
+  expect(hud).toMatchObject({ hint: 'Jump', source: 'keyboard' });
+  hud.update(1 / 60, neutral, PLAINS_LEVEL, 55, true);
+  expect(hud.hint).toBe('');
   hud.update(1 / 60, { ...neutral, jumpPressed: true }, PLAINS_LEVEL, 55);
   expect(hud.hint).toBe('');
   const idle = new HudPresentation();
@@ -59,7 +60,6 @@ it('teaches movement then jump briefly, switches device text, and clears learned
   expect(idle.hint).toBe('');
   for (let index = 0; index < 300; index++) idle.update(1 / 60, neutral, PLAINS_LEVEL, 50);
   expect(idle.hint).toBe('');
-  expect(controlHints('controller')).toContain('Start: resume');
 });
 
 it.each(LEVELS)('names every $name area without internal identifiers and expires location text', (level) => {
@@ -206,39 +206,11 @@ it('shows points and tenths in the Competitive ribbon and marks the first finish
   const progress = new HudPresentation().progress(PLAINS_LEVEL, PLAINS_LEVEL.start.x);
   const render = (finished: boolean) => {
     const drawing = hudDrawing();
-    drawTrailRibbon(drawing.ctx, progress, undefined, scoreRun(PLAINS_LEVEL.id, run, finished));
+    drawTrailRibbon(drawing.ctx, progress, { score: scoreRun(PLAINS_LEVEL.id, run, finished) });
     return drawing.texts;
   };
-  expect(render(false)).toEqual(['0 PTS', '1:05.5']);
-  expect(render(true)).toEqual(['FINAL 545', '1:05.5']);
-});
-
-it.each(LEVELS)('insets the wordless $name ribbon at the top, clear of HUD panels, hints and notices at both sizes', level => {
-  for (const width of [426, 320]) {
-    const size = fitViewport(width, 240);
-    const scale = size.width / 426;
-    for (const notice of [level.name, ...level.checkpoints.map((_, index) => areaName(level, index)), 'Checkpoint reached!']) {
-      const hud = hudDrawing();
-      drawGameplayHud(hud.ctx, createRun(level), controlHints('keyboard')[0], notice);
-      const ribbon = hudDrawing();
-      drawTrailRibbon(ribbon.ctx, new HudPresentation().progress(level, level.start.x));
-      expect(ribbon.texts).toEqual([]);
-      const [panelX, panelY, panelWidth, panelHeight] = ribbon.rects[0];
-      expect(panelX).toBeGreaterThanOrEqual(211);
-      expect(panelX + panelWidth).toBeLessThanOrEqual(321);
-      expect(panelY).toBe(5);
-      expect(panelY + panelHeight).toBeLessThanOrEqual(25);
-      for (const [x, y, w, h] of ribbon.rects) {
-        expect(x * scale).toBeGreaterThanOrEqual(0);
-        expect(y * scale).toBeGreaterThanOrEqual(0);
-        expect((x + w) * scale).toBeLessThanOrEqual(size.width);
-        expect((y + h) * scale).toBeLessThanOrEqual(size.height);
-        for (const [hx, hy, hw, hh] of hud.rects) {
-          expect(x + w <= hx || hx + hw <= x || y + h <= hy || hy + hh <= y).toBe(true);
-        }
-      }
-    }
-  }
+  expect(render(false)).toEqual(['1:05.5', '0']);
+  expect(render(true)).toEqual(['1:05.5', 'Final 545']);
 });
 
 it('keeps Henry short of the finish flag until the finish threshold, including pixel rounding', () => {

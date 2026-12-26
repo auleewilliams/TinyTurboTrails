@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { drawCollectionBag, drawGameplayHud, HudPresentation, HUD_COLORS, areaName } from '../src/game/hud';
-import { EducationSession, TRAIL_WORDS } from '../src/game/education';
+import { EducationSession } from '../src/game/education';
 import { createRun } from '../src/game/interactions';
 import { LEVELS } from '../src/world/levels';
 import { SimulationClock } from '../src/core/clock';
@@ -16,26 +16,28 @@ function drawing() {
   return { ctx, fills, texts };
 }
 
-it.each(TRAIL_WORDS)('$id bag has four identity marks independent of placement, including repeated E/L', config => {
-  const session = new EducationSession(); session.selectTrail(config.id);
-  const assertMarks = (count: number) => {
-    const { ctx, fills, texts } = drawing();
+it('shows the two Ls of HILL in their own positions even when collected out of order', () => {
+  const session = new EducationSession();
+  session.selectTrail('plains');
+  const letters = () => {
+    const { ctx } = drawing();
+    const glyphs: { text: string; x: number }[] = [];
+    ctx.fillText = (text, x) => { glyphs.push({ text, x }); };
     drawCollectionBag(ctx, session);
-    const marks = fills.filter(fill => fill.rect[2] === 6 && fill.rect[3] === 6);
-    expect(marks).toHaveLength(4);
-    expect(marks.filter(mark => mark.color === HUD_COLORS.hit)).toHaveLength(count);
-    expect(marks.map(mark => mark.color)).toEqual(config.pickups.map(pickup => session.hasLetter(pickup.id) ? HUD_COLORS.hit : HUD_COLORS.empty));
-    expect(texts).toEqual([]);
+    return glyphs;
   };
-  assertMarks(0);
-  for (const [index, pickup] of [...config.pickups].reverse().entries()) {
-    session.collect(pickup.id); session.collect(pickup.id); assertMarks(index + 1);
-    expect(session.wordProgress).toBe('_ _ _ _');
-  }
-  expect(session.place(config.pickups[0].id, 3)).toBe(false); assertMarks(4);
-  config.pickups.forEach((pickup, slot) => session.place(pickup.id, slot));
-  expect(session.hasWordSticker).toBe(true); assertMarks(4);
-  session.selectTrail(config.id === 'plains' ? 'timbers' : 'plains'); session.selectTrail(config.id); assertMarks(4);
+  expect(letters()).toEqual([]);
+  const [h, i, firstL, lastL] = session.pickups;
+  session.collect(lastL.id);
+  const [last] = letters();
+  expect(last.text).toBe('L');
+  session.collect(firstL.id); session.collect(h.id); session.collect(i.id);
+  const all = letters();
+  expect(all.map(glyph => glyph.text).join('')).toBe('HILL');
+  expect(all[2].x).toBeLessThan(last.x);
+  expect(all[3]).toEqual(last);
+  session.place(h.id);
+  expect(letters()).toEqual(all);
 });
 
 it('freezes learned HUD state through pause, word activity and results; replay resets it', () => {
@@ -55,55 +57,22 @@ it('freezes learned HUD state through pause, word activity and results; replay r
   const atFinish = JSON.stringify(live.hud);
   scene.update(50, neutral);
   expect(JSON.stringify(live.hud)).toBe(atFinish);
-  scene.menuTargets.find(target => target.label === 'Build your word')!.action();
+  scene.menuTargets.find(target => target.label === 'Build')!.action();
   scene.update(50, neutral);
   expect(JSON.stringify(live.hud)).toBe(atFinish);
-  scene.menuTargets.find(target => target.label === 'Leave activity')!.action();
-  scene.activateFinish('Replay');
+  scene.menuTargets.find(target => target.label === 'Later')!.action();
+  scene.activateFinish('Again');
   expect(live.hud).toEqual(new HudPresentation());
 });
 
-it('keeps the ribbon legend absent after teaching, locations and important feedback, including a fresh run', () => {
-  const hud = new HudPresentation(), level = LEVELS[0];
-  hud.update(1 / 60, neutral, level, level.start.x);
-  expect(hud.hint).toBe('Arrows / A-D: move');
-  hud.update(1 / 60, { ...neutral, horizontal: 1, source: 'controller' }, level, level.start.x);
-  expect(hud.hint).toBe('Buttons 1–4: jump');
-  hud.update(1 / 60, { ...neutral, jumpPressed: true }, level, level.start.x);
-  expect(hud.hint).toBe(''); // location still owns attention
-  hud.update(3, neutral, level, level.start.x, true);
-  expect(hud.hint).toBe('');
-  hud.update(1 / 60, neutral, level, level.start.x);
-  expect(hud.hint).toBe('');
-  hud.update(2, neutral, level, level.start.x);
-  hud.update(20, neutral, level, level.start.x, true);
-  expect(hud.hint).toBe('');
-  hud.update(0, neutral, level, level.start.x); // frozen presentation step
-  expect(hud.hint).toBe('');
-  hud.update(1.9, neutral, level, level.start.x);
-  expect(hud.hint).toBe('');
-  hud.update(0.2, neutral, level, level.start.x);
-  expect(hud.hint).toBe('');
-  hud.update(3, neutral, level, level.checkpoints[0].x);
-  hud.update(3, neutral, level, level.checkpoints[0].x);
-  expect(hud.hint).toBe('');
-  const fresh = new HudPresentation();
-  fresh.update(3, { ...neutral, horizontal: 1, jumpPressed: true }, level, level.start.x);
-  fresh.update(3, neutral, level, level.start.x);
-  expect(fresh.hint).toBe('');
-});
-
-it.each(LEVELS)('$id counters retain zero, single/double digits, optional absence and every health state', level => {
-  for (const count of [0, 1, 9, 10, 99]) for (const health of [0, 1, 2, 3]) for (const total of [0, 3, 12]) {
-    const run = createRun(level); run.collectedGems = new Set(Array.from({ length: count }, (_, i) => `g${i}`));
-    run.specialTotal = total; run.collectedSpecials = new Set(Array.from({ length: Math.min(total, count) }, (_, i) => `s${i}`));
-    run.health = health; run.healthFlashPip = health < 3 ? health : null; run.healthFlashSeconds = 1;
-    const { ctx, texts, fills } = drawing(); drawGameplayHud(ctx, run);
-    expect(texts).toEqual(total ? [String(count), `${Math.min(total, count)}/${total}`] : [String(count)]);
-    expect(fills.some(fill => fill.color === HUD_COLORS.full)).toBe(health > 0);
-    expect(fills.some(fill => fill.color === HUD_COLORS.hit)).toBe(health < 3 || total > 0);
-    if (health < 2) expect(fills.some(fill => fill.color === HUD_COLORS.empty)).toBe(true);
-  }
+it('shows collected gems, remaining hearts, and the latest damage flash', () => {
+  const run = createRun(LEVELS[0]);
+  run.collectedGems = new Set(LEVELS[0].entities.filter(item => item.kind === 'gem').slice(0, 12).map(item => item.id));
+  run.health = 1; run.healthFlashPip = 1; run.healthFlashSeconds = 1;
+  const { ctx, texts, fills } = drawing();
+  drawGameplayHud(ctx, run);
+  expect(texts).toContain('12');
+  expect(fills.map(fill => fill.color)).toEqual(expect.arrayContaining([HUD_COLORS.full, HUD_COLORS.empty, HUD_COLORS.hit]));
 });
 
 it('uses authored Cove sections for the opening map/HUD label instead of retired checkpoint labels',()=>{

@@ -80,6 +80,6 @@ test('game remains interactive when Web Audio is unavailable', async ({ page }) 
   await page.keyboard.press('m');
   await expect(page.locator('#status')).toContainText('Muted');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#status')).toContainText('Paused');
+  await expect(page.locator('#status')).toContainText('Settings');
   expect(errors).toEqual([]);
 });

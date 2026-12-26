@@ -11,10 +11,8 @@ import type { RunState } from '../src/game/interactions';
 const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic: vi.fn(), play: vi.fn(), stop() {}, dispose() {} };
 const worlds = Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never]));
-const landmarks = { naturalWidth: 300, naturalHeight: 200 } as HTMLImageElement;
 const rumble = { play: vi.fn(), stop: vi.fn(), setGameplay() {}, setSuspended() {}, setEnabled() {} };
-// Same positional dependencies as the shipped entry point: no picture-story artwork.
-const make = (index = 0) => new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index], landmarks, {} as never, rumble as never);
+const make = (index = 0) => new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index], {} as never, rumble as never);
 type Live = { celebration: CompletionCelebration; player: Player; run: RunState };
 const finish = (scene: AdventureScene, index = 0) => {
   (scene as unknown as Live).player.x = LEVELS[index].finish.x;
@@ -57,7 +55,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('resets celebration on
   expect(live.celebration.seconds).toBe(0.6); expect(scene.screenState).toBe('finish');
   const simulationTime = live.run.seconds;
   scene.update(0.2, neutral); expect(live.run.seconds).toBe(simulationTime);
-  scene.activateFinish('Replay'); expect(live.celebration.seconds).toBe(0);
+  scene.activateFinish('Again'); expect(live.celebration.seconds).toBe(0);
   finish(scene, index); expect(live.celebration.seconds).toBe(0);
   expect(scene.menuTargets.some(target => target.label === 'Next trail')).toBe(index < LEVELS.length - 1);
 });
@@ -81,6 +79,7 @@ function finishRecording(scene: AdventureScene) {
   const state: Record<string, unknown> = { fillStyle: '#000', font: '10px monospace' };
   const ctx = new Proxy(state, { get: (target, key) => {
     if (key === 'drawImage') return (image: unknown, ...args: number[]) => images.push({ image, rect: args.slice(-4) });
+    if (key === 'measureText') return (value: string) => ({ width: value.length * 6 });
     if (key === 'fillText') return (value: string) => text.push(value);
     return Reflect.get(target, key) ?? (() => {});
   }, set: (target, key, value) => Reflect.set(target, key, value) }) as unknown as CanvasRenderingContext2D;
@@ -88,36 +87,33 @@ function finishRecording(scene: AdventureScene) {
   return { images, text };
 }
 
-it('starts on the trail map with Plains and Casual selected', () => {
+it('requires a fresh confirmation after Play and leaves the trail clock stopped on both menus', () => {
   const scene = make(); const live = scene as unknown as Live;
   expect(scene.screenState).toBe('title');
-  expect(scene.selectedLevelName).toBe(LEVELS[0].name);
-  expect(scene).not.toHaveProperty('storyDescription');
-  expect(scene.menuTargets.map(target => target.label)).toEqual([...LEVELS.map(level => level.name), `Play ${LEVELS[0].name}`, 'Open stickers', 'Casual', 'Competitive']);
-  expect(scene.playMode).toBe('Casual');
-  // A long wait on the map, a stray retired story edge and held input never start or advance a trail.
-  scene.update(500, { ...neutral, storyPressed: true } as never);
-  expect(scene.screenState).toBe('title'); expect(live.run.seconds).toBe(0);
+  expect(scene.menuTargets.map(target => target.label)).toEqual(['Play', 'Stickers', 'Settings']);
+  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Play');
+  scene.update(500, neutral);
+  expect(scene.screenState).toBe('title');
   scene.update(1 / 60, { ...neutral, jumpPressed: true, jumpHeld: true });
-  expect(scene.screenState).toBe('playing'); expect(scene.selectedLevelName).toBe(LEVELS[0].name);
+  scene.update(1, { ...neutral, jumpHeld: true });
+  expect(scene.screenState).toBe('map');
+  expect(scene.playMode).toBe('Explore');
+  expect(scene.selectedLevelName).toBe(LEVELS[0].name);
+  expect(live.run.seconds).toBe(0);
+  scene.update(1 / 60, neutral);
+  scene.update(1 / 60, { ...neutral, jumpPressed: true });
+  expect(scene.screenState).toBe('playing');
   expect(scene.competitiveScore).toBeUndefined();
 });
 
-it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name finishes with its landmark, cheer and ordinary results', ({ index }) => {
-  const scene = make(index); scene.startSelected(); finish(scene, index);
-  expect(scene.screenState).toBe('finish');
-  const labels = scene.menuTargets.map(target => target.label);
-  expect(labels).toEqual(index < LEVELS.length - 1 ? ['Next trail', 'Map', 'Build your word', 'Replay'] : ['Map', 'Build your word', 'Replay']);
-  scene.update(1 / 60, { ...neutral, storyPressed: true } as never);
-  expect(scene.screenState).toBe('finish');
+it('shows double-size Henry alongside the results and the prize card', () => {
+  const scene = make(); scene.startSelected(); finish(scene);
   const { images, text } = finishRecording(scene);
-  // Exactly one landmark and Henry's cheer: no picture-story sheet on any trail.
-  expect(images.filter(draw => draw.image === landmarks)).toEqual([{ image: landmarks, rect: [88, 90, 80, 66] }]);
   const henry = (scene as unknown as { henry: { atlas: unknown } }).henry.atlas;
-  expect(images.filter(draw => draw.image === henry)).toHaveLength(1);
-  expect(images).toHaveLength(2);
-  expect(text).toContain('Another trail explored!');
-  expect(text).toContain('TRAIL COMPLETE!');
-  expect(text.join(' ')).not.toMatch(/friend|picture|reunion/i);
-  expect(text).toContain('← → + Space');
+  const cheer = images.filter(draw => draw.image === henry);
+  expect(cheer).toHaveLength(1);
+  const [, , width, height] = cheer[0].rect;
+  expect(width).toBe(2 * manifest.frames[0].width);
+  expect(height).toBe(2 * manifest.frames[0].height);
+  expect(text).toEqual(expect.arrayContaining(['Trail complete!', '0 of 4 letters found', 'Build']));
 });

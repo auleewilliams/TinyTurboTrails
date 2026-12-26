@@ -1,13 +1,13 @@
 import './style.css';
 import { RetroAudio } from './core/retro-audio';
 import { mountAudioPreview } from './audio-preview';
-import { SimulationClock } from './core/clock';
+import { GameSimulation } from './game/game-simulation';
 import { BrowserInput, type InputFrame, type InputSource } from './core/input';
-import { SceneHost } from './core/scene';
-import { fitGameViewport, fitTouchViewport } from './core/viewport';
+import { SceneHost, type Scene } from './core/scene';
+import { fitGameViewport, LOGICAL_WIDTH } from './core/viewport';
 import { FoundationScene } from './foundation-scene';
 import { loadTitleArtwork } from './art/title';
-import { loadHenry, loadHenryPreview } from './art/henry';
+import { loadHenry, loadHenryPreview, loadImage } from './art/henry';
 import { ArtPreviewScene } from './art/preview-scene';
 import { MovementPreviewScene } from './game/movement-preview';
 import { loadWorldAssetMap, loadWorldAssets } from './world/assets';
@@ -19,34 +19,33 @@ import { ScoreSession } from './game/score-session';
 import { ScoreDialog } from './game/score-dialog';
 import { MenuOverlay } from './game/menu-overlay';
 import { TouchControls } from './game/touch-controls';
-import { PauseMenu, drawFocusPause } from './game/pause-menu';
-import { loadImage } from './art/henry';
+import { PauseMenu, drawFocusPause, drawShortcut, shortcutBounds } from './game/pause-menu';
+import { loadInterfaceFonts } from './art/interface-text';
 import { loadSpellingAssets } from './art/spelling';
 import { loadInterfaceKit, type InterfaceKit } from './art/interface-kit';
 import { DEFAULT_LEVEL, LEVELS } from './world/levels';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const main = document.querySelector<HTMLElement>('main')!;
-const feedbackControls = document.querySelector<HTMLElement>('.feedback-controls')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry')!;
-const touchToggle = document.querySelector<HTMLButtonElement>('#touch-toggle')!;
 const touchRail = document.querySelector<HTMLElement>('#touch-rail')!;
 const touchElement = document.querySelector<HTMLElement>('#touch-controls')!;
 const context = canvas.getContext('2d');
 
 if (!context) {
+  status.hidden = false;
   status.textContent = 'Canvas 2D is unavailable. Please open this preview in a supported desktop browser.';
 } else {
-  const clock = new SimulationClock();
+  context.textRendering = 'geometricPrecision';
   const audio = new RetroAudio();
-  const removeAudioPreview = mountAudioPreview(audio);
+  let removeAudioPreview: (() => void) | undefined;
   const unlockAudio = (): void => { void audio.unlock(); };
   const input = new BrowserInput(window, () => { void audio.unlock().catch(() => {}); });
   const rumble = input.rumble;
   const scenes = new SceneHost(() => { audio.stop(); rumble.stop(); });
-  const menu = new MenuOverlay(canvas);
+  const simulation = new GameSimulation(scenes, input);
   const scores = new ScoreSession();
   const scoreDialog = new ScoreDialog(main, scores);
   const touch = new TouchControls(touchElement, input);
@@ -55,10 +54,7 @@ if (!context) {
   let muted = false;
   let rumbleEnabled = true;
   let request = 0;
-  let pendingJump = false;
-  let educationRevision = 0;
   let ui: InterfaceKit | undefined;
-  const educationScene = (): AdventureScene | undefined => scenes.activeScene instanceof AdventureScene ? scenes.activeScene : undefined;
   let inputSource: InputSource = 'keyboard';
   const requestedScene = new URLSearchParams(location.search).get('scene')
     ?? (new URLSearchParams(location.search).has('audio') ? 'foundation' : 'adventure');
@@ -73,7 +69,7 @@ if (!context) {
   let touchMode = false;
   document.body.classList.toggle('adventure-view', adventure);
   const debugAdventure = new URLSearchParams(location.search).get('debug') === '1';
-  let assetState: 'loading' | 'ready' | 'failed' = artPreview || movementPreview || worldPreview || gameplayPreview || adventure ? 'loading' : 'ready';
+  let assetState: 'loading' | 'ready' | 'failed' = 'loading';
   let disposed = false;
 
   const adventureStatus = (): string => {
@@ -93,13 +89,16 @@ if (!context) {
     else canvas.removeAttribute('aria-description');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
     const details = [state];
-    if (scene.playMode === 'Competitive' && !scene.educationOverlay.open) details.push(scene.playMode);
+    if (!scene.educationOverlay.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
+    else if (!scene.educationOverlay.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
     if (scene.inTreehouse) details.push('Treehouse');
     if (education) details.push(education);
     if (sandcastle) details.push(sandcastle);
-    if (scene.screenState === 'finish') details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
+    if (scene.screenState === 'finish' && !scene.educationOverlay.open) {
+      details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
+      if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
+    }
     if (score?.finished && scene.screenState === 'finish') {
-      if (scene.trailStarTotal) details.push(`Stars ${score.stars}/${scene.trailStarTotal}`);
       details.push(`Slimes ${score.slimes}`, `Time ${time}`, `Time bonus ${score.timeBonus}`);
     }
     if (points) details.push(points);
@@ -108,112 +107,137 @@ if (!context) {
     return ` · ${details.join(' · ')}`;
   };
 
-  const pauseControl = (): string => inputSource === 'touch' ? 'Tap Pause' : inputSource === 'controller' ? 'Start' : 'Escape';
-  const previewStatus = (): string => `${artPreview ? 'Art' : movementPreview ? 'Movement' : worldPreview ? 'World' : gameplayPreview ? 'Gameplay' : adventure ? 'Adventure' : 'Foundation'} preview${adventure ? adventureStatus() : ''} · ${pauseControl()} to ${educationScene()?.educationOverlay.open ? 'leave activity' : 'pause'} · ${inputSource === 'touch' ? 'Sound in Pause' : muted ? 'Muted · M to unmute' : 'M to mute'}`;
+  const inRun = (): boolean => simulation.adventure?.screenState === 'playing';
+  const pauseControl = (): string => inputSource === 'controller' ? 'Start' : 'Escape';
+  const pausedStatus = (): string => {
+    if (pauseMenu.title !== 'Paused') return pauseMenu.title;
+    return inputSource === 'touch' ? 'Paused · Tap Resume' : `Paused · ${pauseControl()} to resume`;
+  };
+  const previewStatus = (): string => {
+    const scene = artPreview ? 'Art' : movementPreview ? 'Movement' : worldPreview ? 'World'
+      : gameplayPreview ? 'Gameplay' : adventure ? 'Adventure' : 'Foundation';
+    const overlay = simulation.adventure?.educationOverlay;
+    if (overlay?.open) {
+      const hint = inputSource === 'touch' ? `Tap ${overlay.exitLabel}` : `${pauseControl()} to go back`;
+      return `${scene} preview${adventureStatus()} · ${hint}`;
+    }
+    const action = inRun() ? 'pause' : 'open Settings';
+    const sound = inputSource === 'touch' ? 'Sound in Settings' : muted ? 'Muted · M to unmute' : 'M to mute';
+    const hint = inputSource === 'touch' ? inRun() ? 'Tap Pause' : 'Tap Settings' : `${pauseControl()} to ${action}`;
+    return `${scene} preview${adventure ? adventureStatus() : ''} · ${hint} · ${sound}`;
+  };
 
   const syncTouchControls = (): void => {
-    const scene = educationScene();
+    const scene = simulation.adventure;
     const playing = scene?.screenState === 'playing' && !scene.educationOverlay.open;
     touch.update(touchMode && focused && !userPaused && assetState === 'ready' && playing);
   };
 
   const refreshPause = (): void => {
     input.setFocused(focused);
-    const paused = !focused || userPaused || scoreDialog.open || (educationScene()?.educationOverlay.open ?? false);
-    clock.setPaused(paused);
+    const paused = !focused || userPaused || scoreDialog.open || (simulation.adventure?.educationOverlay.open ?? false);
+    simulation.setPaused(paused);
     audio.setSuspended(paused);
     rumble.setSuspended(paused);
-    if (!focused || userPaused) {
-      input.clear();
-      pendingJump = false;
-    }
-    status.textContent = assetState === 'failed' ? 'Artwork could not load. Reload to retry.'
-      : assetState === 'loading' ? 'Loading artwork…'
+    if (!focused) simulation.clearInput();
+    status.textContent = assetState === 'failed' ? 'Game files could not load. Please try again.'
+      : assetState === 'loading' ? 'Loading Tiny Turbo Trails…'
       : !focused ? 'Paused · Return to the game to continue'
-      : userPaused ? `Paused · ${inputSource === 'touch' ? 'Tap Resume' : inputSource === 'controller' ? 'Start' : 'Escape'} to resume`
+      : userPaused ? pausedStatus()
       : previewStatus();
     retryButton.hidden = assetState !== 'failed' || userPaused;
-    pauseButton.style.visibility = !focused || userPaused || educationScene()?.educationOverlay.open ? 'hidden' : '';
     document.querySelector<HTMLElement>('.audio-preview')?.toggleAttribute('inert', userPaused || !focused);
     document.body.classList.toggle('asset-unavailable', assetState !== 'ready');
     syncTouchControls();
   };
 
+  const syncOverlays = (): boolean => {
+    if (!simulation.syncOverlays(scoreDialog.open)) return false;
+    refreshPause();
+    return true;
+  };
+  const menu = new MenuOverlay(canvas, () => {
+    scoreDialog.sync(inputSource);
+    syncOverlays();
+    if (simulation.syncRun()) canvas.focus({ preventScroll: true });
+    // Replace the old native actions immediately, even between animation frames.
+    if (!scoreDialog.open) menu.update(simulation.adventure, !focused, userPaused ? pauseMenu : undefined, inputSource);
+  });
+
+  let camera = fitGameViewport(0, 0, { left: 0, right: 0, top: 0, bottom: 0 });
+  let lastShortcut: ReturnType<typeof shortcutBounds> | undefined;
+  const syncShortcut = (): void => {
+    const scene = simulation.adventure;
+    const visible = focused && !userPaused && !scoreDialog.open && !scene?.educationOverlay.open
+      && scene?.screenState !== 'title' && scene?.screenState !== 'map';
+    pauseButton.hidden = !visible;
+    const rect = shortcutBounds(scene?.screenState);
+    if (!visible || lastShortcut === rect) return;
+    lastShortcut = rect;
+    pauseButton.setAttribute('aria-label', inRun() ? 'Pause' : 'Settings');
+    pauseButton.setAttribute('aria-keyshortcuts', 'Escape');
+    const scale = camera.width / LOGICAL_WIDTH;
+    // Expand toward the picture interior when the icon is smaller than a fingertip.
+    const width = Math.min(camera.width, Math.max(44, rect.width * scale));
+    const height = Math.min(camera.height, Math.max(44, rect.height * scale));
+    const x = Math.max(0, Math.min(camera.width - width, (rect.x + rect.width / 2) * scale - width / 2));
+    const y = Math.max(0, Math.min(camera.height - height, (rect.y + rect.height / 2) * scale - height / 2));
+    Object.assign(pauseButton.style, { left: `${camera.left + x}px`, top: `${camera.top + y}px`,
+      width: `${width}px`, height: `${height}px` });
+  };
+
   const resize = (): void => {
-    // A layout observer can run after a frame. Cancel stale fingers without
-    // hiding the controls until the next frame.
     touch.cancelGestures();
-    pendingJump = false;
+    simulation.cancelJump();
     const padding = getComputedStyle(main);
-    const size = touchMode
-      ? fitTouchViewport(main.clientWidth, main.clientHeight, {
-        left: parseFloat(padding.paddingLeft), right: parseFloat(padding.paddingRight),
-        top: parseFloat(padding.paddingTop), bottom: parseFloat(padding.paddingBottom),
-      })
-      : fitGameViewport(main.clientWidth, main.clientHeight, feedbackControls.getBoundingClientRect());
-    canvas.style.width = `${size.width}px`;
-    canvas.style.height = `${size.height}px`;
-    canvas.style.left = `${size.left}px`;
-    canvas.style.top = `${size.top}px`;
-    // Both overlay and utility controls follow the actual fitted camera, including letterboxing.
-    main.style.setProperty('--camera-left', `${size.left}px`);
-    main.style.setProperty('--camera-top', `${size.top}px`);
-    main.style.setProperty('--camera-width', `${size.width}px`);
-    main.style.setProperty('--camera-height', `${size.height}px`);
-    feedbackControls.classList.toggle('touch-letterbox', touchMode
-      && main.clientHeight - parseFloat(padding.paddingBottom) - size.top - size.height
-        >= feedbackControls.getBoundingClientRect().height + 16);
+    camera = fitGameViewport(main.clientWidth, main.clientHeight, {
+      left: parseFloat(padding.paddingLeft), right: parseFloat(padding.paddingRight),
+      top: parseFloat(padding.paddingTop), bottom: parseFloat(padding.paddingBottom),
+    });
+    for (const key of ['left', 'top', 'width', 'height'] as const) {
+      main.style.setProperty(`--camera-${key}`, `${camera[key]}px`);
+    }
+    lastShortcut = undefined;
   };
   const applyTouchMode = (): void => {
-    touchMode = adventure && (touchPreference ?? touchMedia.matches);
-    document.body.classList.toggle('touch-mode', touchMode);
+    touchMode = touchPreference ?? touchMedia.matches;
     touchRail.hidden = !touchMode;
-    touchToggle.hidden = !adventure || (!touchMedia.matches && touchParameter === null);
-    touchToggle.setAttribute('aria-pressed', String(touchMode));
-    touchToggle.textContent = `Touch: ${touchMode ? 'on' : 'off'}`;
-    input.clear(); pendingJump = false;
-    if (touchMode) input.useTouch();
-    resize(); refreshPause();
+    if (!userPaused && touchMode) input.useTouch();
+    syncTouchControls();
   };
-  const toggleTouch = (): void => { touchPreference = !touchMode; applyTouchMode(); };
-  const touchToggleKeyDown = (event: KeyboardEvent): void => {
-    if (event.code !== 'Space' && event.code !== 'Enter') return;
-    event.preventDefault(); event.stopPropagation();
-    if (!event.repeat) toggleTouch();
+  const resume = (): void => {
+    simulation.clearInput();
+    userPaused = false;
+    if (inRun()) canvas.focus({ preventScroll: true });
+    refreshPause();
   };
-  const clearGameplayInput = (): void => {
-    input.clear(); pendingJump = false;
-  };
-  const resume = (preserveFreshMovement = false): void => {
-    if (preserveFreshMovement) input.clearForResume();
-    else clearGameplayInput();
-    userPaused = false; pauseMenu.reset(); pendingJump = false; refreshPause();
-  };
-  const pauseMenu = new PauseMenu(resume, () => {
-    const scene = scenes.activeScene;
-    if (!(scene instanceof AdventureScene) || scene.screenState !== 'playing') return;
-    clearGameplayInput();
-    scene.returnToTrails();
-    resume();
-  }, {
-    hasRun: () => educationScene()?.screenState === 'playing',
-    soundEnabled: () => !muted, rumbleEnabled: () => rumbleEnabled,
-    toggleSound: () => toggleMute(), toggleRumble: () => toggleRumble(),
+  const pauseMenu = new PauseMenu({
+    resume,
+    restart: () => { simulation.adventure?.restartTrail(); resume(); },
+    leave: () => { simulation.adventure?.returnToTrails(); resume(); },
+    soundEnabled: () => !muted,
+    rumbleEnabled: () => rumbleEnabled,
+    touchEnabled: () => touchMode,
+    toggleSound: () => toggleMute(),
+    toggleRumble: () => { rumbleEnabled = !rumbleEnabled; rumble.setEnabled(rumbleEnabled); },
+    toggleTouch: () => { touchPreference = !touchMode; applyTouchMode(); },
   });
-  const openPause = (): void => { unlockAudio(); userPaused = true; pauseMenu.reset(); refreshPause(); };
-  const blur = (): void => { focused = false; pauseMenu.reset(); refreshPause(); };
+  const openPause = (): void => {
+    if (assetState !== 'ready' || !focused || userPaused || scoreDialog.open || simulation.adventure?.educationOverlay.open) return;
+    unlockAudio();
+    simulation.clearInput();
+    userPaused = true;
+    pauseMenu.open(inRun());
+    refreshPause();
+  };
+  const blur = (): void => {
+    focused = false;
+    if (userPaused && pauseMenu.confirming) pauseMenu.open(true);
+    refreshPause();
+  };
   const focus = (): void => { focused = !document.hidden; refreshPause(); };
-  const visibility = (): void => {
-    focused = !document.hidden && document.hasFocus();
-    if (!focused) pauseMenu.reset();
-    refreshPause();
-  };
+  const visibility = (): void => { if (document.hidden || !document.hasFocus()) blur(); else focus(); };
   const toggleMute = (): void => { unlockAudio(); muted = !muted; audio.setMuted(muted); refreshPause(); };
-  const toggleRumble = (): void => {
-    rumbleEnabled = !rumbleEnabled;
-    rumble.setEnabled(rumbleEnabled);
-    refreshPause();
-  };
   const pauseKeyDown = (event: KeyboardEvent): void => {
     if (event.code !== 'Space' && event.code !== 'Enter') return;
     event.preventDefault(); event.stopPropagation();
@@ -224,7 +248,7 @@ if (!context) {
     refreshPause();
     location.reload();
   };
-  const refreshRumble = (): void => rumble.setGameplay(scenes.activeScene instanceof AdventureScene && scenes.activeScene.screenState === 'playing' && !scenes.activeScene.educationOverlay.open);
+  const refreshRumble = (): void => rumble.setGameplay(simulation.adventure?.screenState === 'playing' && !simulation.adventure.educationOverlay.open);
 
   const frame = (now: number): void => {
     syncTouchControls();
@@ -234,9 +258,8 @@ if (!context) {
     if (focused && hadScores) scoreDialog.update(controls);
     else if (focused && !scores.view) {
       if (controls.pausePressed) {
-        if (educationScene()?.educationOverlay.open) educationScene()!.educationOverlay.close();
-        else if (userPaused && pauseMenu.confirming) pauseMenu.cancel();
-        else if (userPaused) resume(true);
+        if (simulation.adventure?.educationOverlay.open) simulation.adventure.educationOverlay.close();
+        else if (userPaused) pauseMenu.back();
         else openPause();
         controls = input.poll();
       }
@@ -247,37 +270,32 @@ if (!context) {
         if (!userPaused) controls = input.poll();
       }
     }
-    if (focused && !userPaused && !hadScores && !scores.view) educationScene()?.handleMenuInput(controls);
+    if (focused && !userPaused && !hadScores && !scores.view) simulation.adventure?.handleMenuInput(controls);
     scoreDialog.sync(inputSource);
-    const educationOpen = educationScene()?.educationOverlay.open ?? false;
-    const nextEducationRevision = educationScene()?.educationOverlay.revision ?? 0;
-    if (nextEducationRevision !== educationRevision || hadScores !== scoreDialog.open) {
-      // Pointer and polled entry share this boundary, before any opening-frame step.
-      // A finish activity may open inside advance and close before this frame.
-      // Force a suspension boundary even when the final overlay state is closed.
-      clock.setPaused(true);
-      clearGameplayInput(); controls = input.poll(); educationRevision = nextEducationRevision; refreshPause();
-    }
-    if (focused && !userPaused && !educationOpen && !scoreDialog.open) pendingJump ||= controls.jumpPressed;
+    if (syncOverlays()) controls = input.poll();
     refreshRumble();
-    clock.advance(now, (seconds) => {
-      scenes.update(seconds, { ...controls, jumpPressed: pendingJump });
-      refreshRumble();
-      pendingJump = false;
-    });
+    simulation.advance(now, controls, refreshRumble);
     if (assetState === 'ready' && focused && !userPaused && adventure) {
       const message = previewStatus();
       if (status.textContent !== message) status.textContent = message;
     }
     context.imageSmoothingEnabled = false;
-    scenes.render(context);
-    const scene = scenes.activeScene instanceof AdventureScene ? scenes.activeScene : undefined;
+    scenes.render(context, !focused || userPaused);
+    const scene = simulation.adventure;
     syncTouchControls();
-    pauseButton.style.visibility = !focused || userPaused || scoreDialog.open || scene?.educationOverlay.open ? 'hidden' : '';
+    syncShortcut();
+    if (!pauseButton.hidden) drawShortcut(context, scene?.screenState, ui);
     const trailPaused = focused && userPaused;
-    if (!scoreDialog.open) menu.update(scene, !focused || userPaused, trailPaused ? pauseMenu.targets : [], inputSource);
-    if (trailPaused) pauseMenu.draw(context, inputSource, ui);
-    else if (!focused || userPaused) drawFocusPause(context, inputSource, ui);
+    if (!scoreDialog.open) menu.update(scene, !focused, trailPaused ? pauseMenu : undefined, inputSource);
+    if (trailPaused) {
+      pauseMenu.draw(context, inputSource, ui);
+      if (!pauseMenu.settingsOpen && scene?.screenState === 'playing') {
+        scene.drawHud(context, true);
+        drawShortcut(context, 'playing', ui);
+      }
+      const message = pausedStatus();
+      if (status.textContent !== message) status.textContent = message;
+    } else if (!focused) drawFocusPause(context, ui);
     request = requestAnimationFrame(frame);
   };
 
@@ -285,10 +303,6 @@ if (!context) {
   document.addEventListener('fullscreenchange', resize);
   const layoutObserver = new ResizeObserver(resize);
   layoutObserver.observe(main);
-  layoutObserver.observe(feedbackControls);
-  // The rail follows the camera; observing it would feed layout changes back into input clearing.
-  touchToggle.addEventListener('click', toggleTouch);
-  touchToggle.addEventListener('keydown', touchToggleKeyDown);
   touchMedia.addEventListener('change', applyTouchMode);
   window.addEventListener('blur', blur);
   window.addEventListener('focus', focus);
@@ -298,77 +312,45 @@ if (!context) {
   pauseButton.addEventListener('keydown', pauseKeyDown);
   retryButton.addEventListener('click', retryLoading);
   applyTouchMode();
-  scenes.change(new FoundationScene());
-  if (!adventure && !new URLSearchParams(location.search).has('audio')) audio.startMusic();
-  if (adventure) {
-    void Promise.all([
-      loadTitleArtwork(),
-      loadHenry(),
-      loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
-      loadImage(`${import.meta.env.BASE_URL}assets/overworld/landmarks.png`),
-      loadImage(`${import.meta.env.BASE_URL}assets/overworld/background.png`),
-      loadSpellingAssets(),
-      loadInterfaceKit(),
-    ]).then(([titleArtwork, henry, worlds, landmarks, mapBackground, spelling, kit]) => {
-      if (disposed) return;
-      ui = kit;
-      scenes.change(new AdventureScene(titleArtwork, henry, worlds, audio, DEFAULT_LEVEL, landmarks, mapBackground, rumble, spelling, kit, scores));
-      assetState = 'ready';
-      refreshPause();
-    }).catch(() => {
-      if (disposed) return;
-      assetState = 'failed';
-      refreshPause();
-    });
-  } else if (gameplayPreview) {
-    void loadGameplayAssets().then((assets) => {
-      if (disposed) return;
-      scenes.change(new GameplayPreviewScene(assets.henry, assets.world, audio));
-      audio.startMusic();
-      assetState = 'ready';
-      refreshPause();
-    }).catch(() => {
-      if (disposed) return;
-      assetState = 'failed';
-      refreshPause();
-    });
-  } else if (worldPreview) {
-    void loadWorldAssets().then((assets) => {
-      if (disposed) return;
-      scenes.change(new WorldPreviewScene(assets));
-      assetState = 'ready';
-      refreshPause();
-    }).catch(() => {
-      if (disposed) return;
-      assetState = 'failed';
-      refreshPause();
-    });
-  } else if (artPreview) {
-    void loadHenryPreview().then((assets) => {
-      if (disposed) return;
-      scenes.change(new ArtPreviewScene(assets, new URLSearchParams(location.search).get('animation') === 'celebrate'));
-      assetState = 'ready';
-      refreshPause();
-    }).catch(() => {
-      if (disposed) return;
-      assetState = 'failed';
-      refreshPause();
-    });
-  } else if (movementPreview) {
-    void loadHenry().then((assets) => {
-      if (disposed) return;
-      scenes.change(new MovementPreviewScene(assets));
-      assetState = 'ready';
-      refreshPause();
-    }).catch(() => {
-      if (disposed) return;
-      assetState = 'failed';
-      refreshPause();
-    });
-  }
+  const loadScene = async (kit: Promise<InterfaceKit>): Promise<Scene> => {
+    if (adventure) {
+      const [title, henry, worlds, background, spelling, art] = await Promise.all([
+        loadTitleArtwork(), loadHenry(), loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
+        loadImage(`${import.meta.env.BASE_URL}assets/overworld/adventure-map.png`),
+        loadSpellingAssets(), kit,
+      ]);
+      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, spelling, art, scores, openPause);
+    }
+    if (gameplayPreview) {
+      const assets = await loadGameplayAssets();
+      return new GameplayPreviewScene(assets.henry, assets.world, audio);
+    }
+    if (worldPreview) return new WorldPreviewScene(await loadWorldAssets());
+    if (artPreview) return new ArtPreviewScene(await loadHenryPreview(), new URLSearchParams(location.search).get('animation') === 'celebrate');
+    if (movementPreview) return new MovementPreviewScene(await loadHenry());
+    return new FoundationScene();
+  };
+
   resize();
   refreshPause();
-  request = requestAnimationFrame(frame);
+  const kit = loadInterfaceKit();
+  const fonts = loadInterfaceFonts().then(() => { if (!disposed) status.hidden = false; });
+  void Promise.all([loadScene(kit), kit, fonts]).then(([scene, art]) => {
+    if (disposed) return;
+    ui = art;
+    scenes.change(scene);
+    removeAudioPreview = mountAudioPreview(audio);
+    if (!adventure && !new URLSearchParams(location.search).has('audio')) audio.startMusic();
+    assetState = 'ready';
+    simulation.clearInput();
+    refreshPause();
+    request = requestAnimationFrame(frame);
+  }).catch(() => {
+    if (disposed) return;
+    assetState = 'failed';
+    status.hidden = false;
+    refreshPause();
+  });
 
   if (import.meta.hot) import.meta.hot.dispose(() => {
     disposed = true;
@@ -388,10 +370,8 @@ if (!context) {
     pauseButton.removeEventListener('click', openPause);
     pauseButton.removeEventListener('keydown', pauseKeyDown);
     retryButton.removeEventListener('click', retryLoading);
-    touchToggle.removeEventListener('click', toggleTouch);
-    touchToggle.removeEventListener('keydown', touchToggleKeyDown);
     touchMedia.removeEventListener('change', applyTouchMode);
-    removeAudioPreview();
+    removeAudioPreview?.();
     audio.dispose();
   });
 }

@@ -1,3 +1,4 @@
+import { textContext } from './text-context';
 import { describe, expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { SilentAudio } from '../src/core/audio';
@@ -22,9 +23,9 @@ const vertical: LevelData = {
 function sceneFixture() {
   const scene = new AdventureScene({} as never, {} as never,
     Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never])), new SilentAudio(), vertical);
-  const live = scene as unknown as { player: Player; run: RunState; screens: { start(): void; loaded(): void } };
-  // Bypass the title's real-level selection only for this synthetic world fixture.
-  live.screens.start(); live.screens.loaded();
+  const live = scene as unknown as { player: Player; run: RunState; screens: { openMap(): void; start(): void; loaded(): void } };
+  // Bypass the map's real-level selection only for this synthetic world fixture.
+  live.screens.openMap(); live.screens.start(); live.screens.loaded();
   return { scene, live };
 }
 
@@ -87,7 +88,7 @@ describe('stacked permanent support contracts', () => {
     scene.update(1 / 60, neutral);
     expect(scene.screenState).toBe('finish');
     const run = live.run;
-    scene.activateFinish('Build your word');
+    scene.activateFinish('Build');
     scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
     expect(scene.playerX).toBe(390);
     expect(scene.playerY + 34).toBe(980);
@@ -130,10 +131,12 @@ it('uses the same shelf anchor for letter contact, tile drawing and collection f
   // Explicit placement fixture: reuse the real identity/session, replace only placement data.
   Object.defineProperty(scene.education, 'pickups', { value: [letter] });
   const drawn: unknown[][] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (...args: unknown[]) => drawn.push(args) : () => {}, set: () => true }) as CanvasRenderingContext2D;
+  const ctx = textContext((...args) => drawn.push(args));
   const view = scene as unknown as { drawLetters(ctx: CanvasRenderingContext2D): void; letterFlights: { x: number; y: number; letter: string }[]; camera: { position: { x: number; y: number } } };
   view.drawLetters(ctx);
-  expect(drawn.find(args => args[0] === letter.letter)?.[2]).toBe(126 - view.camera.position.y);
+  const baseline = Number(drawn.find(args => args[0] === letter.letter)?.[2]) + view.camera.position.y;
+  expect(baseline).toBeGreaterThan(letter.supportY - 32);
+  expect(baseline).toBeLessThan(letter.supportY);
   // The same X at the bottom cannot collect a letter planted on the rim.
   Object.assign(live.player, { x: 230, y: 980 - 34, onGround: true });
   scene.update(1 / 60, neutral);

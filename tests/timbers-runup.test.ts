@@ -72,7 +72,7 @@ function attemptRoute(milliseconds: readonly number[], stages: readonly TimberPi
     if (pilot.done && pending.length > 0) {
       if (!retraced) {
         expect(scene.screenState).toBe('finish');
-        scene.activateFinish('Build your word');
+        scene.activateFinish('Build');
         scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
         retraced = true;
       }

@@ -1,3 +1,4 @@
+import { UI_FONT } from '../art/interface-text';
 import type { Scene } from '../core/scene';
 import type { InputFrame } from '../core/input';
 import { Camera } from './camera';
@@ -31,10 +32,10 @@ export class WorldPreviewScene implements Scene {
       typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
     drawWorldForeground(ctx, this.assets, this.level, this.camera);
     ctx.fillStyle = '#e9f2df';
-    ctx.font = 'bold 12px monospace';
+    ctx.font = UI_FONT;
     ctx.fillText('PLAINS WORLD DATA PREVIEW', 12, 18);
-    ctx.font = '8px monospace';
-    ctx.fillText('Arrows/A-D move camera · generated atlas + level data', 12, 31);
+    ctx.font = UI_FONT;
+    ctx.fillText('Arrows or A/D move the camera', 12, 31);
     ctx.fillText(`camera ${Math.round(this.camera.position.x)} / ${this.level.width}`, 12, 232);
   }
 }

@@ -8,7 +8,7 @@ export function mountAudioPreview(audio: GameAudio): () => void {
   panel.className = 'audio-preview';
   panel.setAttribute('aria-label', 'Audio preview');
   const label = document.createElement('p');
-  label.textContent = 'Audio preview / M to mute / Escape to pause';
+  label.textContent = 'Audio preview / M to mute / Escape for Settings';
   panel.append(label);
   let revision = 0;
   const button = (name: string, action: () => void, effect = false): void => {

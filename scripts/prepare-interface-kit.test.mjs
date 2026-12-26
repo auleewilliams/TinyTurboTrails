@@ -32,8 +32,7 @@ test('rejects a kit source with no visible artwork after keying', () => {
   assert.throws(() => prepareKitPiece(image(2, 2, Array(4).fill([255, 0, 255, 255])), { width: 4, height: 4 }), /No visible interface pixels/);
 });
 
-test('kit record lists four generated pieces with distinct sources, honest metadata and nine-slice insets', () => {
-  assert.deepEqual(Object.keys(record.pieces), pieces);
+test('the four original #207 pieces have distinct sources, generation metadata and nine-slice insets', () => {
   assert.equal(new Set(pieces.map(name => record.pieces[name].sourceSha256)).size, 4);
   for (const name of pieces) {
     const entry = record.pieces[name];

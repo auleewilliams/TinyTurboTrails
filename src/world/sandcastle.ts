@@ -1,3 +1,4 @@
+import { drawCenteredText, drawKey, UI_FONT } from '../art/interface-text';
 import { drawKitButton, type InterfaceKit } from '../art/interface-kit';
 import type { InputSource } from '../core/input';
 import type { Facing } from '../game/movement';
@@ -79,18 +80,13 @@ export function drawBuildPrompt(ctx: CanvasRenderingContext2D, sheet: HTMLImageE
   drawKitButton(ctx, ui, { ...target, height: 30 }, { fill: '#17333b', selectedFill: '#ffda75' });
   ctx.drawImage(sheet, 0, 0, 72, 36, x + width - 36, y + 10, 28, 14);
   ctx.drawImage(sheet, 92, 0, 20, 24, x + width - 15, y + 3, 7, 9);
-  ctx.textAlign = 'center';
   if (source !== 'touch') {
-    const keyWidth = source === 'controller' ? 46 : 16;
-    ctx.fillStyle = '#ffda75';
-    ctx.fillRect(x + 8, y + 7, keyWidth, 16);
-    ctx.fillStyle = '#10252c';
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText(source === 'controller' ? 'D-pad ↑' : 'E', x + 8 + keyWidth / 2, y + 18);
+    if (source === 'controller') drawKey(ctx, 'D-UP', x + 10, y + 15, 38);
+    else drawKey(ctx, 'E', x + 8, y + 15, 16);
   }
   ctx.fillStyle = '#fff9bb';
-  ctx.font = 'bold 12px monospace';
-  ctx.fillText('Build', x + width - 58, y + 19);
+  ctx.font = UI_FONT;
+  drawCenteredText(ctx, 'Build', x + width - 58, y + 19);
   ctx.fillStyle = '#10252c';
   for (let i = 0; i < 5; i++) ctx.fillRect(x + width / 2 - 5 + i, y + 30 + i, 10 - 2 * i, 1);
   ctx.restore();

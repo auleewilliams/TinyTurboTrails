@@ -39,7 +39,7 @@ it('cancels pending touch jumps and clears held fingers across pause/focus bound
   input.pressTouch(1, 'jump'); input.releaseTouch(1, true);
   expect(input.poll()).toMatchObject({ jumpHeld: false, jumpPressed: false });
   input.pressTouch(2, 'right'); input.pressTouch(3, 'jump');
-  input.clearForResume();
+  input.clear();
   expect(input.poll()).toMatchObject({ horizontal: 0, jumpHeld: false, jumpPressed: false });
   input.setFocused(false); input.pressTouch(4, 'left');
   input.setFocused(true);
@@ -181,8 +181,9 @@ it('tracks used input rather than mere controller connection, and falls back on 
 
 it.each([
   ['KeyE', 12, 'activityPressed'],
-  ['ArrowDown', 13, 'modePressed'],
-] as const)('emits %s or D-pad button %i once and blocks held menu input across clear', (code, button, action) => {
+  ['KeyE', 4, 'stickersPressed'],
+  ['KeyL', 5, 'scoresPressed'],
+] as const)('emits %s or controller button %i once and blocks held menu input across clear', (code, button, action) => {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
   const pad = { connected: true, mapping: 'standard', axes: [0, 0], buttons };
   const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [pad] } });
@@ -217,21 +218,5 @@ it('leaves R and the controller View button unbound now the picture story is ret
   const frame = input.poll();
   expect(frame).not.toHaveProperty('storyPressed');
   expect(frame).toMatchObject({ source: 'keyboard', horizontal: 0, jumpPressed: false, pausePressed: false, activityPressed: false });
-  input.dispose();
-});
-
-it('clears held menu directions on resume while retaining movement first pressed on the resume frame', () => {
-  const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [] } });
-  const input = new BrowserInput(target as unknown as Window, () => {});
-  const key = (code: string) => target.dispatchEvent(Object.assign(new Event('keydown'), { code, repeat: false }));
-  key('ArrowRight'); input.poll(); input.poll();
-  input.clearForResume(); expect(input.poll().horizontal).toBe(0);
-  key('ArrowLeft'); input.poll();
-  input.clearForResume(); expect(input.poll().horizontal).toBe(-1);
-  input.clear();
-  key('ArrowRight');
-  target.dispatchEvent(Object.assign(new Event('keyup'), { code: 'ArrowRight' }));
-  input.poll(); input.clearForResume();
-  expect(input.poll().horizontal).toBe(0);
   input.dispose();
 });

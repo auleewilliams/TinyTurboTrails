@@ -23,25 +23,25 @@ the earlier storm-and-gathering opening from #120.
 
 ## Starting and finishing an outing
 
-Both `/` and `/?scene=adventure` start, and reload, directly on the trail map
-with Plains selected. All six destinations are open from the start. The map
-shows the six illustrated landmarks, decorative bunting, the Patchwork Vale name
-and a short description of each place; Plains reads **Over grassy hills**.
+Both `/` and `/?scene=adventure` open on the title screen. Choose Play to
+see the six illustrated landmarks along a path through Patchwork Vale. Plains
+is selected first. All destinations are open. Returning from a trail takes
+Henry back to his selected stop on the map.
 
-Every trail, Plains included, finishes the same way: its own landmark, Henry's
-cheer, the **Another trail explored!** message, gem/star results and Next trail /
-Map / Build your word / Replay. There is no picture story, replay control, reunion
-picture or story-only key or controller binding.
+At the end of every outing, Henry cheers beside that trail's finish arch.
+Choose **Next trail** to continue, **Again** for another go, or **Map** to
+pick somewhere else. After Sandy Cove, Map is the first choice. The word
+prize and sticker book are optional. There is no story-only control or
+reunion picture.
 
 ## Celebration integration
 
-The result panel pairs the trail's landmark with Henry's eight-pose jump and
-cheer, gem/star totals, and immediate navigation actions. The presentation timer
-resets on every finish and run reset, plays the 150ms poses once over 1.2
-seconds, and holds victory. A bounded sparkle burst starts near the peak and
-ends by 1.8 seconds. Reduced motion immediately uses victory and static
-sparkles. Pause/focus loss freezes updates. No celebration state is passed to
-deterministic gameplay simulation or browser storage.
+Henry appears at twice his normal size. The presentation timer resets on
+each finish and new run, plays the eight poses once over 1.2 seconds, and
+holds victory. Sparkles and confetti end within two seconds. Reduced motion
+immediately shows victory and fixed sparkles. Opening Settings or the word
+activity, or switching away from the game, freezes the cheer. Celebration
+state stays separate from deterministic gameplay and lasts only for this page.
 
 ## History
 
@@ -59,7 +59,7 @@ With sound muted, let Henry choose an outing before explaining anything.
 - At the finish, ask what he did there. Does he understand completion as having explored that place?
 - Ask him to choose another trail from the map, then return using Map.
 - Ask him to point out a gold star versus an ordinary gem and explain what he can collect.
-- Watch whether he recognises crouch, jump and cheer and can still find Next trail, Map, Build your word and Replay.
+- Watch whether he recognises crouch, jump and cheer and can still find Next trail, Again, Map and the word prize.
 - Try controller input and the small window. Record any adult help or coaching needed.
 
 Record device, viewport, input, coaching and exact observations in the issue or

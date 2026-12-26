@@ -155,7 +155,7 @@ describe('adventure rumble triggers', () => {
     const sound = vi.spyOn(audio, 'play');
     const rumble = { play: vi.fn(), stop: vi.fn() };
     const worlds = Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never]));
-    const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, LEVELS[0], undefined, undefined, rumble);
+    const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, LEVELS[0], undefined, rumble);
     scene.startSelected();
     const live = scene as unknown as { player: Player; run: RunState; level: LevelData };
     return { scene, live, sound, rumble };
@@ -192,7 +192,7 @@ describe('adventure rumble triggers', () => {
     expect(scene.screenState).toBe('finish');
     expect(rumble.stop).toHaveBeenCalled();
     scene.activateFinish('Map'); scene.update(1 / 60, neutral);
-    expect(scene.screenState).toBe('title');
+    expect(scene.screenState).toBe('map');
     expect(rumble.play).not.toHaveBeenCalled();
     rumble.stop.mockClear(); scene.exit();
     expect(rumble.stop).toHaveBeenCalledOnce();

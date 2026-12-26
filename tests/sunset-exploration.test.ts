@@ -20,7 +20,7 @@ it('earns the quiet yard gems on foot and preserves them through the real return
   const route = sunsetPilot(); route.run(MAIN_ROUTE);
   for (const id of ['site-gem-030', 'site-gem-031', 'site-gem-032', 'site-gem-033']) expect(route.runState.collectedGems.has(id), id).toBe(true);
   const earned = new Set(route.runState.collectedGems);
-  route.scene.activateFinish('Build your word');
+  route.scene.activateFinish('Build');
   route.scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
   route.run(ALL_RETURN);
   route.run([walk(400), walk(350)]);
@@ -60,7 +60,7 @@ function rideCrane(route: Route): void {
 
 it('returns for BEAM, stomps all three slimes and collects all 62 gems and three stars in one run', () => {
   const route = sunsetPilot(); route.run(MAIN_ROUTE);
-  route.scene.activateFinish('Build your word');
+  route.scene.activateFinish('Build');
   route.scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
   expect(route.scene.specialTotal).toBe(0);
   route.run([walk(3110), walk(2930), ...DOWN_FINAL.slice(0, 1), walk(2840), ...DOWN_FINAL.slice(1),

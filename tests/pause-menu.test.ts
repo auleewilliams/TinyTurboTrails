@@ -3,75 +3,83 @@ import { PauseMenu } from '../src/game/pause-menu';
 
 const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
 
-it('requires a separate confirmation and lets the safe action cancel without resuming', () => {
-  const resume = vi.fn(); const leave = vi.fn();
-  const menu = new PauseMenu(resume, leave);
-  menu.update({ ...neutral, trailsPressed: true });
-  expect(menu.confirming).toBe(true);
-  expect(menu.targets[0]).toMatchObject({ label: 'Keep playing', selected: true });
-  expect(leave).not.toHaveBeenCalled();
-  menu.update({ ...neutral, jumpPressed: true });
-  expect(menu.confirming).toBe(false);
-  expect(resume).not.toHaveBeenCalled();
-  menu.update({ ...neutral, trailsPressed: true });
-  menu.update(neutral);
-  menu.update({ ...neutral, trailsPressed: true });
-  expect(leave).toHaveBeenCalledOnce();
-});
-
-it('moves controller selection once per direction press and guards held confirm input', () => {
-  const leave = vi.fn();
-  const menu = new PauseMenu(vi.fn(), leave);
-  for (let frame = 0; frame < 10; frame++) menu.update({ ...neutral, horizontal: 1 });
-  expect(menu.targets[1].selected).toBe(true);
-  menu.update({ ...neutral, horizontal: 1, jumpHeld: true, jumpPressed: true });
-  expect(menu.confirming).toBe(true);
-  for (let frame = 0; frame < 10; frame++) menu.update({ ...neutral, horizontal: 1, jumpHeld: true });
-  expect(menu.targets[0].selected).toBe(true);
-  expect(leave).not.toHaveBeenCalled();
-  menu.update(neutral);
-  menu.update({ ...neutral, horizontal: 1 });
-  menu.update({ ...neutral, jumpPressed: true });
-  expect(leave).toHaveBeenCalledOnce();
-  menu.reset();
-  expect(menu.targets[0]).toMatchObject({ label: 'Resume', selected: true });
-});
-
-it('keeps focused native button actions aligned with controller selection', () => {
-  const resume = vi.fn();
-  const menu = new PauseMenu(resume, vi.fn());
-  menu.targets[1].focus!();
-  menu.update({ ...neutral, jumpPressed: true });
-  expect(menu.confirming).toBe(true);
-  menu.targets[0].action();
-  expect(menu.confirming).toBe(false);
-  menu.targets[0].action();
-  expect(resume).toHaveBeenCalledOnce();
-});
-
-it('keeps all four sound/rumble states independent from navigation selection', () => {
-  let sound = true; let rumble = true;
-  const menu = new PauseMenu(vi.fn(), vi.fn(), {
-    hasRun: () => true, soundEnabled: () => sound, rumbleEnabled: () => rumble,
+function setup(fromRun = true) {
+  let sound = true, rumble = true, touch = false;
+  const resume = vi.fn(), restart = vi.fn(), leave = vi.fn();
+  const menu = new PauseMenu({
+    resume, restart, leave,
+    soundEnabled: () => sound, rumbleEnabled: () => rumble, touchEnabled: () => touch,
     toggleSound: () => { sound = !sound; }, toggleRumble: () => { rumble = !rumble; },
+    toggleTouch: () => { touch = !touch; },
   });
-  for (const [expectedSound, expectedRumble] of [[true, true], [false, true], [false, false], [true, false]]) {
-    expect(menu.targets.find(target => target.label === 'Sound')?.pressed).toBe(expectedSound);
-    expect(menu.targets.find(target => target.label === 'Controller rumble')?.pressed).toBe(expectedRumble);
-    for (const target of menu.targets) target.focus!();
-    expect(menu.targets.find(target => target.label === 'Sound')?.pressed).toBe(expectedSound);
-    expect(menu.targets.find(target => target.label === 'Controller rumble')?.pressed).toBe(expectedRumble);
-    menu.targets.find(target => target.label === (sound === rumble ? 'Sound' : 'Controller rumble'))!.action();
-  }
+  menu.open(fromRun);
+  const selected = () => menu.targets.find(target => target.selected)!.label;
+  const choose = (label: string) => menu.targets.find(target => target.label === label)!.action();
+  return { menu, selected, choose, resume, restart, leave };
+}
+
+it.each([
+  ['Start again', 'Start this trail again?', 'Cancel', 'Start again'],
+  ['Map', 'Leave this trail?', 'Stay', 'Leave'],
+])('asks before %s and returns to the same selection on cancellation', (action, title, safe, confirm) => {
+  const { menu, choose, selected, resume, restart, leave } = setup();
+  expect(menu.targets.map(target => target.label)).toEqual(['Resume', 'Start again', 'Settings', 'Map']);
+  choose(action);
+  expect(menu.title).toBe(title);
+  expect(selected()).toBe(safe);
+  menu.update({ ...neutral, jumpPressed: true });
+  expect(menu.title).toBe('Paused');
+  expect(selected()).toBe(action);
+  expect(resume).not.toHaveBeenCalled();
+  expect(restart).not.toHaveBeenCalled();
+  expect(leave).not.toHaveBeenCalled();
+  choose(action);
+  choose(confirm);
+  expect(action === 'Map' ? leave : restart).toHaveBeenCalledOnce();
 });
 
-it('offers settings and Resume on the map without a run-reset action or T shortcut', () => {
-  const leave = vi.fn();
-  const menu = new PauseMenu(vi.fn(), leave, {
-    hasRun: () => false, soundEnabled: () => true, rumbleEnabled: () => false,
-    toggleSound: vi.fn(), toggleRumble: vi.fn(),
-  });
-  expect(menu.targets.map(target => target.label)).toEqual(['Resume', 'Sound', 'Controller rumble']);
-  menu.update({ ...neutral, trailsPressed: true });
-  expect(menu.confirming).toBe(false); expect(leave).not.toHaveBeenCalled();
+it('moves once per controller direction and ignores a held face button on the new screen', () => {
+  const { menu, selected, restart } = setup();
+  const down = { ...neutral, vertical: 1 };
+  menu.update(down); menu.update(down);
+  expect(selected()).toBe('Start again');
+  menu.update({ ...down, jumpPressed: true, jumpHeld: true });
+  menu.update({ ...down, jumpHeld: true });
+  expect(selected()).toBe('Cancel');
+  expect(restart).not.toHaveBeenCalled();
+  menu.update(neutral);
+  menu.update({ ...neutral, horizontal: 1, jumpPressed: true });
+  expect(restart).toHaveBeenCalledOnce();
+});
+
+it('requires two distinct T presses to leave a trail and ignores T from the map', () => {
+  const { menu, leave, selected } = setup();
+  const key = { ...neutral, trailsPressed: true };
+  menu.update(key);
+  expect(selected()).toBe('Stay');
+  expect(leave).not.toHaveBeenCalled();
+  menu.update(key);
+  expect(leave).toHaveBeenCalledOnce();
+  menu.open(false); menu.update(key);
+  expect(menu.title).toBe('Settings');
+  expect(leave).toHaveBeenCalledOnce();
+});
+
+it('keeps independent settings between visits and returns to the screen that opened them', () => {
+  const { menu, selected, choose, resume } = setup();
+  choose('Settings');
+  expect(menu.targets.map(target => target.label)).toEqual(['Sound', 'Controller rumble', 'Touch buttons', 'Done']);
+  const values = () => menu.targets.slice(0, 3).map(target => target.pressed);
+  choose('Sound');
+  expect(values()).toEqual([false, true, false]);
+  choose('Touch buttons');
+  expect(values()).toEqual([false, true, true]);
+  choose('Controller rumble');
+  choose('Done');
+  expect(selected()).toBe('Settings');
+  expect(resume).not.toHaveBeenCalled();
+  menu.open(false);
+  expect(values()).toEqual([false, false, true]);
+  choose('Done');
+  expect(resume).toHaveBeenCalledOnce();
 });

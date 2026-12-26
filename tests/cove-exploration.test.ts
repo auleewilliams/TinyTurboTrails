@@ -38,7 +38,7 @@ it.each([[.016],[.032],[.01,.022,.016]].map(cadence=>({cadence})))('finishes and
   expect(route.scene.screenState).toBe('finish');
   expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
   expect(route.supports.size).toBe(0);expect(route.runState.health).toBe(3);
-  route.scene.activateFinish('Replay');expect(route.scene.playerX).toBe(60);
+  route.scene.activateFinish('Again');expect(route.scene.playerX).toBe(60);
   const replay=(route.scene as unknown as {run: typeof route.runState}).run;
   expect(replay.collectedGems.size).toBe(0);expect(replay.seconds).toBe(0);
 });
@@ -81,7 +81,7 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   expect(player.platformId).toBeNull();
   expect(scene.sandcastleDescription).toContain('Sandcastle built');
   run(COVE_LOWER);
-  scene.activateFinish('Replay');
+  scene.activateFinish('Again');
   run([walk(sandPile.x)]);
   expect(prompt()).toBeDefined();
 });
@@ -154,7 +154,7 @@ it('keeps the castle, earned rewards and completion through retracing and checkp
   route.run([walk(sandPile.x)]);
   route.scene.menuTargets.find(target => target.label === 'Build a sandcastle')!.action();
   route.run(COVE_LOWER);const gems=new Set(route.runState.collectedGems);
-  route.scene.activateFinish('Build your word');route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  route.scene.activateFinish('Build');route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   for(const cp of [...SANDY_COVE.checkpoints].reverse()) {
     route.run([walk(cp.x)]);expect(route.runState.checkpointId).toBe(cp.id);
     const before=route.events.filter(e=>e.type==='checkpoint').length;

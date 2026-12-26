@@ -39,18 +39,22 @@ export class TrailEducation {
   private readonly collected = new Set<string>();
   private readonly slots: (string | undefined)[] = Array(4).fill(undefined);
   constructor(readonly config: TrailWord) {}
-  get wordProgress(): string { return this.slots.map(id => this.config.pickups.find(pickup => pickup.id === id)?.letter ?? '_').join(' '); }
-  get hasWordSticker(): boolean { return this.wordProgress === [...this.config.word].join(' '); }
+  get pickups(): readonly LetterPickup[] { return this.config.pickups; }
+  isPlaced(index: number): boolean { return this.slots[index] !== undefined; }
+  get wordProgress(): string { return this.slots.map((id, i) => id ? this.config.word[i] : '_').join(' '); }
+  get hasWordSticker(): boolean { return this.slots.every(Boolean); }
   get letterCount(): number { return this.collected.size; }
   get pile(): LetterPickup[] {
     // Stable mixed order; repeated letters remain separate collectible identities.
     return [3, 1, 0, 2].map(index => this.config.pickups[index])
       .filter(pickup => this.collected.has(pickup.id) && !this.slots.includes(pickup.id));
   }
-  place(id: string, slot: number): boolean {
+  place(id: string): boolean {
     const pickup = this.pile.find(letter => letter.id === id);
-    if (!pickup || !Number.isInteger(slot) || slot < 0 || slot >= 4 || this.slots[slot]
-      || pickup.letter !== this.config.word[slot]) return false;
+    if (!pickup) return false;
+    // The two Ls and Es are interchangeable, but each pickup is consumed only once.
+    const slot = this.pickups.findIndex((target, i) => target.letter === pickup.letter && !this.slots[i]);
+    if (slot < 0) return false;
     this.slots[slot] = id;
     return true;
   }
@@ -75,6 +79,7 @@ export class EducationSession {
   selectTrail(id: string): void { this.progressFor(id); this.activeId = id; }
   get config(): TrailWord { return this.progressFor(this.activeId).config; }
   get pickups(): readonly LetterPickup[] { return this.config.pickups; }
+  isPlaced(index: number): boolean { return this.progressFor(this.activeId).isPlaced(index); }
   get wordProgress(): string { return this.progressFor(this.activeId).wordProgress; }
   get hasWordSticker(): boolean { return this.progressFor(this.activeId).hasWordSticker; }
   get letterCount(): number { return this.progressFor(this.activeId).letterCount; }
@@ -82,5 +87,5 @@ export class EducationSession {
   get stickers(): string[] { return TRAIL_WORDS.filter(config => this.progressFor(config.id).hasWordSticker).map(config => `${config.name} ${config.word}`); }
   hasLetter(id: string): boolean { return this.progressFor(this.activeId).hasLetter(id); }
   collect(id: string): boolean { return this.progressFor(this.activeId).collect(id); }
-  place(id: string, slot: number): boolean { return this.progressFor(this.activeId).place(id, slot); }
+  place(id: string): boolean { return this.progressFor(this.activeId).place(id); }
 }

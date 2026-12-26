@@ -29,17 +29,22 @@ npm run play
 ```
 
 This starts Vite and opens the game. Use the URL it prints if the browser does
-not open. Both `/` and `/?scene=adventure` start on the trail map with Plains selected.
-Henry explores Patchwork Vale: choose any of the six open trails and play.
-Stop the local server with Ctrl+C. An adult sets this up for local play.
+not open. Stop the local server with Ctrl+C. An adult sets this up for local play.
 
-**Casual** is the default. Choose **Competitive** on the map to play a timed
-trail. Each gem earns 100 points, each squashed slime 200 and each star 1,000.
-Finish quickly for a [time bonus](docs/plains-adventure.md#competitive-mode).
-The timer counts up and you can always finish. Reloading returns you to Casual.
+Both `/` and `/?scene=adventure` open on the title screen. Choose **Play** to
+visit Patchwork Vale. Plains is selected first and all six trails are open.
+Move left or right along the path, or tap a place. Returning from a trail takes
+you straight back to that place on the map.
 
-Each trail has **This week** and **All time** top 10s. Choose **Scores** on
-the Competitive map or results screen. The week starts on Monday at 00:00 UTC.
+**Explore** is the default. Press Up for Explore or Down for **Race**, then
+Space, Enter or a face button to start. You can also click or tap the arrows to
+see each mode's details, or choose **Explore** or **Race** to start immediately.
+In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
+Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
+The timer counts up and you can always finish. Reloading returns you to Explore.
+
+Each trail has **This week** and **All time** top 10s. Choose **Top 10** on
+the Race map or results screen. The week starts on Monday at 00:00 UTC.
 A qualifying finish opens three letter slots after Henry cheers. Type three
 letters and press Enter, or use the arrows and **Post score**. Choose **Skip**
 to leave the boards unchanged. Each set of initials keeps its best score on
@@ -47,8 +52,8 @@ each board. The earlier score wins a tie.
 
 Posted initials, points and time are public. The service also saves the trail,
 pickup and slime counts, submission date and scoring version. It stores no
-accounts or IP addresses. Casual sends no score requests. If the service is
-unavailable, Competitive still shows your result.
+accounts or IP addresses. Explore sends no score requests. If the service is
+unavailable, Race still shows your result.
 
 Local development and preview share a playtest database at
 `~/.local/share/tiny-turbo-trails/playtest.sqlite`. Set `SCORES_DB=:memory:`
@@ -57,57 +62,88 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 
 ## Controls
 
-Desktop/laptop play is supported using a keyboard or standard controller.
-An experimental tablet touch prototype targets a 13-inch iPad Air in landscape,
-with Safari as the initial browser. Physical iPad usability and performance have
-not yet been validated; phone support and a portrait-specific redesign are deferred.
-Pointer input supports menus, Pause/settings, word-building and the optional
-[Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186). Resizable desktop
-windows and fullscreen preserve the 426×240 camera's proportions. See the
-[device and browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
+Play on a desktop or laptop with a keyboard or standard controller. Click or
+tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+The game fits the full 426×240 picture inside the window or fullscreen safe area.
+The **Pause** button sits at the right end of the in-game bar.
 
-The adventure automatically shows touch controls on touch-capable devices. Open
-`/?touch=1` to try them with a mouse on desktop, or `/?touch=0` to start with them
-off. The **Touch: on/off** button changes the session's choice. Hold **◀ / ▶** to
-move and **Jump** to jump higher; movement and jump work together. Translucent illustrated controls sit
-inside the camera’s bottom corners: movement at left and Jump at right. The full
-camera uses its largest uniform safe-area fit; no footer is reserved. Controls
-deliberately cover small corner areas, and thumbs can obscure landings. They
-disappear in menus, activities and Pause. The bottom-centre stays unobstructed,
-including by Pause and Touch. Utilities use the existing lower-right letterbox when it fits; otherwise they dock at
-upper-right, below the HUD during play and in the top strip for menus/activities. Pause,
-focus loss and resizing release held touch controls. No choice is persisted.
-See [tablet mockups and verification](docs/evidence/issue-251/README.md).
+Open **Settings** on the title screen or use the gear on the map or results.
+Escape or Start also opens Settings from any of these screens. During
+a trail, choose **Pause → Settings**. **Sound**, **Controller rumble** and
+**Touch buttons** are independent. Changes take effect immediately and last
+until reload. **Done** takes you back to the screen you came from.
+
+Touch buttons appear automatically on touch-capable devices. Use `/?touch=1`
+to try them with a mouse or `/?touch=0` to start with them off. Hold a direction
+at bottom left and **Jump** at bottom right together to run and jump. Holding
+Jump longer takes Henry higher. The buttons hide in menus and activities.
+Pausing, changing focus or resizing releases held touches. Thumbs can cover low
+landings in the corners.
+
+Tablet controls are experimental. The target is a 13-inch iPad Air in landscape
+with Safari. Physical iPad usability and performance checks are pending. Phone
+support and portrait-specific controls are deferred. See the [device and
+browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 
 | Action | Keyboard | Standard controller | Pointer |
 | --- | --- | --- | --- |
-| Change mode on the map | Down arrow | D-pad down | Casual / Competitive |
-| Competitive scores | L | Right bumper | Scores |
+| Open the map from the title | Space or Enter on Play | Face button on Play | Play |
+| Open Stickers on the title or map | E | Left bumper | Stickers |
+| View Explore / Race details | Up / Down | D-pad or stick up / down | Up / down arrows beside the modes |
+| Start the selected trail | Space or Enter | Any face button | Explore or Race |
+| Race Top 10 | L | Right bumper | Top 10 |
 | Initials | Type A–Z, or arrows, then Enter | Left/right for slot, up/down for letter, face button to post | Arrows and Post score |
-| Skip initials / close scores | Escape | Start | Skip / Back |
+| Skip initials / close Top 10 | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
-| Choose trail / finish action | Left/Right or A/D | D-pad / left stick | Click landmark / action |
-| Play / confirm | Space; Tab and Enter on buttons | Any face button | Play / action button |
-| Move | Left/Right or A/D | D-pad / left stick | Experimental tablet: hold ◀ / ▶ |
-| Jump | Space | Any face button | Experimental tablet: hold Jump |
+| Choose a trail on the map or in the sticker book | Left/Right or A/D | D-pad / stick left or right | Click or tap a place or sticker |
+| Choose a finish action or letter | Arrows or Tab | D-pad / stick | Click or tap the button or letter |
+| Choose Play this trail or Back in the book | Up/Down | D-pad / stick up or down | Click or tap the button |
+| Confirm a menu action | Space or Enter | Any face button | Action button |
+| Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
+| Jump | Space | Any face button | Hold Jump on tablet |
 | Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
-| Pause / resume | Escape; Tab + Enter/Space on Pause / Resume | Start | Pause / Resume button |
-| Sound on/off | M; pause-menu Sound button | Choose Sound while paused, then a face button | Pause → Sound |
-| Rumble on/off | Pause-menu Controller rumble button | Choose Rumble while paused, then a face button | Pause → Rumble |
+| Pause / resume a trail | Escape | Start | Pause / Resume |
+| Open Settings on the map or results | Escape | Start | Gear |
+| Choose a pause or settings action | Arrows or Tab, then Space or Enter | D-pad or stick, then a face button | Click or tap the action |
+| Back / cancel | Escape | Start | Done, Cancel or Stay |
+| Toggle sound | M or Settings → Sound | Settings → Sound | Settings → Sound |
+| Toggle rumble or touch | Settings | Settings | Settings |
+| Return to the map during a trail | T while paused, then T again to leave | Pause → Map → Leave | Pause → Map → Leave |
 
-Pause also offers settings on the map, results and diagnostic previews. Sound and rumble are independent, session-only choices; On/Off text reports their state while the gold plank marks menu selection. Return to Trails appears only during a live run and asks for confirmation before resetting it. Keyboard keycaps and a neutral four-position controller cue retain the existing bindings.
+**Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
+**Start again** asks first. Confirm to start at the beginning with full health,
+no gems, stars or checkpoints, and a fresh clock and score in Race.
+Collected letters stay in their word positions in the pouch. **Map** asks
+before leaving. **Cancel** and **Stay** return to Pause with the run intact.
+Gold marks the current choice. The switch labels show which settings are on.
 
-Henry celebrates each finish with a jump and cheer (a still pose with reduced motion).
-Results come first. The usual actions are Next trail, Map,
-Build your word and Replay, matching their accessible names. Next trail is selected and starts the next registered trail;
-on Sandy Cove, the final trail, Map is selected instead (there is no wrap-around). Map returns to the map, Build your word
-opens the optional word activity, and Replay starts the same trail fresh. Correct manual word assembly shows the completed word, its earned trail sticker and a focused Done button. Done returns to results with Next trail (or Map) selected and focused. Incomplete work still offers Leave activity and, when needed, Find more letters. Checkpoint recovery retains gems and special
-stars; replay, changing trails and reload clear the run's stars. Completion
-badges and each trail's best gem/star results last for this page session only;
-the selected trail's map panel shows those results. Replaying with fewer pickups
-keeps the earlier best for each kind. Reloading clears all
-session results and the last initials you used. The game never saves to browser
-storage. See the [adventure guide](docs/plains-adventure.md).
+### Finishing a trail
+
+Henry cheers beside the finish arch. With reduced motion he holds a victory
+pose. **Next trail** starts the next outing in the same mode. **Again** starts
+this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
+trail, Map is the large first choice.
+
+### Words and stickers
+
+Choose **Build** on the Explore prize card or **Word** beside Top 10 in Race.
+Pick any letter you found to put it straight into its matching space. Either
+copy of a repeated letter works. **Later** keeps your partial word.
+**Find more letters** takes you back to the same run near the finish. Your
+first Race result stays locked. Finish the word to reveal your sticker in
+colour, then choose **Done** to return to results.
+
+Open **Stickers** on the title screen or map. Choose any sticker or silhouette
+to see its trail, letters and best gem and star counts. **Play this trail**
+uses the last mode you chose on the map, initially Explore. **Back** returns
+to the screen where you opened the book.
+
+Checkpoint recovery keeps gems and stars. Starting a new run clears them.
+The Explore card shows your best gem and star totals from completed runs,
+collected letters and the trail sticker. A replay with fewer pickups keeps
+your earlier best for each kind. Reloading clears progress, settings and the
+last initials you used. The game never saves to browser storage. See the
+[adventure guide](docs/plains-adventure.md).
 
 ## Develop
 

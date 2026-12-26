@@ -9,6 +9,7 @@ export const INTERFACE_PIECES = {
   button: { width: 82, height: 21, slice: { left: 6, top: 6, right: 6, bottom: 6 } },
   'button-selected': { width: 82, height: 21, slice: { left: 6, top: 6, right: 6, bottom: 6 } },
   plaque: { width: 112, height: 24, slice: { left: 5, top: 5, right: 5, bottom: 5 } },
+  paper: { width: 96, height: 96, slice: { left: 10, top: 10, right: 11, bottom: 11 } },
 } as const;
 /**
  * Text-safe slicing of the same plaque for one-line HUD hints (at most 22 px tall): the top four
@@ -74,7 +75,8 @@ export function drawKitFrame(ctx: CanvasRenderingContext2D, kit: InterfaceKit | 
 
 /** A focusable control's backing: the warm selected plank marks the current choice. */
 export function drawKitButton(ctx: CanvasRenderingContext2D, kit: InterfaceKit | undefined,
-  target: { x: number; y: number; width: number; height: number; selected?: boolean }, fallback: { fill: string; selectedFill: string; stroke?: string }): void {
+  target: { x: number; y: number; width: number; height: number; selected?: boolean },
+  fallback: { fill: string; selectedFill: string; stroke?: string } = { fill: '#34515a', selectedFill: '#ffda75' }): void {
   drawKitFrame(ctx, kit, target.selected ? 'button-selected' : 'button', target.x, target.y, target.width, target.height,
     { fill: target.selected ? fallback.selectedFill : fallback.fill, stroke: fallback.stroke });
 }

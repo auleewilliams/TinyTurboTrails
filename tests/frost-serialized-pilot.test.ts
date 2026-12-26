@@ -175,15 +175,14 @@ it.each(['forward', 'mirrored', 'squashed', 'other-floor', 'stale'])('installs t
 
 it('serialized Frost pilot completes actual return, SNOW assembly and re-ascent', () => {
   const h = harness([1000 / 60]); h.run(FROST_MAIN);
-  h.scene.activateFinish('Build your word');
+  h.scene.activateFinish('Build');
   h.scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
   h.run(FROST_RETURN);
   expect(h.scene.education.letterCount).toBe(4);
   h.run(FROST_REASCENT);
-  h.scene.activateFinish('Build your word');
-  for (const [slot, letter] of [...'SNOW'].entries()) {
+  h.scene.activateFinish('Build');
+  for (const letter of 'SNOW') {
     h.scene.menuTargets.find(t => t.label === `Letter ${letter}`)!.action();
-    h.scene.menuTargets.find(t => t.label === `Space ${slot + 1}: empty`)!.action();
   }
   expect(h.scene.education.hasWordSticker).toBe(true);
 });

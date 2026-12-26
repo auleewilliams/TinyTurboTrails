@@ -33,12 +33,18 @@ export class ScoreDialog {
 
   constructor(parent: HTMLElement, private readonly session: ScoreSession) {
     this.dialog.setAttribute('aria-labelledby', 'score-heading');
-    this.dialog.oncancel = event => { event.preventDefault(); this.session.close(); };
+    this.dialog.oncancel = event => { event.preventDefault(); this.close(); };
     this.dialog.onkeydown = event => this.key(event);
     parent.append(this.dialog);
   }
 
   get open(): boolean { return this.dialog.open; }
+
+  private close(): void {
+    // Return focus before another key can arrive between animation frames.
+    this.session.close();
+    this.sync(this.source);
+  }
 
   sync(source: InputSource): void {
     this.source = source;
@@ -83,7 +89,7 @@ export class ScoreDialog {
     this.tiles = this.letters.map((letter, index) => {
       const group = element('div', 'score-slot');
       const arrow = (delta: number): HTMLButtonElement => {
-        const control = button(delta > 0 ? '▲' : '▼', () => this.adjust(index, delta));
+        const control = button('', () => this.adjust(index, delta));
         control.setAttribute('aria-label', `${delta > 0 ? 'Next' : 'Previous'} letter ${index + 1}`);
         control.disabled = saving;
         return control;
@@ -109,12 +115,12 @@ export class ScoreDialog {
       else void this.session.submit(this.letters.join(''));
     };
     const submit = button(best ? 'Pick others' : 'Post score', this.confirm, true);
-    const skip = button(best ? `Keep ${view.initials}` : 'Skip', () => this.session.close());
+    const skip = button(best ? `Keep ${view.initials}` : 'Skip', () => this.close());
     submit.disabled = skip.disabled = saving;
     actions.append(skip, submit);
     this.dialog.append(message, slots, actions);
-    if (best) this.hints('Enter to edit · Esc to keep', 'A to edit · Start to keep', 'Tap a button to choose');
-    else this.hints('Type or use arrows · Enter to post', 'D-pad to edit · A to post · Start to skip', 'Tap the arrows to change letters');
+    if (best) this.hints('Enter to edit · Esc to keep', 'Face button to edit · Start to keep', 'Tap a button to choose');
+    else this.hints('Type or use arrows · Enter to post', 'D-pad to edit · Face button to post · Start to skip', 'Tap the arrows to change letters');
   }
 
   private select(index: number): void {
@@ -144,9 +150,9 @@ export class ScoreDialog {
 
   private boards(view: Extract<ScoreView, { kind: 'boards' }>): void {
     const { boards, message, highlight } = view;
-    const back = button('Back', () => this.session.close(), true);
+    const back = button('Back', () => this.close(), true);
     back.dataset.focus = '';
-    this.confirm = () => this.session.close();
+    this.confirm = () => this.close();
     if (boards) {
       const tabs = element('div', 'score-actions');
       const weekly = button('This week', () => show(true));
@@ -170,12 +176,12 @@ export class ScoreDialog {
       show(true);
       this.dialog.append(tabs, list, empty, foot);
     } else {
-      const status = element('p', 'score-empty', message ?? 'Loading scores…');
+      const status = element('p', 'score-empty', message ?? 'Loading Top 10…');
       status.setAttribute('role', 'status');
       this.dialog.append(status);
     }
     this.dialog.append(back);
-    if (boards) this.hints('← → Switch board · Esc to go back', '← → Switch board · A to go back', '');
+    if (boards) this.hints('Left or right to switch · Esc to go back', 'Left or right to switch · Start to go back', '');
   }
 
   private row(row: BoardRow, place: number, highlight?: string): HTMLLIElement {
@@ -205,7 +211,7 @@ export class ScoreDialog {
     const { key } = event;
     if ((key === 'Enter' || key === ' ') && event.target instanceof HTMLButtonElement && !event.repeat) return;
     event.preventDefault();
-    if (key === 'Escape') this.session.close();
+    if (key === 'Escape') this.close();
     else if (key.startsWith('Arrow')) this.move(Number(key === 'ArrowRight') - Number(key === 'ArrowLeft'),
       Number(key === 'ArrowDown') - Number(key === 'ArrowUp'));
     else if (event.repeat) return;
@@ -222,7 +228,7 @@ export class ScoreDialog {
     this.move(dx !== this.horizontal ? dx : 0, dy !== this.vertical ? dy : 0);
     this.horizontal = dx;
     this.vertical = dy;
-    if (input.pausePressed) this.session.close();
+    if (input.pausePressed) this.close();
     else if (input.jumpPressed) this.confirm?.();
   }
 

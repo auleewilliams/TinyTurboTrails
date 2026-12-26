@@ -40,7 +40,7 @@ it.each([[[0.016]], [[0.032]], [[0.016, 0.032, 0.024]]])('finishes with zero let
   }
   const earned = new Set(route.runState.collectedGems);
   expect(route.supports.has('site-crane-ferry')).toBe(false);
-  route.scene.activateFinish('Build your word');
+  route.scene.activateFinish('Build');
   route.scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
   expect(route.scene.playerX).toBe(SUNSET_SITE.retrace!.x);
   expect(route.player.vx).toBe(0);

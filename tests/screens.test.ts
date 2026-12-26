@@ -38,6 +38,7 @@ describe('game screen flow', () => {
     };
     const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, PLAINS_LEVEL);
     const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
+    scene.confirmSelection();
     expect(scene.selectedLevelName).toBe('PLAINS');
     scene.update(1 / 60, { ...neutral, horizontal: 1 });
     expect(scene.selectedLevelName).toBe(QUARRY_RUN.name);
@@ -48,11 +49,11 @@ describe('game screen flow', () => {
     expect(scene.selectedLevelName).toBe('PLAINS');
     scene.update(1 / 60, neutral);
     scene.update(1 / 60, { ...neutral, horizontal: -1 });
-    expect(scene.selectedLevelName).toBe(SANDY_COVE.name);
+    expect(scene.selectedLevelName).toBe(PLAINS_LEVEL.name);
     (scene as unknown as { run: { health: number } }).run.health = 1;
     scene.update(1 / 60, { ...neutral, jumpPressed: true });
     expect(scene.screenState).toBe('playing');
-    expect(scene.playerX).toBe(SANDY_COVE.start.x);
+    expect(scene.playerX).toBe(PLAINS_LEVEL.start.x);
     expect((scene as unknown as { run: { health: number } }).run.health).toBe(3);
   });
 
@@ -64,6 +65,7 @@ describe('game screen flow', () => {
     const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, QUARRY_RUN);
     const input = { horizontal: 0, jumpHeld: false, jumpPressed: true, pausePressed: false, mutePressed: false };
     expect(scene.selectedLevelName).toBe(QUARRY_RUN.name);
+    scene.confirmSelection();
     scene.update(1 / 60, input);
     expect(scene.screenState).toBe('playing');
     expect(scene.playerX).toBe(QUARRY_RUN.start.x);
@@ -85,7 +87,7 @@ describe('game screen flow', () => {
     };
     const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, PLAINS_LEVEL);
     const input = { horizontal: 0, jumpHeld: false, jumpPressed: true, pausePressed: false, mutePressed: false };
-    scene.update(1 / 60, input);
+    scene.startSelected();
     (scene as unknown as { player: { x: number } }).player.x = PLAINS_LEVEL.finish.x;
     scene.update(1 / 60, { ...input, jumpPressed: false });
     scene.update(1 / 60, { ...input, horizontal: 1 });
@@ -104,7 +106,7 @@ describe('game screen flow', () => {
     };
     const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, PLAINS_LEVEL);
     scene.enter();
-    scene.update(1 / 60, { horizontal: 0, jumpHeld: false, jumpPressed: true, pausePressed: false, mutePressed: false });
+    scene.startSelected();
     scene.update(1 / 60, { horizontal: 0, jumpHeld: true, jumpPressed: true, pausePressed: false, mutePressed: false });
     expect(effects.filter((effect) => effect === 'jump')).toHaveLength(1);
     (scene as unknown as { player: { x: number } }).player.x = PLAINS_LEVEL.finish.x;
@@ -118,6 +120,8 @@ describe('game screen flow', () => {
   it('moves title through loading and gameplay, then finish and replay', () => {
     const screens = new ScreenController();
     expect(screens.state).toBe('title');
+    screens.openMap();
+    expect(screens.state).toBe('map');
     screens.start();
     expect(screens.state).toBe('loading');
     screens.loaded();
@@ -129,11 +133,11 @@ describe('game screen flow', () => {
     expect(screens.state).toBe('finish');
     expect(screens.gems).toBe(7);
     screens.replay();
-    expect(screens.state).toBe('title');
+    expect(screens.state).toBe('map');
   });
   it('keeps loading errors readable and retryable', () => {
     const screens = new ScreenController();
-    screens.start();
+    screens.openMap(); screens.start();
     screens.fail('Atlas missing');
     expect(screens.state).toBe('error');
     expect(screens.error).toBe('Atlas missing');
@@ -144,7 +148,7 @@ describe('game screen flow', () => {
     const screens = new ScreenController();
     let updates = 0;
     screens.update(() => updates++);
-    screens.start(); screens.loaded(); screens.update(() => updates++);
+    screens.openMap(); screens.start(); screens.loaded(); screens.update(() => updates++);
     screens.pause(); screens.update(() => updates++);
     screens.resume(); screens.update(() => updates++);
     screens.complete(0); screens.update(() => updates++);
@@ -161,7 +165,7 @@ it.each(PLAINS_LEVEL.checkpoints)('activates $id from the ground', (checkpoint) 
   };
   const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, PLAINS_LEVEL);
   const input = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
-  scene.update(1 / 60, { ...input, horizontal: 0, jumpPressed: true });
+  scene.startSelected();
   Object.assign(scene, { player: createPlayer(checkpoint.x - 50, PLAINS_LEVEL) });
   for (let frame = 0; frame < 40; frame++) scene.update(1 / 60, { ...input, horizontal: 1 });
   expect(scene.playerX).toBeGreaterThan(checkpoint.x);
@@ -176,7 +180,7 @@ it('returns to the latest checkpoint after three unavoided hits', () => {
   };
   const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, PLAINS_LEVEL);
   const input = { horizontal: 1, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
-  scene.update(1 / 60, { ...input, horizontal: 0, jumpPressed: true });
+  scene.startSelected();
   let direction = 1, hits = 0;
   for (let frame = 0; frame < 60 * 30 && effects.filter(effect => effect === 'damage').length < 3; frame++) {
     const count = effects.filter(effect => effect === 'damage').length;
@@ -206,7 +210,7 @@ it.each(['keyboard', 'controller'])('%s replay immediately restores the initial 
   };
   const initialCamera = state.camera.position;
   const input = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
-  scene.update(1 / 60, { ...input, jumpPressed: true });
+  scene.startSelected();
   state.run.collectedGems.add('gem-001');
   state.run.entities.find((entity) => entity.id === 'gem-001')!.active = false;
   state.run.checkpointId = 'checkpoint-meadow';
@@ -226,14 +230,14 @@ it.each(['keyboard', 'controller'])('%s replay immediately restores the initial 
   const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [pad] } });
   const controls = new BrowserInput(target as unknown as Window, () => {});
   scene.update(1 / 60, input); // Release gate before a new confirmation.
-  // Replay sits left of the default Next trail: one real left press and release.
-  if (device === 'controller') buttons[14].pressed = true;
-  else target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowLeft', repeat: false }));
+  // Move down to Again with a real press and release.
+  if (device === 'controller') buttons[13].pressed = true;
+  else target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowDown', repeat: false }));
   scene.update(1 / 60, controls.poll());
-  if (device === 'controller') buttons[14].pressed = false;
-  else target.dispatchEvent(Object.assign(new Event('keyup'), { code: 'ArrowLeft' }));
+  if (device === 'controller') buttons[13].pressed = false;
+  else target.dispatchEvent(Object.assign(new Event('keyup'), { code: 'ArrowDown' }));
   scene.update(1 / 60, controls.poll());
-  expect(scene.menuTargets.find(candidate => candidate.selected)?.label).toBe('Replay');
+  expect(scene.menuTargets.find(candidate => candidate.selected)?.label).toBe('Again');
   if (device === 'controller') buttons[0].pressed = true;
   else target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Space', repeat: false }));
   scene.update(1 / 60, controls.poll());
@@ -255,7 +259,7 @@ it.each([
 ] as const)('the %s scene respawns on the last pip from slime contact through shared health logic', (_name, createScene) => {
   const scene = createScene();
   const input = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
-  if (scene instanceof AdventureScene) scene.update(1 / 60, { ...input, jumpPressed: true });
+  if (scene instanceof AdventureScene) scene.startSelected();
   const state = scene as unknown as {
     player: import('../src/game/movement').Player;
     run: import('../src/game/interactions').RunState;
@@ -281,7 +285,7 @@ for (const SceneClass of [AdventureScene, GameplayPreviewScene]) {
       ? new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, PLAINS_LEVEL)
       : new GameplayPreviewScene({} as never, {} as never, audio, PLAINS_LEVEL);
     const input = { horizontal, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
-    if (scene instanceof AdventureScene) scene.update(1 / 60, { ...input, horizontal: 0, jumpPressed: true });
+    if (scene instanceof AdventureScene) scene.startSelected();
     const spring = PLAINS_LEVEL.entities.find((entity) => entity.id === 'spring-001')!;
     const henry = createPlayer(spring.x, PLAINS_LEVEL);
     henry.vx = horizontal * 200;
@@ -302,7 +306,7 @@ for (const SceneClass of [AdventureScene, GameplayPreviewScene]) {
 it('emits dust only on meaningful landings and clears presentation on replay and level changes', () => {
   const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, silentAudio(), PLAINS_LEVEL);
   const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
-  scene.update(1 / 60, { ...neutral, jumpPressed: true });
+  scene.startSelected();
   const state = scene as unknown as {
     player: ReturnType<typeof createPlayer>;
     feedback: import('../src/game/feedback').Feedback;
@@ -324,9 +328,9 @@ it('emits dust only on meaningful landings and clears presentation on replay and
   scene.update(1 / 60, neutral);
   expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
-  // Replay sits left of the default Next trail: choose it with real left input before confirming.
-  scene.update(1 / 60, { ...neutral, horizontal: -1 }); scene.update(1 / 60, neutral);
-  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Replay');
+  // Again is below the default action.
+  scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
+  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Again');
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
   // Replay witness: the same trail restarts, so the reset below is not a level change.
   expect(scene.screenState).toBe('playing');
@@ -343,7 +347,7 @@ it('emits dust only on meaningful landings and clears presentation on replay and
 });
 
 
-it('selects every level track only on start, preserves recovery, and silences finish/replay title', () => {
+it('selects every level track only on start, preserves recovery, and silences the finish and map', () => {
   const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
   for (const level of LEVELS) {
     const calls: string[] = [];
@@ -352,7 +356,7 @@ it('selects every level track only on start, preserves recovery, and silences fi
     const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, level);
     scene.enter();
     expect(calls).toEqual([]);
-    scene.update(1 / 60, { ...neutral, jumpPressed: true });
+    scene.startSelected();
     expect(calls).toEqual(['stop', `music:${level.id}`]);
     const state = scene as unknown as { player: { x: number; y: number } };
     state.player.y = level.height + 100;
@@ -364,7 +368,7 @@ it('selects every level track only on start, preserves recovery, and silences fi
     expect(calls.slice(calls.indexOf('complete') - 1, calls.indexOf('complete') + 1)).toEqual(['stop', 'complete']);
     expect(scene.educationOverlay.open).toBe(false);
     scene.activateFinish('Map');
-    expect(scene.screenState).toBe('title');
+    expect(scene.screenState).toBe('map');
     expect(calls.at(-1)).toBe('stop');
     scene.update(1 / 60, neutral);
     scene.update(1 / 60, { ...neutral, jumpPressed: true });

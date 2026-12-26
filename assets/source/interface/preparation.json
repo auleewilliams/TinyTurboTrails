@@ -211,6 +211,45 @@
         "bottom": 3
       },
       "textSliceUse": "One-line HUD hints at most 22 px tall: frames face rows 4-18 so the centre never repeats; see PLAQUE_TEXT_SLICE."
+    },
+    "paper": {
+      "image": "prepared/paper.png",
+      "source": "paper-source-v1.png",
+      "prompt": "paper-v1-prompt.txt",
+      "sourceSha256": "adf51b98c98fe6b5857bd3fec5cc45b9254e8eb92f1cd677ce139c38a9d0411a",
+      "sourceFormat": "opaque 8-bit RGB PNG; flat magenta chroma-key background; no source alpha",
+      "generation": {
+        "tool": "Built-in image_gen",
+        "date": "2026-12-25",
+        "issue": 286,
+        "aspectRatio": "square",
+        "reportedSize": "1254x1254",
+        "inputImageCount": 0,
+        "referenceImages": []
+      },
+      "logicalSize": {
+        "width": 96,
+        "height": 96
+      },
+      "slice": {
+        "left": 10,
+        "top": 10,
+        "right": 11,
+        "bottom": 11
+      },
+      "sourceSize": {
+        "width": 1254,
+        "height": 1254
+      },
+      "sourceBounds": {
+        "x": 67,
+        "y": 67,
+        "width": 1120,
+        "height": 1120
+      },
+      "removedBackgroundPixels": 325860,
+      "outputSha256": "eb3cf6551da5fb1ef3968b54b28d705b06a472d8ff6d44f84b5569af8b7e99c8",
+      "pixelSha256": "76410818d81c8c21b58d7373119a01c6bbae482db9a956e3160eae182d53b873"
     }
   }
 }

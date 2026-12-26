@@ -4,6 +4,7 @@ import { drawAsset, drawPlatforms, drawGem, drawLandingBands, drawSurfaceGrip, d
 import type { WorldAsset, WorldAssets } from '../src/world/assets';
 import type { HenryAssets } from '../src/art/henry';
 import type { GameAudio } from '../src/core/audio';
+import { HUD_COLORS, HUD_PLAQUES } from '../src/game/hud';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { MovementPreviewScene } from '../src/game/movement-preview';
 import { GameplayPreviewScene } from '../src/game/gameplay-preview';
@@ -375,7 +376,7 @@ it('uses the run clock for weather, freezes it on pause and resets it on replay'
   scene.update(5, { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false });
   expect(sample()).toEqual(before);
   // Return to playing solely to reach the public replay action.
-  screens.resume(); screens.complete(0); scene.activateFinish('Replay');
+  screens.resume(); screens.complete(0); scene.activateFinish('Again');
   const initial = recordingContext();
   drawAmbientWeather(initial.ctx, QUARRY_RUN.theme.weather,
     (scene as unknown as { camera: Camera }).camera.position, 0);
@@ -387,6 +388,7 @@ it('renders the selected level with its own world atlas', () => {
   const timberAssets: WorldAssets = { atlas: {} as HTMLImageElement, gems: {} as HTMLImageElement, manifest };
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(sceneryAssets, timberAssets), silentAudio, PLAINS_LEVEL);
   const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
+  scene.confirmSelection();
   for (let index = 0; index < 2; index++) {
     scene.update(1 / 60, { ...neutral, horizontal: 1 });
     scene.update(1 / 60, neutral);
@@ -405,7 +407,7 @@ const start = { horizontal: 0, jumpHeld: false, jumpPressed: true, pausePressed:
 it('draws low foreground plants after Henry in both playable scenes', () => {
   const adventure = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(sceneryAssets), silentAudio, PLAINS_LEVEL);
   adventure.enter();
-  adventure.update(1 / 60, start);
+  adventure.startSelected();
   const preview = new GameplayPreviewScene(henryAssets, sceneryAssets, silentAudio, PLAINS_LEVEL);
   for (const scene of [adventure, preview]) {
     // Move the rendering fixture to a surviving low tuft, rather than assuming
@@ -476,7 +478,7 @@ it('draws crumbling ledges as stone tiles with deterministic warning cracks', ()
 it('stops drawing a gem once the adventure collects it', () => {
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(worldAssets), silentAudio, PLAINS_LEVEL);
   scene.enter();
-  scene.update(1 / 60, start);
+  scene.startSelected();
   const before = recordingContext();
   scene.render(before.ctx);
   const gemCalls = (images: unknown[][]): number =>
@@ -496,7 +498,7 @@ it.each([
 ])('draws the runtime slime position with $name', ({ assets }) => {
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(assets), silentAudio, PLAINS_LEVEL);
   scene.enter();
-  scene.update(1 / 60, start);
+  scene.startSelected();
   const slime = PLAINS_LEVEL.entities.find((entity) => entity.patrol)!;
   const patrol = slime.patrol!;
   for (let step = 0; step < 60; step++) scene.update(1 / 60, { ...start, jumpPressed: false });
@@ -512,23 +514,36 @@ it.each([
 it('keeps the HUD left-aligned even after a centered overlay ran', () => {
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(worldAssets), silentAudio, PLAINS_LEVEL);
   scene.enter();
-  scene.update(1 / 60, start);
+  scene.startSelected();
   const { ctx, texts } = recordingContext();
   ctx.textAlign = 'center';
   scene.render(ctx);
   expect(texts).not.toHaveLength(0);
-  for (const drawn of texts.filter(({ text }) => /^\d+$/.test(text))) expect(drawn).toMatchObject({ x: 28, textAlign: 'left' });
+  const count = texts.find(({ text }) => text === '0')!;
+  expect(count.textAlign).toBe('left');
+  expect(count.x).toBeGreaterThan(HUD_PLAQUES.health.x);
+  expect(count.x).toBeLessThan(HUD_PLAQUES.health.x + HUD_PLAQUES.health.width);
 });
 
+// Group adjacent heart pixels into pips, independent of the shape or placement of the row.
+function healthPips(rects: FilledRect[]): FilledRect[] {
+  const panel = HUD_PLAQUES.health;
+  const ink = new Set<string>([HUD_COLORS.full, HUD_COLORS.empty, HUD_COLORS.hit]);
+  const pixels = rects.filter(({ x, y, fillStyle, width, height }) =>
+    x >= panel.x && x < panel.x + panel.width && y >= panel.y && y < panel.y + panel.height
+    && width === 1 && height === 1 && ink.has(String(fillStyle))).sort((a, b) => a.x - b.x);
+  return pixels.filter((pixel, index) => !index || pixels[index - 1].x + 1 < pixel.x);
+}
+
 function renderedHealthPips(scene: AdventureScene | GameplayPreviewScene, health: number, healthFlashSeconds = 0): FilledRect[] {
-  if (scene instanceof AdventureScene) scene.update(1 / 60, start);
+  if (scene instanceof AdventureScene) scene.startSelected();
   const run = (scene as unknown as { run: RunState }).run;
   run.health = health;
   run.healthFlashPip = healthFlashSeconds > 0 ? health : null;
   run.healthFlashSeconds = healthFlashSeconds;
   const { ctx, rects } = recordingContext();
   scene.render(ctx);
-  return rects.filter(({ x, y, width, height }) => [92, 108, 124].includes(x) && y === 12 && width === 1 && height === 1);
+  return healthPips(rects);
 }
 
 it.each([
@@ -550,22 +565,26 @@ it('briefly highlights the pip most recently lost', () => {
 
 it('briefly highlights the final lost pip after lethal damage refills health', () => {
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(worldAssets), silentAudio, PLAINS_LEVEL);
-  scene.update(1 / 60, start);
+  scene.startSelected();
   const state = scene as unknown as { player: ReturnType<typeof createPlayer>; run: RunState };
   state.run.health = 1;
   damagePlayer(state.run, state.player, 1, [], PLAINS_LEVEL);
 
   const { ctx, rects } = recordingContext();
   scene.render(ctx);
-  const pips = rects.filter(({ x, y, width, height }) => [92, 108, 124].includes(x) && y === 12 && width === 1 && height === 1);
+  const pips = healthPips(rects);
   expect(pips.map(({ fillStyle }) => fillStyle)).toEqual(['#ffda75', '#ff5d5d', '#ff5d5d']);
 });
 
-it('draws the selected level name on the title screen', () => {
+it('draws the title actions and then the selected trail on the map', () => {
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(worldAssets), silentAudio, PLAINS_LEVEL);
   const { ctx, texts } = recordingContext();
   scene.render(ctx);
-  expect(texts.some(({ text }) => text === 'PLAINS')).toBe(true);
+  expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(['Play', 'Stickers', 'Settings']));
+  scene.confirmSelection();
+  texts.length = 0;
+  scene.render(ctx);
+  expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(['Plains', 'Explore', 'Race']));
 });
 
 it('draws each slab in the level palette and telegraphs its whole path', () => {

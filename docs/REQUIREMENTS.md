@@ -86,12 +86,11 @@ Issue #251 authorizes an experimental tablet touch prototype, initially targetin
 the 13-inch iPad Air in landscape with Safari as the proposed browser. Left/right
 and held-jump controls overlay the bottom-left and bottom-right of the unchanged
 camera, using the existing illustrated buttons with translucent backgrounds and
-opaque icons. Touch mode reserves no footer: fit the full camera uniformly inside
-the device safe area and anchor controls to that rectangle on every resize.
-Leave the bottom-centre unobstructed—no full-width control panel or utility
-buttons. Pause and Touch use the existing lower-right letterbox when it fits;
-otherwise they dock at upper-right, below the HUD in play and in the top strip
-for menus/activities. No camera area is reserved for utilities.
+opaque icons. Keep the bottom centre clear. Anchor the buttons to the game
+rectangle on every resize. Hide them on menus, during activities and while
+paused. Release touches on pause, resize, focus loss or lost pointer capture.
+Enable them by default on coarse pointers, allow `?touch=1` and `?touch=0`
+to set the initial choice, and expose the session toggle in Settings.
 Corner and thumb occlusion is deliberate; low landings and recovery visibility,
 especially on vertical trails, require native observation.
 This does not establish physical iPad acceptance or expand the stable supported
@@ -109,22 +108,42 @@ immediately preceding major version of each. Bundled Playwright engines are auto
 
 ## Viewport presentation
 
-For desktop mode, fit the existing 426×240 camera with the largest uniform scale that leaves the
-visible Pause button clear of the entire canvas. Sound and rumble move into the
-shared pause surface, with independent On/Off text and accessible toggle state. Fractional
-scaling is approved: pixel widths can vary at non-integer scales, but artwork
-proportions, gameplay, HUD and menu targets must never be stretched or cropped.
-Use natural tall/wide desktop-window margins for controls wherever possible; otherwise
-choose the larger fit beside or above a rail sized to the controls plus a small
-gap, without integer-scale drops.
-Unavoidable margins use the dark UI panel color rather than a broad teal surround.
-Pause and its settings remain independently operable by pointer, native keyboard
-and standard-controller navigation in map, play and finish states. Resume receives
-native focus; leaving gameplay pause restores the canvas, and map/results restore
-the selected action. Return to Trails is available only for a live run, with the
-existing reset confirmation. Gold navigation selection never represents enablement. Status announcements stay available to assistive
-technology without duplicating the gameplay HUD. Resize and app fullscreen retain
-the complete game, native menu targets and controls, with no document overflow.
+Fit the entire 426×240 camera uniformly inside the safe area in both desktop
+and touch modes. Use the largest fitting scale, including fractional scales.
+Centre any remaining margins and use the dark panel colour there. Keep the
+complete picture and its native hit targets aligned on resize and in fullscreen.
+No space is reserved for controls outside the game. The visible Pause button
+has a native button over it with a target of at least 44 CSS pixels in each
+dimension where space allows.
+
+Use the packaged Jersey 10 face for game and interface text, including loading,
+touch and score dialogs. Use 19 logical pixels for ordinary canvas text, 38 for
+large titles and Silkscreen at 8 for key labels. Load the local fonts before
+drawing text. A required file failure offers **Retry loading**. Keep the font
+licences with the assets. Gold button artwork marks the selected action.
+Keyboard, controller and touch cues follow the current input device. Keep
+status announcements available to assistive technology.
+
+## Pause and Settings
+
+During play, Pause, Escape or controller Start opens **Resume**, **Start again**,
+**Settings** and **Map** in a vertical list. Focus Resume on entry. Use arrow
+keys, Tab, a D-pad or a stick to move, and Space, Enter or a face button to
+select. Buttons also accept clicks and taps. Escape or Start backs out one
+screen. On resume, restore focus to the game and ignore held menu input.
+
+- **Start again** asks “Start this trail again?” with Cancel selected. Confirming
+  starts the same trail in the same mode with full health and fresh pickups,
+  checkpoints, points and time. Keep letters, word placements, stickers and
+  completed session bests. A Race restart gets a new scorable run.
+- **Map** asks “Leave this trail?” with Stay selected. Leave returns to the
+  selected trail on the map. T while paused opens this check and a second T
+  confirms. Cancelling either check returns to Pause with the run intact.
+- **Settings** has separate switches for Sound, Controller rumble and Touch
+  buttons, a controls reminder and Done. Apply changes immediately
+  and reset them on reload. M still toggles sound. On the map and results,
+  the gear, Escape and Start open Settings directly. Done returns to the
+  originating screen and restores its selection.
 
 ## Out of scope
 
@@ -143,21 +162,20 @@ dependency — the shipped game never calls an image generator.
 
 Run progress and separate cosmetic completion badges exist only in memory. Checkpoint retries
 preserve collected gems and special stars. Current health is also memory-only and resets on
-respawn, replay and level selection. Replay, reload or closing the page starts a
-fresh run. Level changes also clear special stars. Do not persist checkpoints,
+respawn, replay and level selection. Choosing Again starts a fresh run.
+Level changes also clear special stars. Do not persist checkpoints,
 gems, stars or health in browser storage.
-Only posted Competitive results persist on the server. Initials for the next
+Only posted Race results persist on the server. Initials for the next
 prompt and the mode selection last for the current page. Do not use browser
 storage for either.
 
-## Competitive mode (#280)
+## Race mode (#280)
 
-The trail map starts in **Casual** on each page load. Casual keeps its original
-play, feedback and results without a score or timer. Choose **Competitive** or
-**Casual** with the map buttons, or switch with Down arrow or D-pad down.
-Keep the choice across replays, returns to the map and trail changes.
+Start in **Explore** on each page load. Explore has no score or timer. Keep
+the chosen mode across replays, returns to the map and trail changes. The
+#285 names refer to the same scoring rules, board history and service as #280.
 
-Each Competitive run covers one trail. Show elapsed simulation time and earned
+Each Race run covers one trail. Show elapsed simulation time and earned
 points during play. Count each gem, star and squashed slime once per run.
 Checkpoint recovery keeps these points. Mistakes cost time only. Pause and
 focus loss stop the clock. Hearts, unlimited retries, movement, letter collection
@@ -166,13 +184,16 @@ and word building work in both modes.
 At the first finish, add a nonnegative time bonus and lock the counts, time,
 bonus and total. Show the breakdown alongside the celebration and usual actions.
 **Find more letters** can resume exploration without changing that result.
-Replay, Next trail and fresh starts from the map reset scoring and timing.
-The [initial values](plains-adventure.md#competitive-mode) are for playtesting.
+Start again, Again, Next trail and fresh starts from the map or sticker book
+reset scoring and timing.
+The [initial values](plains-adventure.md#race-mode) are for playtesting.
 
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
 begin Monday at 00:00 UTC. Rank the best score per set of initials separately
 for each period, highest first, with earlier submissions winning ties.
-Show **Scores** on the Competitive map and results. Casual makes no score requests.
+Show **Top 10** on the Race map and results. Open it with L, the right bumper,
+a click or a tap. Closing it returns to the originating screen. Explore makes
+no score requests.
 
 After the celebration, offer three uppercase A–Z slots only to runs that can
 place on at least one board. Others see the points needed to qualify. Support
@@ -196,16 +217,19 @@ Checkpoint flags activate within a local region that covers walking, jumps and
 spring arcs, including crossings between simulation steps. Activation never heals;
 recovery still refills health and retains gems. A checked gold flag remains at the
 active checkpoint, with one brief burst, “Checkpoint reached!” and the existing
-sound when activation changes. Replay and level selection clear this state.
+sound when activation changes. A new run clears this state.
 
-The gameplay HUD separates three recognizable hearts from the gem total. Empty
-hearts remain outlined; the recently lost heart briefly highlights. Internal IDs
-are never displayed. Friendly area names appear briefly on approach, yielding to
-the checkpoint celebration. Short movement/jump hints follow the input actually
-used, disappear after learning or a timeout, and fall back to keyboard after a
-controller disconnect. Full controls remain available while paused.
+The in-game bar uses one row throughout a trail, including the treehouse.
+Three hearts share a panel with the gem total and the trail's own gem icon.
+Empty hearts keep their outlines and a lost heart flashes briefly. Show the
+star panel only on trails with stars, then the progress ribbon, four-letter
+pouch and Pause. Race time and points sit immediately below the ribbon.
+Keep location and checkpoint notices clear of the bar, clock and Henry.
+Show friendly area names on approach and give checkpoint feedback priority.
+Brief movement and jump hints follow the current device and disappear once
+learned or timed out. Fall back to keyboard cues on controller disconnect.
 
-Gem pickups sparkle with “+1” in Casual and show earned points during scoring.
+Gem pickups sparkle with “+1” in Explore and show earned points during scoring.
 Meaningful landings use the shipped dust art. Springs compress and release on
 their existing launch event. Damage brightens Henry's
 sprite and fades it during protection, preserving his silhouette. Presentation
@@ -225,31 +249,57 @@ mute, pause/focus, silent fallback and bounded scheduler/voice lifecycle.
 Automated checks and headroom measurements supplement a human listening review
 of mood, repetition and effect intelligibility; see `docs/AUDIO.md`.
 
-## Trail presentation and navigation (#94, #87, #92)
+## Title, trail map and navigation (#285)
 
-All six destinations remain unlocked, with recognizable landmarks, a stable
-dotted path, selected Henry marker, matching cached preview and accessible Play
-action. Keyboard, pointer and standard-controller selection share state.
-Each landmark has a readable short label beneath its art: Plains, Quarry,
-Timbers, Sunset, Frost and Cove (#213). Full trail names remain in the selected
-panel and native accessible names. Labels clear art, visible paths, selection
-frames, Henry and completion marks at logical 426 × 240, small 320 × 240 and
-desktop 1366 × 768; their visible area also accepts pointer selection.
-Finish shows its results first and offers Next trail (except the final trail), Map,
-Build your word and Replay. Next trail is the default, or Map on the final trail.
-Rendered labels, accessible names and input targets match.
-New runs reset all simulation and presentation state. Map return retains the
-completed selection and gives brief nonblocking feedback; page reload clears
-cosmetic completion badges. Held input must not cross a screen boundary.
+Both `/` and `/?scene=adventure` open and reload on the title screen. This
+replaces the direct map start from #195. Show the logo and Henry running in
+Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
+**Settings** with Play selected first. Play opens the map at Plains.
 
-The selected map trail's preview panel shows the session best for gems and stars,
-independently (#136). Totals derive from level data.
-Results appear only after completing that trail, never decrease during the page
-session and clear on reload. Trails without stars omit that result. This state
-is cosmetic, never passed to simulation or storage, and never gates a trail.
-Symbols and accessible landmark descriptions identify each reward without
-relying on colour. Previews, results, navigation targets and prompts stay clear
-of each other at native resolution and in small windows.
+- Follow one illustrated path from left to right through Plains, Quarry,
+  Timbers, Sunset, Frost and Cove. All six stay open. Left/Right, A/D,
+  D-pad or stick moves one stop at a time and stops at the ends. Clicking
+  or tapping a place selects it. Keep each native button aligned with
+  its stone and label, and use the full trail name for accessibility.
+- Up selects **Explore** and Down selects **Race**. Start the selected mode
+  with Space, Enter or a face button. Pointer users can inspect a mode with
+  its arrow or press Explore or Race to start that trail immediately.
+- The bottom card shows the full trail name and sticker. Explore shows
+  the letters found and the best gem and star counts from completed runs,
+  tracked independently for this page session. Show zero before the first
+  finish and omit stars for trails without them. Race shows the time bonus
+  window and Top 10. A flag on a place name marks completion, even with
+  zero pickups. Results never gate access or affect simulation.
+- Stickers (E or left bumper) and Settings (Escape or Start) are available
+  from title and map and return to their opener. Keep names, Henry, flags,
+  card and controls legible at 426 × 240, 320 px wide and desktop sizes.
+- Leaving or finishing a trail and choosing Map returns to the selected
+  place and mode. Hold input across a transition without activating another
+  screen. New runs reset gameplay and presentation state.
+
+## Trail results and rewards (#286)
+
+Show **Trail complete!** first on every trail. Keep the actual trail visible
+with Henry cheering at double size beside the finish arch. The main panel
+shows the results and a single large, selected action. **Next trail** starts
+the next trail immediately in the current mode. **Again** restarts the same
+trail and **Map** returns to its stop. On Sandy Cove, **Map** takes the
+primary position and **Again** remains below it.
+
+- Explore shows the gem count and total, plus star icons on trails with stars.
+  The paper prize card shows letters found in word order and a **Build** button.
+  An earned sticker appears in colour and replaces the offer to build.
+- Race shows the first finish's gem, star and slime counts and points, time
+  and bonus, and total score. Omit unavailable categories. Put **Top 10** and
+  **Word** side by side until the sticker is earned, then keep **Top 10**.
+  Put leaderboard status below Henry. Keep the qualifying initials flow
+  after his cheer.
+- Match the native buttons to the visible labels and targets. Accept arrows,
+  Tab, Space, Enter, D-pad, stick, face buttons, click and tap. A held input
+  must never confirm an action on a new screen. Check results, word activity
+  and sticker book at 426 × 240, 320 px wide and desktop sizes.
+
+## Trail scenery
 
 Every route has a quiet material fill and illustrated contour edge, including
 Plains soil, Quarry stone, Timbers wood, construction gravel,
@@ -263,8 +313,7 @@ Respect reduced motion and loading/error/retry.
 Sunset Site, Frost Ridge and Sandy Cove also have dedicated illustrated panoramas
 (#139). They pan within image bounds across the full route without repeating the
 old enlarged skyline cells. Background contrast must preserve readability of
-Henry, hazards, pickups and terrain/material cues at 426 x 240. Map previews use
-the same backgrounds. Ship these panoramas at native draw height and keep their
+Henry, hazards, pickups and terrain/material cues at 426 x 240. Ship these panoramas at native draw height and keep their
 original images, prompts and reproducible packaging in the source tree.
 
 The gameplay atlas, Henry sprite sheet, declared scenery packs and dedicated
@@ -289,9 +338,9 @@ precise timing. Misses land on ordinary terrain or use existing checkpoint
 recovery. Other trails have no star requirement and no empty star HUD.
 
 Count stars separately from gems, once per stable entity ID. Both pit and health
-recovery preserve them. Replay, level changes and page reload create fresh star
-state. A compact in-run `STARS n/3` indicator and a separate finish result show
-progress even at zero; Replay, Next trail and Map retain their behavior.
+recovery preserve them. New runs and page reloads create fresh star
+state. Three star icons in the bar and a separate finish result show
+progress even at zero.
 All progress remains in memory, with deterministic simulation and project-local
 art/provenance. Automated reachability and visual checks do not establish Henry's
 understanding or enjoyment; no child playtest is claimed for this milestone.
@@ -306,19 +355,15 @@ There is no crisis, gathering, mission, overall ending or completion obligation,
 and the game promises no quests, repairs or new progression. Letters, stickers,
 the treehouse and the sandcastle remain optional and never gate completion.
 
-Both `/` and `/?scene=adventure` start and reload directly on the trail map with
-Plains selected; there is no opening picture story, story replay, reunion picture
-or story-only key/controller binding. All six trails stay open and all state
-stays in memory. Plains' map description is **Over grassy hills**.
+The title leads straight to the map. There is no opening picture story, story
+replay, reunion picture or story-only key or controller binding.
 
-Every trail, Plains included, finishes with its own landmark, Henry's cheer, the
-**Another trail explored!** message and ordinary results. Every trail uses Henry's non-looping eight
-celebration poses over about 1.2 seconds, then holds victory. A bounded sparkle
-burst ends within two seconds. Reduced motion shows still victory and static
-sparkles immediately. A dedicated timer resets on finish/run reset, advances
-while menu input waits for release, and freezes on pause/focus loss. Finish
-actions remain usable immediately; results and controls stay clear at 426×240
-and 320×240. Existing gameplay frames and deterministic simulation are preserved.
+Play Henry's eight celebration poses once over about 1.2 seconds, then hold
+victory. End sparkles and confetti within two seconds. Reduced motion shows
+still victory and fixed sparkles immediately, without moving confetti. The
+celebration resets on finish and on a new run. It advances while controls
+wait for release and freezes on pause, focus loss or opening the word activity.
+Finish actions remain available throughout the cheer.
 
 No inventory, vehicles, dialogue system, persistent saves or quest mechanics are
 introduced. Child comprehension and celebration readability remain a documented
@@ -338,7 +383,7 @@ one soft playful squish; successful squashes take priority over same-step damage
 
 Slimes stay visibly flattened, harmless, nonblocking and stationary on the ground,
 with recognisable accessories and a quick squash animation. They cannot trigger
-another bounce or sound. Casual gives no reward or popup. In Competitive, a
+another bounce or sound. Explore gives no reward or popup. In Race, a
 first squash shows the points earned. Neither mode adds a collectible. Both pit
 and health checkpoint recovery retain flattened state for the current run;
 restart, replay, map re-entry and starting another trail restore upright slimes.
@@ -362,55 +407,42 @@ questions, answer controls and number-leaf reward are absent, not hidden or
 feature-flagged. The deferred design is tracked in
 [issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).
 
-Use one shared activity with independent per-trail bags, partial assembly and
-stickers: Plains HILL, Quarry Run ROCK, Treetop Timbers TREE, Sunset Site BEAM,
-Frost Ridge SNOW and Sandy Cove SAND. Preserve Timbers' accepted positions and
-identities; Timbers' positions move to supported tree boughs while both Es in TREE and both Ls in HILL have independent identities and
-cannot be credited or used twice. Letter progress survives
-checkpoint/health/pit recovery, replay, map return and trail changes in memory;
-reload clears it. No browser storage, new gates or changes to gems/stars/totals.
+Keep independent progress for Plains HILL, Quarry Run ROCK, Treetop Timbers
+TREE, Sunset Site BEAM, Frost Ridge SNOW and Sandy Cove SAND. Each L and E
+has its own pickup identity. Collect letters in any order and show each in
+its position in the pouch. Announce the count. The tile flies to the pouch
+or fades in place with reduced motion. Collection alone never places a tile
+or earns a sticker.
 
-The in-trail HUD shows a bag and collected count. Four pickups can be collected
-in any order; a brief letter flight to the bag gives feedback (with reduced
-motion the tile fades where it was caught instead). Collection never fills the
-word or awards a sticker. Finishing shows the ordinary celebration and results;
-only the deliberate Build your word action opens the optional activity, and skipping it
-keeps completion and every collected letter. In the activity,
-the current trail word is shown above four spaces, with a mixed pile containing
-only actual collected letters. Pointer drag/drop and keyboard/controller
-select/place build the word manually without typing. Either repeated identity can occupy either
-matching space, once only. Wrong/occupied/outside placements roll back without loss.
-Only correct manual assembly earns that trail’s themed sticker, once per trail
-per session. Letters and stickers never cross-award between trails. Completion immediately
-shows WORD COMPLETE!, the unobscured target and assembled word, the existing
-trail sticker centered below the tiles, and its success message. Its only action
-is Done, with that exact visible label and accessible name, selected and natively
-focused on completion and completed-word reentry. Done returns to the same trail
-results with Next trail (Map on the final trail) selected and focused. Placement
-instructions become a completion prompt. The still reward presentation is clear
-without animation or delay, including reduced motion. Held final placement
-Enter/Space/repeats/key release or controller confirmation cannot activate Done;
-a fresh confirmation acts once. Reentry, replay, map and trail switching retain
-letters, assembled words and exactly one sticker per completed trail.
+**Build** in Explore and **Word** in Race open the same optional activity.
+Show four guided spaces and a mixed pile of collected, unplaced tiles.
+**Pick a letter** places that tile in the next matching space in one action.
+Either copy of a repeated letter works, once each. **Later** preserves
+placed letters. Completing the word shows the assembled tiles and the
+full-colour sticker immediately, with **Done** as the sole, focused button.
+Award exactly one sticker per word per page session. Later, Done, Escape and
+Start return to the same results with Next trail or the final Map selected.
+Freeze the run while the activity is open and discard elapsed time and held
+confirmation on transitions.
 
-When letters are missing, Find more letters closes the activity and puts Henry
-beside the finish in the same completed run. Preserve letters, gems, stars,
-checkpoint, squashed slimes and other run state. Henry retraces the existing
-trail himself; no missing-letter teleport, restart, substitute letters or terrain
-changes. The finish latch rearms after leaving the finish area and allows another
-crossing. Correct partial placements remain. Incomplete Leave activity exposes ordinary
-finish choices. The overlay freezes deterministic simulation and clears held
-input/focus and clock debt at its boundary.
+When letters are missing, **Find more letters** returns Henry to solid ground
+near the finish in the same run. Preserve letters, gems, stars, checkpoints,
+squashed slimes and the locked Race result. Henry retraces the trail himself.
+Leaving the finish area rearms the arch for another crossing. Progress survives
+recovery, replay, map return and trail changes. Reload clears it.
 
-The overworld's accessible collection shows all six trail stickers, via keyboard,
-pointer and standard controller. Preserve focus safety, held-input guards and
-normal pause/navigation. Retain all-six-trail finish grounding and the interim
-harmless/pass-through static props (#191), without added markings or altered
-slime damage/squash behaviour. The owner-approved builder-kit pouch and wooden
-letter tiles are shared across all six trails. Each trail's reward uses its own
-generated sticker in the approved Sunset style (#194): Plains grassy hills,
-Quarry Run rock, Treetop Timbers tree, Sunset Site hard hat and beam, Frost Ridge
-snow-capped mountain and Sandy Cove sandcastle, without baked lettering. Letters
-remain separately rendered, with clear focus/held markers.
-No merge or deployment is
-authorised; owner/child and physical-controller acceptance remain manual.
+### Sticker book (#286)
+
+Open the book from the title or map. The left page has all six stickers,
+shown as silhouettes until earned. The right page shows the chosen trail's
+name, sticker, letters, best gems and stars where available. Use the same
+session progress as the map. Left and right browse the trails. Up and down
+choose **Play this trail** or **Back**. Support direct selection by pointer
+and Tab. Play this trail starts the chosen trail in the last map mode,
+initially Explore. Back returns to the opener without changing its selection.
+
+Use the existing 56 × 56 trail stickers, pouch and wooden tiles. Draw the
+lettering and focus cues separately. Tile the [paper artwork](../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
+behind the prize and the two book pages, preserving corners and edge detail.
+Keep the original art, prompt and preparation record with the assets. The
+owner plays and accepts each stage before it merges.

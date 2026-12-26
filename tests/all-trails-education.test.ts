@@ -1,3 +1,4 @@
+import { textContext } from './text-context';
 import { covePilot, COVE_MISS_ALL, COVE_RETURN, COVE_LOWER } from './cove-pilot';
 import { frostPilot, FROST_MAIN, FROST_RETURN, FROST_REASCENT } from './frost-pilot';
 import { ALL_RETURN, MAIN_ROUTE, REASCENT, sunsetPilot } from './sunset-pilot';
@@ -7,7 +8,7 @@ import { LEVELS } from '../src/world/levels';
 
 const words = ['HILL', 'ROCK', 'TREE', 'BEAM', 'SNOW', 'SAND'];
 
-it('keeps all six manual words, repeated identities and stickers independent within one session', () => {
+it('keeps all six words, repeated identities and stickers independent within one session', () => {
   const session = new EducationSession();
   for (const [index, level] of LEVELS.entries()) {
     session.selectTrail(level.id);
@@ -19,14 +20,13 @@ it('keeps all six manual words, repeated identities and stickers independent wit
     expect(session.collect('foreign-letter')).toBe(false);
     const foreign = session.progressFor(LEVELS[(index + 1) % 6].id).config.pickups[0].id;
     expect(session.collect(foreign)).toBe(false);
-    expect(session.place(foreign, 0)).toBe(false);
+    expect(session.place(foreign)).toBe(false);
     for (const pickup of [...session.pickups].reverse()) expect(session.collect(pickup.id)).toBe(true);
     expect(session.hasWordSticker).toBe(false);
     expect(session.pile.map(pickup => pickup.letter).join('')).not.toBe(words[index]);
-    expect(session.place(session.pickups[3].id, 0)).toBe(false);
-    for (const [slot, pickup] of session.pickups.entries()) {
-      expect(session.place(pickup.id, slot)).toBe(true);
-      expect(session.place(pickup.id, (slot + 1) % 4)).toBe(false);
+    for (const pickup of session.pile) {
+      expect(session.place(pickup.id)).toBe(true);
+      expect(session.place(pickup.id)).toBe(false);
       expect(session.collect(pickup.id)).toBe(false);
     }
     expect(session.hasWordSticker).toBe(true);
@@ -58,7 +58,7 @@ function adventure(index: number) {
 function buildYourWord(scene: AdventureScene): void {
   expect(scene.screenState).toBe('finish');
   expect(scene.educationOverlay.open).toBe(false);
-  scene.menuTargets.find(target => target.label === 'Build your word')!.action();
+  scene.menuTargets.find(target => target.label === 'Build')!.action();
   expect(scene.educationOverlay.open).toBe(true);
 }
 
@@ -71,7 +71,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id collects it
   scene.update(1 / 60, neutral);
   expect(scene.education.letterCount).toBe(1);
   expect(scene.educationDescription).toContain(`${first.letter} → bag`);
-  expect(scene.education.place(first.id, 0)).toBe(true);
+  expect(scene.education.place(first.id)).toBe(true);
   const partial = scene.education.wordProgress;
   recoverFromFall(live.run, live.player, [], level);
   live.run.health = 1; live.run.invulnerableSeconds = 0;
@@ -93,9 +93,9 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id collects it
   for (let frame = 0; frame < 100 && scene.screenState === 'playing'; frame++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
   buildYourWord(scene);
   expect(scene.education.wordProgress).toBe(partial);
-  scene.menuTargets.find(target => target.label === 'Leave activity')!.action();
-  expect(scene.menuTargets.map(target => target.label)).toContain('Replay');
-  scene.activateFinish('Replay');
+  scene.menuTargets.find(target => target.label === 'Later')!.action();
+  expect(scene.menuTargets.map(target => target.label)).toContain('Again');
+  scene.activateFinish('Again');
   expect(scene.education.wordProgress).toBe(partial);
   scene.returnToTrails(); scene.selectDestination((index + 1) % 6); scene.startSelected();
   expect(scene.education.letterCount).toBe(0);
@@ -104,58 +104,23 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id collects it
   expect(scene.education.wordProgress).toBe(partial);
 });
 
-it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id exposes mixed accessible identities and matching target letters for pointer and controller assembly', ({ level, index }) => {
-  const { scene, live } = adventure(index);
-  scene.education.pickups.forEach(pickup => scene.education.collect(pickup.id));
-  live.player.x = level.finish.x; live.player.y = level.finish.y - 34; scene.update(1 / 60, neutral);
-  buildYourWord(scene);
-  const letters = scene.menuTargets.filter(target => target.label.startsWith('Letter '));
-  expect(new Set(letters.map(target => target.label)).size).toBe(4);
-  expect(new Set(letters.map(target => target.x)).size).toBe(4);
-  expect(letters.every(target => target.x >= 111 && target.x <= 267)).toBe(true);
-  const texts: string[] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => texts.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
-  scene.educationOverlay.draw(ctx);
-  expect(texts).toContain(`BUILD ${words[index]}`);
-  for (const [slot, pickup] of scene.education.pickups.entries()) {
-    // Pointer drag into the first correct slot, controller select/place for the rest.
-    if (!slot) {
-      scene.educationOverlay.beginDrag(pickup.id, 132, 132);
-      scene.educationOverlay.endDrag(132, 80);
-    } else {
-      const duplicates = scene.education.pickups.filter(letter => letter.letter === pickup.letter);
-      const label = `Letter ${pickup.letter}${duplicates.length > 1 ? ` ${duplicates.indexOf(pickup) + 1}` : ''}`;
-      for (const name of [label, `Space ${slot + 1}: empty`]) {
-        scene.menuTargets.find(target => target.label === name)!.focus!();
-        scene.handleMenuInput(neutral);
-        scene.handleMenuInput({ ...neutral, jumpPressed: true, source: 'controller' });
-      }
-    }
-  }
-  expect(scene.education.hasWordSticker).toBe(true);
-  expect(scene.education.stickers).toHaveLength(1);
-  expect(scene.educationOverlay.description).toContain(`${words[index] === 'TREE' ? 'Tree' : words[index]} sticker earned!`);
-});
-
-it('shows all six independent sticker statuses on the map without changing trail selection', () => {
+it('the book shows the selected trail’s progress, and Back leaves the original map selection intact', () => {
   const { scene } = adventure(0);
-  scene.education.pickups.forEach((pickup, slot) => { scene.education.collect(pickup.id); scene.education.place(pickup.id, slot); });
+  scene.education.pickups.forEach(pickup => { scene.education.collect(pickup.id); scene.education.place(pickup.id); });
+  scene.session.mark(LEVELS[0], 12, 2);
+  scene.session.mark(LEVELS[0], 7, 1);
   scene.returnToTrails();
-  expect(scene.menuTargets.find(target => target.label === 'Open stickers')!.description).toContain('1 of 6 stickers');
-  scene.menuTargets.find(target => target.label === 'Open stickers')!.action();
-  expect(scene.educationOverlay.title).toBe('Trail stickers');
+  scene.menuTargets.find(target => target.label === 'Stickers')!.action();
   expect(scene.educationOverlay.description).toContain('1/6 stickers');
-  expect(scene.educationOverlay.description).toContain('Plains HILL: earned');
-  expect(scene.educationOverlay.description).toContain('Timbers TREE: find the letters');
-  expect(scene.menuTargets.map(target => target.label)).toEqual(['Return to map']);
+  expect(scene.educationOverlay.description).toContain('HILL sticker earned');
   const texts: string[] = [];
-  const ctx = new Proxy({}, { get: (_, key) => key === 'fillText' ? (value: string) => texts.push(value) : () => {}, set: () => true }) as CanvasRenderingContext2D;
-  scene.educationOverlay.draw(ctx);
-  for (const word of words) expect(texts.some(text => text.endsWith(` ${word}`))).toBe(true);
-  scene.handleMenuInput(neutral);
-  scene.handleMenuInput({ ...neutral, source: 'controller', jumpPressed: true });
-  expect(scene.educationOverlay.open).toBe(false);
+  scene.educationOverlay.draw(textContext(value => texts.push(value)));
+  expect(texts).toEqual(expect.arrayContaining(['Plains', '1 of 6', '12/' + LEVELS[0].entities.filter(e => e.kind === 'gem').length]));
+  scene.menuTargets.find(target => target.label === 'Treetop Timbers')!.action();
+  expect(scene.educationOverlay.description).toContain('0/4 letters');
+  scene.menuTargets.find(target => target.label === 'Back')!.action();
   expect(scene.selectedLevelName).toBe(LEVELS[0].name);
+  expect(scene.screenState).toBe('map');
 });
 
 // Vertical Quarry and Timbers input returns are covered by their route suites; this pilot characterizes horizontal terrain.
@@ -163,7 +128,7 @@ it.each(LEVELS.map((level, index) => ({ level, index, crumbled: false })).filter
   if (level.id === 'cove') {
     const route=covePilot();route.run(COVE_MISS_ALL);
     expect(route.scene.education.letterCount).toBe(0);
-    route.scene.activateFinish('Build your word');
+    route.scene.activateFinish('Build');
     route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
     route.run(COVE_RETURN);expect(route.scene.education.letterCount).toBe(4);
     route.run(COVE_LOWER);expect(route.scene.screenState).toBe('finish');
@@ -174,7 +139,7 @@ it.each(LEVELS.map((level, index) => ({ level, index, crumbled: false })).filter
     // Each mixed-height trail keeps its own identity and authored input route.
     const route = level.id === 'frost' ? frostPilot() : sunsetPilot(); route.run(level.id === 'frost' ? FROST_MAIN : MAIN_ROUTE);
     expect(route.scene.education.letterCount).toBe(0);
-    route.scene.activateFinish('Build your word');
+    route.scene.activateFinish('Build');
     route.scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
     route.run(level.id === 'frost' ? FROST_RETURN : ALL_RETURN);
     expect(route.scene.education.letterCount).toBe(4);
@@ -225,12 +190,13 @@ it.each(LEVELS.map((level, index) => ({ level, index, crumbled: false })).filter
   expect(events.filter(event => event.type === 'recover'), `${level.id} recovered`).toEqual([]);
 });
 
-it('allows either independent HILL L in either matching slot without reuse', () => {
+it('places the second HILL L in the first open matching space without reuse', () => {
   const session = new EducationSession(); session.selectTrail('plains');
   session.pickups.forEach(pickup => session.collect(pickup.id));
-  expect(session.place('plains-letter-l2', 2)).toBe(true);
-  expect(session.place('plains-letter-l2', 3)).toBe(false);
-  expect(session.place('plains-letter-l1', 3)).toBe(true);
+  expect(session.place('plains-letter-l2')).toBe(true);
+  expect(session.wordProgress).toBe('_ _ L _');
+  expect(session.place('plains-letter-l2')).toBe(false);
+  expect(session.place('plains-letter-l1')).toBe(true);
   expect(session.wordProgress).toBe('_ _ L L');
   expect(session.stickers).toEqual([]);
 });
