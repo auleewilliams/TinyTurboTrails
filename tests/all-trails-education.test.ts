@@ -142,8 +142,8 @@ it('shows all six independent sticker statuses on the map without changing trail
   const { scene } = adventure(0);
   scene.education.pickups.forEach((pickup, slot) => { scene.education.collect(pickup.id); scene.education.place(pickup.id, slot); });
   scene.returnToTrails();
-  expect(scene.menuTargets.find(target => target.label === 'Open stickers')!.description).toContain('1 of 6 stickers');
-  scene.menuTargets.find(target => target.label === 'Open stickers')!.action();
+  expect(scene.menuTargets.find(target => target.label === 'Stickers')!.description).toContain('1 of 6 stickers');
+  scene.menuTargets.find(target => target.label === 'Stickers')!.action();
   expect(scene.educationOverlay.title).toBe('Trail stickers');
   expect(scene.educationOverlay.description).toContain('1/6 stickers');
   expect(scene.educationOverlay.description).toContain('Plains HILL: earned');

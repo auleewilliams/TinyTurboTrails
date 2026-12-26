@@ -12,7 +12,7 @@ export interface InputFrame {
   mutePressed: boolean;
   trailsPressed?: boolean;
   activityPressed?: boolean;
-  modePressed?: boolean;
+  stickersPressed?: boolean;
   scoresPressed?: boolean;
   vertical?: number;
 }
@@ -30,7 +30,7 @@ export class BrowserInput {
   private previousPadJump = false;
   private previousPadPause = false;
   private previousPadActivity = false;
-  private previousPadMode = false;
+  private previousPadStickers = false;
   private previousPadScores = false;
   private blockedPads = false;
   private focused = true;
@@ -100,7 +100,7 @@ export class BrowserInput {
     this.previousPadJump = false;
     this.previousPadPause = false;
     this.previousPadActivity = false;
-    this.previousPadMode = false;
+    this.previousPadStickers = false;
     this.previousPadScores = false;
     // Require release after focus recovery before accepting held controller input.
     this.blockedPads = true;
@@ -124,17 +124,18 @@ export class BrowserInput {
     let jump = JUMP_BUTTONS.some((index) => pad?.buttons[index]?.pressed);
     let pause = pad?.buttons[9]?.pressed ?? false;
     let activity = pad?.buttons[12]?.pressed ?? false;
-    let mode = pad?.buttons[13]?.pressed ?? false;
+    const down = pad?.buttons[13]?.pressed ?? false;
+    let stickers = pad?.buttons[4]?.pressed ?? false;
     let scores = pad?.buttons[5]?.pressed ?? false;
-    let vertical = Number(mode) - Number(activity) || (pad?.axes[1] ?? 0);
+    let vertical = Number(down) - Number(activity) || (pad?.axes[1] ?? 0);
     if (Math.abs(vertical) < 0.5) vertical = 0;
     if (this.blockedPads) {
-      if (!axis && !vertical && !left && !right && !jump && !pause && !activity && !mode && !scores) this.blockedPads = false;
+      if (!axis && !vertical && !left && !right && !jump && !pause && !activity && !down && !stickers && !scores) this.blockedPads = false;
       axis = vertical = 0;
-      left = right = jump = pause = activity = mode = scores = false;
+      left = right = jump = pause = activity = stickers = scores = false;
     }
-    const padActivity = Boolean(axis || vertical || left || right || jump || pause || activity || mode || scores);
-    const padAction = `${Math.sign(axis)},${left},${right},${jump},${pause},${activity},${mode},${scores},${Math.sign(vertical)}`;
+    const padActivity = Boolean(axis || vertical || left || right || jump || pause || activity || stickers || scores);
+    const padAction = `${Math.sign(axis)},${left},${right},${jump},${pause},${activity},${stickers},${scores},${Math.sign(vertical)}`;
     if (!pad && this.source === 'controller') this.source = 'keyboard';
     else if (padActivity && padAction !== this.previousPadAction) this.source = 'controller';
     this.previousPadAction = padAction;
@@ -153,7 +154,7 @@ export class BrowserInput {
       mutePressed: this.pressed.has('KeyM'),
       trailsPressed: this.pressed.has('KeyT'),
       activityPressed: this.pressed.has('KeyE') || (activity && !this.previousPadActivity),
-      modePressed: this.pressed.has('ArrowDown') || (mode && !this.previousPadMode),
+      stickersPressed: this.pressed.has('KeyE') || (stickers && !this.previousPadStickers),
       scoresPressed: this.pressed.has('KeyL') || (scores && !this.previousPadScores),
       vertical: Number(this.held.has('ArrowDown')) - Number(this.held.has('ArrowUp')) || vertical,
     };
@@ -162,7 +163,7 @@ export class BrowserInput {
     this.previousPadJump = jump;
     this.previousPadPause = pause;
     this.previousPadActivity = activity;
-    this.previousPadMode = mode;
+    this.previousPadStickers = stickers;
     this.previousPadScores = scores;
     this.rumble.setController(this.blockedPads ? null : pad ?? null, this.source);
     return frame;

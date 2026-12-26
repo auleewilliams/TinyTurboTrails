@@ -39,6 +39,8 @@ button, select { font: inherit; cursor: pointer; }
 .trail-menu button:focus-visible, #pause:focus-visible, #retry:focus-visible {
   outline: 2px solid white; outline-offset: -2px; box-shadow: 0 0 0 1px var(--ui-panel);
 }
+/* The title highlight and Henry already mark the active keyboard destination. */
+.trail-menu.has-selection-marker button[data-selected="true"]:focus-visible { outline: none; box-shadow: none; }
 #status { position: absolute; margin: 0; text-align: center; }
 body:not(.asset-unavailable) #status { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .asset-unavailable #status { left: 5%; top: 40%; width: 90%; transform: translateY(-50%); }

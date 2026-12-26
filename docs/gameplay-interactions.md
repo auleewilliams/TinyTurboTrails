@@ -71,7 +71,7 @@ and patrols ignore it. Run-owned presentation reaches the final pose in 0.16s,
 compressing the existing complete costume to 40% height and 120% width at its
 ground anchor. Reduced motion shows the final pose immediately. Rendering never
 advances timers. Both scenes emit one quiet squish per successful step, even
-for tied contacts. Only Competitive awards points for each squashed slime
+for tied contacts. Only Race awards points for each squashed slime
 and shows them at its position. Pit and health recovery keep flattened state.
 Every fresh run recreates all entities.
 
@@ -155,7 +155,7 @@ Rendering reads run-owned phases and never advances timers.
 [Signature challenges](signature-challenges.md) documents the original three trails,
 approaches, safe returns, separate once-only star counter, checkpoint retention
 and fresh-run resets. The `special` pickup event plays the existing sound.
-Its 0.65s sparkle shows `+1 STAR` in Casual and the points earned during scoring.
+Its 0.65s sparkle shows `+1 STAR` in Explore and the points earned during scoring.
 Stars never gate the finish.
 
 ## Optional six-trail spelling (#189)
@@ -189,7 +189,7 @@ beside the trail's gem and count. Trails with stars have three star icons.
 On other trails, the progress ribbon fills the space.
 
 The top ribbon shows Henry's position, activated checkpoints and the finish.
-In [Competitive mode](plains-adventure.md#competitive-mode) the score and run
+In [Race mode](plains-adventure.md#race-mode) the score and run
 clock sit just below it. This panel moves aside for high jumps. Location and
 checkpoint notices choose a side clear of Henry and the panel.
 Scoring uses the run's collected IDs, squashed entities
@@ -244,13 +244,14 @@ Next trail (or Map on the final trail) selected. Input simulations retrace
 all six trails, including reverse pit-edge jumps, springs and platform areas,
 to collect four missed letters without recovery and return to the finish.
 
-The overworld STICKERS button, E or standard D-pad Up (button 12) opens the
-six-sticker collection in a three-column, two-row grid. Each trail shows its own
-earned status or partial word, and accessible text describes all six statuses.
-Its only native target is Return to map, selected
-and focused on entry. Pointer, Tab/Enter/Space and standard face-button access
-remain. Escape, Start, E or D-pad Up also closes it. Held confirmation must be
-released before controller confirmation. Pause and map navigation remain available after closing the activity. Focus loss hides targets and cancels dragging.
+Open Stickers from the title screen or map with its button, E or the left
+bumper (button 4). The collection shows six stickers in two rows. Each trail
+shows its earned status or partial word, and accessible text describes all
+six. The focused return button names the originating screen. Click, tap,
+Space, Enter or a fresh face-button press activates it. Escape, Start, E or
+the left bumper also closes the collection. D-pad Up remains available for
+Explore on the map and for the spade during play. Focus loss hides targets
+and cancels dragging.
 
 The shared overlay revision boundary stops simulation, animation, timers, audio
 and rumble before clock advancement. Closing clears time debt and held actions;

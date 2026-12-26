@@ -135,7 +135,7 @@ screen. On resume, restore focus to the game and ignore held menu input.
 - **Start again** asks “Start this trail again?” with Cancel selected. Confirming
   starts the same trail in the same mode with full health and fresh pickups,
   checkpoints, points and time. Keep letters, word placements, stickers and
-  completed session bests. A Competitive restart gets a new scorable run.
+  completed session bests. A Race restart gets a new scorable run.
 - **Map** asks “Leave this trail?” with Stay selected. Leave returns to the
   selected trail on the map. T while paused opens this check and a second T
   confirms. Cancelling either check returns to Pause with the run intact.
@@ -165,18 +165,17 @@ preserve collected gems and special stars. Current health is also memory-only an
 respawn, replay and level selection. Replay, reload or closing the page starts a
 fresh run. Level changes also clear special stars. Do not persist checkpoints,
 gems, stars or health in browser storage.
-Only posted Competitive results persist on the server. Initials for the next
+Only posted Race results persist on the server. Initials for the next
 prompt and the mode selection last for the current page. Do not use browser
 storage for either.
 
-## Competitive mode (#280)
+## Race mode (#280)
 
-The trail map starts in **Casual** on each page load. Casual keeps its original
-play, feedback and results without a score or timer. Choose **Competitive** or
-**Casual** with the map buttons, or switch with Down arrow or D-pad down.
-Keep the choice across replays, returns to the map and trail changes.
+Start in **Explore** on each page load. Explore has no score or timer. Keep
+the chosen mode across replays, returns to the map and trail changes. The
+#285 names refer to the same scoring rules, board history and service as #280.
 
-Each Competitive run covers one trail. Show elapsed simulation time and earned
+Each Race run covers one trail. Show elapsed simulation time and earned
 points during play. Count each gem, star and squashed slime once per run.
 Checkpoint recovery keeps these points. Mistakes cost time only. Pause and
 focus loss stop the clock. Hearts, unlimited retries, movement, letter collection
@@ -186,12 +185,14 @@ At the first finish, add a nonnegative time bonus and lock the counts, time,
 bonus and total. Show the breakdown alongside the celebration and usual actions.
 **Find more letters** can resume exploration without changing that result.
 Start again, Replay, Next trail and fresh starts from the map reset scoring and timing.
-The [initial values](plains-adventure.md#competitive-mode) are for playtesting.
+The [initial values](plains-adventure.md#race-mode) are for playtesting.
 
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
 begin Monday at 00:00 UTC. Rank the best score per set of initials separately
 for each period, highest first, with earlier submissions winning ties.
-Show **Scores** on the Competitive map and results. Casual makes no score requests.
+Show **Top 10** on the Race map and results. Open it with L, the right bumper,
+a click or a tap. Closing it returns to the originating screen. Explore makes
+no score requests.
 
 After the celebration, offer three uppercase A–Z slots only to runs that can
 place on at least one board. Others see the points needed to qualify. Support
@@ -221,13 +222,13 @@ The in-game bar uses one row throughout a trail, including the treehouse.
 Three hearts share a panel with the gem total and the trail's own gem icon.
 Empty hearts keep their outlines and a lost heart flashes briefly. Show the
 star panel only on trails with stars, then the progress ribbon, four-letter
-pouch and Pause. Competitive time and points sit immediately below the ribbon.
+pouch and Pause. Race time and points sit immediately below the ribbon.
 Keep location and checkpoint notices clear of the bar, clock and Henry.
 Show friendly area names on approach and give checkpoint feedback priority.
 Brief movement and jump hints follow the current device and disappear once
 learned or timed out. Fall back to keyboard cues on controller disconnect.
 
-Gem pickups sparkle with “+1” in Casual and show earned points during scoring.
+Gem pickups sparkle with “+1” in Explore and show earned points during scoring.
 Meaningful landings use the shipped dust art. Springs compress and release on
 their existing launch event. Damage brightens Henry's
 sprite and fades it during protection, preserving his silhouette. Presentation
@@ -247,31 +248,37 @@ mute, pause/focus, silent fallback and bounded scheduler/voice lifecycle.
 Automated checks and headroom measurements supplement a human listening review
 of mood, repetition and effect intelligibility; see `docs/AUDIO.md`.
 
-## Trail presentation and navigation (#94, #87, #92)
+## Title, trail map and navigation (#285)
 
-All six destinations remain unlocked, with recognizable landmarks, a stable
-dotted path, selected Henry marker, matching cached preview and accessible Play
-action. Keyboard, pointer and standard-controller selection share state.
-Each landmark has a readable short label beneath its art: Plains, Quarry,
-Timbers, Sunset, Frost and Cove (#213). Full trail names remain in the selected
-panel and native accessible names. Labels clear art, visible paths, selection
-frames, Henry and completion marks at logical 426 × 240, small 320 × 240 and
-desktop 1366 × 768; their visible area also accepts pointer selection.
-Finish shows its results first and offers Next trail (except the final trail), Map,
-Build your word and Replay. Next trail is the default, or Map on the final trail.
-Rendered labels, accessible names and input targets match.
-New runs reset all simulation and presentation state. Map return retains the
-completed selection and gives brief nonblocking feedback; page reload clears
-cosmetic completion badges. Held input must not cross a screen boundary.
+Both `/` and `/?scene=adventure` open and reload on the title screen. This
+replaces the direct map start from #195. Show the logo and Henry running in
+Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
+**Settings** with Play selected first. Play opens the map at Plains.
 
-The selected map trail's preview panel shows the session best for gems and stars,
-independently (#136). Totals derive from level data.
-Results appear only after completing that trail, never decrease during the page
-session and clear on reload. Trails without stars omit that result. This state
-is cosmetic, never passed to simulation or storage, and never gates a trail.
-Symbols and accessible landmark descriptions identify each reward without
-relying on colour. Previews, results, navigation targets and prompts stay clear
-of each other at native resolution and in small windows.
+- Follow one illustrated path from left to right through Plains, Quarry,
+  Timbers, Sunset, Frost and Cove. All six stay open. Left/Right, A/D,
+  D-pad or stick moves one stop at a time and stops at the ends. Clicking
+  or tapping a place selects it. Keep each native button aligned with
+  its stone and label, and use the full trail name for accessibility.
+- Up selects **Explore** and Down selects **Race**. Start the selected mode
+  with Space, Enter or a face button. Pointer users can inspect a mode with
+  its arrow or press Explore or Race to start that trail immediately.
+- The bottom card shows the full trail name and sticker. Explore shows
+  the letters found and the best gem and star counts from completed runs,
+  tracked independently for this page session. Show zero before the first
+  finish and omit stars for trails without them. Race shows the time bonus
+  window and Top 10. A flag on a place name marks completion, even with
+  zero pickups. Results never gate access or affect simulation.
+- Stickers (E or left bumper) and Settings (Escape or Start) are available
+  from title and map and return to their opener. Keep names, Henry, flags,
+  card and controls legible at 426 × 240, 320 px wide and desktop sizes.
+- Leaving or finishing a trail and choosing Map returns to the selected
+  place and mode. Hold input across a transition without activating another
+  screen. New runs reset gameplay and presentation state.
+
+Finish shows results first and offers Next trail (except on the last trail),
+Map, Build your word and Replay. Next trail is the default, or Map on the
+final trail. Rendered labels, accessible names and input targets match.
 
 Every route has a quiet material fill and illustrated contour edge, including
 Plains soil, Quarry stone, Timbers wood, construction gravel,
@@ -328,10 +335,8 @@ There is no crisis, gathering, mission, overall ending or completion obligation,
 and the game promises no quests, repairs or new progression. Letters, stickers,
 the treehouse and the sandcastle remain optional and never gate completion.
 
-Both `/` and `/?scene=adventure` start and reload directly on the trail map with
-Plains selected; there is no opening picture story, story replay, reunion picture
-or story-only key/controller binding. All six trails stay open and all state
-stays in memory. Plains' map description is **Over grassy hills**.
+The title leads straight to the map. There is no opening picture story, story
+replay, reunion picture or story-only key or controller binding.
 
 Every trail, Plains included, finishes with its own landmark, Henry's cheer, the
 **Another trail explored!** message and ordinary results. Every trail uses Henry's non-looping eight
@@ -360,7 +365,7 @@ one soft playful squish; successful squashes take priority over same-step damage
 
 Slimes stay visibly flattened, harmless, nonblocking and stationary on the ground,
 with recognisable accessories and a quick squash animation. They cannot trigger
-another bounce or sound. Casual gives no reward or popup. In Competitive, a
+another bounce or sound. Explore gives no reward or popup. In Race, a
 first squash shows the points earned. Neither mode adds a collectible. Both pit
 and health checkpoint recovery retain flattened state for the current run;
 restart, replay, map re-entry and starting another trail restore upright slimes.
@@ -424,8 +429,8 @@ crossing. Correct partial placements remain. Incomplete Leave activity exposes o
 finish choices. The overlay freezes deterministic simulation and clears held
 input/focus and clock debt at its boundary.
 
-The overworld's accessible collection shows all six trail stickers, via keyboard,
-pointer and standard controller. Preserve focus safety, held-input guards and
+The accessible collection on the title and map shows all six trail stickers
+via keyboard, pointer and standard controller. Preserve focus safety, held-input guards and
 normal pause/navigation. Retain all-six-trail finish grounding and the interim
 harmless/pass-through static props (#191), without added markings or altered
 slime damage/squash behaviour. The owner-approved builder-kit pouch and wooden

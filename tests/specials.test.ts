@@ -171,7 +171,7 @@ it.each(['Replay', 'Next trail', 'Map'])('%s clears specials on the next run whi
   expect(scene.educationOverlay.open).toBe(false);
   expect(scene.menuTargets.map(target => target.label)).toEqual(['Next trail', 'Map', 'Build your word', 'Replay']);
   scene.activateFinish(action);
-  if (action === 'Map') { expect(scene.screenState).toBe('title'); scene.startSelected(); }
+  if (action === 'Map') { expect(scene.screenState).toBe('map'); scene.startSelected(); }
   expect(scene.screenState).toBe('playing'); expect(scene.specialTotal).toBe(0);
   expect(live.run.specialTotal).toBe(3);
 });

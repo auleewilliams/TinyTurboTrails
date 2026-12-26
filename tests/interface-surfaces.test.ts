@@ -1,3 +1,4 @@
+import manifest from '../public/assets/henry/manifest.json';
 import { expect, it } from 'vitest';
 import { INTERFACE_PIECES, type InterfaceKit, type InterfacePiece } from '../src/art/interface-kit';
 import { FINISH_LAYOUT, drawFinishChrome, finishActionRects } from '../src/game/adventure-scene';
@@ -147,7 +148,7 @@ it.each([false, true])('keeps a single HUD row with room for Pause, stars presen
   session.selectTrail(level.id);
   drawGameplayHud(ctx, run, { progress: new HudPresentation().progress(level, level.start.x), ui: kit });
   drawCollectionBag(ctx, session, undefined, kit);
-  drawShortcut(ctx, 'playing', 'keyboard', kit);
+  drawShortcut(ctx, 'playing', kit);
   const pause = shortcutBounds('playing');
   const { health, stars: starPanel } = HUD_PLAQUES;
   const ribbon = { ...rect(TRAIL_RIBBON) };
@@ -173,21 +174,24 @@ it('restores caller text alignment, ink, font and alpha after HUD rendering', ()
   expect([ctx.textAlign, ctx.fillStyle, ctx.font, ctx.globalAlpha]).toEqual(['center', '#abcdef', '17px serif', 0.4]);
 });
 
-it('draws Play as the only selected button and keeps Settings clear of Stickers', () => {
+it('draws Explore as the default and keeps map shortcuts separate from the trail card', () => {
   const { ctx, draws, text } = recordingContext();
-  drawOverworld(ctx, LEVELS, 0, new TrailSession().results, { naturalWidth: 1, naturalHeight: 1 } as HTMLImageElement, {} as HTMLImageElement,
-    undefined, undefined, undefined, kit);
-  const { panel, play, preview } = OVERWORLD_LAYOUT;
+  const education = new EducationSession();
+  const session = new TrailSession();
+  session.mark(LEVELS[0], 2, 1);
+  education.selectTrail(LEVELS[0].id);
+  education.collect(education.pickups[3].id);
+  drawOverworld(ctx, { selected: 0, marker: 0, seconds: 0, reducedMotion: false, mode: 'Explore', source: 'keyboard',
+    results: session.results, education, gems: {} as HTMLImageElement, henry: { manifest, atlas: {} as HTMLImageElement }, ui: kit });
+  const { panel, modes, settings, stickers } = OVERWORLD_LAYOUT;
   expect(bounds(draws, 'plaque', panel)).toEqual(panel);
-  // The trail preview sits inside the plaque's interior, never over its border.
-  const inset = INTERFACE_PIECES.plaque.slice;
-  expect(inside(preview, { x: panel.x + inset.left, y: panel.y + inset.top, width: panel.width - inset.left - inset.right, height: panel.height - inset.top - inset.bottom })).toBe(true);
-  expect(bounds(draws, 'button-selected', play)).toEqual(play);
-  expect(bounds(draws, 'button', OVERWORLD_LAYOUT.stickers)).toEqual(OVERWORLD_LAYOUT.stickers);
-  const gear = shortcutBounds('title');
-  drawShortcut(ctx, 'title', 'keyboard', kit);
-  expect(bounds(draws, 'button', gear)).toEqual(gear);
-  expect(gear.x).toBeGreaterThan(OVERWORLD_LAYOUT.stickers.x + OVERWORLD_LAYOUT.stickers.width);
-  expect(gear.y + gear.height).toBeLessThan(panel.y);
-  expect(text.map(line => line.text)).toContain('PLAY');
+  expect(bounds(draws, 'button-selected')).toEqual(rect(modes[0]));
+  expect(bounds(draws, 'button', stickers)).toEqual(stickers);
+  expect(bounds(draws, 'button', settings)).toEqual(settings);
+  expect(settings.x).toBeGreaterThan(stickers.x + stickers.width);
+  const copy = text.filter(line => line.y > panel.y).map(line => line.text);
+  expect(copy).toContain(`2/${createRun(LEVELS[0]).gemTotal}`);
+  expect(copy).toContain('Plains');
+  expect(copy.filter(letter => letter === 'L')).toHaveLength(1);
+  expect(copy).not.toContain('Top 10');
 });

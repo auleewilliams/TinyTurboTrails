@@ -23,10 +23,10 @@ the earlier storm-and-gathering opening from #120.
 
 ## Starting and finishing an outing
 
-Both `/` and `/?scene=adventure` start, and reload, directly on the trail map
-with Plains selected. All six destinations are open from the start. The map
-shows the six illustrated landmarks, decorative bunting, the Patchwork Vale name
-and a short description of each place; Plains reads **Over grassy hills**.
+Both `/` and `/?scene=adventure` open on the title screen. Choose Play to
+see the six illustrated landmarks along a path through Patchwork Vale. Plains
+is selected first. All destinations are open. Returning from a trail takes
+Henry back to his selected stop on the map.
 
 Every trail, Plains included, finishes the same way: its own landmark, Henry's
 cheer, the **Another trail explored!** message, gem/star results and Next trail /

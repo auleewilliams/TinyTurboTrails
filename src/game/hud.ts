@@ -52,18 +52,33 @@ export function drawCollectionBag(ctx: CanvasRenderingContext2D, collection: Pic
   plaque(ctx, ui, BAG_PLAQUE);
   const { x, y } = BAG_PLAQUE;
   if (pouch) ctx.drawImage(pouch, x + 3, y - 1, 24, 24);
+  drawLetterSlots(ctx, collection, x + 32, y + 4);
+  ctx.restore();
+}
+
+export function drawLetterSlots(ctx: CanvasRenderingContext2D, collection: Pick<EducationSession, 'pickups' | 'hasLetter'>,
+  x: number, y: number): void {
+  ctx.save();
   ctx.font = UI_FONT;
   collection.pickups.forEach((pickup, index) => {
-    const left = x + 32 + index * 15;
+    const left = x + index * 15;
     const found = collection.hasLetter(pickup.id);
-    ctx.fillStyle = found ? '#8d633f' : '#58727b'; ctx.fillRect(left, y + 4, 14, 14);
-    ctx.fillStyle = found ? '#ffd38c' : '#1e353e'; ctx.fillRect(left + 1, y + 5, 12, 12);
+    ctx.fillStyle = found ? '#8d633f' : '#58727b'; ctx.fillRect(left, y, 14, 14);
+    ctx.fillStyle = found ? '#ffd38c' : '#1e353e'; ctx.fillRect(left + 1, y + 1, 12, 12);
     if (found) {
       ctx.fillStyle = '#10252c';
-      drawCenteredText(ctx, pickup.letter, left + 7, y + 16);
+      drawCenteredText(ctx, pickup.letter, left + 7, y + 12);
     }
   });
   ctx.restore();
+}
+
+export function drawStarPips(ctx: CanvasRenderingContext2D, count: number, total: number, x: number, y: number): void {
+  for (let i = 0; i < total; i++) {
+    const left = x + i * 16;
+    drawPip(ctx, STAR, left, y, i < count ? HUD_COLORS.hit : HUD_COLORS.empty, '#0c1922');
+    if (i < count) { ctx.fillStyle = '#fff7d6'; ctx.fillRect(left + 4, y + 3, 2, 2); }
+  }
 }
 
 function drawPip(ctx: CanvasRenderingContext2D, shape: readonly string[], x: number, y: number, color: string, rim: string): void {
@@ -289,12 +304,7 @@ export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, op
   ctx.fillText(String(run.collectedGems.size), 68, 21);
   if (run.specialTotal) {
     plaque(ctx, ui, HUD_PLAQUES.stars);
-    for (let i = 0; i < run.specialTotal; i++) {
-      const earned = i < run.collectedSpecials.size;
-      const x = HUD_PLAQUES.stars.x + 6 + i * 16;
-      drawPip(ctx, STAR, x, 12, earned ? HUD_COLORS.hit : HUD_COLORS.empty, '#0c1922');
-      if (earned) { ctx.fillStyle = '#fff7d6'; ctx.fillRect(x + 4, 15, 2, 2); }
-    }
+    drawStarPips(ctx, run.collectedSpecials.size, run.specialTotal, HUD_PLAQUES.stars.x + 6, 12);
   }
   const timer = progress && drawTrailRibbon(ctx, progress, { ui, score, player, hasStars: run.specialTotal > 0 });
   let hintTop = timer ? timer.y + timer.height + 2 : HUD_NOTICE_Y;

@@ -21,8 +21,7 @@ const labelsFor = (index: number) => index < last ? ['Next trail', 'Map', 'Build
 
 function finished(index: number, competitive = false) {
   const scene = new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index], landmarks);
-  if (competitive) scene.menuTargets.find(candidate => candidate.label === 'Competitive')!.action();
-  scene.startSelected();
+  scene.startSelected(competitive ? 'Race' : 'Explore');
   const live = scene as unknown as Live;
   live.player.x = LEVELS[index].finish.x;
   live.player.y = LEVELS[index].finish.y - 34;
@@ -46,7 +45,7 @@ function finishText(scene: AdventureScene) {
 }
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-it('locks the Competitive tally at the first finish but still lets Henry retrace for pickups', () => {
+it('locks the Race tally at the first finish but still lets Henry retrace for pickups', () => {
   const { scene, live } = finished(0, true);
   const first = scene.competitiveScore!;
   expect(first).toMatchObject({ finished: true, gems: 0, total: first.timeBonus });
@@ -69,7 +68,7 @@ it('locks the Competitive tally at the first finish but still lets Henry retrace
   expect(scene.session.results.get(LEVELS[0].id)?.gems).toBeGreaterThan(0);
 });
 
-it('omits the star row on a Competitive trail without stars', () => {
+it('omits the star row on a Race trail without stars', () => {
   const { scene } = finished(last, true);
   const tally = finishText(scene).map(line => line.text);
   expect(tally).toEqual(expect.arrayContaining(['Gems', 'Slimes', 'Time bonus']));
@@ -82,14 +81,13 @@ it('keeps the mode but clears points and time on replay, next trail and a new ma
     scene.activateFinish(action);
     if (action === 'Map') {
       expect(scene.competitiveScore).toBeUndefined();
-      expect(target(scene, 'Competitive').pressed).toBe(true);
+      expect(target(scene, 'Race').pressed).toBe(true);
       scene.startSelected();
     }
-    scene.handleMenuInput({ ...neutral, modePressed: true });
+    scene.update(0, { ...neutral, vertical: -1 });
     expect(scene.competitiveScore).toMatchObject({ total: 0, elapsedTenths: 0, finished: false });
     scene.returnToTrails();
-    target(scene, 'Casual').action();
-    scene.startSelected();
+    target(scene, 'Explore').action();
     expect(scene.competitiveScore).toBeUndefined();
   }
 });
@@ -158,7 +156,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name enters wo
   scene.update(1 / 60, neutral);
   scene.update(1 / 60, { ...neutral, jumpPressed: true, jumpHeld: true });
   // Next trail starts the successor; the final trail's Map fallback returns to the map without wrapping.
-  expect(scene.screenState).toBe(index < last ? 'playing' : 'title');
+  expect(scene.screenState).toBe(index < last ? 'playing' : 'map');
   expect(scene.selectedLevelName).toBe(index < last ? LEVELS[index + 1].name : LEVELS[index].name);
 });
 
@@ -169,7 +167,7 @@ it('final trail defaults to Map, never wraps to a new progression and ignores Ne
   expect(scene.screenState).toBe('finish');
   scene.update(1 / 60, neutral);
   scene.update(1 / 60, { ...neutral, jumpPressed: true, jumpHeld: true });
-  expect(scene.screenState).toBe('title');
+  expect(scene.screenState).toBe('map');
   expect(scene.selectedLevelName).toBe(LEVELS[last].name);
 });
 
@@ -196,7 +194,7 @@ it('skipping the activity keeps completion, letters, repeated identities and rew
   expect(scene.session.results.get('timbers')).toEqual(result);
   live.player.x = LEVELS[index].finish.x; live.player.y = LEVELS[index].finish.y - 34; scene.update(1 / 60, neutral);
   scene.activateFinish('Map');
-  expect(scene.screenState).toBe('title');
+  expect(scene.screenState).toBe('map');
   expect(scene.education.letterCount).toBe(4);
 });
 

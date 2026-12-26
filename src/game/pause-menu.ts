@@ -5,7 +5,6 @@ import type { MenuTarget } from './overworld';
 import type { ScreenState } from './screens';
 
 export const PAUSE_BUTTON = { x: 395, y: 5, width: 26, height: 22 };
-const MAP_SETTINGS = { x: 367, y: 7, width: 54, height: 29 };
 const RESULT_SETTINGS = { x: 359, y: 30, width: 36, height: 24 };
 const PAUSE_PANEL = { x: 122, y: 34, width: 182, height: 200 };
 const SETTINGS_PANEL = { x: 88, y: 14, width: 250, height: 214 };
@@ -14,20 +13,17 @@ const INK = '#e9f2df', DARK = '#10252c', GOLD = '#ffda75';
 
 /** Both the native hit area and the painted shortcut use these logical bounds. */
 export function shortcutBounds(screen?: ScreenState): typeof PAUSE_BUTTON {
-  return screen === 'title' ? MAP_SETTINGS : screen === 'finish' ? RESULT_SETTINGS : PAUSE_BUTTON;
+  return screen === 'finish' ? RESULT_SETTINGS : PAUSE_BUTTON;
 }
 
-export function drawShortcut(ctx: CanvasRenderingContext2D, screen: ScreenState | undefined, source: InputSource, ui?: InterfaceKit): void {
+export function drawShortcut(ctx: CanvasRenderingContext2D, screen: ScreenState | undefined, ui?: InterfaceKit): void {
   const rect = shortcutBounds(screen);
   const { x, y, width, height } = rect;
   const center = Math.round(y + height / 2);
   ctx.save();
   drawKitButton(ctx, ui, rect);
   ctx.fillStyle = screen === 'playing' ? GOLD : INK;
-  if (screen === 'title' && source !== 'touch') {
-    drawIcon(ctx, 'settings', x + 11, center);
-    drawKey(ctx, source === 'controller' ? 'START' : 'ESC', x + 17, center, 33);
-  } else drawIcon(ctx, screen === 'playing' ? 'pause' : 'settings', x + width / 2, center);
+  drawIcon(ctx, screen === 'playing' ? 'pause' : 'settings', x + width / 2, center);
   ctx.restore();
 }
 

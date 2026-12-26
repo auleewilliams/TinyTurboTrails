@@ -1,28 +1,25 @@
 # Adventure, overworld and run lifecycle
 
-Open `/` or `/?scene=adventure`. All six registered trails are unlocked in a
-stable order: Plains, Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge,
-Sandy Cove. The dotted path is a selector, not a free-roaming map.
+Open `/` or `/?scene=adventure`. The title shows Henry running through Plains.
+With reduced motion he stands still. **Play** is selected first. Choose it to
+open the map, or use **Stickers** or **Settings** and return to the title.
 
-Left/Right, A/D, D-pad or the left stick selects one destination per input edge.
-Henry moves beside its landmark without delaying selection. Space or a standard
-controller face button starts it. Clicking a landmark selects it; Play starts it.
-Native buttons provide accessible names and Tab/Enter operation. Active input
-prompts fall back to keyboard after controller disconnect. See the
-[control table](../README.md#controls).
+Plains, Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove
+are open from the start. Press Left/Right or A/D, use the D-pad or left stick,
+or tap a place to select it. The path stops at each end. Henry follows your
+selection, and you can start immediately. The map uses short place names.
+The card and native buttons use full trail names.
 
-Each landmark has a short map label: Plains, Quarry, Timbers, Sunset, Frost or
-Cove. The selected panel and native buttons retain the full trail names.
-Small cream backings separate the text from the meadow and bridge the dotted
-segment beneath Timbers. Landmark targets include their labels. Henry travels
-along clear rows and landmark columns so cross-row choices cannot cover text;
-selection and Play act immediately, independently of his cosmetic travel.
-See [label evidence](evidence/issue-213/README.md) for actual-art checks and captures.
+Up selects **Explore**, Down selects **Race**. Space, Enter or a controller
+face button starts the selected trail. Click or tap an arrow to inspect a
+mode, or press its name to begin. E or the left bumper opens Stickers.
+Escape or Start opens Settings. Both return to the screen that opened them.
+Native buttons support Tab and Enter. Controller hints revert to keyboard hints
+after disconnect. See the [control table](../README.md#controls).
 
-The selected destination shows a cached representative render of its environment.
-Preview rendering never advances gameplay or consumes input. The local fonts, world, map and
-title assets load before play. Failures offer **Retry loading**.
-The approved title artwork is preserved without distortion.
+The [illustrated map](../assets/source/overworld/PROVENANCE.md) replaces the
+grid and cached scenes. Local fonts, world, map and title assets load before
+play. Failures offer **Retry loading**.
 
 ## Runs and completion
 
@@ -37,7 +34,7 @@ trail's entities. No activity opens over it. It offers these actions, in order:
 
 - **Next trail:** immediately starts the next registered trail; absent at Sandy Cove.
 - **Map:** returns to the map with the completed destination selected
-  and a brief, nonblocking completion message.
+  and a completion flag on its name.
 - **Build your word:** opens the optional word activity over the frozen results.
 - **Replay:** immediately starts a fresh run of the same trail.
 
@@ -49,21 +46,20 @@ never wraps to a new progression. Leaving the word activity reselects that defau
 and again waits for neutral input.
 
 New runs reset player, camera, health, checkpoint, collectibles, platforms,
-entity animation, effects and HUD hints together. Cosmetic session badges and
-best gem/star counts live outside run state. Completing a trail records each
-kind's best count independently; a worse replay never lowers it. The selected
-trail's map panel shows symbol-and-count results beneath its preview. Unvisited
-trails have no result placeholder, and trails without stars have no star result.
-Accessible landmark descriptions include the same session counts. Reload clears
-these badges and counts. Posted Competitive scores stay on the server.
+entity animation, effects and HUD hints together. Each finish records the
+best gem and star counts independently. The Explore card shows them beside
+the letters found and sticker for that trail. Before a first finish the counts
+are zero. Trails without stars omit them. Accessible place descriptions include
+session results. Reload clears the flags, counts, letters and stickers.
+Posted Race scores stay on the server.
 
-## Competitive mode
+## Race mode
 
-Choose **Competitive** on the map, or press Down arrow or D-pad down to switch
-modes. Every trail starts with zero points and a fresh clock. The panel beneath the
-progress ribbon shows elapsed minutes, seconds and tenths beside your points. Pause or
+Choose **Race** on the map or press Down and confirm. Every trail starts with
+zero points and a fresh clock. The panel beneath the progress ribbon shows
+elapsed minutes, seconds and tenths beside your points. Pause or
 switch away from the game to stop the clock. Returning to the map keeps the
-mode for this page session. Reloading selects Casual again.
+mode for this page session. Reloading selects Explore again.
 
 Each gem earns **100 points**, each squashed slime **200** and each gold star
 **1,000**. Each one counts once, even after returning to a checkpoint. Letters
@@ -95,7 +91,7 @@ shares your initials, points and time. **Skip** returns to the results. If those
 initials already have an equal or higher score on both boards, keep that score
 or pick other letters. The game remembers the last initials for this page only.
 
-Use **Scores** on the Competitive map or results to see the selected trail.
+Use **Top 10** on the Race map or results to see the selected trail.
 Each board ranks the best score per set of initials, with earlier ties first.
 **This week** starts on Monday at midnight UTC. If you miss the cutoff, the
 results show how many more points you needed. You can finish and replay even
@@ -121,7 +117,7 @@ Art material choices never change collision geometry or movement tuning.
 ## Pause, audio and motion
 
 Use Pause at the top right, Escape or Start to stop play. Resume continues the
-run. Start again asks before resetting the trail, including the Competitive
+run. Start again asks before resetting the trail, including the Race
 clock and points. Collected letters and session bests stay. Map asks before
 abandoning the run. Stay and Cancel return to Pause. T opens the leave check
 and pressing T again confirms it.
@@ -153,9 +149,8 @@ continue without stars. See [routes and rules](signature-challenges.md).
 
 ## Patchwork Vale map and finish
 
-The page starts, and reloads, on the unrestricted trail map with Plains
-selected; there is no opening picture story. Plains is described as **Over
-grassy hills**. Like every trail, it finishes with its landmark, Henry's cheer,
+Play opens the unrestricted trail map with Plains selected. There is no
+opening picture story. Every trail finishes with its landmark, Henry's cheer,
 **Another trail explored!** and the ordinary results.
 
 Henry crouches, jumps, cheers and lands once before holding victory. Results

@@ -18,8 +18,8 @@ connector. Keep `/api/` on that origin. Bypass any Cloudflare cache rule on
 
 nginx resolves `scores` at request time with Docker DNS. The game still loads
 if the API is starting, has stopped, or was never installed. All API responses,
-including gateway errors, use `Cache-Control: no-store`. Casual does not call
-the service. Competitive still scores locally during an outage. The optional
+including gateway errors, use `Cache-Control: no-store`. Explore does not call
+the service. Race still scores locally during an outage. The optional
 Caddy configuration in Compose is available for LAN HTTPS.
 
 ## First setup and upgrades from the single container
@@ -137,7 +137,7 @@ Trail IDs are `plains`, `quarry`, `timbers`, `sunset`, `frost` and `cove`.
 Use exactly three uppercase letters. Reapply removals after restoring an
 older backup if needed.
 
-* A Competitive run starts with a random, single-use token valid for six
+* A Race run starts with a random, single-use token valid for six
   hours. The service verifies counts, plausible minimum times and wall time,
   then computes points with the same rules as the game. A qualifying run
   gets ten minutes to choose initials. A blocked or already better name

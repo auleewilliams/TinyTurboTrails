@@ -39,6 +39,7 @@ export class TrailEducation {
   private readonly collected = new Set<string>();
   private readonly slots: (string | undefined)[] = Array(4).fill(undefined);
   constructor(readonly config: TrailWord) {}
+  get pickups(): readonly LetterPickup[] { return this.config.pickups; }
   get wordProgress(): string { return this.slots.map(id => this.config.pickups.find(pickup => pickup.id === id)?.letter ?? '_').join(' '); }
   get hasWordSticker(): boolean { return this.wordProgress === [...this.config.word].join(' '); }
   get letterCount(): number { return this.collected.size; }

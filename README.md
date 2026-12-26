@@ -29,17 +29,22 @@ npm run play
 ```
 
 This starts Vite and opens the game. Use the URL it prints if the browser does
-not open. Both `/` and `/?scene=adventure` start on the trail map with Plains selected.
-Henry explores Patchwork Vale: choose any of the six open trails and play.
-Stop the local server with Ctrl+C. An adult sets this up for local play.
+not open. Stop the local server with Ctrl+C. An adult sets this up for local play.
 
-**Casual** is the default. Choose **Competitive** on the map to play a timed
-trail. Each gem earns 100 points, each squashed slime 200 and each star 1,000.
-Finish quickly for a [time bonus](docs/plains-adventure.md#competitive-mode).
-The timer counts up and you can always finish. Reloading returns you to Casual.
+Both `/` and `/?scene=adventure` open on the title screen. Choose **Play** to
+visit Patchwork Vale. Plains is selected first and all six trails are open.
+Move left or right along the path, or tap a place. Returning from a trail takes
+you straight back to that place on the map.
 
-Each trail has **This week** and **All time** top 10s. Choose **Scores** on
-the Competitive map or results screen. The week starts on Monday at 00:00 UTC.
+**Explore** is the default. Press Up for Explore or Down for **Race**, then
+Space, Enter or a face button to start. You can also click or tap the arrows to
+see each mode's details, or choose **Explore** or **Race** to start immediately.
+In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
+Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
+The timer counts up and you can always finish. Reloading returns you to Explore.
+
+Each trail has **This week** and **All time** top 10s. Choose **Top 10** on
+the Race map or results screen. The week starts on Monday at 00:00 UTC.
 A qualifying finish opens three letter slots after Henry cheers. Type three
 letters and press Enter, or use the arrows and **Post score**. Choose **Skip**
 to leave the boards unchanged. Each set of initials keeps its best score on
@@ -47,8 +52,8 @@ each board. The earlier score wins a tie.
 
 Posted initials, points and time are public. The service also saves the trail,
 pickup and slime counts, submission date and scoring version. It stores no
-accounts or IP addresses. Casual sends no score requests. If the service is
-unavailable, Competitive still shows your result.
+accounts or IP addresses. Explore sends no score requests. If the service is
+unavailable, Race still shows your result.
 
 Local development and preview share a playtest database at
 `~/.local/share/tiny-turbo-trails/playtest.sqlite`. Set `SCORES_DB=:memory:`
@@ -62,7 +67,8 @@ tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.
 The game fits the full 426×240 picture inside the window or fullscreen safe area.
 The **Pause** button sits at the right end of the in-game bar.
 
-On the map or results, open **Settings** with the gear, Escape or Start. During
+Open **Settings** on the title screen or use the gear on the map or results.
+Escape or Start also opens Settings from any of these screens. During
 a trail, choose **Pause → Settings**. **Sound**, **Controller rumble** and
 **Touch buttons** are independent. Changes take effect immediately and last
 until reload. **Done** takes you back to the screen you came from.
@@ -81,13 +87,16 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 
 | Action | Keyboard | Standard controller | Pointer |
 | --- | --- | --- | --- |
-| Change mode on the map | Down arrow | D-pad down | Casual / Competitive |
-| Competitive scores | L | Right bumper | Scores |
+| Open the map from the title | Space or Enter on Play | Face button on Play | Play |
+| Open Stickers on the title or map | E | Left bumper | Stickers |
+| View Explore / Race details | Up / Down | D-pad or stick up / down | Up / down arrows beside the modes |
+| Start the selected trail | Space or Enter | Any face button | Explore or Race |
+| Race Top 10 | L | Right bumper | Top 10 |
 | Initials | Type A–Z, or arrows, then Enter | Left/right for slot, up/down for letter, face button to post | Arrows and Post score |
-| Skip initials / close scores | Escape | Start | Skip / Back |
+| Skip initials / close Top 10 | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
 | Choose trail / finish action | Left/Right or A/D | D-pad / left stick | Click landmark / action |
-| Play / confirm | Space, or Tab then Enter | Any face button | Play / action button |
+| Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
 | Jump | Space | Any face button | Hold Jump on tablet |
 | Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
@@ -101,22 +110,26 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 
 **Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
 **Start again** asks first. Confirm to start at the beginning with full health,
-no gems, stars or checkpoints, and a fresh clock and score in Competitive.
+no gems, stars or checkpoints, and a fresh clock and score in Race.
 Collected letters stay in their word positions in the pouch. **Map** asks
 before leaving. **Cancel** and **Stay** return to Pause with the run intact.
 Gold marks the current choice. The switch labels show which settings are on.
 
-Henry celebrates each finish with a jump and cheer (a still pose with reduced motion).
-Results come first. The usual actions are Next trail, Map,
-Build your word and Replay, matching their accessible names. Next trail is selected and starts the next registered trail;
-on Sandy Cove, the final trail, Map is selected instead (there is no wrap-around). Map returns to the map, Build your word
-opens the optional word activity, and Replay starts the same trail fresh. Correct manual word assembly shows the completed word, its earned trail sticker and a focused Done button. Done returns to results with Next trail (or Map) selected and focused. Incomplete work still offers Leave activity and, when needed, Find more letters. Checkpoint recovery retains gems and special
-stars; replay, changing trails and reload clear the run's stars. Completion
-badges and each trail's best gem/star results last for this page session only;
-the selected trail's map panel shows those results. Replaying with fewer pickups
-keeps the earlier best for each kind. Reloading clears all
-session results and the last initials you used. The game never saves to browser
-storage. See the [adventure guide](docs/plains-adventure.md).
+Henry celebrates each finish with a jump and cheer. With reduced motion he
+holds a still pose. **Next trail** is selected first, except on Sandy Cove,
+where **Map** is selected. Choose **Replay** for another attempt at the same
+trail or **Map** to see its completion flag.
+
+**Build your word** opens the optional letter activity. Finish the word to earn
+a sticker, then choose **Done** to return to results. You can also leave an
+unfinished word or choose **Find more letters** to go back along the trail.
+
+Checkpoint recovery keeps gems and stars. Starting a new run clears them.
+The Explore card shows your best gem and star totals from completed runs,
+collected letters and the trail sticker. A replay with fewer pickups keeps
+your earlier best for each kind. Reloading clears progress, settings and the
+last initials you used. The game never saves to browser storage. See the
+[adventure guide](docs/plains-adventure.md).
 
 ## Develop
 

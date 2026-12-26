@@ -14,6 +14,7 @@ export class EducationOverlay {
   revision = 0;
   private armed = false;
   private assembly = false;
+  private origin: 'title' | 'map' = 'map';
   private source: InputSource = 'keyboard';
   private selected = 0;
   private direction = 0;
@@ -36,7 +37,8 @@ export class EducationOverlay {
   }
   constructor(private readonly session: EducationSession, private readonly artwork?: SpellingAssets, private readonly ui?: InterfaceKit) {}
 
-  showStickers(): void {
+  showStickers(origin: 'title' | 'map' = 'map'): void {
+    this.origin = origin;
     this.onClose = undefined;
     this.revision++;
     this.assembly = false;
@@ -80,7 +82,7 @@ export class EducationOverlay {
   }
   update(input: InputFrame): void {
     this.source = input.source ?? 'keyboard';
-    if (input.pausePressed || input.activityPressed) { this.close(); return; }
+    if (input.pausePressed || (this.assembly ? input.activityPressed : input.stickersPressed)) { this.close(); return; }
     if (!this.armed) {
       if (!input.jumpHeld && !input.jumpPressed && input.horizontal === 0) this.armed = true;
       return;
@@ -122,9 +124,8 @@ export class EducationOverlay {
       return targets.map((target, index) => ({ ...target, nativeSpace: true, selected: index === this.selected,
         focus: () => { this.selected = index; } }));
     }
-    return [{ label: 'Return to map', description: this.description, x: 138, y: 182, width: 150, height: 30,
-      // Prevent MenuOverlay's map-index fallback from changing trail selection.
-      selected: true, nativeSpace: true, action: () => this.close(), focus: () => {} }];
+    return [{ label: `Return to ${this.origin}`, description: this.description, x: 138, y: 182, width: 150, height: 30,
+      selected: true, nativeSpace: true, action: () => this.close() }];
   }
   draw(ctx: CanvasRenderingContext2D): void {
     if (this.assembly) { this.drawAssembly(ctx); return; }

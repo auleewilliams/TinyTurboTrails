@@ -63,7 +63,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id Done return
   expect(scene.menuTargets.map(target => target.label)).toEqual(['Done']);
   scene.menuTargets[0].action();
   scene.menuTargets.find(target => target.selected)!.action();
-  expect(scene.screenState).toBe(index < LEVELS.length - 1 ? 'playing' : 'title');
+  expect(scene.screenState).toBe(index < LEVELS.length - 1 ? 'playing' : 'map');
   expect(scene.selectedLevelName).toBe(LEVELS[Math.min(index + 1, LEVELS.length - 1)].name);
   expect(scene.education.progressFor(level.id).wordProgress).toBe([...TRAIL_WORDS[index].word].join(' '));
   expect(scene.education.stickers).toHaveLength(1);

@@ -116,8 +116,8 @@ it('has no activity spot, target or activation on the trail, including the forme
 it('offers the six trail word stickers with one return target and no removed reward or answer controls', () => {
   const { scene } = timbers();
   scene.returnToTrails();
-  expect(scene.menuTargets.find(target => target.label === 'Open stickers')!.description).toContain('0 of 6 stickers');
-  scene.handleMenuInput({ ...neutral, activityPressed: true });
+  expect(scene.menuTargets.find(target => target.label === 'Stickers')!.description).toContain('0 of 6 stickers');
+  scene.handleMenuInput({ ...neutral, stickersPressed: true });
   expect(scene.educationOverlay.description).toContain('Timbers TREE: find the letters');
   expect(scene.menuTargets.map(target => target.label)).toEqual(['Return to map']);
   for (const letter of LETTER_PICKUPS) scene.education.collect(letter.id);
@@ -130,7 +130,7 @@ it('offers the six trail word stickers with one return target and no removed rew
 it('freezes the map while the collection is open and requires released confirmation', () => {
   const { scene } = timbers();
   scene.returnToTrails();
-  scene.handleMenuInput({ ...neutral, activityPressed: true });
+  scene.handleMenuInput({ ...neutral, stickersPressed: true });
   const before = JSON.stringify(scene);
   scene.update(10, { ...neutral, horizontal: 1, jumpPressed: true, jumpHeld: true });
   expect(JSON.stringify(scene)).toBe(before);
@@ -146,32 +146,32 @@ it('freezes the map while the collection is open and requires released confirmat
 it('publishes collection boundaries even when pointer exit and keyboard re-entry occur between frames', () => {
   const { scene } = timbers();
   scene.returnToTrails();
-  scene.handleMenuInput({ ...neutral, activityPressed: true });
+  scene.handleMenuInput({ ...neutral, stickersPressed: true });
   const revision = scene.educationOverlay.revision;
   scene.menuTargets[0].action();
-  scene.handleMenuInput({ ...neutral, activityPressed: true });
+  scene.handleMenuInput({ ...neutral, stickersPressed: true });
   expect(scene.educationOverlay.revision).toBe(revision + 2);
   expect(scene.menuTargets[0].selected).toBe(true);
   scene.handleMenuInput({ ...neutral, pausePressed: true });
   expect(scene.educationOverlay.open).toBe(false);
 });
 
-it('opens a small session sticker collection from the map by pointer or activity input without changing selection or rewards', () => {
+it('opens a small session sticker collection from the map by pointer or bumper without changing selection or rewards', () => {
   const { scene } = timbers();
   scene.returnToTrails();
   const selected = scene.selectedLevelName;
   expect(scene.menuTargets.filter(target => LEVELS.some(level => level.name === target.label))).toHaveLength(6);
-  scene.menuTargets.find(target => target.label === 'Open stickers')!.action();
+  scene.menuTargets.find(target => target.label === 'Stickers')!.action();
   expect(scene.educationOverlay.description).toContain('0/6 stickers');
   expect(scene.menuTargets.map(target => target.label)).toEqual(['Return to map']);
   scene.handleMenuInput({ ...neutral, pausePressed: true });
   for (const letter of LETTER_PICKUPS) scene.education.collect(letter.id);
   LETTER_PICKUPS.forEach((pickup, slot) => scene.education.place(pickup.id, slot));
-  scene.handleMenuInput({ ...neutral, activityPressed: true, source: 'controller' });
+  scene.handleMenuInput({ ...neutral, stickersPressed: true, source: 'controller' });
   expect(scene.educationOverlay.description).toContain('1/6 stickers');
   expect(scene.educationOverlay.description).toContain('Timbers TREE: earned');
   scene.menuTargets[0].action();
-  expect(scene.screenState).toBe('title');
+  expect(scene.screenState).toBe('map');
   expect(scene.selectedLevelName).toBe(selected);
   expect(scene.education.stickers).toHaveLength(1);
 });

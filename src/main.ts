@@ -90,7 +90,8 @@ if (!context) {
     else canvas.removeAttribute('aria-description');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
     const details = [state];
-    if (scene.playMode === 'Competitive' && !scene.educationOverlay.open) details.push(scene.playMode);
+    if (!scene.educationOverlay.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
+    else if (!scene.educationOverlay.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
     if (scene.inTreehouse) details.push('Treehouse');
     if (education) details.push(education);
     if (sandcastle) details.push(sandcastle);
@@ -150,15 +151,19 @@ if (!context) {
     return true;
   };
   const menu = new MenuOverlay(canvas, () => {
+    scoreDialog.sync(inputSource);
     syncOverlays();
     if (simulation.syncRun()) canvas.focus({ preventScroll: true });
+    // Replace the old native actions immediately, even between animation frames.
+    if (!scoreDialog.open) menu.update(simulation.adventure, !focused, userPaused ? pauseMenu : undefined, inputSource);
   });
 
   let camera = fitGameViewport(0, 0, { left: 0, right: 0, top: 0, bottom: 0 });
   let lastShortcut: ReturnType<typeof shortcutBounds> | undefined;
   const syncShortcut = (): void => {
     const scene = simulation.adventure;
-    const visible = focused && !userPaused && !scoreDialog.open && !scene?.educationOverlay.open;
+    const visible = focused && !userPaused && !scoreDialog.open && !scene?.educationOverlay.open
+      && scene?.screenState !== 'title' && scene?.screenState !== 'map';
     pauseButton.hidden = !visible;
     const rect = shortcutBounds(scene?.screenState);
     if (!visible || lastShortcut === rect) return;
@@ -273,14 +278,14 @@ if (!context) {
     const scene = simulation.adventure;
     syncTouchControls();
     syncShortcut();
-    if (!pauseButton.hidden) drawShortcut(context, scene?.screenState, inputSource, ui);
+    if (!pauseButton.hidden) drawShortcut(context, scene?.screenState, ui);
     const trailPaused = focused && userPaused;
     if (!scoreDialog.open) menu.update(scene, !focused, trailPaused ? pauseMenu : undefined, inputSource);
     if (trailPaused) {
       pauseMenu.draw(context, inputSource, ui);
       if (!pauseMenu.settingsOpen && scene?.screenState === 'playing') {
         scene.drawHud(context, true);
-        drawShortcut(context, 'playing', inputSource, ui);
+        drawShortcut(context, 'playing', ui);
       }
       const message = pausedStatus();
       if (status.textContent !== message) status.textContent = message;
@@ -306,10 +311,10 @@ if (!context) {
       const [title, henry, worlds, landmarks, background, spelling, art] = await Promise.all([
         loadTitleArtwork(), loadHenry(), loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
         loadImage(`${import.meta.env.BASE_URL}assets/overworld/landmarks.png`),
-        loadImage(`${import.meta.env.BASE_URL}assets/overworld/background.png`),
+        loadImage(`${import.meta.env.BASE_URL}assets/overworld/adventure-map.png`),
         loadSpellingAssets(), kit,
       ]);
-      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, landmarks, background, rumble, spelling, art, scores);
+      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, landmarks, background, rumble, spelling, art, scores, openPause);
     }
     if (gameplayPreview) {
       const assets = await loadGameplayAssets();

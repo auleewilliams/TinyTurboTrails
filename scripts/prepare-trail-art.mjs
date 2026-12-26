@@ -6,6 +6,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [sourcePath, outputPath, width, height, smooth] of [
   ['assets/source/overworld/landmarks.png', 'public/assets/overworld/landmarks.png', 288, 192, true],
+  ['assets/source/overworld/adventure-map.png', 'public/assets/overworld/adventure-map.png', 426, 240, true],
   ['assets/source/overworld/background.png', 'public/assets/overworld/background.png', 426, 240, true],
   ['assets/source/trails/materials.png', 'public/assets/trails/materials.png', 576, 384, false],
   ['assets/source/trails/backdrops.png', 'public/assets/trails/backdrops.webp', 720, 480, true],

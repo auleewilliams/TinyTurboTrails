@@ -119,8 +119,8 @@ suppress travel, dust and spring deformation. Evidence and reproduction live in
 
 ## Coordinated trail presentation
 
-The [overworld source](../../assets/source/overworld/PROVENANCE.md) provides six
-landmarks. The [trail sheets](../../assets/source/trails/PROVENANCE.md) provide
+The [overworld source](../../assets/source/overworld/PROVENANCE.md) provides the
+adventure map and six individual landmarks for the results screen. The [trail sheets](../../assets/source/trails/PROVENANCE.md) provide
 quiet materials and Quarry/Timbers panoramas. Exact prompts and untouched sources
 are project-local; runtime copies live in `public/assets/overworld/` and
 `public/assets/trails/`. The approved [title source](../../assets/source/title/PROVENANCE.md)
@@ -142,14 +142,13 @@ traction changes. Crumbling warnings remain distinct from static decoration.
 
 Panoramas pan inside their source bounds without wrapping. Their restrained
 contrast keeps interactive sprites forward, with trees and mine supports rooted
-in their environment. Cached map thumbnails use the finished world renderer,
-not a hidden game loop. See [milestone evidence](../evidence/trail-milestone/README.md).
+in their environment. The map uses one illustrated landscape. See [milestone evidence](../evidence/trail-milestone/README.md).
 
 ## Final three trail backgrounds (#139)
 
 Sunset Site, Frost Ridge and Sandy Cove each declare `panorama: "background.png"`
 in their world manifest. These dedicated 720 x 240 images replace the repeated
-enlarged `hills` cells in both gameplay and cached map previews. Sunset's sun is
+enlarged `hills` cells during gameplay. Sunset's sun is
 part of its illustration; the renderer does not overlay the old code-drawn sun.
 Construction cranes and scaffolds, layered snowy peaks and pines, and a coastal
 rock arch with distant palms distinguish the three routes.
@@ -188,8 +187,8 @@ four-animation preview remains unchanged at `/?scene=art`.
 
 The [celebration provenance](../../assets/source/henry/celebration/PROVENANCE.md)
 and [story provenance](../../assets/source/story/PROVENANCE.md) retain exact
-prompts and source art. Since #195 the game starts on the map and the processed
-story sheet is no longer shipped; the source artwork is retained as history.
+prompts and source art. Play on the title screen leads to the map. The processed
+story sheet is retired and its source artwork is retained as history.
 The [current premise](../patchwork-vale-story.md) needs no story art.
 
 ## Shared ordinary gems (#145)

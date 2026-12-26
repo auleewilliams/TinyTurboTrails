@@ -170,7 +170,7 @@ export class ScoreDialog {
       show(true);
       this.dialog.append(tabs, list, empty, foot);
     } else {
-      const status = element('p', 'score-empty', message ?? 'Loading scores…');
+      const status = element('p', 'score-empty', message ?? 'Loading Top 10…');
       status.setAttribute('role', 'status');
       this.dialog.append(status);
     }

@@ -13,6 +13,7 @@ function setup() {
     Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never])), new SilentAudio(), TREETOP_TIMBERS);
   const host = new SceneHost(() => {});
   host.change(scene);
+  scene.confirmSelection();
   const device = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [] } });
   const input = new BrowserInput(device as unknown as Window, () => {});
   const simulation = new GameSimulation(host, input);
@@ -29,7 +30,7 @@ it('retains a brief map confirmation until a simulation step even while touch co
   frame(0);
   key('Space'); frame(1);
   key('Space', 'keyup'); frame(2);
-  expect(scene.screenState).toBe('title');
+  expect(scene.screenState).toBe('map');
   frame(17);
   expect(scene.screenState).toBe('playing');
 });
@@ -48,11 +49,11 @@ it('keeps a held selection out of gameplay, including catch-up steps on the firs
   expect(scene.playerVelocityX).toBeGreaterThan(0);
 });
 
-it('keeps a new movement press made after clicking Play but before the next frame', () => {
+it('keeps a new movement press made after clicking Explore but before the next frame', () => {
   const { scene, frame, key, simulation } = setup();
   frame(0);
   key('ArrowLeft');
-  scene.menuTargets.find(target => target.label.startsWith('Play '))!.action();
+  scene.menuTargets.find(target => target.label === 'Explore')!.action();
   simulation.syncRun();
   key('ArrowRight');
   frame(20);

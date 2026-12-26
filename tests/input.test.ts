@@ -181,8 +181,9 @@ it('tracks used input rather than mere controller connection, and falls back on 
 
 it.each([
   ['KeyE', 12, 'activityPressed'],
-  ['ArrowDown', 13, 'modePressed'],
-] as const)('emits %s or D-pad button %i once and blocks held menu input across clear', (code, button, action) => {
+  ['KeyE', 4, 'stickersPressed'],
+  ['KeyL', 5, 'scoresPressed'],
+] as const)('emits %s or controller button %i once and blocks held menu input across clear', (code, button, action) => {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
   const pad = { connected: true, mapping: 'standard', axes: [0, 0], buttons };
   const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [pad] } });

@@ -8,7 +8,7 @@ the existing forgiving feet-contact window (18px horizontal, 28px vertical).
 repeated pickup events. Recovery does not reactivate a collected star. Fresh runs
 and level changes replace the set; reload recreates the scene. No browser storage
 is used. The pickup sound is the same in both modes. The label shows `+1 STAR`
-in Casual and `+1000` while [Competitive scoring](plains-adventure.md#competitive-mode)
+in Explore and `+1000` while [Race scoring](plains-adventure.md#race-mode)
 is active.
 
 | Trail | Approach and rewards | Miss / return |
@@ -25,8 +25,8 @@ The deterministic unit pilot and browser keyboard pilot provide automated
 verification, not firsthand child playtesting. The input-only browser pilot
 freezes animation frames for evidence capture without changing run state.
 
-The HUD keeps gems, hearts and stars in separate panels. Casual results show
-gems and stars side by side. Competitive results show each on its own line
+The HUD keeps gems, hearts and stars in separate panels. Explore results show
+gems and stars side by side. Race results show each on its own line
 with the points earned.
 No result row is added to trails without stars. Artwork provenance is in
 [the star source record](../assets/source/specials/PROVENANCE.md).

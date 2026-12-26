@@ -23,9 +23,9 @@ const vertical: LevelData = {
 function sceneFixture() {
   const scene = new AdventureScene({} as never, {} as never,
     Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never])), new SilentAudio(), vertical);
-  const live = scene as unknown as { player: Player; run: RunState; screens: { start(): void; loaded(): void } };
-  // Bypass the title's real-level selection only for this synthetic world fixture.
-  live.screens.start(); live.screens.loaded();
+  const live = scene as unknown as { player: Player; run: RunState; screens: { openMap(): void; start(): void; loaded(): void } };
+  // Bypass the map's real-level selection only for this synthetic world fixture.
+  live.screens.openMap(); live.screens.start(); live.screens.loaded();
   return { scene, live };
 }
 

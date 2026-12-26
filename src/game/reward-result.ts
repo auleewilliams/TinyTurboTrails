@@ -4,31 +4,6 @@ import type { LevelData } from '../world/level';
 import { drawGem, drawSlime, drawSpecial } from '../world/renderer';
 import { formatRunTime, POINTS, type CompetitiveScore } from './scoring';
 
-export type RewardKind = 'gem' | 'star';
-
-/** Conservative bounds include the pickup symbol, gap and widest Jersey 10 digit pair. */
-export function rewardResultRect(text: string, centerX: number, baseline: number): { x: number; y: number; width: number; height: number } {
-  const width = 18 + text.length * 8;
-  return { x: centerX - width / 2, y: baseline - 16, width, height: 18 };
-}
-
-export function drawRewardResult(ctx: CanvasRenderingContext2D, kind: RewardKind, text: string,
-  centerX: number, baseline: number, atlas: string, gems: HTMLImageElement): void {
-  const bounds = rewardResultRect(text, centerX, baseline);
-  ctx.save();
-  ctx.translate(bounds.x + 6, baseline - 7);
-  ctx.scale(0.5, 0.5);
-  if (kind === 'gem') drawGem(ctx, gems, 0, 16, atlas);
-  else drawSpecial(ctx, 0, 0);
-  ctx.restore();
-  ctx.save();
-  ctx.fillStyle = kind === 'star' ? '#ffda75' : '#e9f2df';
-  ctx.font = UI_FONT;
-  ctx.textAlign = 'left';
-  ctx.fillText(text, bounds.x + 18, baseline);
-  ctx.restore();
-}
-
 /** The first-finish tally fits between the trail landmark and Henry's cheer. */
 export function drawCompetitiveResult(ctx: CanvasRenderingContext2D, score: CompetitiveScore, level: LevelData, world: WorldAssets): void {
   ctx.save();

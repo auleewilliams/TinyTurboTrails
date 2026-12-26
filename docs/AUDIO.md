@@ -42,9 +42,10 @@ AudioContext. `startMusic(trackId)` records intent and can precede unlocking. Ca
 `play(effect)` only when the corresponding gameplay event is accepted.
 
 The foundation already owns focus/pause/mute and calls `stop()` before scene
-changes. Adventure starts the selected level ID only when leaving the title. Replay returns
-to a silent title; starting again resets the selected track. Checkpoint recovery
-does not change music. Unknown custom level IDs fall back to Plains; unit tests
+changes. The title and map are silent. Starting a trail, choosing Replay or
+confirming Start again starts the selected trail's track from the beginning.
+Checkpoint recovery keeps the current track playing. Unknown custom level IDs
+fall back to Plains. Unit tests
 require explicit score coverage for every registered playable level.
 Stop old scene audio before playing the completion cue. Dispose on teardown.
 Mute and pause clear active/future notes; resume starts scheduling again without
@@ -102,7 +103,7 @@ probe cannot run; that skip is not evidence of audio playback compatibility.
 
 See [evidence and listening notes](evidence/issue-108/README.md). Unit coverage
 checks all registry IDs, exact score wrapping, repeated transitions, three loops
-per score, replay/title silence, checkpoint continuity and no catch-up burst.
+per score, menu silence, checkpoint continuity and no catch-up burst.
 Browser integration checks preview selection, first-click effects, selected-level
 start and pause/resume; native device tests remain separate.
 

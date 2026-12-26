@@ -89,18 +89,22 @@ function finishRecording(scene: AdventureScene) {
   return { images, text };
 }
 
-it('starts on the trail map with Plains and Casual selected', () => {
+it('requires a fresh confirmation after Play and leaves the trail clock stopped on both menus', () => {
   const scene = make(); const live = scene as unknown as Live;
   expect(scene.screenState).toBe('title');
-  expect(scene.selectedLevelName).toBe(LEVELS[0].name);
-  expect(scene).not.toHaveProperty('storyDescription');
-  expect(scene.menuTargets.map(target => target.label)).toEqual([...LEVELS.map(level => level.name), `Play ${LEVELS[0].name}`, 'Open stickers', 'Casual', 'Competitive']);
-  expect(scene.playMode).toBe('Casual');
-  // A long wait on the map, a stray retired story edge and held input never start or advance a trail.
-  scene.update(500, { ...neutral, storyPressed: true } as never);
-  expect(scene.screenState).toBe('title'); expect(live.run.seconds).toBe(0);
+  expect(scene.menuTargets.map(target => target.label)).toEqual(['Play', 'Stickers', 'Settings']);
+  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Play');
+  scene.update(500, neutral);
+  expect(scene.screenState).toBe('title');
   scene.update(1 / 60, { ...neutral, jumpPressed: true, jumpHeld: true });
-  expect(scene.screenState).toBe('playing'); expect(scene.selectedLevelName).toBe(LEVELS[0].name);
+  scene.update(1, { ...neutral, jumpHeld: true });
+  expect(scene.screenState).toBe('map');
+  expect(scene.playMode).toBe('Explore');
+  expect(scene.selectedLevelName).toBe(LEVELS[0].name);
+  expect(live.run.seconds).toBe(0);
+  scene.update(1 / 60, neutral);
+  scene.update(1 / 60, { ...neutral, jumpPressed: true });
+  expect(scene.screenState).toBe('playing');
   expect(scene.competitiveScore).toBeUndefined();
 });
 

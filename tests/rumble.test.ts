@@ -192,7 +192,7 @@ describe('adventure rumble triggers', () => {
     expect(scene.screenState).toBe('finish');
     expect(rumble.stop).toHaveBeenCalled();
     scene.activateFinish('Map'); scene.update(1 / 60, neutral);
-    expect(scene.screenState).toBe('title');
+    expect(scene.screenState).toBe('map');
     expect(rumble.play).not.toHaveBeenCalled();
     rumble.stop.mockClear(); scene.exit();
     expect(rumble.stop).toHaveBeenCalledOnce();
