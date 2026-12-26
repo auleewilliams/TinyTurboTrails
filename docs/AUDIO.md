@@ -42,7 +42,7 @@ AudioContext. `startMusic(trackId)` records intent and can precede unlocking. Ca
 `play(effect)` only when the corresponding gameplay event is accepted.
 
 The foundation already owns focus/pause/mute and calls `stop()` before scene
-changes. The title and map are silent. Starting a trail, choosing Replay or
+changes. The title and map are silent. Starting a trail, choosing Again or
 confirming Start again starts the selected trail's track from the beginning.
 Checkpoint recovery keeps the current track playing. Unknown custom level IDs
 fall back to Plains. Unit tests

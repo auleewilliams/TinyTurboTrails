@@ -230,14 +230,14 @@ it.each(['keyboard', 'controller'])('%s replay immediately restores the initial 
   const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [pad] } });
   const controls = new BrowserInput(target as unknown as Window, () => {});
   scene.update(1 / 60, input); // Release gate before a new confirmation.
-  // Replay sits left of the default Next trail: one real left press and release.
-  if (device === 'controller') buttons[14].pressed = true;
-  else target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowLeft', repeat: false }));
+  // Move down to Again with a real press and release.
+  if (device === 'controller') buttons[13].pressed = true;
+  else target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowDown', repeat: false }));
   scene.update(1 / 60, controls.poll());
-  if (device === 'controller') buttons[14].pressed = false;
-  else target.dispatchEvent(Object.assign(new Event('keyup'), { code: 'ArrowLeft' }));
+  if (device === 'controller') buttons[13].pressed = false;
+  else target.dispatchEvent(Object.assign(new Event('keyup'), { code: 'ArrowDown' }));
   scene.update(1 / 60, controls.poll());
-  expect(scene.menuTargets.find(candidate => candidate.selected)?.label).toBe('Replay');
+  expect(scene.menuTargets.find(candidate => candidate.selected)?.label).toBe('Again');
   if (device === 'controller') buttons[0].pressed = true;
   else target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Space', repeat: false }));
   scene.update(1 / 60, controls.poll());
@@ -328,9 +328,9 @@ it('emits dust only on meaningful landings and clears presentation on replay and
   scene.update(1 / 60, neutral);
   expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
-  // Replay sits left of the default Next trail: choose it with real left input before confirming.
-  scene.update(1 / 60, { ...neutral, horizontal: -1 }); scene.update(1 / 60, neutral);
-  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Replay');
+  // Again is below the default action.
+  scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
+  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Again');
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
   // Replay witness: the same trail restarts, so the reset below is not a level change.
   expect(scene.screenState).toBe('playing');

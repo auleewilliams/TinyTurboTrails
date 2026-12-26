@@ -4,7 +4,7 @@ import { SANDY_COVE } from '../src/world/sandy-cove';
 
 function retrace(route:ReturnType<typeof covePilot>) {
   expect(route.scene.screenState).toBe('finish');
-  route.scene.activateFinish('Build your word');
+  route.scene.activateFinish('Build');
   route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   expect(route.scene.playerX).toBe(SANDY_COVE.retrace!.x);
   expect(route.player).toMatchObject({vx:0,vy:0,onGround:true});
@@ -13,7 +13,7 @@ it.each([
   {missing:'all four',out:COVE_MISS_ALL,back:COVE_RETURN,ids:['s','a','n','d']},
   {missing:'A only',out:COVE_LOWER,back:COVE_A,ids:['a']},
   {missing:'N only',out:[walk(1040),jump(1040,297),walk(1950),jump(2080,320),walk(4030),{kind:'finish' as const}],back:COVE_N,ids:['n']},
-])('uses the actual finish for $missing return and manual SAND assembly',({out,back,ids})=>{
+])('uses the actual finish for $missing return and SAND assembly',({out,back,ids})=>{
   const route=covePilot();route.run(out);
   expect(route.scene.education.pickups.filter(p=>!route.scene.education.hasLetter(p.id)).map(p=>p.id).sort()).toEqual(ids.map(id=>`cove-letter-${id}`).sort());
   const run=route.runState, earned=new Set(run.collectedGems);retrace(route);
@@ -22,10 +22,9 @@ it.each([
   route.run(COVE_LOWER);expect(route.scene.screenState).toBe('finish');
   expect((route.scene as unknown as {run:typeof run}).run).toBe(run);
   expect([...earned].every(id=>run.collectedGems.has(id))).toBe(true);
-  route.scene.activateFinish('Build your word');
-  for(const [slot,p]of route.scene.education.pickups.entries()) {
+  route.scene.activateFinish('Build');
+  for (const p of route.scene.education.pickups) {
     route.scene.menuTargets.find(t=>t.label===`Letter ${p.letter}`)!.action();
-    route.scene.menuTargets.find(t=>t.label===`Space ${slot+1}: empty`)!.action();
   }
   expect(route.scene.education.hasWordSticker).toBe(true);
   expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);

@@ -159,7 +159,7 @@ it.each(LEVELS.filter(level => level.entities.some(e => e.kind === 'special')))(
   expect(run).toEqual(createRun(level));
 });
 
-it.each(['Replay', 'Next trail', 'Map'])('%s clears specials on the next run while preserving the finish count', action => {
+it.each(['Again', 'Next trail', 'Map'])('%s clears specials on the next run while preserving the finish count', action => {
   const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, LEVELS[2]);
   scene.startSelected();
   const live = scene as unknown as Live;
@@ -169,7 +169,7 @@ it.each(['Replay', 'Next trail', 'Map'])('%s clears specials on the next run whi
   scene.update(1 / 60, neutral);
   expect(scene.screenState).toBe('finish'); expect(scene.specialTotal).toBe(3);
   expect(scene.educationOverlay.open).toBe(false);
-  expect(scene.menuTargets.map(target => target.label)).toEqual(['Next trail', 'Map', 'Build your word', 'Replay']);
+  expect(scene.menuTargets.map(target => target.label)).toEqual(['Next trail', 'Again', 'Map', 'Build']);
   scene.activateFinish(action);
   if (action === 'Map') { expect(scene.screenState).toBe('map'); scene.startSelected(); }
   expect(scene.screenState).toBe('playing'); expect(scene.specialTotal).toBe(0);
@@ -237,5 +237,5 @@ it.each(LEVELS)('$name can finish with no special rewards', level => {
   expect(scene.screenState).toBe('finish');
   expect(scene.specialTotal).toBe(0);
   expect(scene.educationOverlay.open).toBe(false);
-  expect(scene.menuTargets.map(target => target.label)).toContain('Replay');
+  expect(scene.menuTargets.map(target => target.label)).toContain('Again');
 });

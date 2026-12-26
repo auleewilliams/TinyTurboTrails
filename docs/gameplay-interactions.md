@@ -12,7 +12,7 @@ contact during that window is ignored, so a slime cannot create a
 damage trap. Spring activation delegates to the movement launch response and
 preserves horizontal speed. Each continuous contact emits one launch/event; both
 gameplay scenes report separation to rearm the spring. Contact state is per spring
-and clears on recovery or a new run. Replay resets the camera and immediately starts the same trail. Fall recovery places Henry at the latest checkpoint
+and clears on recovery or a new run. Again resets the camera and immediately starts the same trail. Fall recovery places Henry at the latest checkpoint
 or the start, clears both velocities and gives a short safe-protection window.
 
 On the [Timbers middle bough](TIMBERS-ASCENT.md#the-middle-fork), Henry
@@ -183,8 +183,8 @@ fades at the pickup. Collection never fills word spaces or earns rewards. These 
 objects do not alter level entities, totals or physics.
 
 The pouch shows each collected letter in its word position. Repeated Es and Ls
-have separate pickup IDs. The letters remain visible after manual placement
-and on Start again or Replay. Hearts show full, empty and recently hit states
+have separate pickup IDs. The pouch keeps showing each letter after you place it
+and when you restart the trail. Hearts show full, empty and recently hit states
 beside the trail's gem and count. Trails with stars have three star icons.
 On other trails, the progress ribbon fills the space.
 
@@ -196,36 +196,24 @@ Scoring uses the run's collected IDs, squashed entities
 and simulation time. The first finish freezes those values and the bonus
 even when **Find more letters** resumes the world clock.
 
-Finishing any of the six trails marks completion and opens results. Build your word
-deliberately opens the optional assembly.
-The target appears above four spaces; a deterministic pile ordered by original
-slots 4, 2, 1, 3 includes only collected, unplaced identities. Repeated Es and Ls
-remain separate. Native labels number repeated letters 1 and 2. Drag a tile into
-a matching space, or select a letter and then a space with Tab + Enter/Space or
-left/right + standard face button. Native buttons mirror canvas targets and
-report selection/placement through accessible labels and the status region.
-Wrong/occupied/outside drops leave letters safe; cancelled drags and switching
-input methods cannot commit a placement. Correct spaces persist forgivingly.
-Only manual completion earns the trail sticker once per session: a hill, rock,
-tree, hard hat on a steel beam, snow-capped mountain or sandcastle. Each is a
-generated 56 × 56 sticker in one matching style (#194), dimmed in the collection
-until earned. The approved builder-kit pouch and blank wooden tile are shared
-across all trails, with letters drawn separately. Eight small local images load
-through the adventure's existing required-artwork/Retry flow; a missing sticker
-shows Retry rather than a fallback. Focus uses an outer frame and caret; the
-tile in hand retains an inset frame after focus moves to a space.
+### Word prize and sticker book (#286)
 
-Correct manual completion switches to WORD COMPLETE!, keeping the target and
-assembled tiles visible above the centered existing sticker and earned message.
-Done is the sole action, with the same canvas label and accessible name; native
-focus and controller selection move to it immediately and on completed reentry.
-The footer says Done: return to trail results. This is a still presentation, with
-no motion or delay in either motion preference. Completion rearms controller
-confirmation and clears pending input at the overlay revision boundary; native
-Enter/Space keydown suppresses repeats and keyup activation. A fresh Done
-confirmation returns to the same results with Next trail (or final Map) selected
-and focused. World simulation remains paused throughout assembly and success,
-without catch-up; no word, collection, penalty or session reward rules change.
+Finishing marks the trail complete and opens results. In Explore, choose
+**Build** on the paper prize card. In Race, choose **Word** beside Top 10.
+The activity shows four guided spaces and the collected, unplaced tiles in
+a mixed order. Each repeated L or E has its own numbered native button.
+Choosing a tile immediately fills the first matching open space. Use a click,
+tap, arrows or Tab and Enter/Space, or the D-pad and a face button. Focus is
+marked by a frame and caret. The status region reports the assembled word.
+
+**Later** saves partial placements in memory. The fourth placement instantly
+reveals the full-colour sticker beside the completed word. **Done** is the
+only action. It receives focus immediately and waits for a fresh press.
+A held key or controller button cannot place the next tile or activate Done.
+Each trail earns one sticker, and its results no longer offer the activity.
+The sticker also appears on the map and in the book. The shared pouch,
+wooden tiles and six [sticker images](art/README.md#approved-builder-kit-spelling-artwork-194)
+load through the required artwork and Retry flow.
 
 On Frost Ridge and Sandy Cove, walking through the arch finishes the trail.
 Jumping over it starts the celebration as soon as Henry lands at the arch's
@@ -238,20 +226,19 @@ progress and result. The finish stays inactive until he leaves the finish
 area. On Frost Ridge and Sandy Cove he can safely walk past the arch again
 before heading back down the trail.
 
-Finishing again shows the results. **Build your word** reopens the activity.
-**Leave activity**, **Done** or Escape/Start returns to the results with
-Next trail (or Map on the final trail) selected. Input simulations retrace
-all six trails, including reverse pit-edge jumps, springs and platform areas,
-to collect four missed letters without recovery and return to the finish.
+Finishing again shows results. Later, Done or Escape/Start also returns
+to results with Next trail (or Map on the last trail) selected. The input
+simulations cover retracing all six trails to find missed letters.
 
-Open Stickers from the title screen or map with its button, E or the left
-bumper (button 4). The collection shows six stickers in two rows. Each trail
-shows its earned status or partial word, and accessible text describes all
-six. The focused return button names the originating screen. Click, tap,
-Space, Enter or a fresh face-button press activates it. Escape, Start, E or
-the left bumper also closes the collection. D-pad Up remains available for
-Explore on the map and for the spade during play. Focus loss hides targets
-and cancels dragging.
+Open **Stickers** from the title or map with its button, E or the left bumper.
+The book opens on the currently selected trail. Its left page has six stickers
+in two rows, including silhouettes for unearned stickers. The right page
+shows the selected sticker, collected letters, best gem count and stars
+where applicable. Left and Right browse. Up and Down select **Play this
+trail** or **Back**. Select a sticker directly by tapping, clicking or
+using Tab. Play this trail uses the mode last chosen on the map. Back,
+Escape, Start, E or the left bumper returns to the original screen without
+changing its selection.
 
 The shared overlay revision boundary stops simulation, animation, timers, audio
 and rumble before clock advancement. Closing clears time debt and held actions;

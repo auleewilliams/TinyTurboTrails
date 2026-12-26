@@ -9,13 +9,12 @@ import { drawGem } from '../world/renderer';
 import { TRAIL_WORDS, type EducationSession } from './education';
 import { drawLetterSlots, drawStarPips } from './hud';
 import { bonusWindowTenths, formatRunTime } from './scoring';
-import { drawMenuChoice, drawMenuHenry } from './title-screen';
+import { drawMenuHenry } from './title-screen';
+import { drawMenuChoice } from './menu-choice';
 
 export interface MenuTarget {
   label: string; description?: string; x: number; y: number; width: number; height: number;
   selected?: boolean; pressed?: boolean; action: () => void; focus?: () => void; nativeSpace?: boolean;
-  drag?: { start: (x: number, y: number) => void; move: (x: number, y: number) => void;
-    end: (x: number, y: number) => void; cancel: () => void };
 }
 
 // Each coordinate is a stone in the map artwork, anchored at Henry's feet.
@@ -44,6 +43,10 @@ export function placeBounds(index: number): Pick<MenuTarget, 'x' | 'y' | 'width'
 
 export type PlayMode = typeof OVERWORLD_LAYOUT.modes[number]['label'];
 export interface TrailResult { readonly gems: number; readonly stars: number }
+
+export function trailName(level: LevelData): string {
+  return level.name.toLowerCase().replace(/\b\w/g, initial => initial.toUpperCase());
+}
 
 export function timeBonusHint(level: LevelData): string {
   return `Time bonus until ${formatRunTime(bonusWindowTenths(level.id))}`;
@@ -156,7 +159,7 @@ function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
     ctx.restore();
   }
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffda75';
-  ctx.fillText(level.name.toLowerCase().replace(/\b\w/g, initial => initial.toUpperCase()), 64, 204);
+  ctx.fillText(trailName(level), 64, 204);
   ctx.fillStyle = '#e9f2df';
   if (mode === 'Race') {
     ctx.fillText(timeBonusHint(level), 64, 223);

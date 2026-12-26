@@ -27,7 +27,7 @@ it('finishes zero-letter zero-spring, retraces every SNOW and deliberately finis
   expect(route.scene.screenState).toBe('finish');
   expect(route.scene.education.letterCount, JSON.stringify(route.scene.education.pickups.filter(p => route.scene.education.hasLetter(p.id)))).toBe(0);
   expect(route.events.filter(e => ['spring', 'damage', 'recover'].includes(e.type))).toEqual([]);
-  route.scene.activateFinish('Build your word');
+  route.scene.activateFinish('Build');
   route.scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
   for (let i=0;i<20;i++) route.tick();
   expect(route.scene.screenState).toBe('playing');
@@ -48,7 +48,7 @@ it.each([{label:'16ms',cadence:[0.016]}, {label:'32ms',cadence:[0.032]}, {label:
   const route=frostPilot(cadence); route.run(FROST_MAIN);
   expect(route.scene.education.letterCount).toBe(0);
   const gems=new Set(route.runState.collectedGems);
-  route.scene.activateFinish('Build your word');
+  route.scene.activateFinish('Build');
   route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   route.run(FROST_RETURN); route.run(FROST_REASCENT);
   expect(route.scene.screenState).toBe('finish');
@@ -57,10 +57,9 @@ it.each([{label:'16ms',cadence:[0.016]}, {label:'32ms',cadence:[0.032]}, {label:
   for(const platform of FROST_RIDGE.platforms!) expect(route.supports.has(platform.id),platform.id).toBe(true);
   expect(route.events.filter(e=>['damage','recover','spring'].includes(e.type))).toEqual([]);
   expect(route.events.filter(e=>e.type==='checkpoint').map(e=>e.entityId)).toEqual([1,2,3,2,1,2,3].map(i=>`frost-checkpoint-${i}`));
-  route.scene.activateFinish('Build your word');
-  for(const [slot,pickup] of route.scene.education.pickups.entries()) {
+  route.scene.activateFinish('Build');
+  for (const pickup of route.scene.education.pickups) {
     route.scene.menuTargets.find(t=>t.label===`Letter ${pickup.letter}`)!.action();
-    route.scene.menuTargets.find(t=>t.label===`Space ${slot+1}: empty`)!.action();
   }
   expect(route.scene.education.hasWordSticker).toBe(true);
   expect(route.scene.education.stickers).toEqual(['Frost SNOW']);
@@ -68,7 +67,7 @@ it.each([{label:'16ms',cadence:[0.016]}, {label:'32ms',cadence:[0.032]}, {label:
 it.each(['W','N/S'])('permits a bounded %s recovery trip from the actual finish', only => {
   const route=frostPilot(); route.run(only==='W' ? [walk(3100), {kind:'jump',x:3220,y:492}, walk(5265), {kind:'jump',x:5380,y:240}, {kind:'finish'}] : [...FROST_MAIN.slice(0,4),walk(3100),{kind:'jump',x:3220,y:492},walk(5400),{kind:'finish'}]);
   expect(route.scene.education.letterCount).toBe(only==='W'?3:2);
-  route.scene.activateFinish('Build your word'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  route.scene.activateFinish('Build'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   if(only==='W') route.run([walk(5320), walk(5400), {kind:'finish'}]);
   else { route.run(FROST_RETURN); route.run(FROST_REASCENT); }
   expect(route.scene.screenState).toBe('finish');
@@ -121,7 +120,7 @@ it('detects removal of snow-return support and removal of the spring bypass inpu
   const missing=frostPilot();
   (missing.scene as unknown as {level:LevelData}).level={...FROST_RIDGE,platforms:[]};
   missing.run(FROST_MAIN);
-  missing.scene.activateFinish('Build your word'); missing.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  missing.scene.activateFinish('Build'); missing.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   missing.run(FROST_DOWN_SUMMIT);
   expect(()=>missing.run(FROST_UPPER_RETURN)).toThrow(/stalled/);
   const bypass=frostPilot(); bypass.run([walk(3100),walk(3380)]);
@@ -129,7 +128,7 @@ it('detects removal of snow-return support and removal of the spring bypass inpu
 });
 it.each(['intro','bowl','upper'])('a missed %s return jump lands on connected terrain and permits another ordinary attempt', chain => {
   const route=frostPilot(); route.run(FROST_MAIN);
-  route.scene.activateFinish('Build your word'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  route.scene.activateFinish('Build'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   route.run(FROST_DOWN_SUMMIT);
   if(chain!=='upper') route.run(FROST_UPPER_RETURN);
   if(chain==='intro') route.run(FROST_BOWL_RETURN);
@@ -146,7 +145,7 @@ it.each(['intro','bowl','upper'])('a missed %s return jump lands on connected te
 
 it.each(['intro','bowl','upper'])('a higher %s return walk-off miss retains rewards and reconnects to an ordinary retry', chain => {
   const route=frostPilot(); route.run(FROST_MAIN);
-  route.scene.activateFinish('Build your word'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  route.scene.activateFinish('Build'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   route.run(FROST_DOWN_SUMMIT);
   if(chain!=='upper') route.run(FROST_UPPER_RETURN);
   if(chain==='intro') route.run(FROST_BOWL_RETURN);

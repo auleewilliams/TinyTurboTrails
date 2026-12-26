@@ -95,7 +95,9 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Initials | Type A–Z, or arrows, then Enter | Left/right for slot, up/down for letter, face button to post | Arrows and Post score |
 | Skip initials / close Top 10 | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
-| Choose trail / finish action | Left/Right or A/D | D-pad / left stick | Click landmark / action |
+| Choose a trail on the map or in the sticker book | Left/Right or A/D | D-pad / stick left or right | Click or tap a place or sticker |
+| Choose a finish action or letter | Arrows or Tab | D-pad / stick | Click or tap the button or letter |
+| Choose Play this trail or Back in the book | Up/Down | D-pad / stick up or down | Click or tap the button |
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
 | Jump | Space | Any face button | Hold Jump on tablet |
@@ -115,14 +117,26 @@ Collected letters stay in their word positions in the pouch. **Map** asks
 before leaving. **Cancel** and **Stay** return to Pause with the run intact.
 Gold marks the current choice. The switch labels show which settings are on.
 
-Henry celebrates each finish with a jump and cheer. With reduced motion he
-holds a still pose. **Next trail** is selected first, except on Sandy Cove,
-where **Map** is selected. Choose **Replay** for another attempt at the same
-trail or **Map** to see its completion flag.
+### Finishing a trail
 
-**Build your word** opens the optional letter activity. Finish the word to earn
-a sticker, then choose **Done** to return to results. You can also leave an
-unfinished word or choose **Find more letters** to go back along the trail.
+Henry cheers beside the finish arch. With reduced motion he holds a victory
+pose. **Next trail** starts the next outing in the same mode. **Again** starts
+this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
+trail, Map is the large first choice.
+
+### Words and stickers
+
+Choose **Build** on the Explore prize card or **Word** beside Top 10 in Race.
+Pick any letter you found to put it straight into its matching space. Either
+copy of a repeated letter works. **Later** keeps your partial word.
+**Find more letters** takes you back to the same run near the finish. Your
+first Race result stays locked. Finish the word to reveal your sticker in
+colour, then choose **Done** to return to results.
+
+Open **Stickers** on the title screen or map. Choose any sticker or silhouette
+to see its trail, letters and best gem and star counts. **Play this trail**
+uses the last mode you chose on the map, initially Explore. **Back** returns
+to the screen where you opened the book.
 
 Checkpoint recovery keeps gems and stars. Starting a new run clears them.
 The Explore card shows your best gem and star totals from completed runs,

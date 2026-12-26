@@ -103,7 +103,7 @@ it('retraces from the actual finish action through C, B, A, all missed ROCK lett
   expect(scene.screenState).toBe('finish');
   expect(scene.education.letterCount).toBe(0);
   const run = live.run;
-  scene.activateFinish('Build your word');
+  scene.activateFinish('Build');
   scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
   expect(scene.playerX).toBe(470);
   const supports = drive(scene, QUARRY_RETURN);
@@ -118,7 +118,7 @@ it('retraces from the actual finish action through C, B, A, all missed ROCK lett
   expect(scene.screenState).toBe('finish');
   expect(scene.education.letterCount).toBe(4);
   expect(live.run).toBe(run);
-  scene.activateFinish('Replay');
+  scene.activateFinish('Again');
   expect(scene.playerY + 34).toBe(140);
   expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(0);

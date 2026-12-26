@@ -68,7 +68,7 @@ it('discards clock debt when a finish activity opens and closes between rendered
   frame(0); frame(17);
   expect(scene.screenState).toBe('finish');
   const run = live.run, before = run.seconds;
-  scene.menuTargets.find(target => target.label === 'Build your word')!.action();
+  scene.menuTargets.find(target => target.label === 'Build')!.action();
   expect(scene.educationOverlay.open).toBe(true);
   scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
   frame(60_017);

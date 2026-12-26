@@ -18,6 +18,13 @@ export class Camera {
       dropView: level.dropView, crossingView: level.crossingView, forkView: level.forkView,
     });
   }
+  /** Static views can frame the scenery independently of the player's follow camera. */
+  static at(level: LevelData, x: number, y: number): Camera {
+    const camera = Camera.forLevel(level);
+    camera.x = x;
+    camera.y = y;
+    return camera;
+  }
   constructor(private readonly bounds: CameraBounds) {
     // A descending trail needs the next 70px landing below Henry before takeoff.
     // Keep the established horizontal framing; leave sky room above Quarry's rim.

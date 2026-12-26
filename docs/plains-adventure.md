@@ -13,7 +13,7 @@ The card and native buttons use full trail names.
 Up selects **Explore**, Down selects **Race**. Space, Enter or a controller
 face button starts the selected trail. Click or tap an arrow to inspect a
 mode, or press its name to begin. E or the left bumper opens Stickers.
-Escape or Start opens Settings. Both return to the screen that opened them.
+Escape or Start opens Settings. Closing either screen returns to its opener.
 Native buttons support Tab and Enter. Controller hints revert to keyboard hints
 after disconnect. See the [control table](../README.md#controls).
 
@@ -28,22 +28,36 @@ heal; damage removes a heart, and losing all hearts or falling recovers to the
 latest checkpoint with health refilled and gems retained. See
 [interaction rules](gameplay-interactions.md) and [movement](gameplay-movement.md).
 
-The finish shows GEMS collected/total, with a matching star result
-only on trails that offer stars, and Henry's celebration. Totals come from the
-trail's entities. No activity opens over it. It offers these actions, in order:
+At the finish, Henry cheers beside the arch. Explore shows the gems you
+collected out of the trail total, stars where available and a paper prize
+card. Race shows how each pickup, slime and time bonus contributed to your
+score. Leaderboard messages appear below Henry.
 
-- **Next trail:** immediately starts the next registered trail; absent at Sandy Cove.
-- **Map:** returns to the map with the completed destination selected
-  and a completion flag on its name.
-- **Build your word:** opens the optional word activity over the frozen results.
-- **Replay:** immediately starts a fresh run of the same trail.
+**Next trail** is selected first. It immediately starts the next trail in
+the same mode. **Again** restarts this trail. **Map** returns to its flag.
+On Sandy Cove, the last trail, Map becomes the large first choice.
 
-Left/Right selects a finish action; Space or a face button confirms it. Buttons
-also accept pointer/Tab/Enter. Input must return to neutral after arriving at
-the finish or map before another keyboard/controller confirmation is accepted.
-Next trail is initially selected; Sandy Cove, the final trail, selects Map and
-never wraps to a new progression. Leaving the word activity reselects that default
-and again waits for neutral input.
+Move between actions with arrows, Tab, the D-pad or stick. Press Space,
+Enter or a face button to choose. You can also click or tap a button.
+Release a held control before confirming on a new screen.
+
+### Building a word
+
+Choose **Build** on the Explore card or **Word** next to Top 10 in Race.
+Pick a letter to fill its matching space. In HILL and TREE, either repeated
+letter fills the first matching space still open. **Later** keeps every
+letter you placed. If you missed any, **Find more letters** takes you back
+near the finish in the same run. Move away from the arch before crossing
+again. A complete word earns a full-colour sticker. **Done** returns to
+results, with the large action selected. You can skip the word entirely.
+
+### Sticker book
+
+Choose **Stickers** on the title or map. Browse with Left and Right or
+select a sticker or silhouette. The right page shows the trail, its sticker,
+letters and best gem and star counts. Up and Down switch between **Play this
+trail** and **Back**. Playing uses the last mode you chose on the map, or
+Explore if you haven't chosen one. Back leaves your original selection intact.
 
 New runs reset player, camera, health, checkpoint, collectibles, platforms,
 entity animation, effects and HUD hints together. Each finish records the
@@ -82,7 +96,7 @@ For example, finishing Plains in 0:45.0 adds 750 points.
 
 The first finish locks the result. **Find more letters** keeps that final score
 and time on screen while Henry explores. More pickups can still improve the
-map's gem and star counts. **Replay** starts a new attempt.
+map's gem and star counts. **Again** starts a new attempt.
 
 If you qualify for the weekly or all-time top 10, enter three initials after
 the celebration. Type them or use left/right to choose a slot and up/down to
@@ -127,7 +141,7 @@ reminder. The gear, Escape and Start open Settings from the map and results.
 Done goes back one screen. M toggles sound. Losing focus pauses the simulation
 and audio and clears held input. A deliberate pause stays in effect when you
 return. Each trail has its own local synthesized score. Music stops at the
-finish and resets on Replay or Next trail. See [audio](AUDIO.md) for unlock
+finish and resets on Again or Next trail. See [audio](AUDIO.md) for unlock
 and silent fallback.
 
 Reduced motion removes nonessential map travel and the celebration jump and sparkle travel, alongside
@@ -149,12 +163,9 @@ continue without stars. See [routes and rules](signature-challenges.md).
 
 ## Patchwork Vale map and finish
 
-Play opens the unrestricted trail map with Plains selected. There is no
-opening picture story. Every trail finishes with its landmark, Henry's cheer,
-**Another trail explored!** and the ordinary results.
-
-Henry crouches, jumps, cheers and lands once before holding victory. Results
-and Next trail / Map / Build your word / Replay remain available throughout.
-Opening Settings or losing focus freezes the sequence. Reduced motion uses still victory and fixed
-sparkles. Replays and new trails reset celebration and run state. See
+Play opens the unrestricted trail map with Plains selected. At each finish,
+Henry crouches, jumps, cheers and lands once before holding victory at double
+size. The results stay available throughout. Settings, word building and
+focus loss freeze the sequence. Reduced motion shows still victory and
+fixed sparkles without moving confetti. See the
 [story and owner checklist](patchwork-vale-story.md).

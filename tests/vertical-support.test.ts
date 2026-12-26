@@ -88,7 +88,7 @@ describe('stacked permanent support contracts', () => {
     scene.update(1 / 60, neutral);
     expect(scene.screenState).toBe('finish');
     const run = live.run;
-    scene.activateFinish('Build your word');
+    scene.activateFinish('Build');
     scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
     expect(scene.playerX).toBe(390);
     expect(scene.playerY + 34).toBe(980);

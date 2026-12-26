@@ -42,8 +42,8 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('abandons $level.name 
   expect(live.run).toEqual(createRun(level));
 });
 
-it.each(LEVELS.map((level, index) => ({ level, index })))('resets every run domain for Replay and Next trail from $level.name', ({ level, index }) => {
-  for (const action of ['Replay', ...(index < LEVELS.length - 1 ? ['Next trail'] : [])]) {
+it.each(LEVELS.map((level, index) => ({ level, index })))('resets every run domain for Again and Next trail from $level.name', ({ level, index }) => {
+  for (const action of ['Again', ...(index < LEVELS.length - 1 ? ['Next trail'] : [])]) {
     const scene = make(index); scene.startSelected();
     const live = scene as unknown as Live;
     live.run.health = 1; live.run.checkpointId = level.checkpoints[0].id;
@@ -94,7 +94,7 @@ it('restarts the selected timed trail from the beginning while retaining letters
   const live = scene as unknown as Live;
   const letter = scene.education.pickups[0];
   scene.education.collect(letter.id);
-  scene.education.place(letter.id, 0);
+  scene.education.place(letter.id);
   scene.session.mark(level, 2, 1);
   live.run.health = 1; live.run.checkpointId = level.checkpoints[0].id;
   live.run.collectedGems.add(level.entities.find(item => item.kind === 'gem')!.id);
@@ -132,7 +132,7 @@ it('records a finished run and preserves it through a worse replay and a new tra
   live.player.x = LEVELS[0].finish.x;
   scene.update(1 / 60, neutral);
   expect(scene.session.results.get(LEVELS[0].id)).toEqual({ gems: 2, stars: 1 });
-  scene.activateFinish('Replay');
+  scene.activateFinish('Again');
   expect(live.run).toEqual(createRun(LEVELS[0]));
   live.player.x = LEVELS[0].finish.x;
   scene.update(1 / 60, neutral);
@@ -162,9 +162,9 @@ it('requires neutral input after finishing and never advances gameplay on the ma
   expect(scene.educationOverlay.open).toBe(false);
   const trail = scene.selectedLevelName;
   scene.update(1 / 60, neutral);
-  // As before #210, confirm Replay: it sits left of the default Next trail.
-  scene.update(1 / 60, { ...neutral, horizontal: -1 }); scene.update(1 / 60, neutral);
-  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Replay');
+  // Again is below the default action.
+  scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
+  expect(scene.menuTargets.find(target => target.selected)?.label).toBe('Again');
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
   expect(scene.screenState).toBe('playing');
   expect(scene.selectedLevelName).toBe(trail);
@@ -234,7 +234,7 @@ it('keeps D-pad Up available for Explore and returns from Stickers to its opener
   const scene = make();
   for (const screen of ['title', 'map']) {
     scene.handleMenuInput({ ...neutral, stickersPressed: true });
-    expect(scene.menuTargets[0].label).toBe(`Return to ${screen}`);
+    expect(scene.menuTargets.find(target => target.label === 'Back')?.description).toBe(`Return to ${screen}`);
     scene.handleMenuInput({ ...neutral, stickersPressed: true });
     expect(scene.screenState).toBe(screen);
     if (screen === 'title') scene.confirmSelection();

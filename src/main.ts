@@ -7,7 +7,7 @@ import { SceneHost, type Scene } from './core/scene';
 import { fitGameViewport, LOGICAL_WIDTH } from './core/viewport';
 import { FoundationScene } from './foundation-scene';
 import { loadTitleArtwork } from './art/title';
-import { loadHenry, loadHenryPreview } from './art/henry';
+import { loadHenry, loadHenryPreview, loadImage } from './art/henry';
 import { ArtPreviewScene } from './art/preview-scene';
 import { MovementPreviewScene } from './game/movement-preview';
 import { loadWorldAssetMap, loadWorldAssets } from './world/assets';
@@ -21,7 +21,6 @@ import { MenuOverlay } from './game/menu-overlay';
 import { TouchControls } from './game/touch-controls';
 import { PauseMenu, drawFocusPause, drawShortcut, shortcutBounds } from './game/pause-menu';
 import { loadInterfaceFonts } from './art/interface-text';
-import { loadImage } from './art/henry';
 import { loadSpellingAssets } from './art/spelling';
 import { loadInterfaceKit, type InterfaceKit } from './art/interface-kit';
 import { DEFAULT_LEVEL, LEVELS } from './world/levels';
@@ -95,9 +94,11 @@ if (!context) {
     if (scene.inTreehouse) details.push('Treehouse');
     if (education) details.push(education);
     if (sandcastle) details.push(sandcastle);
-    if (scene.screenState === 'finish') details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
+    if (scene.screenState === 'finish' && !scene.educationOverlay.open) {
+      details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
+      if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
+    }
     if (score?.finished && scene.screenState === 'finish') {
-      if (scene.trailStarTotal) details.push(`Stars ${score.stars}/${scene.trailStarTotal}`);
       details.push(`Slimes ${score.slimes}`, `Time ${time}`, `Time bonus ${score.timeBonus}`);
     }
     if (points) details.push(points);
@@ -115,7 +116,12 @@ if (!context) {
   const previewStatus = (): string => {
     const scene = artPreview ? 'Art' : movementPreview ? 'Movement' : worldPreview ? 'World'
       : gameplayPreview ? 'Gameplay' : adventure ? 'Adventure' : 'Foundation';
-    const action = simulation.adventure?.educationOverlay.open ? 'leave activity' : inRun() ? 'pause' : 'open Settings';
+    const overlay = simulation.adventure?.educationOverlay;
+    if (overlay?.open) {
+      const hint = inputSource === 'touch' ? `Tap ${overlay.exitLabel}` : `${pauseControl()} to go back`;
+      return `${scene} preview${adventureStatus()} · ${hint}`;
+    }
+    const action = inRun() ? 'pause' : 'open Settings';
     const sound = inputSource === 'touch' ? 'Sound in Settings' : muted ? 'Muted · M to unmute' : 'M to mute';
     const hint = inputSource === 'touch' ? inRun() ? 'Tap Pause' : 'Tap Settings' : `${pauseControl()} to ${action}`;
     return `${scene} preview${adventure ? adventureStatus() : ''} · ${hint} · ${sound}`;
@@ -308,13 +314,12 @@ if (!context) {
   applyTouchMode();
   const loadScene = async (kit: Promise<InterfaceKit>): Promise<Scene> => {
     if (adventure) {
-      const [title, henry, worlds, landmarks, background, spelling, art] = await Promise.all([
+      const [title, henry, worlds, background, spelling, art] = await Promise.all([
         loadTitleArtwork(), loadHenry(), loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
-        loadImage(`${import.meta.env.BASE_URL}assets/overworld/landmarks.png`),
         loadImage(`${import.meta.env.BASE_URL}assets/overworld/adventure-map.png`),
         loadSpellingAssets(), kit,
       ]);
-      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, landmarks, background, rumble, spelling, art, scores, openPause);
+      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, spelling, art, scores, openPause);
     }
     if (gameplayPreview) {
       const assets = await loadGameplayAssets();

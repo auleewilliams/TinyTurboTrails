@@ -80,3 +80,20 @@ they tile without seams, but the right edge is slightly less regular than the le
 
 See [issue #207 evidence](../../../docs/evidence/issue-207/README.md) for the
 asset proof and real gameplay captures.
+
+## Reward paper for #286
+
+On 25 December 2026 the built-in image generator produced a single sheet
+from the [paper prompt](paper-v1-prompt.txt) with no reference images. The
+[original](paper-source-v1.png) is the unmodified 1254 × 1254 RGB PNG. This
+used one of the two permitted reward generations. The four earlier pieces
+and their generation details above belong to #207.
+
+The same interface kit process removes the edge-connected magenta and
+reduces the sheet to [96 × 96 pixels](prepared/paper.png). Run
+`node scripts/prepare-interface-kit.mjs` to verify and install the
+[game copy](../../../public/assets/interface/paper.png). The nine-slice
+renderer keeps 10 pixels at the top and left and 11 at the bottom and
+right, including the folded corner. It repeats and crops the edges and
+centre to fit the two book pages and the prize card. The game draws all
+text and stickers separately.

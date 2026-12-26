@@ -30,6 +30,7 @@ six stone stops and a clear lower quarter.
 [game asset](../../../public/assets/overworld/adventure-map.png) is a 426 × 240
 high-quality resample produced by `node scripts/prepare-trail-art.mjs`.
 The game draws Henry, names, flags, progress and controls separately.
-The old meadow background is no longer requested at startup.
+The old meadow background is no longer requested at startup. Since #286,
+results use the actual trail and the landmark sheet also stays out of startup.
 
 This used one of four map generations. The supplied concept is excluded.

@@ -57,25 +57,25 @@ export function drawCollectionBag(ctx: CanvasRenderingContext2D, collection: Pic
 }
 
 export function drawLetterSlots(ctx: CanvasRenderingContext2D, collection: Pick<EducationSession, 'pickups' | 'hasLetter'>,
-  x: number, y: number): void {
+  x: number, y: number, size = 14): void {
   ctx.save();
   ctx.font = UI_FONT;
   collection.pickups.forEach((pickup, index) => {
-    const left = x + index * 15;
+    const left = x + index * (size + 1);
     const found = collection.hasLetter(pickup.id);
-    ctx.fillStyle = found ? '#8d633f' : '#58727b'; ctx.fillRect(left, y, 14, 14);
-    ctx.fillStyle = found ? '#ffd38c' : '#1e353e'; ctx.fillRect(left + 1, y + 1, 12, 12);
+    ctx.fillStyle = found ? '#8d633f' : '#58727b'; ctx.fillRect(left, y, size, size);
+    ctx.fillStyle = found ? '#ffd38c' : '#1e353e'; ctx.fillRect(left + 1, y + 1, size - 2, size - 2);
     if (found) {
       ctx.fillStyle = '#10252c';
-      drawCenteredText(ctx, pickup.letter, left + 7, y + 12);
+      drawCenteredText(ctx, pickup.letter, left + size / 2, y + size / 2 + 5);
     }
   });
   ctx.restore();
 }
 
-export function drawStarPips(ctx: CanvasRenderingContext2D, count: number, total: number, x: number, y: number): void {
+export function drawStarPips(ctx: CanvasRenderingContext2D, count: number, total: number, x: number, y: number, spacing = 16): void {
   for (let i = 0; i < total; i++) {
-    const left = x + i * 16;
+    const left = x + i * spacing;
     drawPip(ctx, STAR, left, y, i < count ? HUD_COLORS.hit : HUD_COLORS.empty, '#0c1922');
     if (i < count) { ctx.fillStyle = '#fff7d6'; ctx.fillRect(left + 4, y + 3, 2, 2); }
   }

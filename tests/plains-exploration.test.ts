@@ -199,7 +199,7 @@ it('finishes an outward input route with missed letters, uses Find more letters,
   expect(scene.screenState).toBe('finish');
   expect(scene.education.letterCount).toBeLessThan(4);
   const run = live.run, gems = new Set(run.collectedGems), stars = new Set(run.collectedSpecials), checkpoint = run.checkpointId;
-  scene.menuTargets.find(t => t.label === 'Build your word')!.action();
+  scene.menuTargets.find(t => t.label === 'Build')!.action();
   scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
   expect(scene.playerX).toBe(4202);
   for (let frame = 0; frame < 40; frame++) step(scene, live);
@@ -219,7 +219,7 @@ it('finishes an outward input route with missed letters, uses Find more letters,
   expect(events.filter(e => e.type === 'recover')).toEqual([]);
   expect(live.run).toBe(run);
   expect(scene.session.results.get('plains')?.gems).toBeGreaterThanOrEqual(gems.size);
-  scene.activateFinish('Replay');
+  scene.activateFinish('Again');
   expect(live.run).not.toBe(run);
   expect(live.run.collectedGems.size).toBe(0);
   expect(live.run.collectedSpecials.size).toBe(0);

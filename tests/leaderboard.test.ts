@@ -90,6 +90,11 @@ it('prefills the last saved letters across runs and lets a player keep a better 
     session.reset();
     session.begin(trail);
     await session.finish(run(gems));
+    if (gems === 5) {
+      await session.browse(trail);
+      expect(session.view?.kind).toBe('boards');
+      session.close();
+    }
     session.prompt();
   };
   await finish(5);

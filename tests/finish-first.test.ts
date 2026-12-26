@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import manifest from '../public/assets/henry/manifest.json';
-import { AdventureScene, FINISH_LAYOUT, celebrationHenryRect, celebrationStarRects, type Rect } from '../src/game/adventure-scene';
-import { INTERFACE_PIECES } from '../src/art/interface-kit';
+import { AdventureScene } from '../src/game/adventure-scene';
+import { textContext } from './text-context';
 import { TRAIL_WORDS, letterSupportY } from '../src/game/education';
 import { DEFAULT_MOVEMENT, surfaceY, type Player } from '../src/game/movement';
 import type { RunState } from '../src/game/interactions';
@@ -14,13 +14,12 @@ import { routePilot, walk } from './sunset-pilot';
 const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic: vi.fn(), play: vi.fn(), stop() {}, dispose() {} };
 const worlds = Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never]));
-const landmarks = { naturalWidth: 300, naturalHeight: 200 } as HTMLImageElement;
 type Live = { player: Player; run: RunState; celebration: { seconds: number } };
 const last = LEVELS.length - 1;
-const labelsFor = (index: number) => index < last ? ['Next trail', 'Map', 'Build your word', 'Replay'] : ['Map', 'Build your word', 'Replay'];
+const labelsFor = (index: number) => index < last ? ['Next trail', 'Again', 'Map', 'Build'] : ['Map', 'Again', 'Build'];
 
 function finished(index: number, competitive = false) {
-  const scene = new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index], landmarks);
+  const scene = new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index]);
   scene.startSelected(competitive ? 'Race' : 'Explore');
   const live = scene as unknown as Live;
   live.player.x = LEVELS[index].finish.x;
@@ -32,27 +31,21 @@ const labels = (scene: AdventureScene) => scene.menuTargets.map(target => target
 const selected = (scene: AdventureScene) => scene.menuTargets.find(target => target.selected)?.label;
 const target = (scene: AdventureScene, label: string) => scene.menuTargets.find(candidate => candidate.label === label)!;
 
-function finishText(scene: AdventureScene) {
-  const text: { text: string; x: number; y: number; font: string; align: string }[] = [];
-  const state: Record<string, unknown> = { fillStyle: '#000', font: '10px monospace', textAlign: 'left' };
-  const ctx = new Proxy(state, { get: (store, key) => {
-    if (key === 'measureText') return (value: string) => ({ width: value.length * 6 });
-    if (key === 'fillText') return (value: string, x: number, y: number) => text.push({ text: value, x, y, font: String(store.font), align: String(store.textAlign) });
-    return Reflect.get(store, key) ?? (() => {});
-  }, set: (store, key, value) => Reflect.set(store, key, value) }) as unknown as CanvasRenderingContext2D;
+function finishText(scene: AdventureScene): string[] {
+  const text: string[] = [];
+  const ctx = textContext(value => text.push(value));
   (scene as unknown as { drawFinish(ctx: CanvasRenderingContext2D): void }).drawFinish(ctx);
   return text;
 }
-const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 it('locks the Race tally at the first finish but still lets Henry retrace for pickups', () => {
   const { scene, live } = finished(0, true);
   const first = scene.competitiveScore!;
   expect(first).toMatchObject({ finished: true, gems: 0, total: first.timeBonus });
-  const tally = () => finishText(scene).map(line => line.text);
+  const tally = () => finishText(scene);
   const firstScreen = tally();
-  expect(firstScreen).toContain(`SCORE ${first.total.toLocaleString('en-US')}`);
-  scene.activateFinish('Build your word');
+  expect(firstScreen).toEqual(expect.arrayContaining(['Score', first.total.toLocaleString('en-US'), 'Top 10', 'Word']));
+  scene.activateFinish('Word');
   target(scene, 'Find more letters').action();
   const gem = LEVELS[0].entities.filter(entity => entity.kind === 'gem').at(-1)!;
   Object.assign(live.player, { x: gem.x, y: gem.y - 34 });
@@ -70,13 +63,18 @@ it('locks the Race tally at the first finish but still lets Henry retrace for pi
 
 it('omits the star row on a Race trail without stars', () => {
   const { scene } = finished(last, true);
-  const tally = finishText(scene).map(line => line.text);
-  expect(tally).toEqual(expect.arrayContaining(['Gems', 'Slimes', 'Time bonus']));
+  const tally = finishText(scene).join(' ');
+  expect(tally).toMatch(/Gems 0\/\d+ .*Slimes 0\/\d+ .*Time 0:00.0/);
   expect(tally).not.toContain('Stars');
+  expect(labels(scene)).toEqual(['Map', 'Again', 'Top 10', 'Word']);
+  scene.moveSelection(0, -1);
+  expect(selected(scene)).toBe('Top 10');
+  scene.moveSelection(1, 0);
+  expect(selected(scene)).toBe('Word');
 });
 
 it('keeps the mode but clears points and time on replay, next trail and a new map start', () => {
-  for (const action of ['Replay', 'Next trail', 'Map']) {
+  for (const action of ['Again', 'Next trail', 'Map']) {
     const { scene } = finished(0, true);
     scene.activateFinish(action);
     if (action === 'Map') {
@@ -92,7 +90,7 @@ it('keeps the mode but clears points and time on replay, next trail and a new ma
   }
 });
 
-it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name shows results first with Build your word, Next trail/Map and Replay', ({ index }) => {
+it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name shows the prize and results before any optional activity', ({ index }) => {
   const { scene } = finished(index);
   expect(scene.screenState).toBe('finish');
   expect(scene.educationOverlay.open).toBe(false);
@@ -105,37 +103,12 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name shows res
   expect(selected(scene)).toBe(index < last ? 'Next trail' : 'Map');
 });
 
-it.each([0, last])('keeps the visible finish actions inside the panel and clear of the artwork on trail %i', index => {
-  const { scene } = finished(index);
-  const targets = scene.menuTargets, text = finishText(scene), inset = INTERFACE_PIECES.button.slice, panelInset = INTERFACE_PIECES.panel.slice;
-  const { panel } = FINISH_LAYOUT;
-  for (const action of targets) {
-    const line = text.find(entry => entry.text === action.label);
-    expect(line, action.label).toBeDefined();
-    // The live font's ink extents are checked in the browser.
-    expect(line!.x).toBeGreaterThanOrEqual(action.x + inset.left);
-    expect(line!.x).toBeLessThanOrEqual(action.x + action.width - inset.right);
-    expect(line!.y).toBeGreaterThanOrEqual(action.y + inset.top);
-    expect(line!.y).toBeLessThanOrEqual(action.y + action.height - inset.bottom);
-    expect(action.x).toBeGreaterThanOrEqual(panel.x + panelInset.left);
-    expect(action.x + action.width).toBeLessThanOrEqual(panel.x + panel.width - panelInset.right);
-    expect(action.y + action.height).toBeLessThanOrEqual(panel.y + panel.height - panelInset.bottom);
-    const art = [FINISH_LAYOUT.landmark, celebrationHenryRect(manifest.anchor, -8), celebrationHenryRect(manifest.anchor, 0),
-      ...[0.45, 1.79].flatMap(time => celebrationStarRects(time)), ...celebrationStarRects(0, true)];
-    for (const rect of art) expect(overlaps(rect, action)).toBe(false);
-  }
-  for (let a = 0; a < targets.length; a++) for (let b = a + 1; b < targets.length; b++) expect(overlaps(targets[a], targets[b])).toBe(false);
-  expect(text.map(entry => entry.text)).toEqual(expect.arrayContaining(['TRAIL COMPLETE!', 'Another trail explored!']));
-});
-
 it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name enters word building only deliberately and returns to default navigation', ({ index }) => {
   const { scene, live } = finished(index);
   const config = TRAIL_WORDS.find(word => word.id === LEVELS[index].id)!;
-  // Keyboard/controller: release, step right to Build your word, then press.
   scene.update(1 / 60, neutral);
-  const steps = labelsFor(index).indexOf('Build your word');
-  for (let step = 0; step < steps; step++) { scene.update(1 / 60, { ...neutral, horizontal: 1 }); scene.update(1 / 60, neutral); }
-  expect(selected(scene)).toBe('Build your word');
+  scene.update(1 / 60, { ...neutral, source: 'controller', vertical: -1 });
+  expect(selected(scene)).toBe('Build');
   scene.update(1 / 60, { ...neutral, jumpPressed: true, jumpHeld: true });
   expect(scene.educationOverlay.open).toBe(true);
   expect(scene.educationOverlay.title).toBe(`Build ${config.word}`);
@@ -145,7 +118,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.name enters wo
   scene.update(5, { ...neutral, horizontal: 1, jumpHeld: true });
   expect(JSON.stringify(live.run)).toBe(frozen);
   expect(live.celebration.seconds).toBe(celebration);
-  target(scene, 'Leave activity').action();
+  target(scene, 'Later').action();
   expect(scene.educationOverlay.open).toBe(false);
   expect(labels(scene)).toEqual(labelsFor(index));
   expect(selected(scene)).toBe(index < last ? 'Next trail' : 'Map');
@@ -171,12 +144,12 @@ it('final trail defaults to Map, never wraps to a new progression and ignores Ne
   expect(scene.selectedLevelName).toBe(LEVELS[last].name);
 });
 
-it('skipping the activity keeps completion, letters, repeated identities and rewards across Next trail, Map and Replay', () => {
+it('skipping the activity keeps completion, letters, repeated identities and rewards across Next trail, Map and Again', () => {
   const index = LEVELS.findIndex(level => level.id === 'timbers');
   const { scene, live } = finished(index);
   const config = TRAIL_WORDS.find(word => word.id === 'timbers')!;
   // Collected letters stay in the bag, untouched by finishing without the activity.
-  scene.activateFinish('Replay');
+  scene.activateFinish('Again');
   for (const pickup of config.pickups) {
     Object.assign(live.player, { x: pickup.x, y: letterSupportY(pickup, LEVELS[index]) - 34, vx: 0, vy: 0, onGround: true });
     scene.update(1 / 60, neutral);
@@ -226,7 +199,7 @@ it.each([
   const letters = scene.education.letterCount;
   expect(gems).toBeGreaterThan(0);
   expect(letters).toBeGreaterThan(0);
-  scene.activateFinish('Build your word');
+  scene.activateFinish('Build');
   target(scene, 'Find more letters').action();
   for (let frame = 0; frame < 60; frame++) tick();
   expect(player).toMatchObject({ x: retrace!.x, y: retrace!.y - DEFAULT_MOVEMENT.height, vx: 0, vy: 0, onGround: true });
@@ -245,12 +218,12 @@ it.each([
   expect(completions).toHaveBeenCalledTimes(2);
 });
 
-it('Find more letters retraces beside the same finish, and only explicit Build your word reopens after collecting', () => {
+it('Find more letters retraces beside the same finish, and only Build reopens the word after collecting', () => {
   const index = LEVELS.findIndex(level => level.id === 'plains');
   const { scene, live } = finished(index);
   const config = TRAIL_WORDS.find(word => word.id === 'plains')!;
   const run = live.run, before = JSON.stringify(run);
-  scene.activateFinish('Build your word');
+  scene.activateFinish('Build');
   expect(scene.educationOverlay.open).toBe(true);
   target(scene, 'Find more letters').action();
   expect(scene.screenState).toBe('playing');
@@ -270,26 +243,21 @@ it('Find more letters retraces beside the same finish, and only explicit Build y
   expect(scene.educationOverlay.open).toBe(false);
   expect(live.run).toBe(run);
   expect(selected(scene)).toBe('Next trail');
-  scene.activateFinish('Build your word');
+  scene.activateFinish('Build');
   expect(scene.educationOverlay.open).toBe(true);
   expect(scene.education.pile.map(letter => letter.id)).toEqual([pickup.id]);
   expect(scene.education.collect(pickup.id)).toBe(false);
 });
 
-it('re-entering a completed word cannot duplicate its sticker', () => {
-  const index = LEVELS.findIndex(level => level.id === 'timbers');
-  const { scene } = finished(index);
-  const config = TRAIL_WORDS.find(word => word.id === 'timbers')!;
-  for (const pickup of config.pickups) scene.education.collect(pickup.id);
-  scene.activateFinish('Build your word');
-  config.pickups.forEach((pickup, slot) => scene.education.place(pickup.id, slot));
-  expect(scene.education.stickers).toEqual(['Timbers TREE']);
+it('replaces an earned word with its prize and leaves Top 10 available in Race', () => {
+  const { scene } = finished(2, true);
+  for (const pickup of scene.education.pickups) scene.education.collect(pickup.id);
+  scene.activateFinish('Word');
+  for (let i = 0; i < 4; i++) scene.menuTargets[0].action();
   target(scene, 'Done').action();
-  scene.activateFinish('Build your word');
-  expect(scene.educationOverlay.open).toBe(true);
-  expect(labels(scene)).not.toContain('Find more letters');
-  config.pickups.forEach((pickup, slot) => expect(scene.education.place(pickup.id, slot)).toBe(false));
-  target(scene, 'Done').action();
-  scene.activateFinish('Replay');
+  expect(labels(scene)).toEqual(['Next trail', 'Again', 'Map', 'Top 10']);
+  scene.activateFinish('Word');
+  expect(scene.educationOverlay.open).toBe(false);
+  scene.activateFinish('Again');
   expect(scene.education.stickers).toEqual(['Timbers TREE']);
 });

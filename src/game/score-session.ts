@@ -99,7 +99,8 @@ export class ScoreSession {
   }
 
   async browse(trail: Trail): Promise<void> {
-    this.prompt();
+    // A manual Top 10 request during the cheer must not bring initials forward.
+    // The finish screen prompts when the cheer has played and the board is closed.
     if (this.view) return;
     const loading: ScoreView = { kind: 'boards', trail };
     this.view = loading;

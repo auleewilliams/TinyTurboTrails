@@ -23,18 +23,13 @@ export async function loadSpellingAssets(): Promise<SpellingAssets> {
 
 /** Only the backing is illustrated; glyphs stay crisp and independent of pickup identity. */
 export function drawLetterTile(ctx: CanvasRenderingContext2D, image: HTMLImageElement | undefined,
-  letter: string, x: number, y: number, width: number, height: number, selected = false, held = false): void {
+  letter: string, x: number, y: number, width: number, height: number, selected = false): void {
   ctx.save();
   if (image) ctx.drawImage(image, x, y, width, height);
   else { ctx.fillStyle = '#ffda75'; ctx.fillRect(x, y, width, height); }
   ctx.fillStyle = '#17333b';
   ctx.font = UI_FONT;
   drawCenteredText(ctx, letter, x + width / 2, y + height / 2 + 5);
-  if (held) {
-    // An inset frame marks the tile in hand even after focus moves to a space.
-    ctx.strokeStyle = '#17333b'; ctx.lineWidth = 2;
-    ctx.strokeRect(x + 4, y + 4, width - 8, height - 8);
-  }
   if (selected) {
     // The outer frame and caret distinguish focus without depending on color.
     ctx.strokeStyle = '#e9f2df'; ctx.lineWidth = 2;
@@ -42,6 +37,21 @@ export function drawLetterTile(ctx: CanvasRenderingContext2D, image: HTMLImageEl
     ctx.fillStyle = '#e9f2df'; ctx.beginPath();
     ctx.moveTo(x + width / 2 - 3, y - 6); ctx.lineTo(x + width / 2 + 3, y - 6);
     ctx.lineTo(x + width / 2, y - 2); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Tint just the existing sticker's alpha mask, preserving the surrounding paper or plaque. */
+export function drawSticker(ctx: CanvasRenderingContext2D, image: HTMLImageElement | undefined,
+  x: number, y: number, size: number, silhouette?: string): void {
+  if (!image) return;
+  ctx.save();
+  if (silhouette) ctx.globalCompositeOperation = 'destination-out';
+  ctx.drawImage(image, x, y, size, size);
+  if (silhouette) {
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = silhouette;
+    ctx.fillRect(x, y, size, size);
   }
   ctx.restore();
 }

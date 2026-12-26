@@ -9,6 +9,7 @@ export const INTERFACE_PIECES = {
   button: { width: 82, height: 21, slice: { left: 6, top: 6, right: 6, bottom: 6 } },
   'button-selected': { width: 82, height: 21, slice: { left: 6, top: 6, right: 6, bottom: 6 } },
   plaque: { width: 112, height: 24, slice: { left: 5, top: 5, right: 5, bottom: 5 } },
+  paper: { width: 96, height: 96, slice: { left: 10, top: 10, right: 11, bottom: 11 } },
 } as const;
 /**
  * Text-safe slicing of the same plaque for one-line HUD hints (at most 22 px tall): the top four

@@ -77,7 +77,7 @@ function finishAndRetrace(route: ReturnType<typeof pilot>): void {
   const { scene, tick } = route;
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
-  scene.activateFinish('Build your word');
+  scene.activateFinish('Build');
   scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
   expect(scene.screenState).toBe('playing');
 }

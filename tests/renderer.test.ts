@@ -376,7 +376,7 @@ it('uses the run clock for weather, freezes it on pause and resets it on replay'
   scene.update(5, { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false });
   expect(sample()).toEqual(before);
   // Return to playing solely to reach the public replay action.
-  screens.resume(); screens.complete(0); scene.activateFinish('Replay');
+  screens.resume(); screens.complete(0); scene.activateFinish('Again');
   const initial = recordingContext();
   drawAmbientWeather(initial.ctx, QUARRY_RUN.theme.weather,
     (scene as unknown as { camera: Camera }).camera.position, 0);

@@ -120,7 +120,8 @@ suppress travel, dust and spring deformation. Evidence and reproduction live in
 ## Coordinated trail presentation
 
 The [overworld source](../../assets/source/overworld/PROVENANCE.md) provides the
-adventure map and six individual landmarks for the results screen. The [trail sheets](../../assets/source/trails/PROVENANCE.md) provide
+adventure map. Results now show the actual finish arch and skip the old
+landmark sheet at startup. The [trail sheets](../../assets/source/trails/PROVENANCE.md) provide
 quiet materials and Quarry/Timbers panoramas. Exact prompts and untouched sources
 are project-local; runtime copies live in `public/assets/overworld/` and
 `public/assets/trails/`. The approved [title source](../../assets/source/title/PROVENANCE.md)
@@ -180,6 +181,7 @@ and gold terrain markings.
 
 ## Henry celebration and retired illustrated story
 
+Results draw Henry at double size beside the trail's finish arch.
 Henry's required `celebrate` clip appends eight frames to the runtime atlas while
 preserving the original sixteen gameplay cells. Its normal preview is
 `/?scene=art&animation=celebrate`; reduced motion shows final victory. The
@@ -214,13 +216,17 @@ files byte-for-byte. It also re-derives the five chroma-keyed stickers from thei
 opaque generated sources and rejects any pixel difference. The eight images total
 35,115 bytes; high-resolution source art is not loaded by the game.
 
-The shared tile is 42 × 32 for manual assembly and dragging, with separately
-rendered glyphs. World pickups and pickup flights scale only the backing to the
-existing 22 × 24 footprint. The pouch is 28 × 28; each trail reward is 56 × 56,
-scaled to approximately 31 × 31 in the collection and dimmed until earned. Transparent borders, center
-anchors and static-animation metadata are recorded in the source preparation
-record. Existing pickup timing, reduced-motion behavior and activity rules stay
-unchanged. Focus and held-tile frames remain visible independent of color.
+The shared tile is 42 × 32 with separately rendered glyphs. World pickups
+and flights use a 22 × 24 backing. The pouch is 28 × 28. Each 56 × 56 sticker
+appears at double size in the word activity. Before it is earned, its alpha
+mask gives the silhouette on the prize card, in the word activity and in
+the book. Earning the sticker reveals its original colours.
+
+The [reward paper](../../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
+uses the same nine-slice renderer as the buttons and panels. It keeps the
+folded corner intact and repeats the edges and centre on the small prize
+card and both book pages. Run `node scripts/prepare-interface-kit.mjs` to
+verify and copy the prepared images.
 
 See the [integration evidence](../evidence/issue-194/README.md) and the
 [all-trail sticker evidence](../evidence/issue-194/all-trail-stickers/README.md)

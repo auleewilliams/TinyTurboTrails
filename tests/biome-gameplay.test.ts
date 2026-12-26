@@ -30,7 +30,7 @@ it.each([FROST_RIDGE, SANDY_COVE])('can finish $name with simple slime-avoidance
     expect([...route.runState.collectedGems].some(id => id.includes('-bonus-'))).toBe(false);
     expect(route.events.filter(e => e.type === 'checkpoint')).toHaveLength(3);
     expect(route.events.filter(e => e.type === 'spring')).toHaveLength(0);
-    route.scene.activateFinish('Replay');
+    route.scene.activateFinish('Again');
     expect(route.scene.screenState).toBe('playing');
     expect((route.scene as unknown as { run: RunState }).run.collectedGems.size).toBe(0);
     expect(route.scene.playerX).toBe(60);
@@ -62,8 +62,8 @@ it.each([FROST_RIDGE, SANDY_COVE])('can finish $name with simple slime-avoidance
   expect(effects.filter((e) => e === 'spring')).toHaveLength(0);
   expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
-  // Replay sits left of the default action (Next trail, or Map on the final trail).
-  scene.update(1 / 60, { ...neutral, horizontal: -1 }); scene.update(1 / 60, neutral);
+  // Again is below the default action.
+  scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
   expect(scene.screenState).toBe('playing');
   expect(live.run.seconds).toBe(0);
@@ -107,7 +107,7 @@ it('pauses slimes with gameplay and restores their initial positions on replay',
   scene.update(1 / 60, neutral);
   expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
-  scene.update(1 / 60, { ...neutral, horizontal: -1 }); scene.update(1 / 60, neutral);
+  scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
   expect(entityPosition(live.run, slime)).toEqual({ x: slime.x, y: slime.y });
 });

@@ -36,7 +36,7 @@ it('shows the two Ls of HILL in their own positions even when collected out of o
   expect(all.map(glyph => glyph.text).join('')).toBe('HILL');
   expect(all[2].x).toBeLessThan(last.x);
   expect(all[3]).toEqual(last);
-  session.place(h.id, 0);
+  session.place(h.id);
   expect(letters()).toEqual(all);
 });
 
@@ -57,11 +57,11 @@ it('freezes learned HUD state through pause, word activity and results; replay r
   const atFinish = JSON.stringify(live.hud);
   scene.update(50, neutral);
   expect(JSON.stringify(live.hud)).toBe(atFinish);
-  scene.menuTargets.find(target => target.label === 'Build your word')!.action();
+  scene.menuTargets.find(target => target.label === 'Build')!.action();
   scene.update(50, neutral);
   expect(JSON.stringify(live.hud)).toBe(atFinish);
-  scene.menuTargets.find(target => target.label === 'Leave activity')!.action();
-  scene.activateFinish('Replay');
+  scene.menuTargets.find(target => target.label === 'Later')!.action();
+  scene.activateFinish('Again');
   expect(live.hud).toEqual(new HudPresentation());
 });
 

@@ -13,13 +13,12 @@ it.each(TRAIL_WORDS)('$word completion selects only Done, replaces placement pro
   config.pickups.forEach(pickup => session.collect(pickup.id));
   const overlay = new EducationOverlay(session); overlay.showAssembly(() => {});
   overlay.update(neutral);
-  for (const [slot, pickup] of config.pickups.entries()) {
-    const duplicates = config.pickups.filter(letter => letter.letter === pickup.letter);
-    const label = `Letter ${pickup.letter}${duplicates.length > 1 ? ` ${duplicates.indexOf(pickup) + 1}` : ''}`;
-    overlay.targets.find(target => target.label === label)!.action();
-    overlay.targets.find(target => target.label === `Space ${slot + 1}: empty`)!.focus!();
-    overlay.update({ ...neutral, jumpHeld: true, jumpPressed: true });
-    if (slot < 3) expect(overlay.targets.at(-1)!.label).toBe('Leave activity');
+  for (let left = 4; left > 0; left--) {
+    const tiles = overlay.targets.filter(target => target.label.startsWith('Letter '));
+    expect(tiles).toHaveLength(left);
+    expect(new Set(tiles.map(tile => tile.label)).size).toBe(left);
+    tiles[0].action();
+    if (left > 1) expect(overlay.targets.at(-1)!.label).toBe('Later');
   }
   expect(overlay.targets.map(target => [target.label, target.selected])).toEqual([['Done', true]]);
   expect(overlay.title).toBe(`Completed ${config.word}`);
@@ -27,12 +26,12 @@ it.each(TRAIL_WORDS)('$word completion selects only Done, replaces placement pro
   const text: string[] = [];
   const ctx = textContext(value => text.push(value));
   overlay.draw(ctx);
-  expect(text).toContain('WORD COMPLETE!'); expect(text).toContain('Done');
+  expect(text).toContain('Word complete!'); expect(text).toContain('Done');
   for (const letter of new Set(config.word)) {
-    expect(text.filter(glyph => glyph === letter)).toHaveLength([...config.word].filter(glyph => glyph === letter).length * 2);
+    expect(text.filter(glyph => glyph === letter)).toHaveLength([...config.word].filter(glyph => glyph === letter).length);
   }
-  expect(text).toContain('Done: return to trail results');
-  expect(text.some(line => /Choose|another letter|letter → space/.test(line))).toBe(false);
+  expect(text).toContain(`${config.word} sticker earned!`);
+  expect(text).not.toContain('Pick a letter');
   expect(session.stickers).toEqual([`${config.name} ${config.word}`]);
   for (let frame = 0; frame < 12; frame++) overlay.update({ ...neutral, jumpHeld: true, jumpPressed: true });
   expect(overlay.open).toBe(true);
@@ -50,18 +49,19 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id Done return
   scene.startSelected();
   const live = scene as unknown as { player: { x: number; y: number }; run: unknown };
   live.player.x = level.finish.x; live.player.y = level.finish.y - 34; scene.update(1 / 60, neutral);
-  scene.activateFinish('Build your word');
+  scene.activateFinish('Build');
   const before = JSON.stringify(live.run);
-  for (const [slot, pickup] of scene.education.pickups.entries()) { scene.education.collect(pickup.id); scene.education.place(pickup.id, slot); }
+  for (const pickup of scene.education.pickups) scene.education.collect(pickup.id);
+  for (const tile of scene.education.pile) scene.education.place(tile.id);
   scene.update(90, { ...neutral, horizontal: 1, jumpHeld: true });
   expect(JSON.stringify(live.run)).toBe(before);
   scene.menuTargets.find(target => target.label === 'Done')!.action();
   const expected = index < LEVELS.length - 1 ? 'Next trail' : 'Map';
   expect(scene.menuTargets.find(target => target.selected)!.label).toBe(expected);
   expect(scene.selectedLevelName).toBe(level.name); expect(scene.screenState).toBe('finish');
-  scene.activateFinish('Build your word');
-  expect(scene.menuTargets.map(target => target.label)).toEqual(['Done']);
-  scene.menuTargets[0].action();
+  scene.activateFinish('Build');
+  expect(scene.educationOverlay.open).toBe(false);
+  expect(scene.menuTargets.map(target => target.label)).not.toContain('Build');
   scene.menuTargets.find(target => target.selected)!.action();
   expect(scene.screenState).toBe(index < LEVELS.length - 1 ? 'playing' : 'map');
   expect(scene.selectedLevelName).toBe(LEVELS[Math.min(index + 1, LEVELS.length - 1)].name);

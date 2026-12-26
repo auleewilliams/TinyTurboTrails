@@ -5,7 +5,7 @@ import type { MenuTarget } from './overworld';
 import type { ScreenState } from './screens';
 
 export const PAUSE_BUTTON = { x: 395, y: 5, width: 26, height: 22 };
-const RESULT_SETTINGS = { x: 359, y: 30, width: 36, height: 24 };
+const RESULT_SETTINGS = { x: 392, y: 5, width: 29, height: 24 };
 const PAUSE_PANEL = { x: 122, y: 34, width: 182, height: 200 };
 const SETTINGS_PANEL = { x: 88, y: 14, width: 250, height: 214 };
 const CHECK_PANEL = { x: 83, y: 62, width: 260, height: 136 };
