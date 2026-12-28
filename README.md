@@ -112,7 +112,8 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Aim, then tip, pick up or place | Left/Right, Space or Enter | Stick or D-pad, then a face button | Tap or drag, then the gold action |
 | Return a loose block or undo the last placement | Down | D-pad Down | Undo |
 | Leave a station | Escape | Start | Exit |
-| Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
+| Build or decorate a [Sandy Cove castle](docs/sandy-cove-223.md#build-a-sandcastle-186) | E | D-pad Up | Tap Build, Decorate or the pile |
+| Choose a turret, shell or flag, then aim and place as above | Up | Stick or D-pad Up | Tap a picture |
 | Pause / resume a trail | Escape | Start | Pause / Resume |
 | Open Settings on the map or results | Escape | Start | Gear |
 | Choose a pause or settings action | Arrows or Tab, then Space or Enter | D-pad or stick, then a face button | Click or tap the action |

@@ -236,8 +236,21 @@ test.describe('tablet touch prototype', () => {
       await expect(page.locator('#touch-controls')).toBeVisible();
       await expect(page.locator('#game')).toBeFocused();
       await build.tap();
-      await expect(build).toHaveCount(0);
-      await expect(page.locator('#game')).toHaveAccessibleName(/Sandcastle built/);
+      await page.evaluate(() => {
+        Object.assign((window as unknown as { trailPilot: object }).trailPilot, { active: false, frozen: false });
+      });
+      await expect(page.locator('#touch-controls')).toBeHidden();
+      const canvas = page.locator('#game');
+      await expect(canvas).toHaveAccessibleName(/Aim the turret/);
+      await page.getByRole('button', { name: 'Fan shell' }).tap();
+      const box = (await canvas.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width * 0.36, box.y + box.height * 0.6);
+      await expect(canvas).toHaveAccessibleName(/Middle · Fan shell.*Plain wall/);
+      await page.getByRole('button', { name: 'Place', exact: true }).tap();
+      await expect(canvas).toHaveAccessibleName(/Fan shell placed/);
+      await page.getByRole('button', { name: 'Exit', exact: true }).tap();
+      await expect(page.getByRole('button', { name: 'Decorate' })).toBeVisible();
+      await expect(canvas).toHaveAccessibleName(/Sandcastle built/);
     } finally { await context.close(); }
   });
 

@@ -2,6 +2,7 @@ import { drawKitButton, type InterfaceKit } from '../art/interface-kit';
 import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
 import type { InputSource } from '../core/input';
 import type { Rect } from '../game/adventure-scene';
+import { CastleBuilder } from '../game/castle-builder';
 import { drawMenuChoice } from '../game/menu-choice';
 import type { Station, StationEntrance } from '../game/station';
 import type { WorldAssets } from './assets';
@@ -42,24 +43,29 @@ export function drawStationBackground(ctx: CanvasRenderingContext2D, world: Worl
 }
 
 export function drawStationControls(ctx: CanvasRenderingContext2D, ui: InterfaceKit | undefined,
-  station: Station, source: InputSource, undo = false): void {
+  station: Station, source: InputSource): void {
   ctx.save();
   ctx.font = UI_FONT;
   const width = Math.ceil(ctx.measureText(station.message).width) + 32;
   drawKitButton(ctx, ui, { x: 213 - width / 2, y: 4, width, height: 26 });
   ctx.fillStyle = '#fff9bb';
   drawCenteredText(ctx, station.message, 213, 22);
-  if (undo) drawMenuChoice(ctx, ui, UNDO, undefined, source === 'touch' ? 'restart' : 'down');
+  if ('showUndo' in station && station.showUndo) drawMenuChoice(ctx, ui, UNDO, undefined, source === 'touch' ? 'restart' : 'down');
   drawMenuChoice(ctx, ui, EXIT, undefined, 'left');
   drawMenuChoice(ctx, ui, { ...CONFIRM, label: station.action, selected: !station.busy }, source);
+  const palette = station instanceof CastleBuilder && source !== 'touch';
   if (source !== 'touch') {
-    drawKey(ctx, 'left', 121, 218, 16);
-    drawKey(ctx, 'right', 138, 218, 16);
+    drawKey(ctx, 'left', palette ? 93 : 121, 218, 16);
+    drawKey(ctx, 'right', palette ? 110 : 138, 218, 16);
   }
   ctx.fillStyle = '#fffdef';
   ctx.strokeStyle = '#10252c';
   ctx.lineWidth = 3;
-  drawCenteredText(ctx, source === 'touch' ? 'Tap or drag' : 'Aim', 178, 223, true);
+  drawCenteredText(ctx, source === 'touch' ? 'Tap or drag' : 'Aim', palette ? 146 : 178, 223, true);
+  if (palette) {
+    drawKey(ctx, 'up', 183, 218, 16);
+    drawCenteredText(ctx, 'Piece', 225, 223, true);
+  }
   ctx.restore();
 }
 

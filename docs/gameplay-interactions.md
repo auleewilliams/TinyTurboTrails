@@ -162,9 +162,9 @@ Stars never gate the finish.
 ## Optional six-trail spelling (#189)
 
 Maths is deferred to [issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).
-There is no activity sign/spot at the former x=2350 location, no in-trail activity
-entry route, question generator, answer control or number-leaf sticker artwork.
-During play, E or standard D-pad Up only uses the spade beside the Sandy Cove mound.
+There is no maths sign, question generator, answer control or number-leaf
+sticker. E and standard D-pad Up at the [trail stations](REQUIREMENTS.md#optional-trail-stations)
+operate the nearby toy. These controls are independent of spelling.
 
 `EducationSession` belongs to `AdventureScene`, outside `RunState`. Its collected
 IDs, correct placements and earned stickers are independent for each trail and

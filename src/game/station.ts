@@ -23,6 +23,7 @@ export abstract class Station {
   get busy(): boolean { return false; }
   get details(): string { return ''; }
   protected ready = false;
+  protected readonly repeatInterval: number = 0.085;
   private horizontal = 0;
   private vertical = 0;
   private repeat = 0;
@@ -59,7 +60,7 @@ export abstract class Station {
   step(seconds: number): SoundEffect | void {
     // Vertical actions such as Undo require a fresh press.
     if (this.horizontal && (this.repeat -= seconds) <= 0) {
-      this.repeat += 0.085;
+      this.repeat += this.repeatInterval;
       this.move(this.horizontal, 0);
     }
     return this.tick(seconds);

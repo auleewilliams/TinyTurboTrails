@@ -89,15 +89,43 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
 
   const score = scoreRun(SANDY_COVE.id, runState, false);
   const letters = scene.education.letterCount;
+  const { x, y } = player;
   useSpade();
-  expect(scene.sandcastleDescription).toContain('Sandcastle built');
+  expect(scene.inStation).toBe(true);
   expect(prompt()).toBeUndefined();
+  for (let i = 0; i < 42; i++) tick();
+  const castle = entityPosition(runState, sandPile).castle!;
+  scene.handleMenuInput({ ...neutral, activityHeld: true, horizontal: 1, jumpPressed: true });
+  scene.handleMenuInput(neutral);
+  scene.handleMenuInput({ ...neutral, jumpPressed: true });
+  expect(scene.stationDescription).toContain('Aim for a gold mark');
+  expect(castle.parts).toEqual([]);
+  const press = (horizontal = 0, vertical = 0) => {
+    scene.handleMenuInput({ ...neutral, horizontal, vertical, jumpPressed: !horizontal && !vertical });
+    scene.handleMenuInput(neutral);
+  };
+  press(1); press(); press(); // Repeated confirm leaves one turret.
+  press(0, -1); press(1); press();
+  press(0, -1); press(0, -1); press(-1); press();
+  expect(scene.stationDescription).toContain('Left Turret, Middle Fan shell, Left Forked flag');
+  expect(castle.parts).toHaveLength(3);
+  press(0, 1); press(1); press(1); press();
+  expect(scene.stationDescription).toContain('Right Forked flag');
+  press(0, -1); // Only a preview.
+  scene.exitStation();
+  expect(player).toMatchObject({ x, y, vx: 0, jumpBufferSeconds: 0 });
   expect(scoreRun(SANDY_COVE.id, runState, false)).toEqual(score);
   expect(scene.education.letterCount).toBe(letters);
-  tick();
-  useSpade();
-  previousTap();
-  expect(entityPosition(runState, sandPile).buildAge).toBeGreaterThan(0);
+  scene.menuTargets.find(target => target.label === 'Decorate')!.action();
+  expect(scene.stationDescription).toContain('Left Turret, Middle Fan shell, Right Forked flag');
+  scene.handleMenuInput(neutral);
+  scene.menuTargets.find(target => target.label === 'Star flag')!.action();
+  scene.aimStation(212, 90);
+  scene.menuTargets.find(target => target.label === 'Place')!.action();
+  expect(scene.stationDescription).toContain('Right Star flag');
+  scene.menuTargets.find(target => target.label === 'Undo')!.action();
+  expect(scene.stationDescription).toContain('Right Forked flag');
+  scene.exitStation();
   run([jump(sandPile.x, sandPile.y), walk(sandPile.x - 32)]);
   expect(player.platformId).toBeNull();
   expect(scene.sandcastleDescription).toContain('Sandcastle built');
@@ -174,7 +202,14 @@ it.each(rewardPlatforms.map((platform,index)=>({platform,index})))('misses the a
 it('keeps the castle, earned rewards and completion through retracing and checkpoint recovery',()=>{
   const route = covePilot();
   route.run([walk(sandPile.x)]);
-  route.scene.menuTargets.find(target => target.label === 'Build a sandcastle')!.action();
+  const action = (label: string) => route.scene.menuTargets.find(target => target.label === label)!.action();
+  action('Build a sandcastle');
+  route.scene.handleMenuInput(neutral);
+  for (let i = 0; i < 40; i++) route.tick();
+  action('Spiral shell');
+  route.scene.aimStation(101, 132);
+  action('Place');
+  action('Exit');
   route.run(COVE_LOWER);const gems=new Set(route.runState.collectedGems);
   route.scene.activateFinish('Build');route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
   for(const cp of [...SANDY_COVE.checkpoints].reverse()) {
@@ -189,7 +224,9 @@ it('keeps the castle, earned rewards and completion through retracing and checkp
     }
   }
   route.run([walk(sandPile.x)]);
-  expect(route.scene.sandcastleDescription).toContain('Sandcastle built');
+  action('Decorate');
+  expect(route.scene.stationDescription).toContain('Left Spiral shell');
+  action('Exit');
   const all=coveRewards();
   for(const cause of ['fall','health']) {
     if(cause==='fall') recoverFromFall(all.runState,all.player,[],SANDY_COVE);

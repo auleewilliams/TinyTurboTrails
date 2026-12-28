@@ -14,7 +14,8 @@ import type { WorldAsset, WorldAssets } from './assets';
 import { drawSceneryBackground, drawScenerySprite, foregroundPlacements, sceneryForDecoration } from './scenery';
 import { drawSurfaceMaterials } from './surface-materials';
 import { drawCoveGround, drawCovePlatform } from './cove-terrain';
-import { CASTLE_SETTLED_SECONDS, drawSandcastle } from './sandcastle';
+import type { Sandcastle } from '../game/castle-builder';
+import { drawSandcastle } from './sandcastle';
 import { drawSiteGround, drawSitePlatform } from './site-terrain';
 import { drawTimbersGround, drawTimbersPlatform } from './timbers-terrain';
 import { drawTimbersTree } from './timbers-tree';
@@ -24,7 +25,7 @@ import type { SlimeAccessory } from './slimes';
 /** Scenes without run state draw the whole entity list; a run hides what it has consumed. */
 export type EntityFilter = (entity: WorldEntity) => boolean;
 /** Run state supplies live positions plus optional deterministic presentation progress. */
-export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number; buildAge?: number };
+export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number; castle?: Sandcastle };
 
 export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: Camera,
   isVisible: EntityFilter = () => true, positionOf: EntityPosition = (entity) => entity,
@@ -99,8 +100,8 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
     if (!isVisible(entity)) continue;
     const position = positionOf(entity);
     if (entity.asset === 'sandcastle') {
-      const age = entity.kind === 'decoration' ? CASTLE_SETTLED_SECONDS : position.buildAge;
-      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y, age, reducedMotion);
+      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y,
+        entity.kind === 'decoration' ? 'headland' : position.castle, assets.castlePieces);
     } else if (entity.kind === 'slime' && assets.slimes) {
       drawSlime(ctx, assets.slimes, level.theme.slimeAccessory ?? 'straw', position.x - offset.x, position.y - offset.y,
         position.squashProgress, reducedMotion);

@@ -439,11 +439,14 @@ required progression. Each new outing resets these toys.
 ## Optional construction in Sandy Cove (#186)
 
 At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
-use the supplied spade with E, standard D-pad Up or a tap to dig and build a
-sandcastle. Both states are walk-through scenery. Building changes no score,
-collectible, enemy or route. The castle survives recovery and retracing for
-letters. Each new run starts with the pile. The finished castle on the
-headland is a separate landmark and has no Build prompt.
+open a station with the spade. Build shows the scoop and rising wall.
+Choose and place turrets, two kinds of shells and three distinct flags on
+the wall or towers. Preview supported positions, confirm each piece and
+allow undo. Decorate reopens the confirmed design. Repeated confirmation
+in place changes nothing. The walk-through beach castle survives recovery
+and retracing for letters, with no score, collectible, enemy or route change.
+Each new run starts with the pile. The finished castle on the headland is a
+separate landmark and has no Build prompt.
 
 ## Optional spelling across all six trails (#189)
 

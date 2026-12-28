@@ -7,7 +7,7 @@ const { decodePng } = createRequire(import.meta.url)('../scripts/spelling-sticke
 import { SANDY_COVE } from '../src/world/sandy-cove';
 import { surfaceAt, surfaceY } from '../src/game/movement';
 import { drawAsset } from '../src/world/renderer';
-import { CASTLE_SETTLED_SECONDS, drawSandcastle } from '../src/world/sandcastle';
+import { drawSandcastle } from '../src/world/sandcastle';
 import type { WorldAssets, WorldAsset } from '../src/world/assets';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
@@ -28,7 +28,7 @@ function renderedBase(asset: string, x: number, y: number, scale = 1) {
   const calls: number[][] = [];
   const ctx = { drawImage(_image: unknown, ...args: number[]) { calls.push(args); } } as unknown as CanvasRenderingContext2D;
   const sheet = asset === 'sandcastle' ? castle : atlas;
-  if (asset === 'sandcastle') drawSandcastle(ctx, sheet as unknown as HTMLImageElement, 0, y, CASTLE_SETTLED_SECONDS, false);
+  if (asset === 'sandcastle') drawSandcastle(ctx, sheet as unknown as HTMLImageElement, 0, y, 'headland');
   else drawAsset(ctx, { atlas, manifest } as unknown as WorldAssets, asset as WorldAsset, 0, y, scale);
   const [sx, sy, sw, sh, dx, dy, dw, dh] = calls[0];
   const row = base(sheet, sx, sy, sw, sh);

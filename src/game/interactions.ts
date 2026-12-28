@@ -1,5 +1,6 @@
 import { DEFAULT_MOVEMENT, MAX_STEP_SECONDS, detachFromGround, launchSpring, type CollisionPlatform, type MovementSegment, type Player } from './movement';
 import type { LevelData, WorldEntity } from '../world/level';
+import type { Sandcastle } from './castle-builder';
 import { slimeGroundY } from '../world/slimes';
 
 export type RunEvent =
@@ -34,8 +35,8 @@ export interface EntityState {
   fromBelow?: boolean;
   ledgePhase?: CrumblingLedgePhase;
   ledgeSeconds?: number;
-  /** Run time of the one spade action. The pile stays visible as a castle. */
-  builtAt?: number;
+  /** Only the confirmed design leaves the spade activity. */
+  castle?: Sandcastle;
 }
 
 export interface RunState {
@@ -119,10 +120,10 @@ export function ledgeWarningProgress(run: RunState, entityId: string): number {
 }
 
 /** Where the entity is right now, plus deterministic presentation state for drawing. */
-export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; buildAge?: number } {
+export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; castle?: Sandcastle } {
   const state = entityState(run, entity.id);
   const position = state ? { x: state.x, y: state.y } : { x: entity.x, y: entity.y };
-  if (state?.builtAt !== undefined) return { ...position, buildAge: run.seconds - state.builtAt };
+  if (state?.castle) return { ...position, castle: state.castle };
   if (state?.squashed) return { ...position, squashProgress: 1 - (state.squashSeconds ?? 0) / SQUASH_SECONDS };
   return entity.kind === 'crumbling-ledge'
     ? { ...position, warningProgress: ledgeWarningProgress(run, entity.id) }
