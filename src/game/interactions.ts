@@ -44,6 +44,7 @@ export interface EntityState {
 export interface RunState {
   /** Run clock in seconds; moving platforms are a pure function of it. */
   seconds: number;
+  snowballPushedAt?: number;
   collectedGems: Set<string>;
   collectedSpecials: Set<string>;
   gemTotal: number;
@@ -81,6 +82,7 @@ export function createRun(level: LevelData): RunState {
 
 export function startNewRun(run: RunState, level: LevelData): void {
   run.seconds = 0;
+  run.snowballPushedAt = undefined;
   run.collectedGems.clear();
   run.collectedSpecials.clear();
   run.gemTotal = countEntities(level, 'gem');

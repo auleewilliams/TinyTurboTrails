@@ -59,6 +59,26 @@ you missed. The higher shelves still lead back to the N.
 On a first playthrough, watch whether Henry notices the pair without a
 hint and whether he turns back for another go after a miss.
 
+## Roll a snowman
+
+Just past the first checkpoint and the bobble-hat slime, stop on the last
+patch of flat snow before the long blue slope. Press **E** or **D-pad Up**
+or tap **Push** or the little snowball. Run right to follow it as it grows.
+Try the shelf jump one time and the slide underneath another. Look for
+the red hat and striped scarf beyond the end of the shelf, before the O.
+
+The ball rolls for about four seconds on normal trail time in both modes.
+It passes behind Henry, the gems and the return ledges. Henry can walk
+through the snowman. There are no extra points or pickups. With reduced
+motion the ball appears at a few still positions down the slope.
+
+Pause halfway, resume, then let the ball roll out of sight. The snowman
+should be waiting on the runout even after recovery. Take the return
+ledges back up, drop down at the left end and approach the lip again.
+**Roll again** replaces the old snowman with one new roll. Walking by or
+holding a button on approach leaves the scene alone. A new outing starts
+with the little ball.
+
 ## Observation and evidence limits
 
 The new baseline observation used actual Chromium keyboard input on unmodified

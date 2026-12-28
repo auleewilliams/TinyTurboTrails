@@ -16,6 +16,7 @@ lists source x, y, width, height followed by destination x, y, width, height.
 | Sunset Site | [Original](site/original.png) | [Prompt](site/prompt.txt) | [Crops](site/sheet.json) | [Yard crane](../../../public/assets/site/yard-crane.png) |
 | Sandy Cove | [Original](cove/original.png) | [Prompt](cove/prompt.txt) | [Crops](cove/sheet.json) | [Castle pieces](../../../public/assets/cove/castle-pieces.png) |
 | Plains | [Original](plains/original.png) | [Prompt](plains/prompt.txt) | [Crops](plains/sheet.json) | [Butterflies](../../../public/assets/plains/butterflies.png) |
+| Frost Ridge | [Original](frost/original.png) | [Prompt](frost/prompt.txt) | [Crops](frost/sheet.json) | [Snowman](../../../public/assets/frost/snowman.png) |
 
 The cart, ore, lever, rail and two different hoppers share one sheet.
 The activity reuses the trail backdrop, Henry and the illustrated interface.
@@ -26,3 +27,5 @@ The new turret, two different shells and three flags are shared by the
 picture palette, the preview and Henry's finished beach castle.
 Plains adds two butterfly colours with open, half-open and perched poses.
 They sit on the existing daisy art at the two running jumps.
+Frost Ridge rolls the small snowball along the existing ice and shows the
+snowman in its place on the snow runout. Both use the same sheet.

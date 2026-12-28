@@ -21,6 +21,8 @@ import { drawSandcastle } from './sandcastle';
 import { drawSiteGround, drawSitePlatform } from './site-terrain';
 import { drawTimbersGround, drawTimbersPlatform } from './timbers-terrain';
 import { drawTimbersTree } from './timbers-tree';
+import type { Snowball } from '../game/snowball';
+import { drawSnowball } from './snowman';
 import { drawFrostLedge } from './frost-ledges';
 import type { SlimeAccessory } from './slimes';
 
@@ -31,7 +33,7 @@ export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; wa
 
 export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: Camera,
   isVisible: EntityFilter = () => true, positionOf: EntityPosition = (entity) => entity,
-  platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false): void {
+  platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false, snowball?: Snowball): void {
   const offset = camera.position;
   const { atlas, manifest } = assets;
   const cell = manifest.cellSize;
@@ -49,6 +51,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
   if (level.id === 'timbers') drawTimberTrunk(ctx, assets, offset);
   if (level.id === 'sunset' && level.verticalCamera) drawSiteFrame(ctx, assets, offset);
   drawAmbientWeather(ctx, level.theme.weather, offset, runSeconds, reducedMotion);
+  if (snowball && assets.snowman) drawSnowball(ctx, assets.snowman, level, offset, snowball, reducedMotion);
   if (level.id === 'quarry') drawQuarryFloor(ctx, assets.quarryFloor, level, offset);
   else {
   ctx.fillStyle = level.theme.ground;

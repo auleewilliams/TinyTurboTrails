@@ -22,6 +22,8 @@ import { drawFacingSprite } from '../art/sprite';
 import { animationFor, createPlayer, simulatePlayer, surfaceY, DEFAULT_MOVEMENT, type Facing, type PlatformBody, type Player } from './movement';
 import { platformBodiesAt } from './platforms';
 import { activeLedgePlatforms, createRun, entityPosition, isEntityActive, nearbySandPile, recoverFromFall, stepEntities, tickRun, type EntityState, type RunEvent, type RunState } from './interactions';
+import { canPushSnowball, snowballAt, type Snowball } from './snowball';
+import { drawPushPrompt, pushTarget } from '../world/snowman';
 import { CastleBuilder, Sandcastle } from './castle-builder';
 import { Minecart } from './minecart';
 import { YardCrane, type Placement } from './yard-crane';
@@ -119,6 +121,29 @@ export class AdventureScene implements Scene {
   get trailStarTotal(): number { return this.run.specialTotal; }
   get specialTotal(): number { return this.run.collectedSpecials.size; }
   get inTreehouse(): boolean { return !!this.treehouse; }
+  get snowball(): Snowball | undefined {
+    if (this.level.id === 'frost') return snowballAt(this.run.seconds, this.run.snowballPushedAt);
+  }
+  private get pushLabel(): string {
+    if (this.level.id !== 'frost' || this.screenState !== 'playing' || this.educationOverlay.open
+      || !canPushSnowball(this.player, this.level)) return '';
+    const phase = this.snowball?.phase;
+    return phase === 'ready' ? 'Push' : phase === 'snowman' ? 'Roll again' : '';
+  }
+  get snowballDescription(): string {
+    if (this.screenState !== 'playing' || this.educationOverlay.open) return '';
+    const ball = this.snowball;
+    if (!ball) return '';
+    if (this.pushLabel) return this.pushLabel + ' with E, D-pad Up or a tap.';
+    if (Math.abs(ball.x - this.player.x) < 200) {
+      if (ball.phase === 'rolling') return 'Snowball rolling!';
+      if (ball.phase === 'snowman') return 'Giant snowman!';
+    }
+    return '';
+  }
+  private pushSnowball(): void {
+    if (this.pushLabel) this.run.snowballPushedAt = this.run.seconds;
+  }
   get inStation(): boolean { return !!this.station; }
   private get entrance(): StationEntrance | undefined {
     if (this.screenState !== 'playing' || this.station || this.educationOverlay.open) return;
@@ -333,7 +358,7 @@ export class AdventureScene implements Scene {
       (entity) => finish ? entity.kind === 'decoration' : isEntityActive(this.run, entity.id), (entity) => ({ ...entityPosition(this.run, entity),
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
-      this.run.seconds, this.reducedMotion);
+      this.run.seconds, this.reducedMotion, this.snowball);
     if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position);
     if (this.world.crane) drawYardEntrance(ctx, this.world.crane, camera.position);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.reducedMotion);
@@ -348,6 +373,8 @@ export class AdventureScene implements Scene {
     if (backgroundOnly) return;
     if (this.screens.state === 'playing') {
       this.drawHud(ctx);
+      const push = this.pushLabel;
+      if (push) drawPushPrompt(ctx, this.ui, pushTarget(this.level, this.camera.position, push, this.inputSource), push, this.inputSource);
       const entrance = this.entrance;
       if (entrance) drawEntrance(ctx, this.ui, entrance.label,
         entranceRect(entrance, this.camera.position, this.inputSource), this.inputSource);
@@ -373,7 +400,7 @@ export class AdventureScene implements Scene {
       : this.hud.locationSeconds > 0 ? this.hud.location : '';
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
-      hint: showHints && !this.entrance && !this.sandPile ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
+      hint: showHints && !this.entrance && !this.sandPile && !this.pushLabel ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
     if (this.hasWordActivity) drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
     if (showHints && this.letterFlights.length) drawLetterFlights(ctx, this.letterFlights, this.reducedMotion, this.spelling?.tile);
@@ -396,8 +423,10 @@ export class AdventureScene implements Scene {
   handleMenuInput(input: InputFrame): void {
     if (this.educationOverlay.open) this.educationOverlay.update(input);
     else if (this.station) this.station.input(input);
-    else if (this.screenState === 'playing' && input.activityPressed) this.openStation();
-    else if (input.stickersPressed && (this.screenState === 'title' || this.screenState === 'map')) {
+    else if (this.screenState === 'playing' && input.activityPressed) {
+      if (this.level.id === 'frost') this.pushSnowball();
+      else this.openStation();
+    } else if (input.stickersPressed && (this.screenState === 'title' || this.screenState === 'map')) {
       this.openStickers();
     } else if (this.mode === 'Race' && input.scoresPressed && (this.screenState === 'map' || this.screenState === 'finish')) {
       void this.scores?.browse(LEVELS[this.selectedIndex]);
@@ -531,6 +560,11 @@ export class AdventureScene implements Scene {
         ? [{ ...UNDO, description: 'Down or tap to undo', nativeSpace: true, action: () => station.undo() }] : [],
       { ...EXIT, nativeSpace: true, action: () => this.exitStation() },
     ];
+    const push = this.pushLabel;
+    if (push) return [{
+      ...pushTarget(this.level, this.camera.position, push, this.inputSource), label: push,
+      description: this.snowballDescription, nativeSpace: true, action: () => this.pushSnowball(),
+    }];
     const entrance = this.entrance;
     if (entrance) return [{
       ...entranceRect(entrance, this.camera.position, this.inputSource), label: entrance.label,

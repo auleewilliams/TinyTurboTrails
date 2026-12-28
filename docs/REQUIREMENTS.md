@@ -85,6 +85,14 @@ Henry can [jump onto a snow shelf](frost-ridge-222.md#jump-out-of-the-ice-bowl)
 for two of the trail's 39 gems. Sliding underneath stays safe and leaves
 both gems available on the way back.
 
+On snow beyond the first patrol, [push a snowball](frost-ridge-222.md#roll-a-snowman)
+with E, D-pad Up or a tap. It grows on the existing ice slope and becomes
+a smiling snowman beyond the shelf. Both are harmless scenery. The usual
+trail clock, controls, camera, points and grip continue unchanged. The
+reveal works off screen and survives recovery. A fresh push at the top
+starts a single new roll. A fresh outing restores the little ball. With
+reduced motion, show successive still sizes and the finished snowman.
+
 Sandy Cove uses soft sand and harmless shallow water to slow running.
 Henry can walk under the snorkelling slimes on their rocks. In
 [Sheltered bay](sandy-cove-223.md#jump-across-sheltered-bay), a short hop and
@@ -102,7 +110,7 @@ Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
 Pointer input operates menus, Pause/settings, word-building, the Quarry lever,
-the Sunset yard crane and the Sandy Cove spade.
+the Sunset yard crane, the Sandy Cove spade and the Frost Ridge snowball.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 

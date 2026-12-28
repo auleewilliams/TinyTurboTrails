@@ -1,0 +1,8 @@
+{
+  "output": "public/assets/frost/snowman.png",
+  "size": [128,96],
+  "sprites": {
+    "snowball": [68,245,625,633,0,0,48,48],
+    "snowman": [977,0,712,881,50,0,76,94]
+  }
+}
