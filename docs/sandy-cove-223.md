@@ -11,10 +11,10 @@ There are 42 gems, no stars, and the existing four SAND pickup identities.
 | Beat | Geometry and choices |
 | --- | --- |
 | Arrival / dunes | Firm start at (60, 360); short sand at 75–105 and 520–600; S at the first crest, x280. |
-| Palm hollow | Walkable floor at y368; A on the fixed x980–1120, y320 shelf. Walking beneath leaves A uncollected. |
+| Palm hollow | Walkable floor at y368 with A on the fixed shelf at x980–1120, y297. Walking beneath leaves A uncollected. |
 | Pools / island | CP1 x1320; water x1660–1860 and x2200–2500; optional fixed stones; N x2000 and CP2 x2070 on the broad dry island. |
-| Sheltered bay | Three optional fixed upper ledges, one spring at (3420, 272), and an independent lower shoreline with water x3040–3220. Both ends reconnect. |
-| Viewpoint | CP3 x3660; D x3850; broad resting/retrace position (4030, 200), before the arch at x4140. |
+| Sheltered bay | Three optional stone ledges lead to the spring at (3450, 272). The beach crosses shallow water at x3040–3220. Both routes reach the castle at x3646 and CP3 at x3706. |
+| Viewpoint | D at x3850 with a resting spot at (4030, 200) before the arch at x4140. |
 
 Every platform is stationary and one-way. Scenery remains pass-through. There
 are no new water mechanics, crumbling supports, or compulsory spring launches.
@@ -25,19 +25,34 @@ For an easy stomp, stop at the gem below a rock and tap Jump. A running jump
 works too. The [contact rules](gameplay-interactions.md#slime-squash-142)
 keep the banks, flags and letter route clear.
 
-The spring uses the existing separation/contact behavior: ordinary input can
-steer onto clear standing space and jump back across it. Returning hands-off to
-the spring can launch again; this change adds no intent lock. The discovery
-pilot counts setup, launch, landing, settling and repositioning together, then
-checks for extra launches outside the three intentional attempts. Its negative
-control deliberately lands on the spring and requires an actual second launch.
-
 Walking through the arch at x4140 finishes the trail. A jump over the arch
 finishes on landing anywhere beyond it on the flat viewpoint. Henry's centre
 stops 18px before the right edge so his whole landing stays in view.
 **Find more letters** returns Henry to rest at x4030. He can run to the edge
 again without triggering the celebration. Going back to x3960 or farther left
 or descending to y250 rearms the finish. The final trail still defaults to Map.
+
+## Jump across Sheltered bay
+
+Run right past the last snorkelling slime. Look for the gem just beyond the palm.
+
+1. Tap **Jump** at that gem to land on the first rock.
+2. Tap again at the gem on the rock to cross the short gap over the water.
+3. Hold **Jump** at the gem on the middle rock to clear the wider gap.
+4. Release **Jump** and keep running right. The spring sends Henry through
+   three gems in one bounce, worth 300 points in Race. Look for the blue
+   pennant on the castle where he lands, just before the last checkpoint.
+
+The beach below has two gems of its own. Wade through, or turn back for
+another go at the rocks. After a miss, Henry can stand under the spring,
+jump straight up through it and steer right as he bounces. The spring only
+fires when he steps or lands on top. Landing on it again gives another bounce.
+The finished castle here is scenery. The spade and the mound are still near
+the start.
+
+For a first playtest, let Henry choose his own path. Does he spot the change
+in jump length? Can he see the castle before takeoff and find a way back up
+after a miss?
 
 ## Build a sandcastle (#186)
 

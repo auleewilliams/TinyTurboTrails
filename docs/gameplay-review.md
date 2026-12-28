@@ -4,8 +4,11 @@ This review describes the game at `e486e32` and two experiments in a
 temporary build. The first pass has since opened the space above all three
 [forest slimes](TIMBERS-ASCENT.md) and rebuilt the
 [middle Quarry chamber](QUARRY-PLAYTEST.md). The [Sunset crane crossing](SUNSET-SCAFFOLDS.md)
-now has an optional pair of high jumps. The observations below describe
-the earlier routes.
+now has an optional pair of high jumps. Try the
+[Frost Ridge snow shelf](frost-ridge-222.md#jump-out-of-the-ice-bowl),
+[Plains running jumps](PLAINS-PLAYTEST.md#two-running-jumps) and
+[Sandy Cove spring](sandy-cove-223.md#jump-across-sheltered-bay) in the current
+build. The observations below describe the earlier routes.
 
 **Keep the easy way through. Give Henry a reason to leave it.** He should see
 something he wants to try, make a move, see what he caused and have another

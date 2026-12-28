@@ -24,11 +24,17 @@ Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove. All routes
 Plains #218 is the owner-approved first compact pilot: a 4300×240 continuous
 soil route through Meadow rollers, Big downhill, Orchard bumps, Spring hill and
 Final climb, with 33 gems, three optional stars, four existing HILL identities,
-four grounded checkpoints and one existing spring. Its shorter draft has **not
-verified the 3–5 minute human exploratory target**. Owner measurement and a
-subsequent explicit length/target decision remain required; code completion does
-not waive that decision or establish fun/clarity acceptance. Do not pad it with
-repeated flats. See [the current Plains worksheet](PLAINS-PLAYTEST.md). Quarry Run descends four resting levels on permanent staggered terraces, with
+four grounded checkpoints and one existing spring. A running tap at the meadow
+daisies collects three gems. Holding Jump at the daisies on the final climb
+collects four and lands Henry by the last L. Both arcs have continuous grass
+underneath for walking through or turning back.
+
+The **3–5 minute target for human exploration remains unverified**. The owner
+still needs to time a playthrough, assess fun and clarity, and decide whether
+to change the length or the target. Avoid padding the route with repeated
+flats. See [the current Plains worksheet](PLAINS-PLAYTEST.md).
+
+Quarry Run descends four resting levels on permanent staggered terraces, with
 three alternating vertical lifts for the return trip and a floor-only finish.
 Two deeper drops in the middle chamber reveal the next landing before takeoff.
 The main descent needs no lift ride or reward collection. See the
@@ -65,13 +71,22 @@ approved implementation.
 
 Quarry Run reuses the Plains atlas; Treetop Timbers and Sunset Site each ship a
 project-local 16-cell atlas. Frost Ridge and Sandy Cove each ship their own 16-cell atlas.
-Frost Ridge introduces clearly marked flat ice patches with reduced ground
-acceleration and braking, normal top speed, and safe snow runouts. Sandy Cove
-uses soft sand and harmless shallow water to slow running, with sparse patrolling
-snorkel slimes on firm ground retaining familiar slime contact damage. Both new
-trails have six checkpoints and optional spring-launched bonus gems; their main
-routes remain forgiving, with short slime patrols to jump over. Moving platforms are drawn from
-the level's own theme colors.
+Frost Ridge has three ice slides with reduced ground acceleration and braking,
+normal top speed and safe snow runouts. At the bottom of the long slide,
+Henry can [jump onto a snow shelf](frost-ridge-222.md#jump-out-of-the-ice-bowl)
+for two of the trail's 39 gems. Sliding underneath stays safe and leaves
+both gems available on the way back.
+
+Sandy Cove uses soft sand and harmless shallow water to slow running.
+Henry can walk under the snorkelling slimes on their rocks. In
+[Sheltered bay](sandy-cove-223.md#jump-across-sheltered-bay), a short hop and
+a longer jump lead to a spring. Running right onto it carries Henry through
+three gems to the sandcastle on the headland. He can also wade there,
+turn back and retry from below. Both routes reach the last checkpoint.
+
+Frost Ridge and Sandy Cove each have three checkpoints and optional gems
+to collect on a spring bounce. Their main routes remain forgiving, with short
+slime patrols. Moving platforms are drawn from the level's own theme colors.
 
 ## Supported devices and input
 
@@ -227,9 +242,12 @@ pouch and Pause. Race time and points sit immediately below the ribbon.
 Keep location and checkpoint notices clear of the bar, clock and Henry.
 Show friendly area names on approach and give checkpoint feedback priority.
 Brief movement and jump hints follow the current device and disappear once
-learned or timed out. Fall back to keyboard cues on controller disconnect.
+learned or timed out. In the Plains meadow, keep the Jump hint above the
+first arc while the ground gems sparkle. Fall back to keyboard cues on
+controller disconnect.
 
 Gem pickups sparkle with “+1” in Explore and show earned points during scoring.
+Draw the bursts behind Henry so his face stays visible through a row of gems.
 Meaningful landings use the shipped dust art. Springs compress and release on
 their existing launch event. Damage brightens Henry's
 sprite and fades it during protection, preserving his silhouette. Presentation
@@ -398,7 +416,8 @@ At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
 use the supplied spade with E, standard D-pad Up or a tap to dig and build a
 sandcastle. Both states are walk-through scenery. Building changes no score,
 collectible, enemy or route. The castle survives recovery and retracing for
-letters. Each new run starts with the pile.
+letters. Each new run starts with the pile. The finished castle on the
+headland is a separate landmark and has no Build prompt.
 
 ## Optional spelling across all six trails (#189)
 

@@ -15,10 +15,11 @@ gameplay scenes report separation to rearm the spring. Contact state is per spri
 and clears on recovery or a new run. Again resets the camera and immediately starts the same trail. Fall recovery places Henry at the latest checkpoint
 or the start, clears both velocities and gives a short safe-protection window.
 
-On the [Timbers middle bough](TIMBERS-ASCENT.md#the-middle-fork), Henry
-can pass up through the spring from below. Walking or landing on it gives a
-full bounce even with Jump released. He can steer during the flight. Other
-springs keep their usual contact and jump-release behaviour.
+On the [Timbers middle bough](TIMBERS-ASCENT.md#the-middle-fork) and the
+[Sandy Cove spring ledge](sandy-cove-223.md#jump-across-sheltered-bay), Henry
+can jump up through the spring from below. Walking or landing on top gives
+a full bounce even with Jump released. He can steer during the flight.
+Other springs keep their usual contact and jump-release behaviour.
 
 All six trails use the same lavender slime body. Patrolling slimes walk at
 36 world pixels per second. Plains slimes wear straw hats, Quarry slimes wear

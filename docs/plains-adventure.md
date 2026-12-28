@@ -115,12 +115,12 @@ when the leaderboard is unavailable.
 
 | Trail | Recognizable place and gameplay |
 | --- | --- |
-| Plains | Meadow rollers, big downhill, orchard bumps, spring hill and final climb |
+| Plains | [Two running jumps](PLAINS-PLAYTEST.md#two-running-jumps) over the meadow and final climb, with a big downhill, orchard bumps and spring hill in between |
 | Quarry Run | Four quarry workings, staggered terraces, three vertical return lifts; floor finish |
 | Treetop Timbers | Roots, two fork choices, a middle bough and canopy climb to a lookout; permanent branch return |
 | Sunset Site | Construction equipment, gravel, girders and an optional crane ferry |
-| Frost Ridge | Snowy mountain, authored ice patches and safe snow runouts |
-| Sandy Cove | Palms, an optional [sandcastle](sandy-cove-223.md#build-a-sandcastle-186), shallow water and patrolling snorkel slimes |
+| Frost Ridge | Three ice slides, a [snow shelf with two gems](frost-ridge-222.md#jump-out-of-the-ice-bowl) and a safe way underneath |
+| Sandy Cove | [Build a sandcastle](sandy-cove-223.md#build-a-sandcastle-186), pass the snorkelling slimes, then [hop across the bay](sandy-cove-223.md#jump-across-sheltered-bay) or wade to the headland |
 
 All retain forgiving, deterministic routes. Target human play duration is 3–5
 minutes with exploration; automated traversal speed does not establish this.

@@ -5,6 +5,7 @@ import type { Facing } from '../game/movement';
 import type { Rect } from '../game/adventure-scene';
 
 export const SCOOP_SECONDS = 0.32;
+export const CASTLE_SETTLED_SECONDS = 1.3;
 const RISE_SECONDS = 0.24;
 
 /** The planted spade, the scoop in Henry's hand and the castle share one sheet. */
@@ -33,7 +34,7 @@ export function drawSandcastle(ctx: CanvasRenderingContext2D, sheet: HTMLImageEl
   ctx.drawImage(sheet, 0, 0, 72, height, x - 36, y - height, 72, height);
   if (rise < 1) return;
   ctx.drawImage(sheet, 92, 0, 20, 24, x + 17, y - 58, 20, 24);
-  if (age >= 1.3) return;
+  if (age >= CASTLE_SETTLED_SECONDS) return;
   const spread = reduced ? 0 : Math.round((age - SCOOP_SECONDS - RISE_SECONDS) * 12);
   ctx.save();
   ctx.fillStyle = '#fff9bb';

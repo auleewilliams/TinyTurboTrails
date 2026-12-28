@@ -6,7 +6,13 @@ A forgiving, illustrated platform game for Henry. Explore six open trails:
 Plains, Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove.
 Choose a landmark on the overworld, collect gems and reach the finish.
 Plains, Quarry Run, Treetop Timbers and Sunset Site each have three optional
-gold stars. Try riding the Sunset crane and jumping between the high beams.
+gold stars. On Plains, tap Jump at the daisies on the first hill, then hold
+Jump for the [longer arc](docs/PLAINS-PLAYTEST.md#two-running-jumps) on the final climb.
+Try riding the Sunset crane and jumping between the high beams.
+On Frost Ridge, jump as the long ice slide flattens to grab two gems on
+the [snow shelf](docs/frost-ridge-222.md#jump-out-of-the-ice-bowl).
+On Sandy Cove, [hop across the bay](docs/sandy-cove-223.md#jump-across-sheltered-bay)
+and ride the spring through three gems to the sandcastle, or wade there along the beach.
 
 ## Published release
 

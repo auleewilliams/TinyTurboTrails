@@ -2,7 +2,9 @@ import { expect, it } from 'vitest';
 import { FROST_RIDGE } from '../src/world/frost-ridge';
 import { surfaceAt, surfaceY } from '../src/game/movement';
 import { damagePlayer, recoverFromFall } from '../src/game/interactions';
-import { frostPilot, frostRewards, FROST_MAIN } from './frost-pilot';
+import { scoreRun } from '../src/game/scoring';
+import { frostPilot, frostRewards, FROST_MAIN, travel } from './frost-pilot';
+import { jump, walk } from './sunset-pilot';
 
 it('preserves every main and bonus collectible identity while replacing the retired geometry', () => {
   expect(FROST_RIDGE.entities.filter(e => e.kind === 'gem').map(e => e.id).sort()).toEqual([
@@ -10,6 +12,31 @@ it('preserves every main and bonus collectible identity while replacing the reti
   ].sort());
   expect(FROST_RIDGE.entities.filter(e => e.kind === 'special')).toHaveLength(0);
 });
+
+it('rewards the ice bowl jump and lets Henry turn back for both gems after sliding underneath', () => {
+  function crossBowl(takeShelf: boolean) {
+    const route = frostPilot([1 / 60]);
+    route.run([travel(2220, 1)]);
+    for (let frame = 0; frame < 15; frame++) route.tick(1, takeShelf && frame === 0, takeShelf);
+    route.run([travel(2550, 1)]);
+    expect(route.supports.has('frost-return-4')).toBe(takeShelf);
+    expect(route.player.onGround).toBe(true);
+    expect(route.player.platformId).toBeNull();
+    expect(surfaceAt(FROST_RIDGE, route.player.x).material).toBeUndefined();
+    expect(route.runState.health).toBe(3);
+    return route;
+  }
+
+  const upper = crossBowl(true), lower = crossBowl(false);
+  const earned = scoreRun(FROST_RIDGE.id, upper.runState, false);
+  const skipped = scoreRun(FROST_RIDGE.id, lower.runState, false);
+  expect(earned.gems - skipped.gems).toBe(2);
+  expect(earned.total - skipped.total).toBe(200);
+
+  lower.run([walk(2430), jump(2400, 500), walk(2290)]);
+  expect(lower.runState.collectedGems).toEqual(upper.runState.collectedGems);
+});
+
 it.each([{label:'16ms',cadence:[0.016]}, {label:'20ms',cadence:[0.020]}, {label:'24ms',cadence:[0.024]}, {label:'32ms',cadence:[0.032]}, {label:'mixed',cadence:[0.016,0.032,0.024]}])('reaches all 39 gems together through ordinary inputs and optional spring flight at $label', ({cadence}) => {
   const route=frostRewards(cadence);
   expect(route.scene.screenState).toBe('finish');

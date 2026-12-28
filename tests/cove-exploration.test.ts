@@ -4,11 +4,12 @@ import { createRun, damagePlayer, entityPosition, recoverFromFall } from '../src
 import { scoreRun } from '../src/game/scoring';
 import { SANDY_COVE } from '../src/world/sandy-cove';
 import { hasFixedSupport, validateLevel } from '../src/world/level';
-import { covePilot, coveRewards, COVE_LOWER, COVE_SUPPORT_APPROACH, walk, jump, drop } from './cove-pilot';
+import { covePilot, coveRewards, jumpAcrossBay, COVE_LOWER, COVE_SUPPORT_APPROACH, walk, jump, drop } from './cove-pilot';
 import { neutral } from './sunset-pilot';
 
 const sandPile = SANDY_COVE.entities.find(entity => entity.kind === 'sand-pile')!;
 const snorkels = SANDY_COVE.entities.filter(entity => entity.kind === 'slime');
+const headland = SANDY_COVE.entities.find(e => e.kind === 'decoration' && e.asset === 'sandcastle')!;
 const rewardPlatforms = SANDY_COVE.platforms!.filter(p => !snorkels.some(s => s.patrol?.supportId === p.id));
 
 it('preserves Cove totals and collectible identities with three firm checkpoints and one optional spring', () => {
@@ -45,11 +46,31 @@ it.each([[.016],[.032],[.01,.022,.016]].map(cadence=>({cadence})))('finishes and
 it.each([[.016],[.032],[.01,.022,.016]].map(cadence=>({cadence})))('earns all 42 gems through complete ordinary-input discoveries at %j cadence', ({cadence})=>{
   const route=coveRewards(cadence);
   expect(route.scene.screenState).toBe('finish');expect(route.runState.collectedGems.size).toBe(42);
-  expect(route.springAttempts).toHaveLength(3);
+  expect(route.scene.education.letterCount).toBe(4);
+  expect(route.events.filter(e => e.type === 'spring')).toHaveLength(1);
   expect(route.events.filter(e=>['damage','recover'].includes(e.type))).toEqual([]);
 });
-it('bounds the unsafe landing negative control to an actual second spring launch',()=>{
-  expect(()=>coveRewards([.016],true)).toThrow(/second spring launch violation: [2-9]/);
+it('lands a short jump in the sand and lets Henry jump up through the spring for another try', () => {
+  const route = covePilot([1 / 60]);
+  const { player, tick, events } = route;
+  const spring = SANDY_COVE.entities.find(e => e.kind === 'spring')!;
+  route.run([walk(2810)]);
+  jumpAcrossBay(route, 0.05);
+  expect(player.platformId).toBeNull();
+  for (let f = 0; f < 60 && !player.onGround; f++) tick(1);
+  expect(route.supportOrder).toEqual(['cove-bay-ledge-1', 'cove-bay-ledge-2']);
+  expect(player.y + 34).toBe(surfaceY(SANDY_COVE, player.x));
+  expect(surfaceAt(SANDY_COVE, player.x).material).not.toBe('water');
+
+  route.run([walk(spring.x)]);
+  for (let f = 0; f < 30 && player.y + 34 >= spring.y; f++) tick(0, f === 0, true);
+  expect(player.y + 34).toBeLessThan(spring.y);
+  const launches = () => events.filter(e => e.type === 'spring').length;
+  expect(launches()).toBe(0);
+  // Come down on the coil twice without steering away.
+  for (let f = 0; f < 120 && launches() < 2; f++) tick();
+  expect(launches()).toBe(2);
+  expect(events.filter(e => e.type === 'damage' || e.type === 'recover')).toEqual([]);
 });
 it('requires a fresh spade action on the beach and lets Henry jump through the finished castle', () => {
   const { scene, run, runState, player, tick } = covePilot([.01, .022, .016]);
@@ -134,16 +155,17 @@ it.each(rewardPlatforms.map((platform,index)=>({platform,index})))('misses the a
   for(const cadence of [[.016],[.032]]) for(const direction of [-1,1] as const) {
     const route=covePilot(cadence);route.run(COVE_SUPPORT_APPROACH[index]);
     expect(route.player.platformId).toBe(platform.id);
-    if(index===6&&direction===1)route.run([walk(3370),jump(3480,272)]);
+    if(index===6&&direction===1)route.run([walk(3400),jump(3510,272)]);
     const edge=direction<0?platform.from.x:platform.from.x+platform.width;
-    const target=edge+direction*28;
+    // The spring ledge ends over a slope. Keep walking to the flat headland.
+    const target = index === 6 && direction === 1 ? headland.x : edge + direction * 28;
     route.run([drop(edge,direction,target,surfaceY(SANDY_COVE,target))]);
     expect(direction<0?route.player.x+9<edge:route.player.x-9>edge).toBe(true);
     expect(route.player.platformId).toBeNull();expect(route.player.onGround).toBe(true);
     // Continue away from the miss, reverse to the far bank and retry the support.
     const pool=SANDY_COVE.surfaces.find(s=>s.material==='water'
       &&platform.from.x>=s.x1&&platform.from.x<s.x2);
-    const banks=pool?[pool.x1-60,pool.x2+80]:index===0?[840,1320]:[2920,3660];
+    const banks=pool?[pool.x1-60,pool.x2+80]:index===0?[840,1320]:[2920,SANDY_COVE.checkpoints[2].x];
     route.run([walk(banks[0]),walk(banks[1]),...COVE_SUPPORT_APPROACH[index]]);
     expect(route.player.platformId).toBe(platform.id);
     expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
@@ -182,8 +204,8 @@ it('keeps the castle, earned rewards and completion through retracing and checkp
 
 it.each([[.016],[.032]].map(cadence=>({cadence})))('crosses the dry upper bay reversibly without launching the spring at $cadence',({cadence})=>{
   const route=covePilot(cadence);
-  route.run([walk(2940),jump(3020,272),walk(3080),jump(3170,260),walk(3280),jump(3360,272),walk(3370),jump(3480,272),walk(3500)]);
-  route.run([walk(3480),jump(3380,272),walk(3360),jump(3280,260),walk(3160),jump(3080,272),walk(3020),walk(2920)]);
+  route.run([walk(2940),jump(3020,272),walk(3060),jump(3170,260),walk(3270),jump(3390,272),walk(3400),jump(3510,272),walk(3520)]);
+  route.run([walk(3500),jump(3400,272),walk(3380),jump(3260,260),walk(3140),jump(3040,272),walk(3020),walk(2920)]);
   expect(route.player.platformId).toBeNull();expect(route.player.onGround).toBe(true);
   expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
   route.run(COVE_LOWER);expect(route.scene.screenState).toBe('finish');

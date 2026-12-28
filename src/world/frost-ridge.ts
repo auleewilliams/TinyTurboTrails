@@ -28,15 +28,18 @@ function grounded(kind: WorldEntity['kind'], asset: string, x: number, index: nu
   return { id: `frost-${kind}-${index + 1}`, kind, asset, x, y: surfaceY(terrain, x),
     layer: kind === 'decoration' ? 'back' : 'world' };
 }
-// All 36 original main identities survive; only the three bonus gems need flight.
+// Keep the gems low enough to see below the Race timer when sliding underneath.
+const bowlShelfY = 500;
+const shelfGemY = bowlShelfY - 4;
 const gems = [130, 240, 340, 410, 500, 620, 820, 1000, 1160, 1260,
-  1460, 1630, 1800, 1970, 2140, 2300, 2440, 2630, 2850, 3030,
+  1460, 1630, 1800, 1970, 2140,
+  { x: 2322, y: shelfGemY }, { x: 2416, y: shelfGemY }, 2630, 2850, 3030,
   3110, 3260, 3370, 3520, 3630, 3750, 3900, 4140, 4430, 4530,
   4730, 4830, 5030, 5130, 5300, 5490];
 // Raised from the sketch to clear the full 48px sprite and 10px slab underneath.
 const returns = [
   [500, 640, 500], [330, 520, 450], [140, 350, 400],
-  [2280, 2460, 500], [2090, 2300, 452], [1900, 2110, 404],
+  [2280, 2460, bowlShelfY], [2090, 2300, 452], [1900, 2110, 404],
   [1710, 1920, 356], [1520, 1730, 308],
   [3620, 3820, 410], [3416, 3616, 372],
 ] as const;
@@ -65,7 +68,10 @@ export const FROST_RIDGE: LevelData = withSlimePatrols({
     { ...grounded('slime', 'slime', 1475, 0), patrol: { minX: 1430, maxX: 1490, speed: SLIME_SPEED } },
     grounded('slime', 'slime', 2900, 1),
     { ...grounded('slime', 'slime', 4520, 2), patrol: { minX: 4490, maxX: 4550, speed: SLIME_SPEED } },
-    ...gems.map((x, index) => ({ ...grounded('gem', 'gem', x, index), y: surfaceY(terrain, x) - 18 })),
+    ...gems.map((gem, index): WorldEntity => ({
+      id: `frost-gem-${index + 1}`, kind: 'gem', asset: 'gem', layer: 'world',
+      ...(typeof gem === 'number' ? { x: gem, y: surfaceY(terrain, gem) - 18 } : gem),
+    })),
     grounded('spring', 'spring', 3140, 0),
     ...[[3120, 370], [3140, 360], [3180, 370]].map(([x, y], index): WorldEntity => ({
       id: `frost-bonus-${index + 1}`, kind: 'gem', asset: 'gem', x, y, layer: 'world' })),

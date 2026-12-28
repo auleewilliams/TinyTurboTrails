@@ -35,14 +35,29 @@ stops 18px before the right edge so his whole landing stays in view.
 edge again without triggering the celebration. Going back to x5360 or farther
 left rearms the finish.
 
-The spring adverse-input control uses landing target 3050 and requires the
-third attempt's exact two-launch error through the unchanged pilot. The five
-positive all-gem cadence journeys retain exactly one launch per attempt.
+The all-gem pilot takes the ice bowl jump before reaching the spring.
+Each of the five timing patterns still gives one launch per spring attempt.
+The adverse landing test targets x3050 and checks that the third attempt
+triggers a second launch.
 Native map navigation uses
 the authored opening section (`FIRST SLIDE`) while preserving exact destinations.
 Sunset's test driver observes intermediate points on long fixed decks without
 braking at each generated point; requested destinations and physical jump/drop
 contacts remain, with unchanged frame guards, clock protocol and deadlines.
+
+## Jump out of the ice bowl
+
+After the first flag, follow the long blue slide downhill. When the ice
+flattens, keep running right and hold Jump. Henry can land on the lowest
+snow shelf, collect both gems and run off the far end towards the O in SNOW.
+Those two gems count towards the usual 39 and are worth 200 points in Race.
+
+Try sliding underneath, too. The lower route leads to the same patch of
+snow. Turn left there and jump back onto the shelf to collect any gems
+you missed. The higher shelves still lead back to the N.
+
+On a first playthrough, watch whether Henry notices the pair without a
+hint and whether he turns back for another go after a miss.
 
 ## Observation and evidence limits
 
