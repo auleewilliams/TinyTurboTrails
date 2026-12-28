@@ -29,6 +29,14 @@ daisies collects three gems. Holding Jump at the daisies on the final climb
 collects four and lands Henry by the last L. Both arcs have continuous grass
 underneath for walking through or turning back.
 
+A perched butterfly marks each of those two takeoffs. A jump from or
+through the patch in either direction lifts three butterflies. They follow
+briefly behind Henry, drift away and settle. Keep the landing, gem shapes
+and pickup cues clear. Walking through or staying put never repeats the
+effect. Leave and return to try again, even with the gems gone. Reduced
+motion changes the perched poses. Use ordinary trail time, award nothing
+and clear flights on recovery and new outings.
+
 The **3–5 minute target for human exploration remains unverified**. The owner
 still needs to time a playthrough, assess fun and clarity, and decide whether
 to change the length or the target. Avoid padding the route with repeated

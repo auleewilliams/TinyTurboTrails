@@ -8,6 +8,8 @@ Choose a landmark on the overworld, collect gems and reach the finish.
 Plains, Quarry Run, Treetop Timbers and Sunset Site each have three optional
 gold stars. On Plains, tap Jump at the daisies on the first hill, then hold
 Jump for the [longer arc](docs/PLAINS-PLAYTEST.md#two-running-jumps) on the final climb.
+Look for a butterfly perched on each patch. Jump back through the flowers
+after the gems are gone to see the flock again.
 Try riding the Sunset crane and jumping between the high beams.
 On Frost Ridge, jump as the long ice slide flattens to grab two gems on
 the [snow shelf](docs/frost-ridge-222.md#jump-out-of-the-ice-bowl).

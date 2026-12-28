@@ -110,7 +110,7 @@ it('loads each requested world atlas once', async () => {
   const kit = JSON.parse(readFileSync(new URL('../public/assets/timbers/terrain-kit-v1/manifest.json', import.meta.url), 'utf8'));
   expect([...requests].sort()).toEqual([
     '/assets/plains/manifest.json', '/assets/timbers/manifest.json',
-    '/assets/plains/environment.png', '/assets/timbers/environment.png',
+    '/assets/plains/environment.png', '/assets/plains/butterflies.png', '/assets/timbers/environment.png',
     '/assets/quarry/minecart.png', '/assets/quarry/floor-v1/manifest.json', '/assets/quarry/floor-v1/floor-820.png',
     '/assets/quarry/rollout-v1/manifest.json', ...['shelf-360.png', 'rock-140.png', 'shelf-240.png', 'star-160.png', 'shelf-180.png', 'shelf-260.png', 'shelf-200.png', 'rock-112.png', 'carriage-96.png'].map(file => '/assets/quarry/rollout-v1/' + file),
     '/assets/quarry/representative-v1/manifest.json', '/assets/quarry/representative-v1/dock-60.png', '/assets/quarry/representative-v1/carriage-96.png',

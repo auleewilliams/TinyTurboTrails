@@ -1,5 +1,6 @@
 import { DEFAULT_MOVEMENT, MAX_STEP_SECONDS, detachFromGround, launchSpring, type CollisionPlatform, type MovementSegment, type Player } from './movement';
 import type { LevelData, WorldEntity } from '../world/level';
+import { DaisyPatch, type ButterflyFlight } from './butterflies';
 import type { Sandcastle } from './castle-builder';
 import { slimeGroundY } from '../world/slimes';
 
@@ -37,6 +38,7 @@ export interface EntityState {
   ledgeSeconds?: number;
   /** Only the confirmed design leaves the spade activity. */
   castle?: Sandcastle;
+  butterflies?: DaisyPatch;
 }
 
 export interface RunState {
@@ -120,9 +122,10 @@ export function ledgeWarningProgress(run: RunState, entityId: string): number {
 }
 
 /** Where the entity is right now, plus deterministic presentation state for drawing. */
-export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; castle?: Sandcastle } {
+export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; castle?: Sandcastle; flock?: ButterflyFlight } {
   const state = entityState(run, entity.id);
   const position = state ? { x: state.x, y: state.y } : { x: entity.x, y: entity.y };
+  if (state?.butterflies) return { ...position, flock: state.butterflies.flight };
   if (state?.castle) return { ...position, castle: state.castle };
   if (state?.squashed) return { ...position, squashProgress: 1 - (state.squashSeconds ?? 0) / SQUASH_SECONDS };
   return entity.kind === 'crumbling-ledge'
@@ -253,6 +256,14 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
   for (const entity of level.entities) {
     const state = entityState(run, entity.id);
     const { x, y } = state ?? entity;
+    if (entity.butterflyPatch && state) {
+      // An idle patch needs no state until the first jump. Contact alone is inert.
+      if (seconds > 0 && (state.butterflies || player.vy < 0 && !player.automaticBounce)) {
+        state.butterflies ??= new DaisyPatch();
+        state.butterflies.step(Math.min(MAX_STEP_SECONDS, seconds), level, entity, player);
+      }
+      continue;
+    }
     const touching = touchesPlayer(player, x, y);
     if (entity.kind === 'crumbling-ledge') {
       const halfWidth = (entity.width ?? 0) / 2;
@@ -374,6 +385,7 @@ export function applySpring(run: RunState, player: Player, entityId: string, eve
 export function recoverFromFall(run: RunState, player: Player, events: RunEvent[], level: LevelData): void {
   run.springContacts.clear();
   for (const state of run.entities) {
+    if (state.butterflies) state.butterflies = undefined;
     if (state.fromBelow !== undefined) state.fromBelow = undefined;
     if (state.ledgePhase === undefined) continue;
     state.active = true;
