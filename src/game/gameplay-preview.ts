@@ -65,7 +65,7 @@ export class GameplayPreviewScene implements Scene {
       else if (event.type === 'damage') this.audio.play('damage');
     }
     this.hud.update(step, input, this.level, this.player.x, this.feedback.checkpointSeconds > 0
-      || this.run.invulnerableSeconds > 0 || this.feedback.effects.some(effect => effect.kind !== 'landing' && effect.kind !== 'splash'), this.player.y + DEFAULT_MOVEMENT.height);
+      || this.run.invulnerableSeconds > 0, this.player.y + DEFAULT_MOVEMENT.height, this.feedback.effects);
     this.camera.update(this.player.x, this.player.y);
   }
 
@@ -80,6 +80,7 @@ export class GameplayPreviewScene implements Scene {
     const clip = this.henry.manifest.animations[name];
     const frame = this.henry.manifest.frames[animationFrame(clip, this.elapsed)];
     const offset = this.camera.position;
+    this.feedback.draw(ctx, this.world, offset, this.reducedMotion);
     ctx.save();
     // Fade only opaque sprite pixels: Henry's silhouette never becomes a rectangle.
     if (hurt) ctx.globalAlpha = this.reducedMotion ? 0.65 : Math.floor(this.run.invulnerableSeconds * 10) % 2 ? 0.45 : 1;
@@ -89,9 +90,9 @@ export class GameplayPreviewScene implements Scene {
       48, 48, this.player.facing);
     ctx.restore();
     drawWorldForeground(ctx, this.world, this.level, this.camera);
-    this.feedback.draw(ctx, this.world, this.camera.position, this.reducedMotion);
     drawGameplayHud(ctx, this.run, {
-      hint: this.hud.hint, source: this.hud.source, player: { x: this.player.x - offset.x, y: this.player.y - offset.y },
+      hint: this.hud.hint, hintY: this.hud.hintY, source: this.hud.source,
+      player: { x: this.player.x - offset.x, y: this.player.y - offset.y },
       notice: this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!' : this.hud.locationSeconds > 0 ? this.hud.location : '',
       progress: this.hud.progress(this.level, this.player.x), gems: this.world.gems, atlas: this.level.atlas,
     });

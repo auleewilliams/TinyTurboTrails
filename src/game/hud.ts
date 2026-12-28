@@ -2,6 +2,7 @@ import { MAX_HEALTH, type RunEvent, type RunState } from './interactions';
 import { formatRunTime, type CompetitiveScore } from './scoring';
 import type { InputFrame, InputSource } from '../core/input';
 import type { EducationSession } from './education';
+import type { Effect } from './feedback';
 import type { LevelData } from '../world/level';
 import { drawGem } from '../world/renderer';
 import { drawKitFrame, PLAQUE_TEXT_SLICE, type InterfaceKit } from '../art/interface-kit';
@@ -185,6 +186,7 @@ export class HudPresentation {
   location = '';
   locationSeconds = 0;
   hint: 'Move' | 'Jump' | '' = '';
+  hintY?: number;
   private area = -2;
   private moveSeconds = 3;
   private jumpSeconds = 4;
@@ -205,7 +207,8 @@ export class HudPresentation {
       })),
     };
   }
-  update(seconds: number, input: InputFrame, level: LevelData, x: number, importantFeedback = false, supportY = level.start.y): void {
+  update(seconds: number, input: InputFrame, level: LevelData, x: number, importantFeedback = false,
+    supportY = level.start.y, effects: readonly Effect[] = []): void {
     this.source = input.source ?? 'keyboard';
     this.locationSeconds = Math.max(0, this.locationSeconds - seconds);
     // Announce the approach to an area, ahead of its checkpoint celebration.
@@ -229,7 +232,12 @@ export class HudPresentation {
     }
     this.moved ||= Math.abs(input.horizontal) > 0;
     this.jumped ||= input.jumpPressed;
-    if (importantFeedback) this.hint = '';
+    // Teach Jump in the open sky above the meadow arc. The ground gems
+    // sparkle all the way to takeoff, well below this cue.
+    const meadow = level.id === 'plains' && index < 0;
+    const busy = effects.some(effect => effect.kind !== 'landing' && effect.kind !== 'splash'
+      && !(meadow && effect.kind === 'gem'));
+    if (importantFeedback || busy) this.hint = '';
     else if (!this.moved && this.moveSeconds > 0) {
       this.moveSeconds -= seconds;
       this.hint = 'Move';
@@ -239,6 +247,7 @@ export class HudPresentation {
     } else {
       this.hint = '';
     }
+    this.hintY = meadow && this.hint === 'Jump' ? 58 : undefined;
   }
 }
 
@@ -249,6 +258,7 @@ interface HudOptions {
   progress?: TrailProgress;
   score?: CompetitiveScore;
   hint?: HudPresentation['hint'];
+  hintY?: number;
   source?: InputSource;
   player?: { x: number; y: number };
   notice?: string;
@@ -267,12 +277,12 @@ export function noticeRect(width: number, player?: HudOptions['player'], score?:
   return right;
 }
 
-function drawHint(ctx: CanvasRenderingContext2D, { hint, source, player, ui }: HudOptions, top: number): void {
+function drawHint(ctx: CanvasRenderingContext2D, { hint, hintY, source, player, ui }: HudOptions, top: number): void {
   if (!hint || !player || source === 'touch') return;
   const controller = source === 'controller';
   const width = hint === 'Move' ? 82 : controller ? 70 : 88;
   const x = Math.max(5, Math.min(421 - width, Math.round(player.x - width / 2)));
-  const y = Math.round(player.y) - 40;
+  const y = hintY ?? Math.round(player.y) - 40;
   if (y < top || y + 22 > 235) return;
   plaque(ctx, ui, { x, y, width, height: 22 });
   if (hint === 'Move') {

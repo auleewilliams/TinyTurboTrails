@@ -231,8 +231,8 @@ export class AdventureScene implements Scene {
       }
     }
     this.hud.update(step, input, this.level, this.player.x, this.feedback.checkpointSeconds > 0
-      || this.run.invulnerableSeconds > 0 || this.letterFlights.length > 0
-      || this.feedback.effects.some(effect => effect.kind !== 'landing' && effect.kind !== 'splash'), this.player.y + DEFAULT_MOVEMENT.height);
+      || this.run.invulnerableSeconds > 0 || this.letterFlights.length > 0,
+      this.player.y + DEFAULT_MOVEMENT.height, this.feedback.effects);
     this.camera.update(this.player.x, this.player.y);
     if (this.level.id === 'timbers' && enteringTreehouse(this.player, input, previousPosition.x)) {
       this.footsteps.reset();
@@ -276,11 +276,15 @@ export class AdventureScene implements Scene {
       this.run.seconds, this.reducedMotion);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.reducedMotion);
     const pile = this.sandPile;
-    if (this.screens.state === 'playing') { this.drawLetters(ctx); this.drawHenry(ctx, pile); }
+    if (this.screens.state === 'playing') {
+      this.drawLetters(ctx);
+      // Keep Henry visible as he runs through a whole arc of pickup bursts.
+      if (!backgroundOnly) this.feedback.draw(ctx, this.world, camera.position, this.reducedMotion);
+      this.drawHenry(ctx, pile);
+    }
     drawWorldForeground(ctx, this.world, this.level, camera);
     if (backgroundOnly) return;
     if (this.screens.state === 'playing') {
-      this.feedback.draw(ctx, this.world, this.camera.position, this.reducedMotion);
       this.drawHud(ctx);
       if (pile && pile.builtAt === undefined && this.world.sandcastle) {
         drawBuildPrompt(ctx, this.world.sandcastle, this.ui, sandcastleTarget(pile, this.camera.position, this.inputSource), this.inputSource);
@@ -303,7 +307,7 @@ export class AdventureScene implements Scene {
       : this.hud.locationSeconds > 0 ? this.hud.location : '';
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
-      hint: showHints ? this.hud.hint : '', notice: showHints ? notice : '',
+      hint: showHints ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
     if (this.hasWordActivity) drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
     if (showHints && this.letterFlights.length) drawLetterFlights(ctx, this.letterFlights, this.reducedMotion, this.spelling?.tile);

@@ -22,7 +22,10 @@ export const frostPilot = (cadence: readonly number[] = [0.016], held = 0.24) =>
 export function frostRewards(cadence: readonly number[] = [0.016], landingX = 3070) {
   const route = frostPilot(cadence);
   const gems = FROST_RIDGE.entities.filter(e => e.kind === 'gem' && !e.id.includes('bonus')).sort((a,b) => a.x-b.x);
-  for (const gem of gems.filter(g => g.x <= 3110)) route.run([walk(gem.x)]);
+  // Keep moving as the ice flattens, then run across the shelf and back onto snow.
+  for (const gem of gems.filter(g => g.x < 2220)) route.run([walk(gem.x)]);
+  route.run([travel(2220, 1), jump(2380, 500)]);
+  for (const gem of gems.filter(g => g.x >= 2380 && g.x <= 3110)) route.run([walk(gem.x)]);
   const steer = (x: number) => {
     const p=route.player, stop=p.x+Math.sign(p.vx)*p.vx**2/2400;
     return stop<x-3?1:stop>x+3?-1:0;

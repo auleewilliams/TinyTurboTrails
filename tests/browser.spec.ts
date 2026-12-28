@@ -121,6 +121,11 @@ test.describe('tablet touch prototype', () => {
     await expect(page.locator('[data-touch="right"]')).toHaveAttribute('data-held', 'true');
     await clearCamera(page);
     await page.mouse.up();
+    // The held-button layout check can take Henry onto the first slope.
+    // Walk back to the flat start before comparing jump and landing heights.
+    await hold(page, 'Move left');
+    await expect.poll(async () => (await position(page)).x).toBeLessThanOrEqual(start.x);
+    await page.mouse.up();
     await page.waitForTimeout(300);
     const standing = await position(page);
     await hold(page, 'Jump');

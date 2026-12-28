@@ -8,13 +8,13 @@ import { drawTerrainMaterial, drawTerrainEdge, drawTrailBackdrop } from './trail
 import { drawAmbientWeather } from './ambient-weather';
 import type { Camera } from './camera';
 import type { LevelData, LevelSun, WorldEntity } from './level';
-import type { PlatformBody, Surface } from '../game/movement';
+import { surfaceY, type PlatformBody, type Surface } from '../game/movement';
 import type { MovingPlatform } from '../game/platforms';
 import type { WorldAsset, WorldAssets } from './assets';
 import { drawSceneryBackground, drawScenerySprite, foregroundPlacements, sceneryForDecoration } from './scenery';
 import { drawSurfaceMaterials } from './surface-materials';
 import { drawCoveGround, drawCovePlatform } from './cove-terrain';
-import { drawSandcastle } from './sandcastle';
+import { CASTLE_SETTLED_SECONDS, drawSandcastle } from './sandcastle';
 import { drawSiteGround, drawSitePlatform } from './site-terrain';
 import { drawTimbersGround, drawTimbersPlatform } from './timbers-terrain';
 import { drawTimbersTree } from './timbers-tree';
@@ -98,8 +98,9 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
   for (const entity of entities) {
     if (!isVisible(entity)) continue;
     const position = positionOf(entity);
-    if (entity.kind === 'sand-pile') {
-      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y, position.buildAge, reducedMotion);
+    if (entity.asset === 'sandcastle') {
+      const age = entity.kind === 'decoration' ? CASTLE_SETTLED_SECONDS : position.buildAge;
+      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y, age, reducedMotion);
     } else if (entity.kind === 'slime' && assets.slimes) {
       drawSlime(ctx, assets.slimes, level.theme.slimeAccessory ?? 'straw', position.x - offset.x, position.y - offset.y,
         position.squashProgress, reducedMotion);
@@ -112,7 +113,12 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
     } else if (level.id === 'timbers' && entity.kind === 'decoration' && entity.asset === 'bush' && assets.scenery) {
       drawScenerySprite(ctx, assets.scenery, 'bush-round', position.x - offset.x, position.y - offset.y);
     } else if (scenery && sceneryForDecoration(entity)) {
-      drawScenerySprite(ctx, scenery, sceneryForDecoration(entity)!, position.x - offset.x, position.y - offset.y);
+      const sprite = sceneryForDecoration(entity)!;
+      // Sink the wide roots into the downhill side of a roller.
+      const base = sprite === 'daisies'
+        ? Math.max(position.y, surfaceY(level, position.x - 15), surfaceY(level, position.x + 15))
+        : position.y;
+      drawScenerySprite(ctx, scenery, sprite, position.x - offset.x, base - offset.y);
     } else {
       const x = position.x - offset.x;
       const y = position.y - offset.y;

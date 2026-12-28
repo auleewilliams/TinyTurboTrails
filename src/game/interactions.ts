@@ -265,7 +265,7 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
       continue;
     }
     if (entity.kind === 'spring') {
-      // A step spring sits on a one-way bough. Cross it freely from below
+      // A step spring sits on a one-way platform. Cross it freely from below
       // and leave from the same height on a walk-on or a landing.
       const contact = touching && (!entity.stepSpring || (player.onGround && feet === y));
       applySpring(run, player, entity.id, events, contact, entity.stepSpring);

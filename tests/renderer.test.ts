@@ -50,7 +50,7 @@ it('keeps the bottom-center anchor for assets without an override', () => {
   expect(drawImage).toHaveBeenCalledWith(assets.atlas, 0, 96, 48, 48, 126, 102, 48, 48);
 });
 
-interface DrawnText { text: string; x: number; textAlign: CanvasTextAlign }
+interface DrawnText { text: string; x: number; y: number; textAlign: CanvasTextAlign }
 interface FilledRect { x: number; y: number; width: number; height: number; fillStyle: CanvasRenderingContext2D['fillStyle'] }
 
 function recordingContext(): { ctx: CanvasRenderingContext2D; images: unknown[][]; texts: DrawnText[]; rects: FilledRect[]; moves: number[][] } {
@@ -69,7 +69,7 @@ function recordingContext(): { ctx: CanvasRenderingContext2D; images: unknown[][
     measureText: (text: string) => ({ width: text.length * 6 }),
     translate: noop, transform: noop, scale: noop, save: noop, restore: noop,
     drawImage: (...args: unknown[]) => { images.push(args); },
-    fillText: (text: string, x: number) => { texts.push({ text, x, textAlign: ctx.textAlign }); },
+    fillText: (text: string, x: number, y: number) => { texts.push({ text, x, y, textAlign: ctx.textAlign }); },
   };
   return { ctx: ctx as unknown as CanvasRenderingContext2D, images, texts, rects, moves };
 }
@@ -473,6 +473,26 @@ it('draws crumbling ledges as stone tiles with deterministic warning cracks', ()
   const crumbled = recordingContext();
   drawWorld(crumbled.ctx, worldAssets, level, camera, () => false);
   expect(crumbled.images.filter((call) => call[7] === 24)).toEqual([]);
+});
+
+it('keeps Jump above the meadow gems through pickup feedback and clears the hint on takeoff', () => {
+  const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(sceneryAssets), silentAudio, PLAINS_LEVEL);
+  scene.startSelected();
+  const flowers = PLAINS_LEVEL.entities.find(entity => entity.asset === 'flowers')!;
+  for (let frame = 0; frame < 120 && scene.playerX < flowers.x; frame++) {
+    scene.update(1 / 60, { ...start, horizontal: 1, jumpPressed: false });
+  }
+  const approach = recordingContext();
+  scene.render(approach.ctx);
+  expect(approach.texts.some(label => label.text === '+1')).toBe(true);
+  const hint = approach.texts.find(label => label.text === 'Jump')!;
+  const arc = approach.images.filter(call => call[0] === sceneryAssets.gems && Number(call[5]) > 0 && Number(call[5]) < 426);
+  expect(arc).toHaveLength(3);
+  expect(hint.y).toBeLessThan(Math.min(...arc.map(call => Number(call[6]))));
+  scene.update(1 / 60, { ...start, horizontal: 1, jumpHeld: true });
+  const airborne = recordingContext();
+  scene.render(airborne.ctx);
+  expect(airborne.texts.some(label => label.text === 'Jump')).toBe(false);
 });
 
 it('stops drawing a gem once the adventure collects it', () => {

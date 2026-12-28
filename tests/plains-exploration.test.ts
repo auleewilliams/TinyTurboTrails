@@ -65,6 +65,49 @@ function walkTo(scene: AdventureScene, live: Live, target: number, maxFrames = 2
   return events;
 }
 
+const meadowArc = ['gem-004', 'gem-005', 'gem-006'];
+const climbArc = ['gem-029', 'gem-030', 'gem-031', 'gem-032'];
+const flowers = PLAINS_LEVEL.entities.filter(entity => entity.asset === 'flowers');
+const meadowTakeoff = flowers.find(patch => patch.x < PLAINS_LEVEL.checkpoints[0].x)!.x;
+const climbTakeoff = flowers.find(patch => patch.x > PLAINS_LEVEL.checkpoints.at(-1)!.x)!.x;
+const lastLetter = TRAIL_WORDS[0].pickups.at(-1)!;
+
+function runningJump(scene: AdventureScene, live: Live, takeoff: number, holdFrames: number, direction = 1) {
+  for (let frame = 0; frame < 1500 && (takeoff - scene.playerX) * direction > 0; frame++) {
+    step(scene, live, direction);
+  }
+  const gems: string[] = [];
+  for (let frame = 0; frame < 60; frame++) {
+    for (const event of step(scene, live, direction, frame === 0, frame < holdFrames)) {
+      if (event.type === 'gem') gems.push(event.entityId);
+    }
+    if (live.player.onGround) break;
+  }
+  expect(live.player.onGround).toBe(true);
+  expect(live.player.y + 34).toBeCloseTo(surfaceY(PLAINS_LEVEL, scene.playerX));
+  return gems;
+}
+
+it('follows the daisies with a tap over the first roller and a held jump up to the last L', () => {
+  const { scene, live } = adventure();
+  expect(runningJump(scene, live, meadowTakeoff, 3)).toEqual(meadowArc);
+  expect(runningJump(scene, live, climbTakeoff, 20)).toEqual(climbArc);
+  expect(scene.playerX).toBeLessThan(lastLetter.x);
+  walkTo(scene, live, lastLetter.x);
+  expect(scene.education.letterCount).toBe(4);
+});
+
+it('can turn back from the last L for gems left by a short tap without collecting any twice', () => {
+  const { scene, live } = adventure();
+  const outward = runningJump(scene, live, climbTakeoff, 3);
+  expect(outward.length).toBeGreaterThan(0);
+  expect(outward.length).toBeLessThan(climbArc.length);
+  walkTo(scene, live, lastLetter.x + 60);
+  const returning = runningJump(scene, live, lastLetter.x, 20, -1);
+  expect([...outward, ...returning].sort()).toEqual(climbArc);
+  expect(scene.education.hasLetter(lastLetter.id)).toBe(true);
+});
+
 it('finishes with no stars or bonus hops, bypasses the spring, activates four flags and walks the final climb', () => {
   const { scene, live } = adventure();
   const events: RunEvent[] = [];
@@ -82,7 +125,7 @@ it('finishes with no stars or bonus hops, bypasses the spring, activates four fl
   }
   expect(scene.screenState).toBe('finish');
   expect([...live.run.collectedSpecials]).toEqual([]);
-  expect(['gem-004', 'gem-005', 'gem-006', 'gem-011', 'gem-012'].filter(id => live.run.collectedGems.has(id))).toEqual([]);
+  expect([...meadowArc, 'gem-011', 'gem-012', ...climbArc].filter(id => live.run.collectedGems.has(id))).toEqual([]);
   expect(events.filter(e => e.type === 'spring')).toEqual([]);
   expect(events.filter(e => e.type === 'checkpoint')).toHaveLength(4);
   expect(events.filter(e => e.type === 'recover')).toEqual([]);
