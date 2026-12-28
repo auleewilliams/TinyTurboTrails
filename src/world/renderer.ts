@@ -7,6 +7,7 @@ import { drawPlainsContourGround, plainsContourRange } from './plains-contour';
 import { drawTerrainMaterial, drawTerrainEdge, drawTrailBackdrop } from './trail-presentation';
 import { drawAmbientWeather } from './ambient-weather';
 import type { Camera } from './camera';
+import type { GroundTrail } from '../game/ground-trail';
 import type { LevelData, LevelSun, WorldEntity } from './level';
 import { surfaceY, type PlatformBody, type Surface } from '../game/movement';
 import type { MovingPlatform } from '../game/platforms';
@@ -26,7 +27,9 @@ export type EntityFilter = (entity: WorldEntity) => boolean;
 /** Run state supplies live positions plus optional deterministic presentation progress. */
 export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number; buildAge?: number };
 
-export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: Camera,
+type WorldView = Pick<Camera, 'position'> & { trail?: GroundTrail };
+
+export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: WorldView,
   isVisible: EntityFilter = () => true, positionOf: EntityPosition = (entity) => entity,
   platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false): void {
   const offset = camera.position;
@@ -90,6 +93,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
   drawSurfaceMaterials(ctx, level, offset, assets.coveMaterials, runSeconds, reducedMotion);
   for (const surface of level.surfaces) drawSurfaceGrip(ctx, surface, offset);
   if (level.id === 'frost') ctx.restore();
+  if (!reducedMotion) camera.trail?.draw(ctx, offset);
   drawPlatforms(ctx, level, offset, platforms, assets);
   drawLandingBands(ctx, level, offset);
   // Decorative silhouettes sit behind every collectible, hazard and checkpoint.

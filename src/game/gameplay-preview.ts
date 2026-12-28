@@ -41,7 +41,7 @@ export class GameplayPreviewScene implements Scene {
     const step = tickRun(this.run, seconds);
     this.feedback.tick(step);
     this.platforms = platformBodiesAt(this.level.platforms, this.run.seconds, step);
-    const previousPosition = { x: this.player.x, y: this.player.y };
+    const previousPosition = { x: this.player.x, y: this.player.y, vx: this.player.vx };
     const wasGrounded = this.player.onGround;
     const previousVelocityY = this.player.vy;
     const trajectory = simulatePlayer(this.player, input, this.level, seconds, [...this.platforms, ...activeLedgePlatforms(this.run, this.level)]);
@@ -67,10 +67,11 @@ export class GameplayPreviewScene implements Scene {
     this.hud.update(step, input, this.level, this.player.x, this.feedback.checkpointSeconds > 0
       || this.run.invulnerableSeconds > 0, this.player.y + DEFAULT_MOVEMENT.height, this.feedback.effects);
     this.camera.update(this.player.x, this.player.y);
+    this.feedback.trail.step(step, this.level, previousPosition, this.player, this.camera.position, this.reducedMotion);
   }
 
   render(ctx: CanvasRenderingContext2D): void {
-    drawWorld(ctx, this.world, this.level, this.camera,
+    drawWorld(ctx, this.world, this.level, { position: this.camera.position, trail: this.feedback.trail },
       (entity) => isEntityActive(this.run, entity.id), (entity) => ({ ...entityPosition(this.run, entity),
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,

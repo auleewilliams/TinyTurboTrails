@@ -317,6 +317,19 @@ primary position and **Again** remains below it.
   must never confirm an action on a new screen. Check results, word activity
   and sticker book at 426 × 240, 320 px wide and desktop sizes.
 
+## Running and sliding (#298, #299)
+
+At a brisk downhill run, show short tapered streaks behind Henry in either
+direction. On Frost Ridge ice, use a small fan of snow at his boots instead.
+Braking or turning kicks up a stronger puff in the direction of the skid.
+Use actual travel and terrain contact. Stop emitting when he leaves the
+surface, stands still or rides a platform. Let existing marks fade quickly.
+
+Keep Henry, landings, pickups and the Race display clear. Pause freezes the
+effects. Recovery, room changes, camera jumps and new runs clear them.
+Reduced motion disables both. These cues change no movement, controls,
+collision, camera, timing or rewards in either mode.
+
 ## Trail scenery
 
 Every route has a quiet material fill and illustrated contour edge, including

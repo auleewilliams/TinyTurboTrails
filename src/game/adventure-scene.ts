@@ -173,7 +173,7 @@ export class AdventureScene implements Scene {
     this.feedback.tick(step);
     this.letterFlights = this.letterFlights.filter(flight => (flight.age += step) < LETTER_FLIGHT_SECONDS);
     this.platforms = platformBodiesAt(this.level.platforms, this.run.seconds, step);
-    const previousPosition = { x: this.player.x, y: this.player.y };
+    const previousPosition = { x: this.player.x, y: this.player.y, vx: this.player.vx };
     const wasGrounded = this.player.onGround;
     const previousVelocityY = this.player.vy;
     const trajectory = simulatePlayer(this.player, input, this.level, seconds, [...this.platforms, ...activeLedgePlatforms(this.run, this.level)]);
@@ -205,6 +205,7 @@ export class AdventureScene implements Scene {
       // Keep the arch beside Henry on every trail without moving the camera used for retracing.
       const top = Math.min(this.level.height - 240, this.level.finish.y - 132);
       this.finishCamera = Camera.at(this.level, this.level.finish.x - 366, top);
+      this.feedback.trail.clear();
       this.celebration.reset();
       this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
       this.restoreFinishDefault();
@@ -234,6 +235,9 @@ export class AdventureScene implements Scene {
       || this.run.invulnerableSeconds > 0 || this.letterFlights.length > 0,
       this.player.y + DEFAULT_MOVEMENT.height, this.feedback.effects);
     this.camera.update(this.player.x, this.player.y);
+    if (this.screens.state === 'playing') {
+      this.feedback.trail.step(step, this.level, previousPosition, this.player, this.camera.position, this.reducedMotion);
+    }
     if (this.level.id === 'timbers' && enteringTreehouse(this.player, input, previousPosition.x)) {
       this.footsteps.reset();
       this.feedback.clear();
@@ -269,7 +273,8 @@ export class AdventureScene implements Scene {
     }
     const finish = this.screenState === 'finish';
     const camera = finish && this.finishCamera ? this.finishCamera : this.camera;
-    drawWorld(ctx, this.world, this.level, camera,
+    const trail = backgroundOnly || finish ? undefined : this.feedback.trail;
+    drawWorld(ctx, this.world, this.level, { position: camera.position, trail },
       (entity) => finish ? entity.kind === 'decoration' : isEntityActive(this.run, entity.id), (entity) => ({ ...entityPosition(this.run, entity),
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,

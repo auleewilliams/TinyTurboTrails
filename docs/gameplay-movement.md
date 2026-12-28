@@ -95,3 +95,22 @@ Unmarked ground uses the original movement defaults. Authored friction must
 be finite in [0.25, 2] and speed in [0.5, 1]. Friction outside the generic grip
 range and any reduced speed require an explicit material. All non-default friction uses
 automatic visual cues above the decorative material, including ice. Ice preserves normal top speed; sand and water must reduce it.
+
+## Running downhill and sliding on ice
+
+Run right past the first flag on Plains. Once Henry crests the hill at
+three quarters of top speed or faster, three tapered lines follow the slope
+behind him. Walk, turn uphill or jump to see them fade. Run left down the
+other side to see them change direction.
+
+On [Frost Ridge](frost-ridge-222.md#jump-out-of-the-ice-bowl), keep running
+down the long blue slide. At the flat bottom, release Right or steer left.
+The spray fans higher as the boots brake, then switches sides when Henry
+starts moving left. Try the jump onto the shelf and a slide underneath it.
+The shelf and the ordinary snow beyond the ice produce no spray.
+
+Both effects sample resolved movement on terrain. A step with no foot
+contact can only age existing marks. One set of lines or up to three small
+fans last at most 0.2 seconds on the run clock. Pause stops that clock,
+and reduced motion omits the marks. Landing dust and sounds still use
+their usual impact threshold.

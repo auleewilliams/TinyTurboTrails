@@ -2,6 +2,7 @@ import { drawCenteredText, UI_FONT } from '../art/interface-text';
 import { DEFAULT_MOVEMENT, surfaceAt, surfaceY, type Player } from './movement';
 import { entityState, type RunEvent, type RunState } from './interactions';
 import { POINTS } from './scoring';
+import { GroundTrail } from './ground-trail';
 import type { LevelData } from '../world/level';
 import { drawAsset } from '../world/renderer';
 import type { WorldAssets } from '../world/assets';
@@ -12,10 +13,11 @@ export const MAX_EFFECTS = 24;
 
 /** Presentation only: fixed-step lifetimes, no random numbers or simulation writes. */
 export class Feedback {
+  readonly trail = new GroundTrail();
   effects: Effect[] = [];
   checkpointSeconds = 0;
 
-  clear(): void { this.effects = []; this.checkpointSeconds = 0; }
+  clear(): void { this.trail.clear(); this.effects = []; this.checkpointSeconds = 0; }
   tick(seconds: number): void {
     this.checkpointSeconds = Math.max(0, this.checkpointSeconds - seconds);
     for (const effect of this.effects) effect.age += seconds;
@@ -36,6 +38,7 @@ export class Feedback {
   }
   consume(events: readonly RunEvent[], level: LevelData, scoringRun?: RunState): void {
     for (const event of events) {
+      if (event.type === 'recover') this.trail.clear();
       if (event.type === 'squash' && scoringRun) {
         const slime = entityState(scoringRun, event.entityId);
         if (slime) this.add('squash', slime.x, slime.y, slime.id, POINTS.squash);

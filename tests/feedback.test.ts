@@ -1,11 +1,12 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { Feedback, MAX_EFFECTS } from '../src/game/feedback';
 import { HudPresentation, TRAIL_RIBBON, areaName, drawTrailRibbon, trailPosition } from '../src/game/hud';
-import { LEVELS } from '../src/world/levels';
+import { FROST_RIDGE, LEVELS } from '../src/world/levels';
 import { PLAINS_LEVEL } from '../src/world/level';
 import { activateCheckpoint, createRun, recoverFromFall, stepEntities, type RunEvent } from '../src/game/interactions';
-import { createPlayer, surfaceY } from '../src/game/movement';
+import { createPlayer, DEFAULT_MOVEMENT, surfaceY } from '../src/game/movement';
 import { scoreRun } from '../src/game/scoring';
+import { frostPilot, travel } from './frost-pilot';
 
 it('consumes one gem/checkpoint/spring event per contact and expires bounded effects', () => {
   const feedback = new Feedback();
@@ -172,6 +173,81 @@ function hudDrawing(): { ctx: CanvasRenderingContext2D; rects: number[][]; texts
   } as unknown as CanvasRenderingContext2D;
   return { ctx, rects, texts };
 }
+
+function trailMarks(feedback: Feedback, x: number, y: number): number[][] {
+  const { ctx, rects } = hudDrawing();
+  feedback.trail.draw(ctx, { x: x - 200, y: y - 150 });
+  return rects;
+}
+
+it('draws only fast descents in either direction, then fades or clears the last strokes', () => {
+  const feedback = new Feedback();
+  const camera = { x: 900, y: 0 };
+  const run = (x: number, vx: number, onGround = true) => {
+    const player = { ...createPlayer(x, PLAINS_LEVEL), vx, onGround };
+    feedback.trail.step(1 / 60, PLAINS_LEVEL, { x: x - vx / 60, vx }, player, { ...camera }, false);
+    return trailMarks(feedback, player.x, player.y);
+  };
+  expect(run(1140, 65)).toHaveLength(0);
+  expect(run(1140, -210)).toHaveLength(0);
+  const downhill = run(1140, 210);
+  expect(downhill.length).toBeGreaterThan(0);
+  expect(downhill.every(([x]) => x < 200)).toBe(true);
+  expect(run(1140, 210, false).length).toBeGreaterThan(0);
+  for (let i = 0; i < 12; i++) run(1140, 210, false);
+  expect(run(1140, 210, false)).toHaveLength(0);
+  const reverse = run(920, -210);
+  expect(reverse.length).toBeGreaterThan(0);
+  expect(reverse.every(([x]) => x > 200)).toBe(true);
+  feedback.consume([{ type: 'recover' }], PLAINS_LEVEL);
+  expect(run(920, 0)).toHaveLength(0);
+  run(920, -210);
+  camera.x -= 150;
+  expect(run(920, -210)).toHaveLength(0);
+  run(920, -210);
+  feedback.clear();
+  expect(run(920, 0)).toHaveLength(0);
+});
+
+it('fans snow behind the moving boots on ice, with a larger puff when braking', () => {
+  const slide = (vx: number, previousSpeed: number, platformId: string | null = null, onGround = true, x = 2220) => {
+    const feedback = new Feedback();
+    const player = { ...createPlayer(x, FROST_RIDGE), vx, facing: -1 as const, platformId, onGround };
+    const camera = { x: 2000, y: 410 };
+    feedback.trail.step(1 / 60, FROST_RIDGE, { x: x - vx / 60, vx: previousSpeed }, player, camera, false);
+    return trailMarks(feedback, player.x, player.y + DEFAULT_MOVEMENT.height);
+  };
+  const gentle = slide(180, 180);
+  const skid = slide(180, 190);
+  expect(gentle.length).toBeGreaterThan(0);
+  expect(skid.length).toBeGreaterThan(gentle.length);
+  expect(skid.every(([x, y]) => x < 200 && y < 150 && y > 140)).toBe(true);
+  const left = slide(-100, -100);
+  expect(left.length).toBeGreaterThan(0);
+  expect(left.every(([x]) => x > 200)).toBe(true);
+  expect(slide(0, 0)).toHaveLength(0);
+  expect(slide(210, 210, null, false)).toHaveLength(0);
+  expect(slide(210, 210, 'frost-return-4')).toHaveLength(0);
+  expect(slide(210, 210, null, true, 2400)).toHaveLength(0);
+});
+
+it('keeps the same ice bowl jump, shelf, clock and pickups at an irregular cadence with motion reduced', () => {
+  function cross(reducedMotion: boolean) {
+    vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
+    const route = frostPilot([0.016, 0.032, 0.024]);
+    route.run([travel(2220, 1)]);
+    const { feedback } = route.scene as unknown as { feedback: Feedback };
+    const marks = () => trailMarks(feedback, route.player.x, route.player.y);
+    expect(marks().length > 0).toBe(!reducedMotion);
+    for (let i = 0; i < 15; i++) route.tick(1, i === 0, true);
+    expect(marks()).toHaveLength(0);
+    route.run([travel(2440, 1)]);
+    expect(route.supports.has('frost-return-4')).toBe(true);
+    return { landing: route.player, gems: route.runState.collectedGems, seconds: route.runState.seconds };
+  }
+  try { expect(cross(true)).toEqual(cross(false)); }
+  finally { vi.unstubAllGlobals(); }
+});
 
 it('shows point labels at pickups and the live slime position only while scoring', () => {
   const feedback = new Feedback();
