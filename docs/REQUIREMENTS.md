@@ -93,7 +93,8 @@ slime patrols. Moving platforms are drawn from the level's own theme colors.
 Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
-Pointer input operates menus, Pause/settings, word-building, the Quarry lever and the Sandy Cove spade.
+Pointer input operates menus, Pause/settings, word-building, the Quarry lever,
+the Sunset yard crane and the Sandy Cove spade.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 
@@ -428,6 +429,12 @@ required progression. Each new outing resets these toys.
   the starting rim. Steer above a star or heart hopper and tip the load.
   A miss keeps the rocks. Offer another load after each delivery. This
   exception allows the toy without adding vehicles to the route or mining.
+- [Sunset Site](SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) has
+  a separate toy crane on the lower yard deck. Pick up a patterned block,
+  choose either base and place it. A miss keeps the load. Undo a placement
+  or start again after stacking three. Confirmed blocks survive leaving and
+  recovery, loose loads return to the pile. This exception adds no inventory
+  or general building system and leaves the ferry above the girders alone.
 
 ## Optional construction in Sandy Cove (#186)
 

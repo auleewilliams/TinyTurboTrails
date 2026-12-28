@@ -108,8 +108,9 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
 | Jump | Space | Any face button | Hold Jump on tablet |
-| Open the minecart on the Quarry rim | E | D-pad Up | Tap Minecart or the lever |
-| Aim at a hopper, then tip | Left/Right, Space or Enter | Stick or D-pad, then a face button | Tap or drag, then Tip |
+| Open the Quarry minecart or [Sunset yard crane](docs/SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) | E | D-pad Up | Tap the prompt or toy |
+| Aim, then tip, pick up or place | Left/Right, Space or Enter | Stick or D-pad, then a face button | Tap or drag, then the gold action |
+| Return a loose block or undo the last placement | Down | D-pad Down | Undo |
 | Leave a station | Escape | Start | Exit |
 | Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
 | Pause / resume a trail | Escape | Start | Pause / Resume |

@@ -23,10 +23,13 @@ import { animationFor, createPlayer, simulatePlayer, surfaceY, DEFAULT_MOVEMENT,
 import { platformBodiesAt } from './platforms';
 import { activeLedgePlatforms, createRun, entityPosition, isEntityActive, nearbySandPile, recoverFromFall, stepEntities, tickRun, type EntityState, type RunEvent, type RunState } from './interactions';
 import { Minecart } from './minecart';
+import { YardCrane, type Placement } from './yard-crane';
+import { YARD_CRANE } from '../world/sunset-site';
+import { drawYardCrane, drawYardEntrance } from '../world/yard-crane';
 import { withinReach, type StationEntrance } from './station';
 import { MINECART_LEVER } from '../world/quarry-run';
 import { drawMinecart, drawMinecartLever } from '../world/minecart';
-import { CONFIRM, EXIT, drawEntrance, drawStationControls, entranceRect } from '../world/station';
+import { CONFIRM, EXIT, UNDO, drawEntrance, drawStationControls, entranceRect } from '../world/station';
 import { ScreenController } from './screens';
 import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
@@ -56,7 +59,8 @@ export class AdventureScene implements Scene {
   private finishCamera?: Camera;
   private platforms: PlatformBody[];
   private treehouse?: TreehouseVisit;
-  private station?: Minecart;
+  private station?: Minecart | YardCrane;
+  private readonly yardBlocks: Placement[] = [];
   stationRevision = 0;
   private flockAge = Infinity;
   private elapsed = 0;
@@ -118,15 +122,16 @@ export class AdventureScene implements Scene {
   private get entrance(): StationEntrance | undefined {
     if (this.screenState !== 'playing' || this.station || this.educationOverlay.open) return;
     if (this.level.id === 'quarry' && withinReach(this.player, MINECART_LEVER)) return MINECART_LEVER;
+    if (this.level.id === 'sunset' && withinReach(this.player, YARD_CRANE)) return YARD_CRANE;
   }
   get stationDescription(): string {
-    if (this.station) return `${this.station.title} · ${this.station.message} · Aim with arrows, stick or a tap. ${this.station.action} with Space, Enter or a face button. Exit with Escape or Start.`;
+    if (this.station) return `${this.station.title} · ${this.station.message} · ${this.station.details}Aim with arrows, stick or a tap. ${this.station.action} with Space, Enter or a face button. Exit with Escape or Start.`;
     return this.entrance ? `${this.entrance.label} with E, D-pad Up or a tap.` : '';
   }
 
   private openStation(): void {
     if (!this.entrance) return;
-    this.station = new Minecart();
+    this.station = this.entrance === YARD_CRANE ? new YardCrane(this.yardBlocks) : new Minecart();
     this.stationRevision++;
     this.footsteps.reset();
   }
@@ -301,8 +306,10 @@ export class AdventureScene implements Scene {
     }
     if (this.station) {
       ctx.save();
-      drawMinecart(ctx, this.world, this.henry, this.station, this.reducedMotion);
-      if (!backgroundOnly) drawStationControls(ctx, this.ui, this.station, this.inputSource);
+      if (this.station instanceof Minecart) drawMinecart(ctx, this.world, this.henry, this.station, this.reducedMotion);
+      else drawYardCrane(ctx, this.world, this.station, this.reducedMotion);
+      if (!backgroundOnly) drawStationControls(ctx, this.ui, this.station, this.inputSource,
+        this.station instanceof YardCrane && this.station.showUndo);
       ctx.restore();
       return;
     }
@@ -320,6 +327,7 @@ export class AdventureScene implements Scene {
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
       this.run.seconds, this.reducedMotion);
     if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position);
+    if (this.world.crane) drawYardEntrance(ctx, this.world.crane, camera.position);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.reducedMotion);
     const pile = this.sandPile;
     if (this.screens.state === 'playing') {
@@ -515,8 +523,11 @@ export class AdventureScene implements Scene {
 
   get menuTargets(): MenuTarget[] {
     if (this.educationOverlay.open) return this.educationOverlay.targets;
-    if (this.station) return [
-      { ...CONFIRM, label: this.station.action, nativeSpace: true, action: () => this.station?.confirm() },
+    const station = this.station;
+    if (station) return [
+      { ...CONFIRM, label: station.action, nativeSpace: true, action: () => station.confirm() },
+      ...station instanceof YardCrane && station.showUndo
+        ? [{ ...UNDO, description: 'Down or tap to undo', nativeSpace: true, action: () => station.undo() }] : [],
       { ...EXIT, nativeSpace: true, action: () => this.exitStation() },
     ];
     const entrance = this.entrance;
@@ -616,6 +627,7 @@ export class AdventureScene implements Scene {
     this.rumble?.stop();
     this.treehouse = undefined;
     this.exitStation();
+    this.yardBlocks.length = 0;
     this.flockAge = Infinity;
     this.educationOverlay.close();
     this.elapsed = 0;

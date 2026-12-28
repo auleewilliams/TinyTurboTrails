@@ -6,6 +6,7 @@ import { drawMenuChoice } from '../game/menu-choice';
 import type { Station, StationEntrance } from '../game/station';
 import type { WorldAssets } from './assets';
 
+export const UNDO = { label: 'Undo', x: 6, y: 4, width: 82, height: 28 };
 export const EXIT = { label: 'Exit', x: 6, y: 201, width: 68, height: 33 };
 export const CONFIRM = { x: 274, y: 201, width: 146, height: 33 };
 
@@ -34,21 +35,23 @@ export function drawEntrance(ctx: CanvasRenderingContext2D, ui: InterfaceKit | u
 export function drawStationBackground(ctx: CanvasRenderingContext2D, world: WorldAssets): void {
   ctx.fillStyle = '#597890';
   ctx.fillRect(0, 0, 426, 240);
-  if (world.backdrops) ctx.drawImage(world.backdrops, 0, 0, 426, 240, 0, 0, 426, 240);
+  if (world.panorama) ctx.drawImage(world.panorama, Math.floor((world.panorama.naturalWidth - 426) / 2), 0, 426, 240, 0, 0, 426, 240);
+  else if (world.backdrops) ctx.drawImage(world.backdrops, 0, 0, 426, 240, 0, 0, 426, 240);
   ctx.fillStyle = '#11273d59';
   ctx.fillRect(0, 0, 426, 240);
 }
 
 export function drawStationControls(ctx: CanvasRenderingContext2D, ui: InterfaceKit | undefined,
-  station: Station, source: InputSource): void {
+  station: Station, source: InputSource, undo = false): void {
   ctx.save();
   ctx.font = UI_FONT;
   const width = Math.ceil(ctx.measureText(station.message).width) + 32;
   drawKitButton(ctx, ui, { x: 213 - width / 2, y: 4, width, height: 26 });
   ctx.fillStyle = '#fff9bb';
   drawCenteredText(ctx, station.message, 213, 22);
+  if (undo) drawMenuChoice(ctx, ui, UNDO, undefined, source === 'touch' ? 'restart' : 'down');
   drawMenuChoice(ctx, ui, EXIT, undefined, 'left');
-  drawMenuChoice(ctx, ui, { ...CONFIRM, label: station.action, selected: true }, source);
+  drawMenuChoice(ctx, ui, { ...CONFIRM, label: station.action, selected: !station.busy }, source);
   if (source !== 'touch') {
     drawKey(ctx, 'left', 121, 218, 16);
     drawKey(ctx, 'right', 138, 218, 16);

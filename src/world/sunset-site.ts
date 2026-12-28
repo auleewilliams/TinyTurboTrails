@@ -1,6 +1,9 @@
 import type { MovingPlatform } from '../game/platforms';
 import type { LevelData, WorldEntity } from './level';
 
+// The toy stands between two yard gems, a separate stop from the high ferry.
+export const YARD_CRANE = { x: 2350, y: 620, support: 'site-yard', label: 'Crane' } as const;
+
 function girder(id: string, left: number, right: number, y: number): MovingPlatform {
   return { id: `site-${id}`, from: { x: left, y }, to: { x: left, y }, width: right - left, seconds: 1 };
 }
