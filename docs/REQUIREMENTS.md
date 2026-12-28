@@ -93,7 +93,7 @@ slime patrols. Moving platforms are drawn from the level's own theme colors.
 Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
-Pointer input operates menus, Pause/settings, word-building and the Sandy Cove spade.
+Pointer input operates menus, Pause/settings, word-building, the Quarry lever and the Sandy Cove spade.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 
@@ -409,6 +409,25 @@ All state remains in memory. Slime interactions are independent of the Sandy Cov
 spade and require no weapon or special mode. Exact bounce/edge tuning and child-facing readability
 remain owner playtest decisions; implementation values are documented in
 `gameplay-interactions.md` rather than treated as approved requirements.
+
+## Optional trail stations
+
+In Explore and Race, open a nearby station from safe ground with E, D-pad Up
+or a tap. Release the controls, steer with arrows, D-pad or stick and confirm
+with Space, Enter or a face button. A tap or drag aims without confirming.
+Use the gold action button to confirm. Exit, Escape or Start leaves the
+activity at any time. Pause with the on-screen button. Focus loss and Pause
+freeze the activity too.
+
+The outside trail, platform phases and Race clock wait together. Return to
+the same support with held controls released, progress intact and no extra
+points, time bonus, pickups, speed or transport. No countdown, penalty or
+required progression. Each new outing resets these toys.
+
+- [Quarry Run](QUARRY-PLAYTEST.md#try-the-minecart) has a toy minecart on
+  the starting rim. Steer above a star or heart hopper and tip the load.
+  A miss keeps the rocks. Offer another load after each delivery. This
+  exception allows the toy without adding vehicles to the route or mining.
 
 ## Optional construction in Sandy Cove (#186)
 

@@ -69,7 +69,8 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 ## Controls
 
 Play on a desktop or laptop with a keyboard or standard controller. Click or
-tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+tap menus, letters, the [Quarry minecart](docs/QUARRY-PLAYTEST.md#try-the-minecart)
+and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
 The game fits the full 426×240 picture inside the window or fullscreen safe area.
 The **Pause** button sits at the right end of the in-game bar.
 
@@ -107,6 +108,9 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
 | Jump | Space | Any face button | Hold Jump on tablet |
+| Open the minecart on the Quarry rim | E | D-pad Up | Tap Minecart or the lever |
+| Aim at a hopper, then tip | Left/Right, Space or Enter | Stick or D-pad, then a face button | Tap or drag, then Tip |
+| Leave a station | Escape | Start | Exit |
 | Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
 | Pause / resume a trail | Escape | Start | Pause / Resume |
 | Open Settings on the map or results | Escape | Start | Gear |
@@ -115,6 +119,9 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Toggle sound | M or Settings → Sound | Settings → Sound | Settings → Sound |
 | Toggle rumble or touch | Settings | Settings | Settings |
 | Return to the map during a trail | T while paused, then T again to leave | Pause → Map → Leave | Pause → Map → Leave |
+
+At a station, release the opening controls before aiming. The trail and Race
+clock wait until you leave. The on-screen **Pause** button also pauses the toy.
 
 **Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
 **Start again** asks first. Confirm to start at the beginning with full health,

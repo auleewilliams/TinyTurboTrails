@@ -619,6 +619,38 @@ test('both pause checks start on the safe action and losing focus cancels a pend
   await expect(page.locator('#status')).toContainText('Map · PLAINS · Explore');
 });
 
+test('a station accepts a drag, pauses the drop and releases controls on exit', async ({ page }) => {
+  await openAdventure(page, '/?touch=1&debug=1');
+  await page.getByRole('button', { name: 'QUARRY RUN', exact: true }).click();
+  await page.getByRole('button', { name: 'Race', exact: true }).click();
+  const cart = page.getByRole('button', { name: 'Minecart' });
+  await page.keyboard.down('ArrowRight');
+  await expect(cart).toBeVisible();
+  await page.keyboard.up('ArrowRight');
+  await cart.click();
+  const game = page.locator('#game');
+  await expect(game).toHaveAccessibleName(/Choose a hopper/);
+  await expect(page.locator('#touch-controls')).toBeHidden();
+  const score = await game.getAttribute('aria-description');
+  const box = (await game.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.7);
+  await page.mouse.up();
+  await expect(game).toHaveAccessibleName(/Heart hopper/);
+  await page.getByRole('button', { name: 'Tip' }).click();
+  await page.locator('#pause').click();
+  await expect(page.getByRole('button', { name: 'Exit' })).toBeHidden();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(game).toHaveAccessibleName(/Heart hopper filled/);
+  expect(await game.getAttribute('aria-description')).toBe(score);
+  await page.keyboard.down('Space');
+  await page.keyboard.press('Escape');
+  await expect(cart).toBeVisible();
+  await expect(page.locator('#touch-controls')).toBeVisible();
+  await page.keyboard.up('Space');
+});
+
 test('controller navigates Settings, restarts and leaves without carrying held controls into play', async ({ page }) => {
   await installTrailPilot(page);
   await page.goto('/?debug=1');

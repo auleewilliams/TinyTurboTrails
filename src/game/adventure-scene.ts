@@ -22,6 +22,11 @@ import { drawFacingSprite } from '../art/sprite';
 import { animationFor, createPlayer, simulatePlayer, surfaceY, DEFAULT_MOVEMENT, type Facing, type PlatformBody, type Player } from './movement';
 import { platformBodiesAt } from './platforms';
 import { activeLedgePlatforms, createRun, entityPosition, isEntityActive, nearbySandPile, recoverFromFall, stepEntities, tickRun, type EntityState, type RunEvent, type RunState } from './interactions';
+import { Minecart } from './minecart';
+import { withinReach, type StationEntrance } from './station';
+import { MINECART_LEVER } from '../world/quarry-run';
+import { drawMinecart, drawMinecartLever } from '../world/minecart';
+import { CONFIRM, EXIT, drawEntrance, drawStationControls, entranceRect } from '../world/station';
 import { ScreenController } from './screens';
 import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
@@ -51,6 +56,8 @@ export class AdventureScene implements Scene {
   private finishCamera?: Camera;
   private platforms: PlatformBody[];
   private treehouse?: TreehouseVisit;
+  private station?: Minecart;
+  stationRevision = 0;
   private flockAge = Infinity;
   private elapsed = 0;
   private readonly celebration = new CompletionCelebration();
@@ -107,6 +114,32 @@ export class AdventureScene implements Scene {
   get trailStarTotal(): number { return this.run.specialTotal; }
   get specialTotal(): number { return this.run.collectedSpecials.size; }
   get inTreehouse(): boolean { return !!this.treehouse; }
+  get inStation(): boolean { return !!this.station; }
+  private get entrance(): StationEntrance | undefined {
+    if (this.screenState !== 'playing' || this.station || this.educationOverlay.open) return;
+    if (this.level.id === 'quarry' && withinReach(this.player, MINECART_LEVER)) return MINECART_LEVER;
+  }
+  get stationDescription(): string {
+    if (this.station) return `${this.station.title} · ${this.station.message} · Aim with arrows, stick or a tap. ${this.station.action} with Space, Enter or a face button. Exit with Escape or Start.`;
+    return this.entrance ? `${this.entrance.label} with E, D-pad Up or a tap.` : '';
+  }
+
+  private openStation(): void {
+    if (!this.entrance) return;
+    this.station = new Minecart();
+    this.stationRevision++;
+    this.footsteps.reset();
+  }
+
+  exitStation(): void {
+    if (!this.station) return;
+    this.station = undefined;
+    this.stationRevision++;
+    this.player.vx = this.player.jumpBufferSeconds = 0;
+  }
+
+  aimStation(x: number, y: number): void { this.station?.aim(x, y); }
+
   private get sandPile(): EntityState | undefined {
     if (this.screenState !== 'playing' || this.educationOverlay.open) return;
     return nearbySandPile(this.run, this.level, this.player);
@@ -130,7 +163,7 @@ export class AdventureScene implements Scene {
     if (this.educationOverlay.open) return;
     this.inputSource = input.source ?? 'keyboard';
     if (this.screens.state === 'finish') this.celebration.update(seconds);
-    this.elapsed += seconds;
+    if (!this.station) this.elapsed += seconds;
     const screen = this.screenState;
     if (screen === 'map') this.marker = advanceMapMarker(this.marker, this.selectedIndex, seconds, this.reducedMotion);
     if (screen === 'title' || screen === 'map' || screen === 'finish') {
@@ -152,6 +185,11 @@ export class AdventureScene implements Scene {
 
   private stepGameplay(seconds: number, input: InputFrame): void {
     this.events = [];
+    if (this.station) {
+      const sound = this.station.step(seconds);
+      if (sound) this.audio.play(sound);
+      return;
+    }
     if (this.treehouse) {
       const event = this.treehouse.step(seconds, input);
       if (event === 'exit') {
@@ -261,6 +299,13 @@ export class AdventureScene implements Scene {
       if (!backgroundOnly && this.educationOverlay.open) this.educationOverlay.draw(ctx);
       return;
     }
+    if (this.station) {
+      ctx.save();
+      drawMinecart(ctx, this.world, this.henry, this.station, this.reducedMotion);
+      if (!backgroundOnly) drawStationControls(ctx, this.ui, this.station, this.inputSource);
+      ctx.restore();
+      return;
+    }
     if (this.treehouse) {
       drawTreehouse(ctx, this.world.treehouse!, this.treehouse, this.reducedMotion);
       this.drawHenry(ctx);
@@ -274,6 +319,7 @@ export class AdventureScene implements Scene {
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
       this.run.seconds, this.reducedMotion);
+    if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.reducedMotion);
     const pile = this.sandPile;
     if (this.screens.state === 'playing') {
@@ -286,6 +332,9 @@ export class AdventureScene implements Scene {
     if (backgroundOnly) return;
     if (this.screens.state === 'playing') {
       this.drawHud(ctx);
+      const entrance = this.entrance;
+      if (entrance) drawEntrance(ctx, this.ui, entrance.label,
+        entranceRect(entrance, this.camera.position, this.inputSource), this.inputSource);
       if (pile && pile.builtAt === undefined && this.world.sandcastle) {
         drawBuildPrompt(ctx, this.world.sandcastle, this.ui, sandcastleTarget(pile, this.camera.position, this.inputSource), this.inputSource);
       }
@@ -307,7 +356,7 @@ export class AdventureScene implements Scene {
       : this.hud.locationSeconds > 0 ? this.hud.location : '';
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
-      hint: showHints ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
+      hint: showHints && !this.entrance ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
     if (this.hasWordActivity) drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
     if (showHints && this.letterFlights.length) drawLetterFlights(ctx, this.letterFlights, this.reducedMotion, this.spelling?.tile);
@@ -337,7 +386,11 @@ export class AdventureScene implements Scene {
   /** Menu and activity edges are consumed once per frame, even between simulation steps. */
   handleMenuInput(input: InputFrame): void {
     if (this.educationOverlay.open) this.educationOverlay.update(input);
-    else if (this.screenState === 'playing' && input.activityPressed) this.useSpade();
+    else if (this.station) this.station.input(input);
+    else if (this.screenState === 'playing' && input.activityPressed) {
+      if (this.entrance) this.openStation();
+      else this.useSpade();
+    }
     else if (input.stickersPressed && (this.screenState === 'title' || this.screenState === 'map')) {
       this.openStickers();
     } else if (this.mode === 'Race' && input.scoresPressed && (this.screenState === 'map' || this.screenState === 'finish')) {
@@ -462,6 +515,15 @@ export class AdventureScene implements Scene {
 
   get menuTargets(): MenuTarget[] {
     if (this.educationOverlay.open) return this.educationOverlay.targets;
+    if (this.station) return [
+      { ...CONFIRM, label: this.station.action, nativeSpace: true, action: () => this.station?.confirm() },
+      { ...EXIT, nativeSpace: true, action: () => this.exitStation() },
+    ];
+    const entrance = this.entrance;
+    if (entrance) return [{
+      ...entranceRect(entrance, this.camera.position, this.inputSource), label: entrance.label,
+      description: this.stationDescription, nativeSpace: true, action: () => this.openStation(),
+    }];
     const pile = this.sandPile;
     if (pile && pile.builtAt === undefined) return [{
       ...sandcastleTarget(pile, this.camera.position, this.inputSource), label: 'Build a sandcastle',
@@ -553,6 +615,7 @@ export class AdventureScene implements Scene {
     this.audio.stop();
     this.rumble?.stop();
     this.treehouse = undefined;
+    this.exitStation();
     this.flockAge = Infinity;
     this.educationOverlay.close();
     this.elapsed = 0;

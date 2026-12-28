@@ -36,7 +36,7 @@ export interface WorldManifest {
   anchors?: Partial<Record<WorldAsset, { x: number; y: number }>>;
   terrainTops?: Partial<Record<WorldAsset, { left: number; right: number }>>;
 }
-export interface WorldAssets { atlas: HTMLImageElement; manifest: WorldManifest; gems: HTMLImageElement; scenery?: SceneryAssets; materials?: HTMLImageElement; backdrops?: HTMLImageElement; panorama?: HTMLImageElement; slimes?: HTMLImageElement; coveTerrain?: CoveTerrainAssets; coveMaterials?: CoveMaterialAssets; sandcastle?: HTMLImageElement; siteTerrain?: SiteTerrainAssets; timbersTerrain?: TimbersTerrainAssets; timbersTree?: TimbersTreeAssets; treehouse?: HTMLImageElement; frostLedges?: FrostLedgeAssets; frostGround?: FrostGroundAssets; plainsContour?: PlainsContourAssets; quarryFloor?: QuarryFloorAssets; quarryShelves?: QuarryShelvesAssets; quarryRollout?: QuarryRolloutAssets; quarryPreview?: QuarryPreviewAssets }
+export interface WorldAssets { minecart?: HTMLImageElement; atlas: HTMLImageElement; manifest: WorldManifest; gems: HTMLImageElement; scenery?: SceneryAssets; materials?: HTMLImageElement; backdrops?: HTMLImageElement; panorama?: HTMLImageElement; slimes?: HTMLImageElement; coveTerrain?: CoveTerrainAssets; coveMaterials?: CoveMaterialAssets; sandcastle?: HTMLImageElement; siteTerrain?: SiteTerrainAssets; timbersTerrain?: TimbersTerrainAssets; timbersTree?: TimbersTreeAssets; treehouse?: HTMLImageElement; frostLedges?: FrostLedgeAssets; frostGround?: FrostGroundAssets; plainsContour?: PlainsContourAssets; quarryFloor?: QuarryFloorAssets; quarryShelves?: QuarryShelvesAssets; quarryRollout?: QuarryRolloutAssets; quarryPreview?: QuarryPreviewAssets }
 export type WorldAssetMap = Readonly<Record<string, WorldAssets>>;
 
 async function loadImage(url: string, label: string): Promise<HTMLImageElement> {
@@ -119,9 +119,10 @@ function loadPresentation(): Promise<Pick<WorldAssets, 'materials' | 'backdrops'
 export async function loadWorldAssetMap(directories: readonly string[]): Promise<WorldAssetMap> {
   const unique = [...new Set(directories)];
   const loaded = await Promise.all(unique.map(loadWorldAssets));
+  const minecart = unique.includes('plains') ? await loadImage(`${import.meta.env.BASE_URL}assets/quarry/minecart.png`, 'Quarry minecart') : undefined;
   const quarryShelves = unique.includes('plains') ? await loadQuarryShelves(`${import.meta.env.BASE_URL}assets/quarry/`) : undefined;
   const quarryPreview = unique.includes('plains') ? await loadQuarryPreviewPieces(`${import.meta.env.BASE_URL}assets/quarry/`) : undefined;
   const quarryRollout = unique.includes('plains') ? await loadQuarryRollout(`${import.meta.env.BASE_URL}assets/quarry/`) : undefined;
   const quarryFloor = unique.includes('plains') ? await loadQuarryFloor(`${import.meta.env.BASE_URL}assets/quarry/`) : undefined;
-  return Object.fromEntries(unique.map((directory, index) => [directory, directory === 'plains' ? { ...loaded[index], quarryShelves, quarryPreview, quarryRollout, quarryFloor } : loaded[index]]));
+  return Object.fromEntries(unique.map((directory, index) => [directory, directory === 'plains' ? { ...loaded[index], minecart, quarryShelves, quarryPreview, quarryRollout, quarryFloor } : loaded[index]]));
 }

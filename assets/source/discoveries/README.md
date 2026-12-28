@@ -1,0 +1,18 @@
+# Trail discovery artwork
+
+Each folder keeps the original built-in ImageGen output, the full text prompt
+and the crop and packing recipe. These are new transparent sprite sheets
+generated without external reference images. Only the packed images ship.
+
+Run `node assets/source/discoveries/prepare.mjs quarry` from the repository
+root with the project's Playwright Chromium installed. Replace `quarry` with
+the folder name for another sheet. The [offline packer](prepare.mjs) uses
+Chromium's high quality resampler and preserves alpha. Each row in a recipe
+lists source x, y, width, height followed by destination x, y, width, height.
+
+| Trail | Source | Prompt | Recipe | Game asset |
+| --- | --- | --- | --- | --- |
+| Quarry Run | [Original](quarry/original.png) | [Prompt](quarry/prompt.txt) | [Crops](quarry/sheet.json) | [Minecart](../../../public/assets/quarry/minecart.png) |
+
+The cart, ore, lever, rail and two different hoppers share one sheet.
+The activity reuses the trail backdrop, Henry and the illustrated interface.
