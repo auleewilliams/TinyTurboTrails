@@ -125,6 +125,8 @@ Gold marks the current choice. The switch labels show which settings are on.
 
 ### Finishing a trail
 
+Finishing in Explore or Race earns the trail's sticker immediately, even
+with no pickups or an offline leaderboard. Each trail counts once per page.
 Henry cheers beside the finish arch. With reduced motion he holds a victory
 pose. **Next trail** starts the next outing in the same mode. **Again** starts
 this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
@@ -136,8 +138,8 @@ Choose **Build** on the Explore prize card or **Word** beside Top 10 in Race.
 Pick any letter you found to put it straight into its matching space. Either
 copy of a repeated letter works. **Later** keeps your partial word.
 **Find more letters** takes you back to the same run near the finish. Your
-first Race result stays locked. Finish the word to reveal your sticker in
-colour, then choose **Done** to return to results.
+first Race result stays locked. Finish the word and choose **Done** to return
+to results.
 
 Open **Stickers** on the title screen or map. Choose any sticker or silhouette
 to see its trail, letters and best gem and star counts. **Play this trail**

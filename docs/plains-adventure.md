@@ -28,7 +28,10 @@ heal; damage removes a heart, and losing all hearts or falling recovers to the
 latest checkpoint with health refilled and gems retained. See
 [interaction rules](gameplay-interactions.md) and [movement](gameplay-movement.md).
 
-At the finish, Henry cheers beside the arch. Explore shows the gems you
+At the finish, Henry cheers beside the arch and you earn that trail's sticker.
+Explore and Race share one collection until you reload. Even a finish with
+no pickups or points counts, and you can leave right away without posting a
+score. Explore shows the gems you
 collected out of the trail total, stars where available and a paper prize
 card. Race shows how each pickup, slime and time bonus contributed to your
 score. Leaderboard messages appear below Henry.
@@ -48,7 +51,7 @@ Pick a letter to fill its matching space. In HILL and TREE, either repeated
 letter fills the first matching space still open. **Later** keeps every
 letter you placed. If you missed any, **Find more letters** takes you back
 near the finish in the same run. Move away from the arch before crossing
-again. A complete word earns a full-colour sticker. **Done** returns to
+again. **Done** returns to
 results, with the large action selected. You can skip the word entirely.
 
 ### Sticker book
@@ -77,7 +80,7 @@ mode for this page session. Reloading selects Explore again.
 
 Each gem earns **100 points**, each squashed slime **200** and each gold star
 **1,000**. Each one counts once, even after returning to a checkpoint. Letters
-and stickers are optional. Reaching the finish adds one bonus point for each
+and stickers add no points. Reaching the finish adds one bonus point for each
 tenth of a second left in the trail's bonus window. You can keep playing after
 the bonus reaches zero without losing any points.
 

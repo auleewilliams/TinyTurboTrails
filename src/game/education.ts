@@ -42,7 +42,7 @@ export class TrailEducation {
   get pickups(): readonly LetterPickup[] { return this.config.pickups; }
   isPlaced(index: number): boolean { return this.slots[index] !== undefined; }
   get wordProgress(): string { return this.slots.map((id, i) => id ? this.config.word[i] : '_').join(' '); }
-  get hasWordSticker(): boolean { return this.slots.every(Boolean); }
+  get wordComplete(): boolean { return this.slots.every(Boolean); }
   get letterCount(): number { return this.collected.size; }
   get pile(): LetterPickup[] {
     // Stable mixed order; repeated letters remain separate collectible identities.
@@ -81,10 +81,9 @@ export class EducationSession {
   get pickups(): readonly LetterPickup[] { return this.config.pickups; }
   isPlaced(index: number): boolean { return this.progressFor(this.activeId).isPlaced(index); }
   get wordProgress(): string { return this.progressFor(this.activeId).wordProgress; }
-  get hasWordSticker(): boolean { return this.progressFor(this.activeId).hasWordSticker; }
+  get wordComplete(): boolean { return this.progressFor(this.activeId).wordComplete; }
   get letterCount(): number { return this.progressFor(this.activeId).letterCount; }
   get pile(): LetterPickup[] { return this.progressFor(this.activeId).pile; }
-  get stickers(): string[] { return TRAIL_WORDS.filter(config => this.progressFor(config.id).hasWordSticker).map(config => `${config.name} ${config.word}`); }
   hasLetter(id: string): boolean { return this.progressFor(this.activeId).hasLetter(id); }
   collect(id: string): boolean { return this.progressFor(this.activeId).collect(id); }
   place(id: string): boolean { return this.progressFor(this.activeId).place(id); }

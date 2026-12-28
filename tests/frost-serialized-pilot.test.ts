@@ -184,7 +184,7 @@ it('serialized Frost pilot completes actual return, SNOW assembly and re-ascent'
   for (const letter of 'SNOW') {
     h.scene.menuTargets.find(t => t.label === `Letter ${letter}`)!.action();
   }
-  expect(h.scene.education.hasWordSticker).toBe(true);
+  expect(h.scene.education.wordComplete).toBe(true);
 });
 
 it.each([0, 30, 60, 90, 120, 150, 180, 200])('serialized missed-letter route retains its finish and missing letters at patrol phase %i', phase => {

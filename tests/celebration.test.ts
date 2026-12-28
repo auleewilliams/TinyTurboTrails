@@ -115,5 +115,5 @@ it('shows double-size Henry alongside the results and the prize card', () => {
   const [, , width, height] = cheer[0].rect;
   expect(width).toBe(2 * manifest.frames[0].width);
   expect(height).toBe(2 * manifest.frames[0].height);
-  expect(text).toEqual(expect.arrayContaining(['Trail complete!', '0 of 4 letters found', 'Build']));
+  expect(text).toEqual(expect.arrayContaining(['Trail complete!', 'Sticker earned!', 'Build']));
 });

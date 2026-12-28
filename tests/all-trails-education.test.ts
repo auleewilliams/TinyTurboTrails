@@ -8,7 +8,7 @@ import { LEVELS } from '../src/world/levels';
 
 const words = ['HILL', 'ROCK', 'TREE', 'BEAM', 'SNOW', 'SAND'];
 
-it('keeps all six words, repeated identities and stickers independent within one session', () => {
+it('keeps all six words and repeated identities independent within one session', () => {
   const session = new EducationSession();
   for (const [index, level] of LEVELS.entries()) {
     session.selectTrail(level.id);
@@ -22,15 +22,14 @@ it('keeps all six words, repeated identities and stickers independent within one
     expect(session.collect(foreign)).toBe(false);
     expect(session.place(foreign)).toBe(false);
     for (const pickup of [...session.pickups].reverse()) expect(session.collect(pickup.id)).toBe(true);
-    expect(session.hasWordSticker).toBe(false);
+    expect(session.wordComplete).toBe(false);
     expect(session.pile.map(pickup => pickup.letter).join('')).not.toBe(words[index]);
     for (const pickup of session.pile) {
       expect(session.place(pickup.id)).toBe(true);
       expect(session.place(pickup.id)).toBe(false);
       expect(session.collect(pickup.id)).toBe(false);
     }
-    expect(session.hasWordSticker).toBe(true);
-    expect(session.stickers).toHaveLength(index + 1);
+    expect(session.wordComplete).toBe(true);
   }
   for (const [index, level] of LEVELS.entries()) {
     session.selectTrail(level.id);
@@ -38,7 +37,6 @@ it('keeps all six words, repeated identities and stickers independent within one
     expect(session.letterCount).toBe(4);
     expect(session.pile).toEqual([]);
   }
-  expect(new EducationSession().stickers).toEqual([]);
 });
 
 import { AdventureScene } from '../src/game/adventure-scene';
@@ -106,18 +104,17 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id collects it
 
 it('the book shows the selected trail’s progress, and Back leaves the original map selection intact', () => {
   const { scene } = adventure(0);
-  scene.education.pickups.forEach(pickup => { scene.education.collect(pickup.id); scene.education.place(pickup.id); });
   scene.session.mark(LEVELS[0], 12, 2);
   scene.session.mark(LEVELS[0], 7, 1);
   scene.returnToTrails();
   scene.menuTargets.find(target => target.label === 'Stickers')!.action();
   expect(scene.educationOverlay.description).toContain('1/6 stickers');
-  expect(scene.educationOverlay.description).toContain('HILL sticker earned');
+  expect(scene.educationOverlay.description).toContain('Sticker earned');
   const texts: string[] = [];
   scene.educationOverlay.draw(textContext(value => texts.push(value)));
   expect(texts).toEqual(expect.arrayContaining(['Plains', '1 of 6', '12/' + LEVELS[0].entities.filter(e => e.kind === 'gem').length]));
   scene.menuTargets.find(target => target.label === 'Treetop Timbers')!.action();
-  expect(scene.educationOverlay.description).toContain('0/4 letters');
+  expect(scene.educationOverlay.description).toContain('Ready to explore');
   scene.menuTargets.find(target => target.label === 'Back')!.action();
   expect(scene.selectedLevelName).toBe(LEVELS[0].name);
   expect(scene.screenState).toBe('map');
@@ -181,7 +178,7 @@ it.each(LEVELS.map((level, index) => ({ level, index, crumbled: false })).filter
     if (direction < 0) {
       expect(scene.playerX, `${level.id} reverse stop`).toBeLessThanOrEqual(310);
       expect(scene.education.letterCount, `${level.id} missing IDs: ${scene.education.pickups.filter(pickup => !scene.education.hasLetter(pickup.id)).map(pickup => pickup.id)}`).toBe(4);
-      expect(scene.education.hasWordSticker).toBe(false);
+      expect(scene.education.wordComplete).toBe(false);
     }
   }
   expect(scene.screenState).toBe('finish');
@@ -198,5 +195,4 @@ it('places the second HILL L in the first open matching space without reuse', ()
   expect(session.place('plains-letter-l2')).toBe(false);
   expect(session.place('plains-letter-l1')).toBe(true);
   expect(session.wordProgress).toBe('_ _ L L');
-  expect(session.stickers).toEqual([]);
 });

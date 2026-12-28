@@ -70,8 +70,7 @@ export class AdventureScene implements Scene {
   get educationDescription(): string {
     if (this.educationOverlay.open) return this.educationOverlay.description;
     if (!this.hasWordActivity) return '';
-    if (this.screenState === 'finish') return this.education.hasWordSticker
-      ? `${this.education.config.word} sticker earned` : `${this.education.letterCount}/4 letters found`;
+    if (this.screenState === 'finish') return 'Sticker earned';
     if (this.screenState !== 'playing') return '';
     return `Letter bag: ${this.education.letterCount}/4${this.letterFlights.length ? ` · ${this.letterFlights.at(-1)!.letter} → bag` : ''}`;
   }
@@ -196,17 +195,17 @@ export class AdventureScene implements Scene {
       && this.screens.state === 'playing'
       && (!this.level.finish.supportOnly || (this.player.onGround
         && Math.abs(this.player.y + DEFAULT_MOVEMENT.height - this.level.finish.y) < 2))) {
-      // Retracing for letters resumes the world clock, but never reopens scoring.
+      // Completion owns the sticker, even if score qualification is slow or offline.
+      this.screens.complete(this.run.collectedGems.size);
+      this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
       if (this.mode === 'Race' && !this.finalScore) {
         this.finalScore = scoreRun(this.level.id, this.run, true);
         void this.scores?.finish(this.finalScore);
       }
-      this.screens.complete(this.run.collectedGems.size);
       // Keep the arch beside Henry on every trail without moving the camera used for retracing.
       const top = Math.min(this.level.height - 240, this.level.finish.y - 132);
       this.finishCamera = Camera.at(this.level, this.level.finish.x - 366, top);
       this.celebration.reset();
-      this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
       this.restoreFinishDefault();
       this.audio.stop();
       this.rumble?.stop();
@@ -417,7 +416,7 @@ export class AdventureScene implements Scene {
 
   private get finishActions(): ReturnType<typeof finishChoices> {
     return finishChoices(!!this.finalScore, this.selectedIndex === LEVELS.length - 1,
-      this.hasWordActivity && !this.education.hasWordSticker);
+      this.hasWordActivity && !this.education.wordComplete);
   }
 
   /** Leaving the activity restores the default action and waits for every held control to release. */
@@ -491,7 +490,7 @@ export class AdventureScene implements Scene {
         const selected = index === this.selectedIndex;
         const select = () => this.selectDestination(index);
         return { label: level.name, ...placeBounds(index), selected, pressed: selected,
-          description: `${this.session.description(level)} · ${progress.letterCount}/4 letters${progress.hasWordSticker ? ' · Sticker earned' : ''}`,
+          description: `${this.session.description(level)} · ${progress.letterCount}/4 letters`,
           focus: select, action: select };
       }),
       ...modes.map(choice => ({
@@ -504,7 +503,7 @@ export class AdventureScene implements Scene {
         action: () => { this.mode = choice.label; },
       })),
       { ...stickers, label: 'Stickers', nativeSpace: true,
-        description: `${this.education.stickers.length} of ${TRAIL_WORDS.length} stickers · E or controller left bumper`,
+        description: `${this.session.results.size} of ${LEVELS.length} stickers · E or controller left bumper`,
         action: () => this.openStickers() },
       { ...settings, label: 'Settings', nativeSpace: true, description: 'Escape or controller Start', action: () => this.openSettings?.() },
       ...this.mode === 'Race' ? [this.scoresTarget(scores)] : [],

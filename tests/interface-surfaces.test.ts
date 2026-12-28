@@ -85,7 +85,7 @@ it('puts Build on the paper prize and draws the selected primary action below it
   const prize = bounds(draws, 'paper')!;
   expect(inside(actions.find(target => target.label === 'Build')!, prize)).toBe(true);
   expect(actions[0].y).toBeGreaterThan(prize.y + prize.height);
-  expect(text.map(({ text }) => text)).toEqual(expect.arrayContaining(['1 of 4 letters found', `1 of ${run.gemTotal} gems`]));
+  expect(text.map(({ text }) => text)).toEqual(expect.arrayContaining(['Sticker earned!', `1 of ${run.gemTotal} gems`]));
   for (const action of actions) {
     expect(inside(action, bounds(draws, 'panel')!)).toBe(true);
     expect(bounds(draws, action.selected ? 'button-selected' : 'button', action)).toEqual(rect(action));

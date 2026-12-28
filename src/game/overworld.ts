@@ -6,7 +6,7 @@ import type { InputSource } from '../core/input';
 import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
 import { drawGem } from '../world/renderer';
-import { TRAIL_WORDS, type EducationSession } from './education';
+import type { EducationSession } from './education';
 import { drawLetterSlots, drawStarPips } from './hud';
 import { bonusWindowTenths, formatRunTime } from './scoring';
 import { drawMenuHenry } from './title-screen';
@@ -52,7 +52,7 @@ export function timeBonusHint(level: LevelData): string {
   return `Time bonus until ${formatRunTime(bonusWindowTenths(level.id))}`;
 }
 
-/** Cosmetic page-session data. Never passed to simulation or serialized. */
+/** Each finished trail owns one sticker and two independent best counts for this page. */
 export class TrailSession {
   readonly results = new Map<string, TrailResult>();
   mark(level: LevelData, gems: number, stars: number): void {
@@ -64,7 +64,7 @@ export class TrailSession {
     if (!result) return 'Ready to explore';
     const gemTotal = level.entities.filter(entity => entity.kind === 'gem').length;
     const starTotal = level.entities.filter(entity => entity.kind === 'special').length;
-    return `Completed · Session best: ${result.gems} of ${gemTotal} gems${starTotal ? `, ${result.stars} of ${starTotal} stars` : ''}`;
+    return `Completed · Sticker earned · Session best: ${result.gems} of ${gemTotal} gems${starTotal ? `, ${result.stars} of ${starTotal} stars` : ''}`;
   }
 }
 
@@ -129,7 +129,7 @@ function drawPlaces(ctx: CanvasRenderingContext2D, view: MapView): void {
   });
 }
 
-function drawMapHeader(ctx: CanvasRenderingContext2D, { education, source, spelling, ui }: MapView): void {
+function drawMapHeader(ctx: CanvasRenderingContext2D, { results, source, spelling, ui }: MapView): void {
   const { stickers, settings } = OVERWORLD_LAYOUT;
   ctx.textAlign = 'left'; ctx.strokeStyle = '#10252c'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
   ctx.fillStyle = '#fff5d2'; ctx.strokeText('Patchwork Vale', 8, 21); ctx.fillText('Patchwork Vale', 8, 21);
@@ -137,7 +137,7 @@ function drawMapHeader(ctx: CanvasRenderingContext2D, { education, source, spell
   drawKitButton(ctx, ui, settings);
   if (spelling) ctx.drawImage(spelling.stickers.plains, stickers.x + 4, stickers.y + 2, 20, 20);
   ctx.fillStyle = '#e9f2df';
-  drawCenteredText(ctx, `${education.stickers.length}/${TRAIL_WORDS.length}`, stickers.x + 35, stickers.y + 17);
+  drawCenteredText(ctx, `${results.size}/${LEVELS.length}`, stickers.x + 35, stickers.y + 17);
   drawIcon(ctx, 'settings', settings.x + 14, settings.y + 12);
   if (source === 'touch') return;
   const pad = source === 'controller';
@@ -154,7 +154,7 @@ function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
   ctx.fillStyle = '#0c1922'; ctx.fillRect(14, 188, 42, 41);
   if (spelling) {
     ctx.save();
-    if (!progress.hasWordSticker) ctx.globalAlpha = 0.24;
+    if (!results.has(level.id)) ctx.globalAlpha = 0.24;
     ctx.drawImage(spelling.stickers[level.id], 15, 188, 40, 40);
     ctx.restore();
   }

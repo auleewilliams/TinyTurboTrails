@@ -30,9 +30,8 @@ it.each(TRAIL_WORDS)('$word completion selects only Done, replaces placement pro
   for (const letter of new Set(config.word)) {
     expect(text.filter(glyph => glyph === letter)).toHaveLength([...config.word].filter(glyph => glyph === letter).length);
   }
-  expect(text).toContain(`${config.word} sticker earned!`);
+  expect(text).toContain('Well done!');
   expect(text).not.toContain('Pick a letter');
-  expect(session.stickers).toEqual([`${config.name} ${config.word}`]);
   for (let frame = 0; frame < 12; frame++) overlay.update({ ...neutral, jumpHeld: true, jumpPressed: true });
   expect(overlay.open).toBe(true);
   overlay.update(neutral); overlay.update({ ...neutral, jumpHeld: true, jumpPressed: true });
@@ -41,7 +40,7 @@ it.each(TRAIL_WORDS)('$word completion selects only Done, replaces placement pro
   expect(overlay.targets.map(target => [target.label, target.selected])).toEqual([['Done', true]]);
   overlay.update({ ...neutral, jumpHeld: true, jumpPressed: true }); expect(overlay.open).toBe(true);
   overlay.update(neutral); overlay.update({ ...neutral, jumpPressed: true }); expect(overlay.open).toBe(false);
-  expect(session.stickers).toHaveLength(1); expect(session.letterCount).toBe(4);
+  expect(session.letterCount).toBe(4);
 });
 
 it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id Done returns to the same results with the onward default and frozen run', ({ level, index }) => {
@@ -66,5 +65,5 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('$level.id Done return
   expect(scene.screenState).toBe(index < LEVELS.length - 1 ? 'playing' : 'map');
   expect(scene.selectedLevelName).toBe(LEVELS[Math.min(index + 1, LEVELS.length - 1)].name);
   expect(scene.education.progressFor(level.id).wordProgress).toBe([...TRAIL_WORDS[index].word].join(' '));
-  expect(scene.education.stickers).toHaveLength(1);
+  expect(scene.session.results.size).toBe(1);
 });

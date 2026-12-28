@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import manifest from '../public/assets/henry/manifest.json';
 import { AdventureScene } from '../src/game/adventure-scene';
+import { ScoreSession, UNAVAILABLE } from '../src/game/score-session';
 import { textContext } from './text-context';
 import { TRAIL_WORDS, letterSupportY } from '../src/game/education';
 import { DEFAULT_MOVEMENT, surfaceY, type Player } from '../src/game/movement';
@@ -37,6 +38,53 @@ function finishText(scene: AdventureScene): string[] {
   (scene as unknown as { drawFinish(ctx: CanvasRenderingContext2D): void }).drawFinish(ctx);
   return text;
 }
+
+it('owns each sticker at the arch, even on a zero-point offline Race and an immediate exit', async () => {
+  const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
+  try {
+    const scores = new ScoreSession();
+    const scene = new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[0],
+      undefined, undefined, undefined, undefined, scores);
+    const live = scene as unknown as Live;
+    const cross = (index: number) => {
+      const { x, y } = LEVELS[index].finish;
+      Object.assign(live.player, { x, y: y - DEFAULT_MOVEMENT.height });
+      scene.update(1 / 60, neutral);
+      expect(scene.screenState).toBe('finish');
+    };
+    scene.startSelected();
+    live.run.checkpointId = LEVELS[0].checkpoints[0].id;
+    scene.restartTrail();
+    scene.returnToTrails();
+    expect(target(scene, 'Stickers').description).toContain('0 of 6');
+    scene.startSelected();
+    cross(0);
+    expect(scene.session.results.get('plains')).toEqual({ gems: 0, stars: 0 });
+    scene.activateFinish('Map');
+    expect(target(scene, 'Stickers').description).toContain('1 of 6');
+    expect(network).not.toHaveBeenCalled();
+
+    scene.startSelected('Race');
+    cross(0);
+    scene.activateFinish('Next trail');
+    expect(scene.session.results.size).toBe(1);
+    live.run.seconds = 300;
+    cross(1);
+    expect(scene.competitiveScore).toMatchObject({ finished: true, timeBonus: 0, total: 0 });
+    expect(scene.session.results.get('quarry')).toEqual({ gems: 0, stars: 0 });
+    await vi.waitFor(() => expect(scores.status).toBe(UNAVAILABLE));
+    expect(network).toHaveBeenCalledTimes(2);
+    expect(finishText(scene).join(' ')).toContain(UNAVAILABLE);
+    scene.activateFinish('Map');
+    target(scene, 'Stickers').action();
+    expect(scene.educationOverlay.description).toContain('2/6 stickers');
+    expect(target(scene, 'Plains').description).toContain('Sticker earned');
+    expect(target(scene, 'Quarry Run').description).toContain('Sticker earned');
+    expect(target(scene, 'Treetop Timbers').description).not.toContain('Sticker earned');
+  } finally {
+    network.mockRestore();
+  }
+});
 
 it('locks the Race tally at the first finish but still lets Henry retrace for pickups', () => {
   const { scene, live } = finished(0, true);
@@ -163,7 +211,7 @@ it('skipping the activity keeps completion, letters, repeated identities and rew
   scene.returnToTrails(); scene.selectDestination(index); scene.startSelected();
   expect(scene.education.letterCount).toBe(4);
   expect(scene.education.pile.map(pickup => pickup.id).sort()).toEqual(config.pickups.map(pickup => pickup.id).sort());
-  expect(scene.education.stickers).toEqual([]);
+  expect(scene.session.results.size).toBe(1);
   expect(scene.session.results.get('timbers')).toEqual(result);
   live.player.x = LEVELS[index].finish.x; live.player.y = LEVELS[index].finish.y - 34; scene.update(1 / 60, neutral);
   scene.activateFinish('Map');
@@ -185,6 +233,7 @@ it.each([
   let crossedInAir = false;
   for (let frame = 0; frame < 60 && !player.onGround; frame++) {
     crossedInAir ||= player.x >= finish.x;
+    expect(scene.session.results.size).toBe(0);
     expect(scene.screenState).toBe('playing');
     tick(1, false, true);
   }
@@ -194,6 +243,7 @@ it.each([
   expect(scene.screenState).toBe('finish');
   for (let frame = 0; frame < 30; frame++) tick(1, false, true);
   expect(completions).toHaveBeenCalledOnce();
+  expect(scene.session.results.has(level.id)).toBe(true);
 
   const gems = scene.gemTotal;
   const letters = scene.education.letterCount;
@@ -249,7 +299,7 @@ it('Find more letters retraces beside the same finish, and only Build reopens th
   expect(scene.education.collect(pickup.id)).toBe(false);
 });
 
-it('replaces an earned word with its prize and leaves Top 10 available in Race', () => {
+it('leaves Top 10 available after completing a word in Race', () => {
   const { scene } = finished(2, true);
   for (const pickup of scene.education.pickups) scene.education.collect(pickup.id);
   scene.activateFinish('Word');
@@ -259,5 +309,5 @@ it('replaces an earned word with its prize and leaves Top 10 available in Race',
   scene.activateFinish('Word');
   expect(scene.educationOverlay.open).toBe(false);
   scene.activateFinish('Again');
-  expect(scene.education.stickers).toEqual(['Timbers TREE']);
+  expect([...scene.session.results.keys()]).toEqual(['timbers']);
 });

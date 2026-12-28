@@ -18,7 +18,7 @@ export function stickerBounds(index: number): { x: number; y: number; width: num
 
 export interface BookView {
   index: number;
-  best?: TrailResult;
+  results: ReadonlyMap<string, TrailResult>;
   gems?: HTMLImageElement;
   session: EducationSession;
   artwork?: SpellingAssets;
@@ -28,7 +28,7 @@ export interface BookView {
 }
 
 export function drawStickerBook(ctx: CanvasRenderingContext2D, view: BookView): void {
-  const { index, session, artwork, ui, best, gems, targets } = view;
+  const { index, session, artwork, ui, results, gems, targets } = view;
   ctx.save();
   ctx.fillStyle = '#0c192288'; ctx.fillRect(0, 0, 426, 240);
   drawKitFrame(ctx, ui, 'panel', 10, 10, 406, 220, { fill: '#10252c' });
@@ -42,16 +42,16 @@ export function drawStickerBook(ctx: CanvasRenderingContext2D, view: BookView): 
       ctx.fillStyle = '#10252c'; ctx.fillRect(x - 1, y - 1, width + 2, height + 2);
       ctx.fillStyle = '#ffda75'; ctx.fillRect(x + 1, y + 1, width - 2, height - 2);
     }
-    const earned = session.progressFor(level.id).hasWordSticker;
+    const earned = results.has(level.id);
     drawSticker(ctx, artwork?.stickers[level.id], x + 1, y + 2, 54, earned ? undefined : '#cc8b48');
   });
   ctx.fillStyle = '#714423';
-  drawCenteredText(ctx, `${session.stickers.length} of ${LEVELS.length}`, 116, 207);
+  drawCenteredText(ctx, `${results.size} of ${LEVELS.length}`, 116, 207);
 
-  const level = LEVELS[index], progress = session.progressFor(level.id);
+  const level = LEVELS[index], progress = session.progressFor(level.id), best = results.get(level.id);
   ctx.fillStyle = '#10252c';
   drawCenteredText(ctx, trailName(level), 309, 46);
-  drawSticker(ctx, artwork?.stickers[level.id], 281, 52, 56, progress.hasWordSticker ? undefined : '#cc8b48');
+  drawSticker(ctx, artwork?.stickers[level.id], 281, 52, 56, best ? undefined : '#cc8b48');
   drawLetterSlots(ctx, progress, 273, 116, 17);
   const gemCount = level.entities.filter(entity => entity.kind === 'gem').length;
   const stars = level.entities.filter(entity => entity.kind === 'special').length;

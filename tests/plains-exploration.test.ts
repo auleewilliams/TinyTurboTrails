@@ -250,7 +250,7 @@ it('finishes an outward input route with missed letters, uses Find more letters,
   expect(run.checkpointId).toBe(checkpoint);
   const events = walkTo(scene, live, 310);
   expect(scene.education.letterCount).toBe(4);
-  expect(scene.education.hasWordSticker).toBe(false);
+  expect(scene.education.wordComplete).toBe(false);
   expect(live.run).toBe(run);
   for (const id of gems) expect(run.collectedGems.has(id)).toBe(true);
   for (const id of stars) expect(run.collectedSpecials.has(id)).toBe(true);

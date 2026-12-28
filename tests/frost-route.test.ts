@@ -61,8 +61,8 @@ it.each([{label:'16ms',cadence:[0.016]}, {label:'32ms',cadence:[0.032]}, {label:
   for (const pickup of route.scene.education.pickups) {
     route.scene.menuTargets.find(t=>t.label===`Letter ${pickup.letter}`)!.action();
   }
-  expect(route.scene.education.hasWordSticker).toBe(true);
-  expect(route.scene.education.stickers).toEqual(['Frost SNOW']);
+  expect(route.scene.education.wordComplete).toBe(true);
+  expect(route.scene.session.results.has('frost')).toBe(true);
 });
 it.each(['W','N/S'])('permits a bounded %s recovery trip from the actual finish', only => {
   const route=frostPilot(); route.run(only==='W' ? [walk(3100), {kind:'jump',x:3220,y:492}, walk(5265), {kind:'jump',x:5380,y:240}, {kind:'finish'}] : [...FROST_MAIN.slice(0,4),walk(3100),{kind:'jump',x:3220,y:492},walk(5400),{kind:'finish'}]);

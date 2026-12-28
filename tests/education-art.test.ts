@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { loadSpellingAssets, type SpellingAssets } from '../src/art/spelling';
 import { EducationSession, TRAIL_WORDS } from '../src/game/education';
+import { LEVELS } from '../src/world/levels';
+import { TrailSession } from '../src/game/overworld';
 import { EducationOverlay } from '../src/game/education-overlay';
 
 const requested: string[] = [];
@@ -58,7 +60,8 @@ function recordingContext() {
 it.each(TRAIL_WORDS)('renders $word from separate glyphs and preserves independent tiles and reward rules', config => {
   const session = new EducationSession(); session.selectTrail(config.id);
   session.pickups.forEach(pickup => session.collect(pickup.id));
-  const overlay = new EducationOverlay(session, artwork); overlay.showAssembly(() => {});
+  const trails = new TrailSession();
+  const overlay = new EducationOverlay(session, artwork, undefined, trails); overlay.showAssembly(() => {});
   const before = JSON.stringify(session);
   const mixed = recordingContext(); overlay.draw(mixed.ctx);
   expect(mixed.images.filter(call => call.image === artwork.tile)).toHaveLength(4);
@@ -69,6 +72,8 @@ it.each(TRAIL_WORDS)('renders $word from separate glyphs and preserves independe
   expect(JSON.stringify(session)).toBe(before);
   expect(mixed.images).toContainEqual({ image: stickers[config.id], operation: 'destination-out' });
   session.pickups.forEach(pickup => session.place(pickup.id));
+  expect(trails.results.size).toBe(0);
+  trails.mark(LEVELS.find(level => level.id === config.id)!, 0, 0);
   const earned = recordingContext(); overlay.draw(earned.ctx);
   expect(earned.images.filter(call => call.image === artwork.tile)).toHaveLength(4);
   expect(earned.images).toContainEqual({ image: stickers[config.id], operation: 'source-over' });
@@ -78,5 +83,5 @@ it.each(TRAIL_WORDS)('renders $word from separate glyphs and preserves independe
   expect(book.images.filter(call => call.operation === 'source-over').map(call => call.image))
     .toEqual([stickers[config.id], stickers[config.id]]);
   expect(book.images.filter(call => call.operation === 'destination-out')).toHaveLength(TRAIL_WORDS.length - 1);
-  expect(session.stickers).toHaveLength(1);
+  expect(trails.results.size).toBe(1);
 });

@@ -83,10 +83,12 @@ describe('stacked permanent support contracts', () => {
     Object.assign(live.player, { x: 560, y: 420 - 34 });
     scene.update(1 / 60, neutral);
     expect(scene.screenState).toBe('playing');
+    expect(scene.session.results.size).toBe(0);
     Object.assign(live.player, { x: 560, y: 980 - 34, onGround: false });
     // Airborne at the threshold is insufficient; movement must resolve real floor support.
     scene.update(1 / 60, neutral);
     expect(scene.screenState).toBe('finish');
+    expect(scene.session.results.has('quarry')).toBe(true);
     const run = live.run;
     scene.activateFinish('Build');
     scene.menuTargets.find(t => t.label === 'Find more letters')!.action();

@@ -7,14 +7,13 @@ import { LEVELS, TREETOP_TIMBERS } from '../src/world/levels';
 import { surfaceY, type Player } from '../src/game/movement';
 import { damagePlayer, recoverFromFall, type RunState } from '../src/game/interactions';
 
-it('bags every independent pickup without automatically assembling or earning a sticker', () => {
+it('bags every independent pickup without automatically assembling', () => {
   const session = new EducationSession();
   for (const pickup of [...LETTER_PICKUPS].reverse()) {
     expect(session.collect(pickup.id)).toBe(true);
     expect(session.wordProgress).toBe('_ _ _ _');
-    expect(session.hasWordSticker).toBe(false);
+    expect(session.wordComplete).toBe(false);
   }
-  expect(session.stickers).toEqual([]);
   for (const pickup of LETTER_PICKUPS) expect(session.collect(pickup.id)).toBe(false);
   expect(session.collect('unknown')).toBe(false);
 });
@@ -30,12 +29,11 @@ it('uses each collected E once and fills the first matching space even with the 
   expect(session.place(t.id)).toBe(true);
   expect(session.place(r.id)).toBe(true);
   expect(session.wordProgress).toBe('T R E _');
-  expect(session.stickers).toEqual([]);
   expect(session.place(e1.id)).toBe(true);
   expect(session.wordProgress).toBe('T R E E');
   expect(session.place(e1.id)).toBe(false);
   expect(session.pile).toEqual([]);
-  expect(session.stickers).toEqual(['Timbers TREE']);
+  expect(session.wordComplete).toBe(true);
 });
 
 const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
@@ -63,26 +61,26 @@ it('collects on Timbers and retains education through health/pit recovery, repla
   expect(scene.education.letterCount).toBe(4);
   expect(scene.education.wordProgress).toBe('_ _ _ _');
   LETTER_PICKUPS.forEach(pickup => scene.education.place(pickup.id));
-  expect(scene.education.hasWordSticker).toBe(true);
-  const rewards = scene.education.stickers;
+  expect(scene.education.wordComplete).toBe(true);
+  expect(scene.session.results.size).toBe(0);
   recoverFromFall(live.run, live.player, [], TREETOP_TIMBERS);
   live.run.health = 1; live.run.invulnerableSeconds = 0;
   damagePlayer(live.run, live.player, 1, [], TREETOP_TIMBERS);
-  expect(scene.education.stickers).toEqual(rewards);
+  expect(scene.session.results.size).toBe(0);
   live.player.x = TREETOP_TIMBERS.finish.x; live.player.y = TREETOP_TIMBERS.finish.y - 34;
   scene.update(1 / 60, neutral);
   scene.educationOverlay.close();
   scene.activateFinish('Again');
   expect(scene.education.letterCount).toBe(4);
   expect(scene.education.wordProgress).toBe('T R E E');
-  expect(scene.education.stickers).toEqual(rewards);
+  expect(scene.session.results.has('timbers')).toBe(true);
   scene.returnToTrails();
   scene.selectDestination(0); scene.startSelected();
-  expect(scene.education.stickers).toEqual(rewards);
+  expect(scene.session.results.has('timbers')).toBe(true);
   scene.returnToTrails(); scene.selectDestination(2); scene.startSelected();
   expect(scene.education.letterCount).toBe(4);
   expect(scene.education.wordProgress).toBe('T R E E');
-  expect(timbers().scene.education.stickers).toEqual([]);
+  expect(timbers().scene.session.results.size).toBe(0);
 });
 
 it('does not cross-collect Timbers identities when collecting on Plains', () => {
@@ -175,7 +173,7 @@ it('places one tile per controller press and saves partial progress when choosin
   buildYourWord(scene);
   expect(scene.education.wordProgress).toBe('_ _ E _');
   expect(scene.menuTargets.map(target => target.label)).toEqual(['Letter R', 'Letter T', 'Letter E 1', 'Later']);
-  expect(scene.education.stickers).toEqual([]);
+  expect(scene.session.results.size).toBe(1);
 });
 
 it('returns beside the summit in the same run and waits for deliberate re-entry', () => {
@@ -239,5 +237,5 @@ it('keeps the letter in its pouch slot after the pickup flight without awarding 
   for (let frame = 0; frame < 60; frame++) scene.update(1 / 60, neutral);
   scene.drawHud(ctx);
   expect(text.filter(value => value === 'T')).toHaveLength(1);
-  expect(scene.education.stickers).toEqual([]);
+  expect(scene.session.results.size).toBe(0);
 });

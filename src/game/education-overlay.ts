@@ -6,7 +6,7 @@ import type { WorldAssetMap } from '../world/assets';
 import { LEVELS } from '../world/levels';
 import type { EducationSession, LetterPickup } from './education';
 import { drawMenuChoice, moveChoice } from './menu-choice';
-import { trailName, type MenuTarget, type TrailSession } from './overworld';
+import { trailName, type MenuTarget, TrailSession } from './overworld';
 import { BOOK_BACK, BOOK_PLAY, drawStickerBook, stickerBounds } from './sticker-book';
 
 type Activity =
@@ -25,7 +25,7 @@ export class EducationOverlay {
   private direction = 0;
 
   constructor(private readonly session: EducationSession, private readonly artwork?: SpellingAssets,
-    private readonly ui?: InterfaceKit, private readonly trails?: TrailSession, private readonly worlds?: WorldAssetMap) {}
+    private readonly ui?: InterfaceKit, private readonly trails = new TrailSession(), private readonly worlds?: WorldAssetMap) {}
 
   get open(): boolean { return this.activity !== undefined; }
   showAssembly(findMore: () => void, onClose?: () => void): void {
@@ -49,22 +49,20 @@ export class EducationOverlay {
   }
 
   get exitLabel(): string {
-    return this.activity?.kind === 'book' ? BOOK_BACK.label : this.session.hasWordSticker ? 'Done' : 'Later';
+    return this.activity?.kind === 'book' ? BOOK_BACK.label : this.session.wordComplete ? 'Done' : 'Later';
   }
   get title(): string {
     return this.activity?.kind === 'book' ? 'Sticker book'
-      : `${this.session.hasWordSticker ? 'Completed' : 'Build'} ${this.session.config.word}`;
+      : `${this.session.wordComplete ? 'Completed' : 'Build'} ${this.session.config.word}`;
   }
   private get prompt(): string {
-    if (this.session.hasWordSticker) return `${this.session.config.word} sticker earned!`;
+    if (this.session.wordComplete) return 'Well done!';
     return this.session.pile.length ? 'Pick a letter' : 'Find more letters on the trail';
   }
   get description(): string {
     if (this.activity?.kind === 'book') {
-      const level = LEVELS[this.activity.index], progress = this.session.progressFor(level.id);
-      return [`${this.session.stickers.length}/${LEVELS.length} stickers`, trailName(level),
-        progress.hasWordSticker ? `${progress.config.word} sticker earned` : `${progress.letterCount}/4 letters`,
-        this.trails?.description(level)].filter(Boolean).join(' · ');
+      const level = LEVELS[this.activity.index];
+      return [`${this.trails.results.size}/${LEVELS.length} stickers`, trailName(level), this.trails.description(level)].join(' · ');
     }
     return `${this.title} · ${this.session.wordProgress} · Bag ${this.session.letterCount}/4 · ${this.prompt}`;
   }
@@ -109,10 +107,9 @@ export class EducationOverlay {
       { ...BOOK_PLAY, description: this.description, action: () => { this.close(); book.play(book.index); } },
       { ...BOOK_BACK, description: `Return to ${book.origin}`, action: () => this.close() },
       ...LEVELS.map((level, i) => {
-        const progress = this.session.progressFor(level.id);
         return {
           ...stickerBounds(i), label: trailName(level), pressed: i === book.index,
-          description: progress.hasWordSticker ? `${progress.config.word} sticker earned` : `${progress.letterCount}/4 letters`,
+          description: this.trails.description(level),
           focus: () => { book.index = i; },
           action: () => { book.index = i; this.selected = 0; },
         };
@@ -132,7 +129,7 @@ export class EducationOverlay {
     return `Letter ${pickup.letter}${copies.length > 1 ? ' ' + (copies.indexOf(pickup) + 1) : ''}`;
   }
   private wordTargets(word: Extract<Activity, { kind: 'word' }>): MenuTarget[] {
-    if (this.session.hasWordSticker) return [{
+    if (this.session.wordComplete) return [{
       label: this.exitLabel, x: 233, y: 188, width: 100, height: 26, description: 'Return to trail results', action: () => this.close(),
     }];
     const targets: MenuTarget[] = this.session.pile.map((pickup, index) => ({
@@ -151,19 +148,19 @@ export class EducationOverlay {
   draw(ctx: CanvasRenderingContext2D): void {
     if (this.activity?.kind === 'book') {
       const { index } = this.activity, level = LEVELS[index];
-      drawStickerBook(ctx, { index, best: this.trails?.results.get(level.id), gems: this.worlds?.[level.atlas].gems,
+      drawStickerBook(ctx, { index, results: this.trails.results, gems: this.worlds?.[level.atlas].gems,
         session: this.session, artwork: this.artwork, ui: this.ui, source: this.source, targets: this.targets });
     } else if (this.activity) this.drawAssembly(ctx);
   }
   private drawAssembly(ctx: CanvasRenderingContext2D): void {
-    const { config, pile, hasWordSticker } = this.session;
+    const { config, pile, wordComplete } = this.session;
     ctx.save();
     ctx.fillStyle = '#0c192288'; ctx.fillRect(0, 0, 426, 240);
     drawKitFrame(ctx, this.ui, 'panel', 20, 14, 386, 212, { fill: '#10252c' });
     ctx.fillStyle = '#ffda75'; ctx.font = UI_FONT;
-    drawCenteredText(ctx, hasWordSticker ? 'Word complete!' : 'Build your word', 213, 46);
+    drawCenteredText(ctx, wordComplete ? 'Word complete!' : 'Build your word', 213, 46);
     ctx.fillStyle = '#0c1922'; ctx.fillRect(38, 56, 124, 124);
-    drawSticker(ctx, this.artwork?.stickers[config.id], 44, 62, 112, hasWordSticker ? undefined : '#254451');
+    drawSticker(ctx, this.artwork?.stickers[config.id], 44, 62, 112, this.trails.results.has(config.id) ? undefined : '#254451');
     [...config.word].forEach((letter, index) => {
       const x = LETTER_X + index * LETTER_GAP;
       if (!this.session.isPlaced(index)) {
@@ -177,7 +174,7 @@ export class EducationOverlay {
       if (pile[index]) drawLetterTile(ctx, this.artwork?.tile, pile[index].letter, target.x, target.y, 42, 32, target.selected);
       else drawMenuChoice(ctx, this.ui, target);
     });
-    ctx.fillStyle = hasWordSticker ? '#ffda75' : '#e9f2df';
+    ctx.fillStyle = wordComplete ? '#ffda75' : '#e9f2df';
     drawCenteredText(ctx, this.prompt, 282, pile.length ? 174 : 140);
     ctx.restore();
   }

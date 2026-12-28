@@ -897,7 +897,7 @@ test.describe('Word reward', () => {
     await expect(status).not.toContainText('sticker earned');
     await page.keyboard.down('Space');
     await expect(status).toContainText('T R E E');
-    await expect(status).toContainText('TREE sticker earned!');
+    await expect(status).toContainText('Well done!');
     await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(1);
     await page.keyboard.down('Space');
     await releasedFrames(page);
@@ -915,7 +915,7 @@ test.describe('Word reward', () => {
     await expect(button('TREETOP TIMBERS')).toHaveAttribute('aria-description', /Sticker earned/);
     await button('Stickers').tap();
     await expect(status).toContainText('1/6 stickers');
-    await expect(button('Treetop Timbers')).toHaveAttribute('aria-description', /TREE sticker earned/);
+    await expect(button('Treetop Timbers')).toHaveAttribute('aria-description', /Sticker earned/);
     await expectClearViewport(page);
     await button('Play this trail').tap();
     await expect(status).toContainText('Playing · Letter bag: 4/4');

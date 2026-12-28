@@ -64,11 +64,9 @@ function drawLeaderboardStatus(ctx: CanvasRenderingContext2D, ui: InterfaceKit |
 
 function drawPrize(ctx: CanvasRenderingContext2D, progress: TrailEducation, ui?: InterfaceKit, spelling?: SpellingAssets): void {
   drawKitFrame(ctx, ui, 'paper', 22, 79, 218, 57, { fill: '#ffdda0' });
-  const earned = progress.hasWordSticker;
-  drawSticker(ctx, spelling?.stickers[progress.config.id], 29, 82, 50, earned ? undefined : '#cc8b48');
+  drawSticker(ctx, spelling?.stickers[progress.config.id], 29, 82, 50);
   ctx.textAlign = 'left'; ctx.fillStyle = '#10252c';
-  const message = progress.letterCount === 4 ? 'All letters found!' : `${progress.letterCount} of 4 letters found`;
-  ctx.fillText(earned ? 'Sticker earned!' : message, 90, 97);
+  ctx.fillText('Sticker earned!', 90, 97);
   drawLetterSlots(ctx, progress, 90, 104, 18);
 }
 

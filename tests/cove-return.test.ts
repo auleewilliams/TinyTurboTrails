@@ -18,7 +18,7 @@ it.each([
   expect(route.scene.education.pickups.filter(p=>!route.scene.education.hasLetter(p.id)).map(p=>p.id).sort()).toEqual(ids.map(id=>`cove-letter-${id}`).sort());
   const run=route.runState, earned=new Set(run.collectedGems);retrace(route);
   route.run(back);expect(route.scene.education.letterCount).toBe(4);
-  expect(route.scene.education.hasWordSticker).toBe(false);
+  expect(route.scene.education.wordComplete).toBe(false);
   route.run(COVE_LOWER);expect(route.scene.screenState).toBe('finish');
   expect((route.scene as unknown as {run:typeof run}).run).toBe(run);
   expect([...earned].every(id=>run.collectedGems.has(id))).toBe(true);
@@ -26,6 +26,6 @@ it.each([
   for (const p of route.scene.education.pickups) {
     route.scene.menuTargets.find(t=>t.label===`Letter ${p.letter}`)!.action();
   }
-  expect(route.scene.education.hasWordSticker).toBe(true);
+  expect(route.scene.education.wordComplete).toBe(true);
   expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
 });

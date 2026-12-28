@@ -175,7 +175,14 @@ dependency — the shipped game never calls an image generator.
 
 ## Progress and persistence
 
-Run progress and separate cosmetic completion badges exist only in memory. Checkpoint retries
+Each valid finish in Explore or Race immediately records the trail's sticker
+and completion together (#295). This one page-session record also holds the
+best gem and star counts independently. A replay can improve either count
+without awarding another sticker. Pickups, discoveries, time, points,
+connectivity and initials have no bearing on the award. Leaving or restarting
+before the arch earns nothing. Reload clears all six trails' records.
+
+Run progress exists only in memory. Checkpoint retries
 preserve collected gems and special stars. Current health is also memory-only and resets on
 respawn, replay and level selection. Choosing Again starts a fresh run.
 Level changes also clear special stars. Do not persist checkpoints,
@@ -305,11 +312,11 @@ trail and **Map** returns to its stop. On Sandy Cove, **Map** takes the
 primary position and **Again** remains below it.
 
 - Explore shows the gem count and total, plus star icons on trails with stars.
-  The paper prize card shows letters found in word order and a **Build** button.
-  An earned sticker appears in colour and replaces the offer to build.
+  The paper prize card shows the earned sticker in colour and letters found
+  in word order. Offer **Build** until the word is complete.
 - Race shows the first finish's gem, star and slime counts and points, time
   and bonus, and total score. Omit unavailable categories. Put **Top 10** and
-  **Word** side by side until the sticker is earned, then keep **Top 10**.
+  **Word** side by side until the word is complete, then keep **Top 10**.
   Put leaderboard status below Henry. Keep the qualifying initials flow
   after his cheer.
 - Match the native buttons to the visible labels and targets. Accept arrows,
@@ -437,9 +444,8 @@ or earns a sticker.
 Show four guided spaces and a mixed pile of collected, unplaced tiles.
 **Pick a letter** places that tile in the next matching space in one action.
 Either copy of a repeated letter works, once each. **Later** preserves
-placed letters. Completing the word shows the assembled tiles and the
-full-colour sticker immediately, with **Done** as the sole, focused button.
-Award exactly one sticker per word per page session. Later, Done, Escape and
+placed letters. Completing the word shows the assembled tiles with **Done**
+as the sole, focused button. Later, Done, Escape and
 Start return to the same results with Next trail or the final Map selected.
 Freeze the run while the activity is open and discard elapsed time and held
 confirmation on transitions.
