@@ -191,8 +191,8 @@ For an owner-led desktop check, use the existing [controls](../README.md#control
   Try Settings from the map, Pause and results. Check the On/Off labels for
   Sound, Controller rumble and Touch buttons, then check where Done returns
   focus. Cancel both Start again and Map before trying each confirmation.
-  Verify a restart resets the clock and pickups while keeping letters.
-  Try pointer selection and optional word-building separately from gameplay.
+  Verify a restart resets the clock and pickups while keeping earned stickers.
+  Browse the book by pointer and check Back restores the original selection.
 
 These are check instructions, not results or new release blockers. Record date,
 exact source commit, OS, desktop/laptop device, installed browser/version (or

@@ -73,9 +73,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('returns to $level.nam
   scene.update(1 / 60, neutral);
   const live = scene as unknown as Live;
   const result = { gems: live.run.collectedGems.size, stars: live.run.collectedSpecials.size };
-  expect(scene.educationOverlay.open).toBe(false);
   expect(scene.menuTargets.some(target => target.label === 'Next trail')).toBe(index < LEVELS.length - 1);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.activateFinish('Map');
   expect(scene.screenState).toBe('map');
   expect(scene.selectedLevelName).toBe(level.name);
@@ -88,13 +86,10 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('returns to $level.nam
   expect(make(index).session.results.size).toBe(0);
 });
 
-it('restarts the selected timed trail from the beginning while retaining letters and session bests', () => {
+it('restarts the selected timed trail from the beginning while retaining stickers and session bests', () => {
   const scene = make(), level = LEVELS[0];
   scene.startSelected('Race');
   const live = scene as unknown as Live;
-  const letter = scene.education.pickups[0];
-  scene.education.collect(letter.id);
-  scene.education.place(letter.id);
   scene.session.mark(level, 2, 1);
   live.run.health = 1; live.run.checkpointId = level.checkpoints[0].id;
   live.run.collectedGems.add(level.entities.find(item => item.kind === 'gem')!.id);
@@ -107,8 +102,6 @@ it('restarts the selected timed trail from the beginning while retaining letters
   expect(live.run).toEqual(createRun(level));
   expect(live.player).toEqual(createPlayer(level.start.x, level, level.start.y));
   expect(scene.competitiveScore).toMatchObject({ elapsedTenths: 0, total: 0, finished: false });
-  expect(scene.education.hasLetter(letter.id)).toBe(true);
-  expect(scene.education.wordProgress).toBe('H _ _ _');
   expect(scene.session.results.get(level.id)).toEqual({ gems: 2, stars: 1 });
 });
 
@@ -136,7 +129,6 @@ it('records a finished run and preserves it through a worse replay and a new tra
   expect(live.run).toEqual(createRun(LEVELS[0]));
   live.player.x = LEVELS[0].finish.x;
   scene.update(1 / 60, neutral);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.activateFinish('Map');
   expect(scene.session.results.get(LEVELS[0].id)).toEqual({ gems: 2, stars: 1 });
   expect(scene.menuTargets[0].description).toContain(`Session best: 2 of ${live.run.gemTotal} gems, 1 of 3 stars`);
@@ -159,7 +151,6 @@ it('requires neutral input after finishing and never advances gameplay on the ma
   scene.update(1 / 60, { ...neutral, jumpHeld: true, horizontal: 1 });
   for (let frame = 0; frame < 20; frame++) scene.update(1 / 60, { ...neutral, jumpHeld: true, horizontal: 1 });
   expect(scene.screenState).toBe('finish');
-  expect(scene.educationOverlay.open).toBe(false);
   const trail = scene.selectedLevelName;
   scene.update(1 / 60, neutral);
   // Again is below the default action.
@@ -243,7 +234,6 @@ it('keeps D-pad Up available for Explore and returns from Stickers to its opener
   expect(scene.playMode).toBe('Race');
   const up = { ...neutral, vertical: -1, activityPressed: true };
   scene.handleMenuInput(up); scene.update(1 / 60, up);
-  expect(scene.educationOverlay.open).toBe(false);
   expect(scene.playMode).toBe('Explore');
 });
 

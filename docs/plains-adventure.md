@@ -28,10 +28,17 @@ heal; damage removes a heart, and losing all hearts or falling recovers to the
 latest checkpoint with health refilled and gems retained. See
 [interaction rules](gameplay-interactions.md) and [movement](gameplay-movement.md).
 
-At the finish, Henry cheers beside the arch. Explore shows the gems you
-collected out of the trail total, stars where available and a paper prize
-card. Race shows how each pickup, slime and time bonus contributed to your
-score. Leaderboard messages appear below Henry.
+At the finish, Henry cheers beside the arch and you earn that trail's sticker.
+Explore and Race share one collection until you reload. Even a finish with
+no pickups or points counts, and you can leave right away without posting a
+score. Both modes show the sticker on a paper card. **Sticker earned!**
+appears briefly on your first finish. After that, the card shows the
+trail name next to your sticker.
+
+Explore shows the gems you collected out of the trail total and stars where
+available. Race shows how each pickup, slime and time bonus contributed to
+your score. Leaderboard messages appear below the sticker. You can choose
+an action while Henry is still cheering.
 
 **Next trail** is selected first. It immediately starts the next trail in
 the same mode. **Again** restarts this trail. **Map** returns to its flag.
@@ -41,30 +48,20 @@ Move between actions with arrows, Tab, the D-pad or stick. Press Space,
 Enter or a face button to choose. You can also click or tap a button.
 Release a held control before confirming on a new screen.
 
-### Building a word
-
-Choose **Build** on the Explore card or **Word** next to Top 10 in Race.
-Pick a letter to fill its matching space. In HILL and TREE, either repeated
-letter fills the first matching space still open. **Later** keeps every
-letter you placed. If you missed any, **Find more letters** takes you back
-near the finish in the same run. Move away from the arch before crossing
-again. A complete word earns a full-colour sticker. **Done** returns to
-results, with the large action selected. You can skip the word entirely.
-
 ### Sticker book
 
 Choose **Stickers** on the title or map. Browse with Left and Right or
-select a sticker or silhouette. The right page shows the trail, its sticker,
-letters and best gem and star counts. Up and Down switch between **Play this
+select a sticker or silhouette. The right page shows the trail, its sticker
+and best gem and star counts. Up and Down switch between **Play this
 trail** and **Back**. Playing uses the last mode you chose on the map, or
 Explore if you haven't chosen one. Back leaves your original selection intact.
 
 New runs reset player, camera, health, checkpoint, collectibles, platforms,
 entity animation, effects and HUD hints together. Each finish records the
 best gem and star counts independently. The Explore card shows them beside
-the letters found and sticker for that trail. Before a first finish the counts
+the sticker for that trail. Before a first finish the counts
 are zero. Trails without stars omit them. Accessible place descriptions include
-session results. Reload clears the flags, counts, letters and stickers.
+session results. Reload clears the flags, counts and stickers.
 Posted Race scores stay on the server.
 
 ## Race mode
@@ -75,9 +72,30 @@ elapsed minutes, seconds and tenths beside your points. Pause or
 switch away from the game to stop the clock. Returning to the map keeps the
 mode for this page session. Reloading selects Explore again.
 
+Finish a Race to set a **Best time** for that trail on its map card and
+results. Beat it by at least a tenth to see **New record!** and the time
+you saved. A tie keeps your earlier run. You can set a record with fewer
+points, offline or after skipping initials. Reloading clears your times.
+
+On a replay, the first visit to a checkpoint can show **0.8s ahead**,
+**0.5s behind** or **Same time** just after **Checkpoint reached!**.
+The comparison is with that flag on your fastest finish. If either run
+skips a flag, there's no comparison. You can still go back to change your
+recovery point without changing the first time you reached it.
+
+To race your fastest finish, choose **Race** and open **Settings** from
+the map, results or pause menu. Turn on **Ghost**. A translucent Henry
+replays that run when he is in view. He waits when the clock stops and
+disappears when his run ends. Only you can collect rewards. Switch him off
+at any time and the best time and checkpoint comparisons still work.
+
+The switch starts **Off** on each page load. The game keeps your choice
+across trails. It can replay up to ten minutes per trail. A longer finish
+still counts for your best time and checkpoint comparisons.
+
 Each gem earns **100 points**, each squashed slime **200** and each gold star
-**1,000**. Each one counts once, even after returning to a checkpoint. Letters
-and stickers are optional. Reaching the finish adds one bonus point for each
+**1,000**. Each one counts once, even after returning to a checkpoint.
+Stickers add no points. Reaching the finish adds one bonus point for each
 tenth of a second left in the trail's bonus window. You can keep playing after
 the bonus reaches zero without losing any points.
 
@@ -94,9 +112,8 @@ These are starting values for playtesting. The windows allow roughly six times
 the duration of a simulated direct route, rounded up to the next 30 seconds.
 For example, finishing Plains in 0:45.0 adds 750 points.
 
-The first finish locks the result. **Find more letters** keeps that final score
-and time on screen while Henry explores. More pickups can still improve the
-map's gem and star counts. **Again** starts a new attempt.
+Turn back for any missed pickups before reaching the arch. Crossing it
+locks your score and time. **Again** starts a new attempt.
 
 If you qualify for the weekly or all-time top 10, enter three initials after
 the celebration. Type them or use left/right to choose a slot and up/down to
@@ -132,7 +149,7 @@ Art material choices never change collision geometry or movement tuning.
 
 Use Pause at the top right, Escape or Start to stop play. Resume continues the
 run. Start again asks before resetting the trail, including the Race
-clock and points. Collected letters and session bests stay. Map asks before
+clock and points. Stickers and session bests stay. Map asks before
 abandoning the run. Stay and Cancel return to Pause. T opens the leave check
 and pressing T again confirms it.
 
@@ -165,7 +182,6 @@ continue without stars. See [routes and rules](signature-challenges.md).
 
 Play opens the unrestricted trail map with Plains selected. At each finish,
 Henry crouches, jumps, cheers and lands once before holding victory at double
-size. The results stay available throughout. Settings, word building and
-focus loss freeze the sequence. Reduced motion shows still victory and
+size. The results stay available throughout. Settings and focus loss freeze the sequence. Reduced motion shows still victory and
 fixed sparkles without moving confetti. See the
 [story and owner checklist](patchwork-vale-story.md).

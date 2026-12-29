@@ -15,6 +15,7 @@ const regenerate = process.argv.includes('--regenerate');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const approved = [], regenerated = [];
 for (const [name, entry] of Object.entries(record.sprites)) {
+  if (name === 'pouch') continue; // Only the stickers and the Race initials backing are still used.
   if (entry.preparation === 'chroma-key') {
     const sourceBytes = await readFile(`${source}/${entry.source}`);
     if (sha256(sourceBytes) !== entry.sourceSha256) throw new Error(`Changed generated source: ${name}`);
@@ -41,5 +42,8 @@ for (const [name, entry] of Object.entries(record.sprites)) {
 for (const { path, bytes } of regenerated) await writeFile(path, bytes);
 if (regenerate) await writeFile(recordPath, `${JSON.stringify(record, null, 2)}\n`);
 await mkdir(target, { recursive: true });
-for (const { name, bytes } of approved) await writeFile(`${target}/${name}.png`, bytes);
-console.log(`Copied ${approved.length} approved spelling sprites with verified dimensions and SHA-256 hashes.`);
+await mkdir('public/assets/interface', { recursive: true });
+for (const { name, bytes } of approved) {
+  await writeFile(name === 'tile' ? 'public/assets/interface/initial.png' : `${target}/${name}.png`, bytes);
+}
+console.log(`Copied ${approved.length} approved sticker and initials sprites with verified dimensions and SHA-256 hashes.`);

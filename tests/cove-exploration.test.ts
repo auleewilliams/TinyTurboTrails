@@ -20,7 +20,7 @@ it('preserves Cove totals and collectible identities with three firm checkpoints
   expect(SANDY_COVE.entities.filter(e=>['special','hazard','crumbling-ledge'].includes(e.kind))).toEqual([]);
   expect(SANDY_COVE.entities.filter(e=>e.kind==='spring')).toHaveLength(1);
   expect(SANDY_COVE.checkpoints).toHaveLength(3);
-  for(const p of [SANDY_COVE.start,...SANDY_COVE.checkpoints,SANDY_COVE.retrace!]) {
+  for(const p of [SANDY_COVE.start,...SANDY_COVE.checkpoints,SANDY_COVE.finish]) {
     expect(hasFixedSupport(SANDY_COVE,p)).toBe(true);
     for(const x of [p.x-9,p.x,p.x+9]) expect(surfaceAt(SANDY_COVE,x).material).toBeUndefined();
   }
@@ -46,7 +46,6 @@ it.each([[.016],[.032],[.01,.022,.016]].map(cadence=>({cadence})))('finishes and
 it.each([[.016],[.032],[.01,.022,.016]].map(cadence=>({cadence})))('earns all 42 gems through complete ordinary-input discoveries at %j cadence', ({cadence})=>{
   const route=coveRewards(cadence);
   expect(route.scene.screenState).toBe('finish');expect(route.runState.collectedGems.size).toBe(42);
-  expect(route.scene.education.letterCount).toBe(4);
   expect(route.events.filter(e => e.type === 'spring')).toHaveLength(1);
   expect(route.events.filter(e=>['damage','recover'].includes(e.type))).toEqual([]);
 });
@@ -94,7 +93,6 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   expect(prompt()).toBeDefined();
 
   const score = scoreRun(SANDY_COVE.id, runState, false);
-  const letters = scene.education.letterCount;
   const { x, y } = player;
   useSpade();
   expect(scene.inStation).toBe(true);
@@ -122,7 +120,6 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   scene.exitStation();
   expect(player).toMatchObject({ x, y, vx: 0, jumpBufferSeconds: 0 });
   expect(scoreRun(SANDY_COVE.id, runState, false)).toEqual(score);
-  expect(scene.education.letterCount).toBe(letters);
   scene.menuTargets.find(target => target.label === 'Decorate')!.action();
   expect(scene.stationDescription).toContain('Left Turret, Middle Fan shell, Right Forked flag');
   scene.handleMenuInput(neutral);
@@ -210,7 +207,7 @@ it.each(rewardPlatforms.map((platform,index)=>({platform,index})))('misses the a
     expect(route.events.filter(e=>['spring','damage','recover'].includes(e.type))).toEqual([]);
   }
 });
-it('keeps the castle, earned rewards and completion through retracing and checkpoint recovery',()=>{
+it('keeps the castle and gems through backtracking and checkpoint recovery before the finish',()=>{
   const route = covePilot();
   route.run([walk(sandPile.x)]);
   const action = (label: string) => route.scene.menuTargets.find(target => target.label === label)!.action();
@@ -221,8 +218,8 @@ it('keeps the castle, earned rewards and completion through retracing and checkp
   route.scene.aimStation(101, 132);
   action('Place');
   action('Exit');
-  route.run(COVE_LOWER);const gems=new Set(route.runState.collectedGems);
-  route.scene.activateFinish('Build');route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  route.run(COVE_LOWER.slice(0, -1));
+  const gems=new Set(route.runState.collectedGems);
   for(const cp of [...SANDY_COVE.checkpoints].reverse()) {
     route.run([walk(cp.x)]);expect(route.runState.checkpointId).toBe(cp.id);
     const before=route.events.filter(e=>e.type==='checkpoint').length;
@@ -231,13 +228,16 @@ it('keeps the castle, earned rewards and completion through retracing and checkp
       if(cause==='fall')recoverFromFall(route.runState,route.player,[],SANDY_COVE);
       else {route.runState.health=1;route.runState.invulnerableSeconds=0;damagePlayer(route.runState,route.player,1,[],SANDY_COVE);}
       expect(route.player).toMatchObject({x:cp.x,y:cp.y-34,vx:0,vy:0,onGround:true,platformId:null,jumpBufferSeconds:0});
-      expect(route.runState.collectedGems).toEqual(gems);expect(route.scene.session.results.has('cove')).toBe(true);
+      expect(route.runState.collectedGems).toEqual(gems);expect(route.scene.session.results.has('cove')).toBe(false);
     }
   }
   route.run([walk(sandPile.x)]);
   action('Decorate');
   expect(route.scene.stationDescription).toContain('Left Spiral shell');
   action('Exit');
+  expect(route.scene.sandcastleDescription).toContain('Sandcastle built');
+  route.run(COVE_LOWER);
+  expect(route.scene.session.results.has('cove')).toBe(true);
   const all=coveRewards();
   for(const cause of ['fall','health']) {
     if(cause==='fall') recoverFromFall(all.runState,all.player,[],SANDY_COVE);

@@ -118,7 +118,6 @@ it('retains actually earned gems and completion through snow checkpoint fall and
 it('finishes with the straightforward route and no bonus hop required', () => {
   const route=frostPilot(); route.run(FROST_MAIN);
   expect(route.scene.screenState).toBe('finish');
-  expect(route.scene.education.letterCount).toBe(0);
 });
 
 it('detects a second spring launch from an adverse landing through the unchanged input pilot', () => {

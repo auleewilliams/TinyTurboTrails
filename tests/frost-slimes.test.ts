@@ -49,7 +49,7 @@ it('restores exactly three bobble-hat slimes on bounded safe flat snow', () => {
     for (const c of FROST_RIDGE.checkpoints) expect(right < c.x - 60 || left > c.x + 60).toBe(true);
     for (const s of FROST_RIDGE.entities.filter(e => e.kind === 'spring')) expect(right < s.x - 80 || left > s.x + 80).toBe(true);
     for (const p of FROST_RIDGE.platforms!) expect(right < p.from.x || left > p.from.x + p.width).toBe(true);
-    for (const x of [110, 1190, 2620, 5320, FROST_RIDGE.start.x, FROST_RIDGE.finish.x, FROST_RIDGE.retrace!.x]) expect(x < left - 60 || x > right + 60).toBe(true);
+    for (const x of [FROST_RIDGE.start.x, FROST_RIDGE.finish.x]) expect(x < left - 60 || x > right + 60).toBe(true);
   }
 });
 

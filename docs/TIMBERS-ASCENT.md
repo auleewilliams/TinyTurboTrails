@@ -20,13 +20,12 @@ input stays on that catch. The middle bough and the catch below the spring
 balcony also reach the bound. The low Star 1 bough reaches X40 to catch a
 long bounce past the first slime.
 
-TREE keeps its four stable pickup IDs, including separate E1 and E2 tiles.
 Thirty-three gems, three independent stars and one optional spring remain.
 The low left, spring reward and upper left canopy branches each hold one star;
 an outer canopy catch extends past the initial footprint of star 3. The three
-checkpoints sit on fixed, wide boughs. A missed-letter action returns Henry to
-the lookout with zero motion, retains the run's rewards and requires deliberate
-movement before the bounded, grounded finish can reopen. The height ribbon and
+checkpoints sit on fixed, wide boughs. At the lookout, walk through
+the arch to finish, or jump over it onto the outer bough to explore the
+return path. The arch requires a landing inside its bounds. The ribbon and
 current area follow ascent and descent; previously visited posts stay marked.
 
 ## The middle fork
@@ -124,17 +123,12 @@ notes were local to that earlier review.
 
 ## Test provenance and coverage migration
 
-`tests/timbers-route.test.ts` drives an ordinary climb, a full walk-off
-descent for TREE and a return via the spring in one run. It checks that Henry
-finishes with all 33 gems, three stars and three hearts. Separate cases cover
-an E2-only miss, both forks, a wrong-end catch and short jumps.
-`tests/timbers-runup.test.ts` repeats the spring and recovery with steady
-and irregular input timing.
-
-The smaller browser suite introduced in #267 retired the separate Timbers
-ascent replays. `tests/browser.spec.ts` still exercises the tree with keyboard
-input and checks that assembling TREE earns the sticker. Use the three jumps
-above to check how the encounters feel during play.
+`tests/timbers-route.test.ts` drives the climb, a jump past the arch,
+a full outer descent and a second ascent via the spring. Henry can finish
+with all 33 gems, three stars and three hearts. Separate cases cover both
+forks, a wrong-end catch and short jumps. `tests/timbers-runup.test.ts`
+repeats the spring and recovery with steady and irregular timing.
+Use the three jumps above to check how the encounters feel during play.
 
 ## What to watch during play
 

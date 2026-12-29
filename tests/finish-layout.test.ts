@@ -5,11 +5,11 @@ import { createRun, startNewRun } from '../src/game/interactions';
 import { LEVELS } from '../src/world/levels';
 
 it.each([
-  { race: false, last: false, canBuild: true },
-  { race: true, last: false, canBuild: true },
-  { race: true, last: true, canBuild: false },
-])('keeps results actions distinct with a single large default (%o)', ({ race, last, canBuild }) => {
-  const choices = finishChoices(race, last, canBuild);
+  { race: false, last: false },
+  { race: true, last: false },
+  { race: true, last: true },
+])('keeps results actions distinct with a single large default (%o)', ({ race, last }) => {
+  const choices = finishChoices(race, last);
   const primary = choices[0];
   expect(primary.label).toBe(last ? 'Map' : 'Next trail');
   expect(choices.filter(action => action.label === 'Map')).toHaveLength(1);

@@ -158,8 +158,8 @@ handlers. The actual entrance, aiming and confirmation rules stay separate.
 At the levers, spade and snowball, the real action takes over from the
 picture or arrow. Use E, D-pad Up or a tap. Walking away before trying
 restores the invitation. Leave room for the first Plains Jump lesson and
-keep all markers below notices and clear of the corner controls. No cue
-reads the pouch or changes the trail clock, rewards or collision.
+keep all markers below notices and clear of the corner controls. Cues leave
+the trail clock, rewards and collisions alone.
 Reduced motion freezes reflections. Restart restores the initial scenery.
 
 ## Crumbling ledges
@@ -183,91 +183,44 @@ and fresh-run resets. The `special` pickup event plays the existing sound.
 Its 0.65s sparkle shows `+1 STAR` in Explore and the points earned during scoring.
 Stars never gate the finish.
 
-## Optional six-trail spelling (#189)
+## Trail progress and stickers
 
-Maths is deferred to [issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).
-There is no maths sign, question generator, answer control or number-leaf
-sticker. E and standard D-pad Up at the [trail stations](REQUIREMENTS.md#optional-trail-stations)
-operate the nearby toy. These controls are independent of spelling.
+Hearts show full, empty and recently hit states beside the trail's gem
+and count. Trails with stars have three star icons. The progress ribbon
+fills the rest of the row up to Pause. It tracks Henry's position, activated
+checkpoints and the finish. In [Race mode](plains-adventure.md#race-mode)
+the score and clock sit just below it. This panel moves aside for high jumps.
+Location and checkpoint notices choose a side clear of Henry and the panel.
 
-`EducationSession` belongs to `AdventureScene`, outside `RunState`. Its collected
-IDs, correct placements and earned stickers are independent for each trail and
-survive recovery, replay, map return and trail switching. Reload starts empty,
-with no browser storage.
+Henry can turn back for gems, stars and discoveries before the arch.
+Vertical trails check the finish surface as well as position. The Timbers
+and Sunset arches have bounded entrances. A long jump beyond the Frost
+or Cove arch counts on landing. The finish ends gameplay and locks the Race
+counts, time, bonus and score. **Again** starts a fresh run.
 
-Shared `TRAIL_WORDS` configuration assigns Plains HILL, Quarry ROCK, Timbers TREE,
-Sunset BEAM, Frost SNOW and Cove SAND. Each trail has four stable pickup IDs.
-`supportY` gives the explicit fixed-deck height for Quarry, Timbers and Sunset;
-other pickups use terrain height. Rendering, contact and collection effects share
-`letterSupportY`. Sunset places B on the first intermediate girder, A on the far
-fixed crane dock, E on the descent and M beneath the roof. Contact accepts ±22px
-horizontally and ±24px between Henry's
-centre and a point 20px above ground. The bag count increases once per stable ID,
-with a 0.65-second letter flight toward the bag. With reduced motion, the tile
-fades at the pickup. Collection never fills word spaces or earns rewards. These optional
-objects do not alter level entities, totals or physics.
+`TrailSession` records a sticker and both best pickup counts when a trail
+finishes. Explore and Race share that record. Recovery or leaving before
+the finish grants nothing. Replaying can improve either count while keeping
+a single sticker. Reload clears the collection. The six [sticker images](art/README.md#trail-stickers-and-race-initials-194)
+load by trail ID with the other required art.
 
-The pouch shows each collected letter in its word position. Repeated Es and Ls
-have separate pickup IDs. The pouch keeps showing each letter after you place it
-and when you restart the trail. Hearts show full, empty and recently hit states
-beside the trail's gem and count. Trails with stars have three star icons.
-On other trails, the progress ribbon fills the space.
-
-The top ribbon shows Henry's position, activated checkpoints and the finish.
-In [Race mode](plains-adventure.md#race-mode) the score and run
-clock sit just below it. This panel moves aside for high jumps. Location and
-checkpoint notices choose a side clear of Henry and the panel.
-Scoring uses the run's collected IDs, squashed entities
-and simulation time. The first finish freezes those values and the bonus
-even when **Find more letters** resumes the world clock.
-
-### Word prize and sticker book (#286)
-
-Finishing marks the trail complete and opens results. In Explore, choose
-**Build** on the paper prize card. In Race, choose **Word** beside Top 10.
-The activity shows four guided spaces and the collected, unplaced tiles in
-a mixed order. Each repeated L or E has its own numbered native button.
-Choosing a tile immediately fills the first matching open space. Use a click,
-tap, arrows or Tab and Enter/Space, or the D-pad and a face button. Focus is
-marked by a frame and caret. The status region reports the assembled word.
-
-**Later** saves partial placements in memory. The fourth placement instantly
-reveals the full-colour sticker beside the completed word. **Done** is the
-only action. It receives focus immediately and waits for a fresh press.
-A held key or controller button cannot place the next tile or activate Done.
-Each trail earns one sticker, and its results no longer offer the activity.
-The sticker also appears on the map and in the book. The shared pouch,
-wooden tiles and six [sticker images](art/README.md#approved-builder-kit-spelling-artwork-194)
-load through the required artwork and Retry flow.
-
-On Frost Ridge and Sandy Cove, walking through the arch finishes the trail.
-Jumping over it starts the celebration as soon as Henry lands at the arch's
-height, even at the far edge of the trail.
-
-**Find more letters** appears while any pickup is missing. It closes the
-activity and puts Henry back on solid ground at the trail's return spot.
-The default spot is 28px before the finish. Henry keeps the same `RunState`,
-progress and result. The finish stays inactive until he leaves the finish
-area. On Frost Ridge and Sandy Cove he can safely walk past the arch again
-before heading back down the trail.
-
-Finishing again shows results. Later, Done or Escape/Start also returns
-to results with Next trail (or Map on the last trail) selected. The input
-simulations cover retracing all six trails to find missed letters.
+The first finish shows **Sticker earned!** during Henry's cheer. The paper
+card then keeps the sticker and trail name visible, including on replays.
+The award has its own live region so leaderboard changes, score submission
+and opening Settings cannot repeat the announcement.
 
 Open **Stickers** from the title or map with its button, E or the left bumper.
-The book opens on the currently selected trail. Its left page has six stickers
-in two rows, including silhouettes for unearned stickers. The right page
-shows the selected sticker, collected letters, best gem count and stars
-where applicable. Left and Right browse. Up and Down select **Play this
-trail** or **Back**. Select a sticker directly by tapping, clicking or
-using Tab. Play this trail uses the mode last chosen on the map. Back,
-Escape, Start, E or the left bumper returns to the original screen without
-changing its selection.
+The book opens on the currently selected trail. The left page has six
+stickers in two rows and a count of completed trails. The right page shows
+a larger illustration, best gem count and stars where applicable. The map
+and both pages use silhouettes until completion. Left and Right browse.
+Up and Down select **Play this trail** or **Back**. Select a sticker by
+tapping, clicking or using Tab. Play this trail uses the last mode chosen on
+the map. Back, Escape, Start, E or the left bumper returns to the original
+screen without changing its selection.
 
-The shared overlay revision boundary stops simulation, animation, timers, audio
-and rumble before clock advancement. Closing clears time debt and held actions;
-revision counts every entry/exit, including between rendered frames. Rendering
-never advances state. Finish grounding and harmless static props/slime contact
-remain unchanged. Automated input does not establish child comprehension,
-enjoyment or physical-controller ergonomics; those remain owner-led acceptance.
+Opening the book stops the simulation, animation, timers, audio and rumble.
+Each transition clears held actions and elapsed time, even between frames.
+Rendering never advances state. Finish grounding and harmless static
+props/slime contact remain unchanged. The owner checks child comprehension,
+enjoyment and physical-controller ergonomics in playtesting.

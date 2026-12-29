@@ -8,6 +8,7 @@ export const PAUSE_BUTTON = { x: 395, y: 5, width: 26, height: 22 };
 const RESULT_SETTINGS = { x: 392, y: 5, width: 29, height: 24 };
 const PAUSE_PANEL = { x: 122, y: 34, width: 182, height: 200 };
 const SETTINGS_PANEL = { x: 88, y: 14, width: 250, height: 214 };
+const RACE_SETTINGS_PANEL = { ...SETTINGS_PANEL, y: 5, height: 230 };
 const CHECK_PANEL = { x: 83, y: 62, width: 260, height: 136 };
 const INK = '#e9f2df', DARK = '#10252c', GOLD = '#ffda75';
 
@@ -49,9 +50,11 @@ export interface PauseActions {
   soundEnabled: () => boolean;
   rumbleEnabled: () => boolean;
   touchEnabled: () => boolean;
+  ghostEnabled: () => boolean | undefined;
   toggleSound: () => void;
   toggleRumble: () => void;
   toggleTouch: () => void;
+  toggleGhost: () => void;
 }
 
 const titles = { pause: 'Paused', restart: 'Start this trail again?', leave: 'Leave this trail?', settings: 'Settings' };
@@ -78,7 +81,9 @@ export class PauseMenu {
   get title(): string { return titles[this.page]; }
   get settingsOpen(): boolean { return this.page === 'settings'; }
   get confirming(): boolean { return this.page === 'leave' || this.page === 'restart'; }
+  private get raceSettings(): boolean { return this.settingsOpen && this.actions.ghostEnabled() !== undefined; }
   get panel(): typeof PAUSE_PANEL {
+    if (this.raceSettings) return RACE_SETTINGS_PANEL;
     return this.confirming ? CHECK_PANEL : this.page === 'settings' ? SETTINGS_PANEL : PAUSE_PANEL;
   }
 
@@ -116,15 +121,15 @@ export class PauseMenu {
   }
 
   private get message(): string {
-    return this.page === 'restart' ? 'You keep the letters you found.' : 'This trail will start again next time.';
+    return this.page === 'restart' ? 'You keep your stickers.' : 'This trail will start again next time.';
   }
 
   get targets(): MenuTarget[] {
     const targets: MenuTarget[] = [];
-    const add = (label: string, action: () => void, x: number, y: number, width: number, pressed?: boolean): void => {
+    const add = (label: string, action: () => void, x: number, y: number, width: number, pressed?: boolean, description?: string): void => {
       const index = targets.length;
       targets.push({ label, action, x, y, width, height: this.confirming ? 30 : 28, pressed,
-        description: this.confirming ? this.message : undefined, nativeSpace: true,
+        description: this.confirming ? this.message : description, nativeSpace: true,
         selected: index === this.selected, focus: () => { this.selected = index; } });
     };
     if (this.confirming) {
@@ -132,10 +137,15 @@ export class PauseMenu {
       add(restart ? 'Cancel' : 'Stay', () => this.back(), 99, 142, 110);
       add(restart ? 'Start again' : 'Leave', restart ? this.actions.restart : this.actions.leave, 217, 142, 110);
     } else if (this.page === 'settings') {
-      add('Sound', this.actions.toggleSound, 104, 60, 218, this.actions.soundEnabled());
-      add('Controller rumble', this.actions.toggleRumble, 104, 92, 218, this.actions.rumbleEnabled());
-      add('Touch buttons', this.actions.toggleTouch, 104, 124, 218, this.actions.touchEnabled());
-      add('Done', () => this.back(), 150, 184, 126);
+      const ghost = this.actions.ghostEnabled();
+      const y = ghost === undefined ? 60 : 44;
+      add('Sound', this.actions.toggleSound, 104, y, 218, this.actions.soundEnabled());
+      add('Controller rumble', this.actions.toggleRumble, 104, y + 32, 218, this.actions.rumbleEnabled());
+      add('Touch buttons', this.actions.toggleTouch, 104, y + 64, 218, this.actions.touchEnabled());
+      if (ghost !== undefined) {
+        add('Ghost', this.actions.toggleGhost, 104, y + 96, 218, ghost, 'Replay your fastest Race on this trail.');
+      }
+      add('Done', () => this.back(), 150, ghost === undefined ? 184 : 196, 126);
     } else {
       add('Resume', this.actions.resume, 140, 84, 146);
       add('Start again', () => this.show('restart'), 140, 118, 146);
@@ -153,8 +163,8 @@ export class PauseMenu {
       drawCenteredText(ctx, this.title, 213, 94);
       ctx.fillStyle = INK; drawCenteredText(ctx, this.message, 213, 118);
     } else {
-      drawCenteredText(ctx, this.title, 213, this.page === 'pause' ? 72 : 52);
-      if (this.page === 'settings') drawControls(ctx, source, 169);
+      drawCenteredText(ctx, this.title, 213, this.page === 'pause' ? 72 : this.raceSettings ? 36 : 52);
+      if (this.settingsOpen) drawControls(ctx, source, this.raceSettings ? 182 : 169);
     }
     for (const [index, target] of this.targets.entries()) {
       const { x, y, width, height, selected, label, pressed } = target;

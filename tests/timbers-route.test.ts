@@ -73,13 +73,12 @@ function climbRight(route: ReturnType<typeof pilot>): void {
   for (const y of [600, 540, 480, 420, 360, 300, 240, 180]) jump(y, 400);
 }
 
-function finishAndRetrace(route: ReturnType<typeof pilot>): void {
-  const { scene, tick } = route;
-  for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
-  expect(scene.screenState).toBe('finish');
-  scene.activateFinish('Build');
-  scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
-  expect(scene.screenState).toBe('playing');
+function jumpToReturn(route: ReturnType<typeof pilot>): void {
+  // Stay airborne over the bounded arch and land on the outer return bough.
+  route.walk(510);
+  route.jump(240, 650);
+  expect(route.player.platformId).toBe('timber-return-240');
+  expect(route.scene.session.results.size).toBe(0);
 }
 
 it('reaches the lookout through the right fork with ordinary input and no spring', () => {
@@ -87,7 +86,6 @@ it('reaches the lookout through the right fork with ordinary input and no spring
   const { scene, tick } = route;
   climbRight(route);
   expect(scene.screenState).toBe('playing');
-  expect(scene.education.letterCount).toBe(0);
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
 });
@@ -143,28 +141,19 @@ it('keeps the lower finish-X crossing inert and gives a standing, short-held jum
   expect(route.scene.screenState).toBe('playing');
 });
 
-it('returns for every missed TREE tile and finishes both climbs with all gems, stars and hearts', () => {
+it('takes the outer descent before finishing with all gems, stars and hearts', () => {
   const route = pilot();
   const { scene, player, tick, walk, jump, drop, run } = route;
   toMiddle(route);
-  // Take the right-hand gems on the way up. Leave the spring and all
-  // four letters for the return journey.
+  // Take the right-hand gems on the way up. Save the spring for the second climb.
   walk(400); jump(600, 400); walk(360); walk(425);
   jump(540, 400); jump(480, 400); walk(300); walk(400);
   for (const y of [420, 360, 300, 240, 180]) jump(y, 400);
-  finishAndRetrace(route);
-  expect(scene.education.letterCount).toBe(0);
-  expect(player.vx).toBe(0);
-  walk(350);
-  expect(scene.education.hasLetter('timbers-letter-e2')).toBe(true);
-  walk(560);
-  expect(scene.screenState).toBe('playing');
-  drop(590, 1, 240, 650);
+  jumpToReturn(route);
   drop(570, -1, 300, 540);
   drop(660, 1, 360, 690);
   drop(580, -1, 420, 540);
   walk(300);
-  expect(scene.education.hasLetter('timbers-letter-e1')).toBe(true);
   walk(510);
   expect(run.checkpointId).toBe('timber-checkpoint-canopy');
   drop(620, 1, 480, 650);
@@ -179,7 +168,6 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
   drop(660, 1, 840, 690);
   drop(470, -1, 900, 440);
   walk(270);
-  expect(scene.education.hasLetter('timbers-letter-r')).toBe(true);
   walk(510);
   expect(run.checkpointId).toBe('timber-checkpoint-fork');
   drop(620, 1, 960, 650);
@@ -187,11 +175,9 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
   for (let i = 0; i < 100 && player.y + 34 < 1080; i++) tick(-1);
   expect(player.y + 34).toBe(1080);
   walk(220);
-  expect(scene.education.hasLetter('timbers-letter-t')).toBe(true);
-  expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(0);
   expect(run.health).toBe(MAX_HEALTH);
-  expect(scene.session.results.has('timbers')).toBe(true);
+  expect(scene.session.results.has('timbers')).toBe(false);
   // Revisit the side branches, including the low catch past the first slime.
   walk(270); jump(1020, 270);
   walk(255); jump(960, 175); walk(115);
@@ -219,7 +205,6 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
   walk(400); jump(240, 400); walk(440); jump(180, 440);
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
-  expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(3);
   expect(run.collectedGems.size).toBe(run.gemTotal);
   expect(run.health).toBe(MAX_HEALTH);
@@ -229,38 +214,11 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
 it('catches a wrong-end return walk-off on the next visible outer bough', () => {
   const route = pilot();
   climbRight(route);
-  finishAndRetrace(route);
-  route.drop(590, 1, 240, 650);
+  jumpToReturn(route);
   route.drop(740, 1, 300, 780);
   expect(route.player.y + 34).toBe(300);
   route.drop(700, -1, 360, 680);
   expect(route.player.y + 34).toBe(360);
-});
-
-it('allows the only-missed-summit-E flow to rearm by a deliberate lookout turn', () => {
-  const route = pilot();
-  const { scene, walk, tick } = route;
-  walk(220);
-  expect(scene.education.hasLetter('timbers-letter-t')).toBe(true);
-  walk(270); route.jump(1020, 270);
-  walk(385); route.jump(960, 385); route.jump(900, 385);
-  walk(270);
-  expect(scene.education.hasLetter('timbers-letter-r')).toBe(true);
-  walk(500);
-  for (const y of [840, 780, 720, 660]) route.jump(y, 500);
-  walk(400);
-  for (const y of [600, 540, 480, 420]) route.jump(y, 400);
-  walk(300);
-  expect(scene.education.hasLetter('timbers-letter-e1')).toBe(true);
-  walk(400);
-  for (const y of [360, 300, 240, 180]) route.jump(y, 400);
-  finishAndRetrace(route);
-  expect(scene.education.letterCount).toBe(3);
-  walk(350);
-  expect(scene.education.letterCount).toBe(4);
-  walk(290);
-  for (let i = 0; i < 100 && scene.screenState === 'playing'; i++) tick(1);
-  expect(scene.screenState).toBe('finish');
 });
 
 it('climbs the left fork and visits the low and upper side stars with local catches', () => {
@@ -335,7 +293,7 @@ it('rings a tune, turns back from the lookout and takes the old exit to continue
   visitTreehouse(route);
   const progress = () => ({
     checkpoint: run.checkpointId, hearts: run.health, gems: [...run.collectedGems],
-    stars: scene.specialTotal, letters: scene.education.letterCount, time: run.seconds,
+    stars: scene.specialTotal, time: run.seconds,
   });
   const before = progress();
   expect(before).toMatchObject({ checkpoint: 'timber-checkpoint-middle', stars: 1, hearts: MAX_HEALTH });
