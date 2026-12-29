@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { surfaceY, type Player } from '../src/game/movement';
-import { damagePlayer, recoverFromFall, type RunEvent, type RunState } from '../src/game/interactions';
+import { damagePlayer, entityPosition, recoverFromFall, type RunEvent, type RunState } from '../src/game/interactions';
 import { PLAINS_LEVEL, validateLevel } from '../src/world/level';
 import { TRAIL_WORDS } from '../src/game/education';
 import { areaName } from '../src/game/hud';
@@ -71,6 +71,8 @@ const flowers = PLAINS_LEVEL.entities.filter(entity => entity.asset === 'flowers
 const meadowTakeoff = flowers.find(patch => patch.x < PLAINS_LEVEL.checkpoints[0].x)!.x;
 const climbTakeoff = flowers.find(patch => patch.x > PLAINS_LEVEL.checkpoints.at(-1)!.x)!.x;
 const lastLetter = TRAIL_WORDS[0].pickups.at(-1)!;
+const flock = (live: Live, takeoff: number) =>
+  entityPosition(live.run, flowers.find(flower => flower.x === takeoff)!).flock;
 
 function runningJump(scene: AdventureScene, live: Live, takeoff: number, holdFrames: number, direction = 1) {
   for (let frame = 0; frame < 1500 && (takeoff - scene.playerX) * direction > 0; frame++) {
@@ -91,10 +93,49 @@ function runningJump(scene: AdventureScene, live: Live, takeoff: number, holdFra
 it('follows the daisies with a tap over the first roller and a held jump up to the last L', () => {
   const { scene, live } = adventure();
   expect(runningJump(scene, live, meadowTakeoff, 3)).toEqual(meadowArc);
+  expect(flock(live, meadowTakeoff)?.x).toBeGreaterThan(meadowTakeoff);
+  expect(flock(live, meadowTakeoff)?.x).toBeLessThan(scene.playerX);
   expect(runningJump(scene, live, climbTakeoff, 20)).toEqual(climbArc);
+  expect(flock(live, climbTakeoff)?.direction).toBe(1);
+  expect(flock(live, meadowTakeoff)).toBeUndefined();
   expect(scene.playerX).toBeLessThan(lastLetter.x);
   walkTo(scene, live, lastLetter.x);
   expect(scene.education.letterCount).toBe(4);
+});
+
+it('walks either way through the flowers and lifts only one flock until Henry leaves', () => {
+  const { scene, live } = adventure();
+  walkTo(scene, live, meadowTakeoff + 85);
+  scene.update(1 / 60, { ...neutral, source: 'touch' });
+  expect(scene.discoveryDescription).toContain('Jump at the daisies');
+  expect(scene.menuTargets).toHaveLength(0);
+  expect(flock(live, meadowTakeoff)).toBeUndefined();
+  walkTo(scene, live, meadowTakeoff);
+  for (let i = 0; i < 20; i++) step(scene, live);
+  expect(flock(live, meadowTakeoff)).toBeUndefined();
+  step(scene, live, 0, true, true);
+  expect(flock(live, meadowTakeoff)).toBeDefined();
+  expect(scene.discoveryDescription).toBe('');
+  for (let i = 0; i < 130; i++) step(scene, live);
+  expect(scene.discoveryDescription).toBe('');
+  step(scene, live, 0, true, true);
+  expect(flock(live, meadowTakeoff)).toBeUndefined();
+  walkTo(scene, live, meadowTakeoff + 85);
+  expect(scene.discoveryDescription).toContain('Jump at the daisies');
+});
+
+it('lifts butterflies again on a return jump through empty gems and settles them on recovery', () => {
+  const { scene, live } = adventure();
+  expect(runningJump(scene, live, meadowTakeoff, 3)).toEqual(meadowArc);
+  const gems = new Set(live.run.collectedGems);
+  for (let i = 0; i < 120; i++) step(scene, live);
+  expect(flock(live, meadowTakeoff)).toBeUndefined();
+  expect(runningJump(scene, live, meadowTakeoff + 102, 3, -1)).toEqual([]);
+  expect(flock(live, meadowTakeoff)?.direction).toBe(-1);
+  expect(flock(live, meadowTakeoff)?.x).toBeGreaterThan(scene.playerX);
+  recoverFromFall(live.run, live.player, [], PLAINS_LEVEL);
+  expect(flock(live, meadowTakeoff)).toBeUndefined();
+  expect(live.run.collectedGems).toEqual(gems);
 });
 
 it('can turn back from the last L for gems left by a short tap without collecting any twice', () => {

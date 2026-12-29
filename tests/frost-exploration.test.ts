@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
-import { FROST_RIDGE } from '../src/world/frost-ridge';
+import { FROST_RIDGE, ICE_BOWL } from '../src/world/frost-ridge';
 import { surfaceAt, surfaceY } from '../src/game/movement';
 import { damagePlayer, recoverFromFall } from '../src/game/interactions';
 import { scoreRun } from '../src/game/scoring';
-import { frostPilot, frostRewards, FROST_MAIN, travel } from './frost-pilot';
-import { jump, walk } from './sunset-pilot';
+import { frostPilot, frostRewards, FROST_BOWL_RETURN, FROST_MAIN, travel } from './frost-pilot';
+import { jump, neutral, walk } from './sunset-pilot';
 
 it('preserves every main and bonus collectible identity while replacing the retired geometry', () => {
   expect(FROST_RIDGE.entities.filter(e => e.kind === 'gem').map(e => e.id).sort()).toEqual([
@@ -13,10 +13,53 @@ it('preserves every main and bonus collectible identity while replacing the reti
   expect(FROST_RIDGE.entities.filter(e => e.kind === 'special')).toHaveLength(0);
 });
 
+it('grows a harmless snowball on trail time and keeps the snowman through recovery and the climb back', () => {
+  const { scene, runState, run, player, tick } = frostPilot([1 / 60]);
+  const push = () => scene.handleMenuInput({ ...neutral, activityPressed: true });
+  push();
+  run([walk(ICE_BOWL.push - 12)]);
+  expect(scene.snowball?.phase).toBe('ready');
+  const before = scoreRun(FROST_RIDGE.id, runState, false);
+  const atLip = { ...player };
+  const first = scene.menuTargets.find(t => t.label === 'Push')!;
+  first.action();
+  expect(player).toEqual(atLip);
+  expect(scoreRun(FROST_RIDGE.id, runState, false)).toEqual(before);
+  expect(scene.inStation).toBe(false);
+  const ball = scene.snowball!;
+  for (let i = 0; i < 90; i++) tick();
+  const rolling = scene.snowball!;
+  expect(rolling.phase).toBe('rolling');
+  expect(rolling.x).toBeGreaterThan(ball.x);
+  expect(rolling.radius).toBeGreaterThan(ball.radius);
+  expect(rolling.x - player.x).toBeGreaterThan(300);
+  first.action();
+  expect(scene.snowball).toEqual(rolling);
+  for (let i = 0; i < 180; i++) tick();
+  expect(scene.snowball?.phase).toBe('snowman');
+  run([travel(2550, 1)]);
+  expect(scene.snowballDescription).toContain('snowman');
+  recoverFromFall(runState, player, [], FROST_RIDGE);
+  expect(scene.snowball?.phase).toBe('snowman');
+  run([walk(ICE_BOWL.push - 12)]);
+  expect(scene.menuTargets.map(t => t.label)).toContain('Roll again');
+  push();
+  expect(scene.snowball?.phase).toBe('rolling');
+  run([travel(2550, 1)]);
+  expect(scene.snowball?.phase).toBe('snowman');
+  run(FROST_BOWL_RETURN);
+  expect(scene.snowball?.phase).toBe('snowman');
+  scene.restartTrail();
+  expect(scene.snowball?.phase).toBe('ready');
+});
+
 it('rewards the ice bowl jump and lets Henry turn back for both gems after sliding underneath', () => {
   function crossBowl(takeShelf: boolean) {
     const route = frostPilot([1 / 60]);
+    route.run([walk(ICE_BOWL.push - 12)]);
+    if (takeShelf) route.scene.handleMenuInput({ ...neutral, activityPressed: true });
     route.run([travel(2220, 1)]);
+    expect(route.scene.snowball?.phase).toBe(takeShelf ? 'rolling' : 'ready');
     for (let frame = 0; frame < 15; frame++) route.tick(1, takeShelf && frame === 0, takeShelf);
     route.run([travel(2550, 1)]);
     expect(route.supports.has('frost-return-4')).toBe(takeShelf);

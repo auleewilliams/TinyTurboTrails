@@ -12,6 +12,7 @@ export interface InputFrame {
   mutePressed: boolean;
   trailsPressed?: boolean;
   activityPressed?: boolean;
+  activityHeld?: boolean;
   stickersPressed?: boolean;
   scoresPressed?: boolean;
   vertical?: number;
@@ -79,6 +80,7 @@ export class BrowserInput {
 
   private keyDown = (event: KeyboardEvent): void => {
     if (!this.focused) return;
+    if (event.code === 'Enter' && !event.repeat) this.pressed.add(event.code);
     if (!KEYS.has(event.code)) return;
     event.preventDefault();
     if (event.repeat) return;
@@ -111,7 +113,7 @@ export class BrowserInput {
     this.focused = focused;
   }
 
-  poll(): InputFrame {
+  poll(station = false): InputFrame {
     if (!this.focused) {
       return { source: this.source, horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
     }
@@ -142,21 +144,24 @@ export class BrowserInput {
     const padJumpPressed = jump && !this.previousPadJump;
     const padPausePressed = pause && !this.previousPadPause;
     if (padJumpPressed || padPausePressed) this.interact();
-    const keyboardAxis = Number(this.held.has('ArrowRight') || this.held.has('KeyD'))
-      - Number(this.held.has('ArrowLeft') || this.held.has('KeyA'));
+    // A station nudge also counts if the key was released between frames.
+    const direction = (code: string) => this.held.has(code) || (station && this.pressed.has(code));
+    const keyboardAxis = Number(direction('ArrowRight') || direction('KeyD'))
+      - Number(direction('ArrowLeft') || direction('KeyA'));
     const frame = {
       source: this.source,
       horizontal: Math.max(-1, Math.min(1, keyboardAxis + axis + Number(right) - Number(left)
         + Number(this.touchHeld('right')) - Number(this.touchHeld('left')))),
       jumpHeld: this.held.has('Space') || jump || this.touchHeld('jump'),
-      jumpPressed: this.pressed.has('Space') || padJumpPressed || this.touchJumpPressed,
+      jumpPressed: this.pressed.has('Space') || (station && this.pressed.has('Enter')) || padJumpPressed || this.touchJumpPressed,
       pausePressed: this.pressed.has('Escape') || padPausePressed,
       mutePressed: this.pressed.has('KeyM'),
       trailsPressed: this.pressed.has('KeyT'),
+      activityHeld: this.held.has('KeyE') || activity,
       activityPressed: this.pressed.has('KeyE') || (activity && !this.previousPadActivity),
       stickersPressed: this.pressed.has('KeyE') || (stickers && !this.previousPadStickers),
       scoresPressed: this.pressed.has('KeyL') || (scores && !this.previousPadScores),
-      vertical: Number(this.held.has('ArrowDown')) - Number(this.held.has('ArrowUp')) || vertical,
+      vertical: Number(direction('ArrowDown')) - Number(direction('ArrowUp')) || vertical,
     };
     this.pressed.clear();
     this.touchJumpPressed = false;

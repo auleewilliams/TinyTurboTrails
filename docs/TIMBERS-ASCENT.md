@@ -55,29 +55,41 @@ the way out to the return branches.
 
 ## A treehouse above the star
 
-The [first room experiment](https://github.com/auleewilliams/TinyTurboTrails/issues/192)
-gives Henry a reason to revisit a favourite branch even after he has its star.
-The timber cabins on the map inspired the porch. Only this open doorway leads
-inside. The other landmarks and caves keep their existing roles.
+The timber cabins on the map inspired the porch. Only this open doorway
+leads inside. The [bell room](https://github.com/auleewilliams/TinyTurboTrails/issues/281)
+and [treetop lookout](https://github.com/auleewilliams/TinyTurboTrails/issues/305)
+give Henry a reason to come back even after he has the star.
 
-- From the star balcony, jump up and left. Walk left into the lantern-lit
-  doorway. Passing it in the air or running left off the balcony skips the
+- From the star balcony, jump up and left. The lantern-lit doorway gets a
+  direction arrow when you land on the porch. Walk into the doorway.
+  Passing it in the air or running left off the balcony skips the
   room. The ordinary climb and the catch below the star stay open.
-- Inside, walk onto the red cushion. It launches Henry into a brass bell
+- Release the direction after each doorway. Walk left onto the red cushion
+  in the first room. It launches Henry into a brass bell
   and the birds fly out over the trees. Try Jump again after landing.
   Each ring plays the next note of the Timbers tune at the player's pace.
   There is no score, required pickup, timer or penalty.
-- Walk right into daylight to arrive on the same branch, facing the climb.
-  Walk left to visit again. The outdoor simulation waits during a visit,
-  including its checkpoint, hearts, collectibles and branch positions.
-  A fall outside still uses the trail checkpoint. Returning to the map,
-  replaying or reloading starts the next run outside as usual.
+- Walk left through the door under the slide picture. Take in the view.
+  Go right through the door marked with a bell to turn back, then right
+  again through the familiar daylight exit. Walk left to visit again.
+- This time walk left in the lookout to ride the red slide. Try pausing
+  halfway down, then finish the ride holding Left. Both exits leave Henry
+  still on the original branch, facing the climb. Release and move again
+  to keep going. With reduced motion, stepping onto the slide goes straight
+  to the branch with a still flash around Henry.
 
-This is one fixed view inside the trail. The room, porch, bell, cushion and
-four bird poses fit on one [art sheet](../assets/source/timbers/treehouse/README.md).
 Use the usual directions and Jump on touch, keyboard or controller. Try it
-muted and with reduced motion. Check that the bell responds visibly, the
-door remains clear of the controls and pausing works on either side.
+muted and in Race. The trail clock, points, hearts, checkpoint, collectibles
+and branch positions should wait through both rooms and the ride. Check
+the bell stays visible below the bar, the doors stay clear of touch controls
+and the next jump still reaches the canopy. A fall outside still uses the
+trail checkpoint. Restart during the ride or leave for the map. A new run
+should always begin at the roots.
+
+The [original sheet](../assets/source/timbers/treehouse/README.md) supplies
+the first room, porch, bell, cushion and four bird poses. The second doorway
+mirrors the first. The [new sheet](../assets/source/discoveries/README.md)
+holds the lookout and the outdoor slide at the same camera size.
 
 For the first iPad try, let Henry explore without pointing out the porch.
 Does he spot it, work out the cushion and find his own way back out?

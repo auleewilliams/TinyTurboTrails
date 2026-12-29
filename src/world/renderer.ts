@@ -14,21 +14,26 @@ import type { WorldAsset, WorldAssets } from './assets';
 import { drawSceneryBackground, drawScenerySprite, foregroundPlacements, sceneryForDecoration } from './scenery';
 import { drawSurfaceMaterials } from './surface-materials';
 import { drawCoveGround, drawCovePlatform } from './cove-terrain';
-import { CASTLE_SETTLED_SECONDS, drawSandcastle } from './sandcastle';
+import type { ButterflyFlight } from '../game/butterflies';
+import { drawButterflies } from './butterflies';
+import type { Sandcastle } from '../game/castle-builder';
+import { drawSandcastle } from './sandcastle';
 import { drawSiteGround, drawSitePlatform } from './site-terrain';
 import { drawTimbersGround, drawTimbersPlatform } from './timbers-terrain';
 import { drawTimbersTree } from './timbers-tree';
+import type { Snowball } from '../game/snowball';
+import { drawSnowball } from './snowman';
 import { drawFrostLedge } from './frost-ledges';
 import type { SlimeAccessory } from './slimes';
 
 /** Scenes without run state draw the whole entity list; a run hides what it has consumed. */
 export type EntityFilter = (entity: WorldEntity) => boolean;
 /** Run state supplies live positions plus optional deterministic presentation progress. */
-export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number; buildAge?: number };
+export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; warningProgress?: number; checkpointActive?: boolean; springScale?: number; squashProgress?: number; castle?: Sandcastle; flock?: ButterflyFlight };
 
 export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: Camera,
   isVisible: EntityFilter = () => true, positionOf: EntityPosition = (entity) => entity,
-  platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false): void {
+  platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false, snowball?: Snowball): void {
   const offset = camera.position;
   const { atlas, manifest } = assets;
   const cell = manifest.cellSize;
@@ -46,6 +51,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
   if (level.id === 'timbers') drawTimberTrunk(ctx, assets, offset);
   if (level.id === 'sunset' && level.verticalCamera) drawSiteFrame(ctx, assets, offset);
   drawAmbientWeather(ctx, level.theme.weather, offset, runSeconds, reducedMotion);
+  if (snowball && assets.snowman) drawSnowball(ctx, assets.snowman, level, offset, snowball, reducedMotion);
   if (level.id === 'quarry') drawQuarryFloor(ctx, assets.quarryFloor, level, offset);
   else {
   ctx.fillStyle = level.theme.ground;
@@ -99,8 +105,8 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
     if (!isVisible(entity)) continue;
     const position = positionOf(entity);
     if (entity.asset === 'sandcastle') {
-      const age = entity.kind === 'decoration' ? CASTLE_SETTLED_SECONDS : position.buildAge;
-      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y, age, reducedMotion);
+      if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y,
+        entity.kind === 'decoration' ? 'headland' : position.castle, assets.castlePieces, reducedMotion ? 0 : runSeconds);
     } else if (entity.kind === 'slime' && assets.slimes) {
       drawSlime(ctx, assets.slimes, level.theme.slimeAccessory ?? 'straw', position.x - offset.x, position.y - offset.y,
         position.squashProgress, reducedMotion);
@@ -119,6 +125,11 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
         ? Math.max(position.y, surfaceY(level, position.x - 15), surfaceY(level, position.x + 15))
         : position.y;
       drawScenerySprite(ctx, scenery, sprite, position.x - offset.x, base - offset.y);
+      if (entity.butterflyPatch && assets.butterflies) {
+        const { flock } = position;
+        const gems = flock ? entities.filter(e => e.kind === 'gem' && Math.abs(e.x - flock.x) < 74 && isVisible(e)) : [];
+        drawButterflies(ctx, assets.butterflies, offset, { x: position.x, y: base }, flock, reducedMotion, gems);
+      }
     } else {
       const x = position.x - offset.x;
       const y = position.y - offset.y;
