@@ -459,8 +459,11 @@ required progression. Each new outing resets these toys.
 
 ## Optional construction in Sandy Cove (#186)
 
-At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
-open a station with the spade. Build shows the scoop and rising wall.
+At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), a glint on
+the spade is visible from either direction before Henry can build. Keep it
+steady with reduced motion and retire it when the wall goes up. Only a fresh
+action on the ground beside the pile opens the station. Build shows the
+scoop and rising wall.
 Choose and place turrets, two kinds of shells and three distinct flags on
 the wall or towers. Preview supported positions, confirm each piece and
 allow undo. Decorate reopens the confirmed design. Repeated confirmation

@@ -21,6 +21,24 @@ function spade(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, x: number
   ctx.restore();
 }
 
+/** A reflection fixed to the grip. Even at its shortest the cross stays lit. */
+function glint(ctx: CanvasRenderingContext2D, x: number, y: number, seconds: number): void {
+  const ray = Math.round(6 + 2 * Math.cos(seconds * 7));
+  ctx.save();
+  ctx.fillStyle = '#a14413';
+  ctx.fillRect(x - ray, y - 1, ray * 2 + 1, 3);
+  ctx.fillRect(x - 1, y - ray, 3, ray * 2 + 1);
+  ctx.fillStyle = '#ffbf25';
+  ctx.fillRect(x - 3, y - 1, 7, 3);
+  ctx.fillRect(x - 1, y - 3, 3, 7);
+  ctx.fillRect(x - 2, y - 2, 5, 5);
+  ctx.fillStyle = '#ffffef';
+  ctx.fillRect(x - ray, y, ray * 2 + 1, 1);
+  ctx.fillRect(x, y - ray, 1, ray * 2 + 1);
+  ctx.fillRect(x - 1, y - 1, 3, 3);
+  ctx.restore();
+}
+
 function drawScoop(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement,
   x: number, feet: number, age: number): void {
   const t = age / SCOOP_SECONDS;
@@ -60,7 +78,7 @@ function pieceRect(castle: Sandcastle, piece: number, spot: number): Rect {
   }
 }
 
-function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, pieces: HTMLImageElement,
+function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, pieces: HTMLImageElement | undefined,
   castle: Sandcastle, rise = 1): void {
   // Slide the original masonry out of the sand. Leave the shell space above the arch blank.
   ctx.save();
@@ -71,6 +89,7 @@ function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, piece
   ctx.drawImage(wall, 0, 0, 72, 36, -36, -WALL_HEIGHT, 72, WALL_HEIGHT);
   ctx.drawImage(wall, 24, 8, 6, 10, -5, -WALL_HEIGHT + 7, 11, 9);
   ctx.restore();
+  if (!pieces) return;
   for (const kind of ['tower', 'shell', 'flag']) {
     for (const { piece, spot } of castle.parts) {
       if (CASTLE_PIECES[piece].kind === kind) drawPiece(ctx, pieces, piece, pieceRect(castle, piece, spot));
@@ -79,14 +98,14 @@ function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, piece
 }
 
 export function drawSandcastle(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement,
-  x: number, y: number, design?: Sandcastle | 'headland', pieces?: HTMLImageElement): void {
+  x: number, y: number, design?: Sandcastle | 'headland', pieces?: HTMLImageElement, seconds = 0): void {
   x = Math.round(x);
   y = Math.round(y);
   if (x < -50 || x > 476) return;
   if (design === 'headland') {
     ctx.drawImage(sheet, 0, 0, 72, 36, x - 36, y - 36, 72, 36);
     ctx.drawImage(sheet, 92, 0, 20, 24, x + 17, y - 58, 20, 24);
-  } else if (design && pieces) {
+  } else if (design) {
     ctx.save();
     ctx.translate(x, y);
     drawDesign(ctx, sheet, pieces, design);
@@ -94,6 +113,7 @@ export function drawSandcastle(ctx: CanvasRenderingContext2D, sheet: HTMLImageEl
   } else {
     spade(ctx, sheet, x - 8, y - 24, -0.32);
     ctx.drawImage(sheet, 0, 38, 64, 17, x - 32, y - 17, 64, 17);
+    glint(ctx, x - 7, y - 35, seconds);
   }
 }
 

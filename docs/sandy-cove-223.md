@@ -56,8 +56,10 @@ after a miss?
 
 ## Build a sandcastle (#186)
 
-On the way down from **S**, look for a turquoise spade and red bucket in
-the soft sand before the first snorkelling slime. Stand beside the mound
+Run down the first dune and look for the glint on the spade beside the
+red bucket, before the first snorkelling slime. The handle catches the
+light from either direction and holds it steady with reduced motion.
+Only the unbuilt mound has this glint. Stand beside the mound
 and press **E** or **D-pad Up**, or tap **Build** or the pile. Let go while
 Henry scoops up the sand. The wall rises with a [sound cue](AUDIO.md).
 Reduced motion shows the wall right away.
