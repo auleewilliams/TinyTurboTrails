@@ -58,6 +58,13 @@ The `/?scene=gameplay` and `/?scene=adventure` previews now wire accepted jump,
 gem, checkpoint, spring and damage events to these effects. Title screens have no composition. Finish stops music before its one-shot cue. Reaching the finish plays the `complete` effect once;
 the effect also remains available through the preview and interface.
 
+In `/?audio`, compare **gem**, **sweep** and **star** over the Plains track.
+Ordinary gems keep their two sine tones. The last new gem in a one-jump arc
+plays a 305 ms rising chirp instead. A new gold star plays a 520 ms chime
+with alternating triangle and sine tones. When pickups coincide, a star
+takes priority, followed by a sweep. A simultaneous flag still shows the
+checkpoint notice. The same unlock, mute, pause and voice limits apply.
+
 Footsteps and landing thumps are also wired in both gameplay scenes. A footstep
 is a 35ms triangle sweep from 180 to 70Hz at voice gain 0.045; a landing is a
 95ms sine sweep from 110 to 45Hz at gain 0.075.

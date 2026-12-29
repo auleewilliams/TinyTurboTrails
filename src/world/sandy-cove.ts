@@ -65,6 +65,10 @@ const platforms: readonly MovingPlatform[] = [
 
 export const SANDY_COVE: LevelData = {
   id: 'cove', name: 'SANDY COVE', atlas: 'cove',
+  gemArcs: [
+    ['cove-bonus-4', 'cove-gem-30', 'cove-gem-31'],
+    ['cove-bonus-3', 'cove-bonus-5', 'cove-bonus-6'],
+  ],
   width, height: 480, ...terrain,
   start: { x: 60, y: 360 },
   finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true,

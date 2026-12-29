@@ -248,12 +248,30 @@ controller disconnect.
 
 Gem pickups sparkle with “+1” in Explore and show earned points during scoring.
 Draw the bursts behind Henry so his face stays visible through a row of gems.
+When one jump or spring flight collects every new gem in a
+[marked arc](gameplay-movement.md#one-jump-gem-sweeps), trace the arc once
+with a sparkle and one rising chirp. Count takeoff and landing contacts in
+either direction. Walking, separate launches, a slime bounce, damage and
+recovery cannot join partial sweeps. Each gem keeps its usual value.
+
+Give each new gold star a short chime and a fan of gold stars behind Henry.
+Keep its HUD pip, rumble and Explore or Race value. If a flag or gem coincides,
+play the star cue once and preserve the checkpoint notice and all awards.
+With reduced motion, hold the highlights still. Both cues respect Sound,
+pause and focus. Neither adds a bonus or delays play.
+
 Meaningful landings use the shipped dust art. Springs compress and release on
-their existing launch event. Damage brightens Henry's
-sprite and fades it during protection, preserving his silhouette. Presentation
-has bounded counts and lifetimes, freezes on pause, clears on replay/level changes,
-and reduces nonessential motion with the system preference. Effects never change
-simulation, pickup counts, health rules or sound timing. No progress is persisted.
+their existing launch event. With at least 100 pixels of rise and room below
+the HUD, Henry tucks and cheers once near the top of a spring flight. Show
+his boots again before landing. Ordinary jumps, short bounces, slime stomps,
+the treehouse cushion and reduced motion keep their usual airborne poses.
+Damage, recovery or landing ends the trick immediately.
+
+Damage brightens Henry's sprite and fades it during protection, preserving
+his silhouette. Limit the count and lifetime of effects, freeze them on
+pause, clear them on replay or level changes and reduce nonessential motion
+with the system preference. Effects never change simulation, pickup counts,
+health rules or sound timing. No progress is persisted.
 
 
 ### Per-level soundtrack (#108)

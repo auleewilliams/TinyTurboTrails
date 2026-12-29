@@ -12,7 +12,7 @@ import { moveChoice } from './menu-choice';
 import { MUSIC, musicForLevel } from '../core/music';
 import type { GameAudio } from '../core/audio';
 import type { GameRumble } from '../core/rumble';
-import { FootstepCadence, isMeaningfulLanding } from './movement-audio';
+import { FootstepCadence, isMeaningfulLanding, playRunSounds } from './movement-audio';
 import type { InputFrame, InputSource } from '../core/input';
 import type { Scene } from '../core/scene';
 import { animationFrame } from '../art/animation';
@@ -184,7 +184,8 @@ export class AdventureScene implements Scene {
       this.audio.play('landing');
     }
     if (this.player.y > this.level.height + 80) recoverFromFall(this.run, this.player, this.events, this.level);
-    this.feedback.consume(this.events, this.level, this.mode === 'Race' && !this.finalScore ? this.run : undefined);
+    const cue = this.feedback.consume(this.events, this.level, this.mode === 'Race' && !this.finalScore ? this.run : undefined,
+      { player: this.player, previousVelocityY });
     if (!wasGrounded || this.events.some(event => event.type === 'recover' || event.type === 'damage' || event.type === 'spring')) this.footsteps.reset();
     else if (this.footsteps.step(step, this.player, previousPosition.x)) this.audio.play('footstep');
     if (this.level.finish.rearmBelowY !== undefined) {
@@ -214,16 +215,10 @@ export class AdventureScene implements Scene {
       this.audio.play('complete');
     }
     this.hud.consume(this.events);
-    if (this.events.some(event => event.type === 'squash')) this.audio.play('squash');
-    for (const event of this.events) {
-      if (event.type === 'gem' || event.type === 'special') this.audio.play('gem');
-      else if (event.type === 'checkpoint') this.audio.play('checkpoint');
-      else if (event.type === 'spring') this.audio.play('spring');
-      else if (event.type === 'damage') this.audio.play('damage');
-      if (this.screens.state === 'playing') {
-        if (event.type === 'special') this.rumble?.play('star');
-        else if (event.type === 'spring' || event.type === 'damage') this.rumble?.play(event.type);
-      }
+    playRunSounds(this.audio, this.events, cue);
+    if (this.screens.state === 'playing') for (const event of this.events) {
+      if (event.type === 'special') this.rumble?.play('star');
+      else if (event.type === 'spring' || event.type === 'damage') this.rumble?.play(event.type);
     }
     if (this.hasWordActivity) for (const letter of this.education.pickups) {
       if (Math.abs(this.player.x - letter.x) <= 22 && Math.abs(this.player.y + 17 - (letterSupportY(letter, this.level) - 20)) <= 24 && this.education.collect(letter.id)) {
@@ -532,7 +527,9 @@ export class AdventureScene implements Scene {
     const hurt = !this.treehouse && this.run.invulnerableSeconds > 0;
     const name = hurt ? 'fall' : animationFor(player);
     const clip = this.henry.manifest.animations[name];
-    const frame = this.henry.manifest.frames[animationFrame(clip, this.elapsed)];
+    const trick = hurt || this.treehouse ? undefined
+      : this.feedback.springFrame(this.henry.manifest, player, this.camera.position.y, this.reducedMotion);
+    const frame = this.henry.manifest.frames[trick ?? animationFrame(clip, this.elapsed)];
     const offset = this.treehouse ? { x: 0, y: 0 } : this.camera.position;
     const scoopAge = pile?.builtAt === undefined ? undefined : this.run.seconds - pile.builtAt;
     const digging = !this.reducedMotion && scoopAge !== undefined && scoopAge < SCOOP_SECONDS;

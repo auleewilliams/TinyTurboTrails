@@ -9,6 +9,8 @@ export const EFFECTS: Readonly<Record<SoundEffect, EffectScore>> = {
   landing: { tones: [[110, 0.095, 'sine', 45]], volume: 0.075 },
   jump: { tones: [[260, 0.12, 'square', 620]], volume: 0.48 },
   gem: { tones: [[1047, 0.07, 'sine'], [1568, 0.13, 'sine']], volume: 0.48 },
+  sweep: { tones: [[760, 0.085, 'triangle', 1460], [1610, 0.06, 'sine', 1790], [2070, 0.16, 'sine']], volume: 0.33 },
+  star: { tones: [[660, 0.07, 'triangle'], [1320, 0.08, 'sine'], [990, 0.09, 'triangle'], [1980, 0.28, 'sine']], volume: 0.36 },
   spring: { tones: [[130, 0.22, 'triangle', 1100]], volume: 0.48 },
   cushion: { tones: [[155, 0.15, 'triangle', 470]], volume: 0.22 },
   bell: { tones: [[1568, 0.055, 'sine'], [784, 0.72, 'sine']], volume: 0.32 },

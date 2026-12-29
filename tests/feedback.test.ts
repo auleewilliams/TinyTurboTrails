@@ -1,10 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { Feedback, MAX_EFFECTS } from '../src/game/feedback';
+import manifest from '../public/assets/henry/manifest.json';
 import { HudPresentation, TRAIL_RIBBON, areaName, drawTrailRibbon, trailPosition } from '../src/game/hud';
 import { FROST_RIDGE, LEVELS } from '../src/world/levels';
 import { PLAINS_LEVEL } from '../src/world/level';
 import { activateCheckpoint, createRun, recoverFromFall, stepEntities, type RunEvent } from '../src/game/interactions';
-import { createPlayer, DEFAULT_MOVEMENT, surfaceY } from '../src/game/movement';
+import { createPlayer, DEFAULT_MOVEMENT, simulatePlayer, surfaceY } from '../src/game/movement';
 import { scoreRun } from '../src/game/scoring';
 import { frostPilot, travel } from './frost-pilot';
 
@@ -41,6 +42,39 @@ it('compresses and releases only the launched spring, with a motion-free alterna
   expect(feedback.springScale('spring', false)).toBeGreaterThan(1);
   feedback.tick(0.2);
   expect(feedback.springScale('spring', false)).toBe(1);
+});
+
+it('leaves low spring bounces and ordinary jumps alone and cancels a trick on interruption', () => {
+  const spring = PLAINS_LEVEL.entities.find(entity => entity.kind === 'spring')!;
+  function firstTrick(useSpring: boolean, held: boolean) {
+    const feedback = new Feedback(), player = createPlayer(spring.x, PLAINS_LEVEL);
+    const run = createRun(PLAINS_LEVEL);
+    const pose = () => feedback.springFrame(manifest, player, 0, false);
+    for (let frame = 0; frame < 60; frame++) {
+      const previousVelocityY = player.vy;
+      const events: RunEvent[] = [];
+      simulatePlayer(player, { horizontal: 0, jumpPressed: !useSpring && frame === 0, jumpHeld: held }, PLAINS_LEVEL, 1 / 60);
+      if (useSpring && frame === 0) stepEntities(run, PLAINS_LEVEL, player, 1 / 60, events);
+      feedback.consume(events, PLAINS_LEVEL, undefined, { player, previousVelocityY });
+      if (pose() !== undefined) return { feedback, player, pose };
+      if (player.onGround) break;
+    }
+  }
+  expect(firstTrick(false, true)).toBeUndefined();
+  expect(firstTrick(true, false)).toBeUndefined();
+  const { feedback, player, pose } = firstTrick(true, true)!;
+  expect(feedback.springFrame(manifest, player, player.y, false)).toBeUndefined();
+  feedback.clear();
+  expect(pose()).toBeUndefined();
+
+  const interruptions: RunEvent[][] = [[], [{ type: 'squash', entityId: 'slime-003' }], [{ type: 'damage' }], [{ type: 'recover' }]];
+  for (const events of interruptions) {
+    const { feedback, player, pose } = firstTrick(true, true)!;
+    // An early landing has no entity event. Walking off again must not revive the pose.
+    const next = events.length ? player : { ...player, onGround: true, vy: 0 };
+    feedback.consume(events, PLAINS_LEVEL, undefined, { player: next, previousVelocityY: player.vy });
+    expect(pose()).toBeUndefined();
+  }
 });
 
 const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePressed: false, mutePressed: false };
