@@ -24,13 +24,17 @@ export interface CompetitiveScore extends RunCounts {
   readonly total: number;
 }
 
+export function displayedTenths(seconds: number): number {
+  // Allow for floating-point drift when six 60 Hz steps make an exact tenth.
+  return Math.floor(seconds * 10 + 1e-7);
+}
+
 /** Use the identities already retained by checkpoint recovery. No event replay or second clock. */
 export function scoreRun(trailId: string, run: RunState, finished: boolean): CompetitiveScore {
   const gems = run.collectedGems.size;
   const stars = run.collectedSpecials.size;
   const slimes = run.entities.reduce((count, entity) => count + (entity.squashed ? 1 : 0), 0);
-  // Allow for floating-point drift when six 60 Hz steps make an exact tenth.
-  const elapsedTenths = Math.floor(run.seconds * 10 + 1e-7);
+  const elapsedTenths = displayedTenths(run.seconds);
   return calculateScore(trailId, { gems, stars, slimes, elapsedTenths }, finished);
 }
 
