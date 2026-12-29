@@ -126,7 +126,7 @@ opening gems is worth 600 Race points either way.
 | Trail | Eligible jump | Gem IDs in route order |
 | --- | --- | --- |
 | Plains | Tap at the meadow daisies | `gem-004` to `gem-006` |
-| Plains | Hold Jump at the final daisies, before the second L | `gem-029` to `gem-032` |
+| Plains | Hold Jump at the final daisies on the climb | `gem-029` to `gem-032` |
 | Treetop Timbers | Run left onto the middle spring toward the balcony star | `timber-gem-023`, `timber-gem-024` |
 | Frost Ridge | Hold Jump on the High Ledges spring, ease off Right briefly on the way up, then steer right | `frost-bonus-1` to `frost-bonus-3` |
 | Sandy Cove | Hold Jump just as Henry reaches the gem on the middle bay ledge | `cove-bonus-4`, `cove-gem-30`, `cove-gem-31` |

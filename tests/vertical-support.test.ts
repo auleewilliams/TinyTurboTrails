@@ -1,4 +1,3 @@
-import { textContext } from './text-context';
 import { describe, expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { SilentAudio } from '../src/core/audio';
@@ -15,7 +14,7 @@ const checkpoints = [{ id: 'upper', x: 150, y: 420 }, { id: 'mine', x: 380, y: 7
 const vertical: LevelData = {
   ...PLAINS_LEVEL, id: 'quarry', width: 640, height: 1080, minX: 0, maxX: 640,
   start: { x: 230, y: 140 }, finish: { x: 560, y: 980, asset: 'finish-arch', supportOnly: true },
-  progressAxis: 'y', checkpointActivation: 'grounded', retrace: { x: 390, y: 980 },
+  progressAxis: 'y', checkpointActivation: 'grounded',
   surfaces: [{ x1: 0, x2: 640, y1: 980, y2: 980 }],
   platforms: [shelf('rim', 140), shelf('upper-shelf', 420), shelf('mine-shelf', 700)], checkpoints,
   entities: checkpoints.map(point => ({ ...point, kind: 'checkpoint', asset: 'checkpoint', layer: 'world' })),
@@ -78,24 +77,15 @@ describe('stacked permanent support contracts', () => {
     stepEntities(run, PLAINS_LEVEL, player, 1 / 60, []);
     expect(run.checkpointId).toBe(PLAINS_LEVEL.checkpoints[0].id);
   });
-  it('requires the floor at finish X, returns safely, retains run state and rearms on deliberate re-entry', () => {
+  it('requires the floor at finish X before awarding a sticker', () => {
     const { scene, live } = sceneFixture();
     Object.assign(live.player, { x: 560, y: 420 - 34 });
     scene.update(1 / 60, neutral);
     expect(scene.screenState).toBe('playing');
+    expect(scene.session.results.size).toBe(0);
     Object.assign(live.player, { x: 560, y: 980 - 34, onGround: false });
     // Airborne at the threshold is insufficient; movement must resolve real floor support.
     scene.update(1 / 60, neutral);
-    expect(scene.screenState).toBe('finish');
-    const run = live.run;
-    scene.activateFinish('Build');
-    scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
-    expect(scene.playerX).toBe(390);
-    expect(scene.playerY + 34).toBe(980);
-    for (let frame = 0; frame < 60; frame++) scene.update(1 / 60, neutral);
-    expect(scene.screenState).toBe('playing');
-    expect(live.run).toBe(run);
-    for (let frame = 0; frame < 120 && scene.screenState === 'playing'; frame++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
     expect(scene.screenState).toBe('finish');
     expect(scene.session.results.has('quarry')).toBe(true);
   });
@@ -114,41 +104,4 @@ describe('stacked permanent support contracts', () => {
     expect(hud.location).toBe('Mine shelves');
     expect(trailPosition(PLAINS_LEVEL, PLAINS_LEVEL.finish.x)).toBe(1);
   });
-});
-
-import { letterSupportY } from '../src/game/education';
-
-it('resolves explicit letter support and terrain fallback without changing identities', () => {
-  const letter = { id: 'quarry-letter-r', letter: 'R', x: 230, supportY: 140 };
-  expect(letterSupportY(letter, vertical)).toBe(140);
-  expect(letterSupportY({ id: 'legacy', letter: 'H', x: 230 }, vertical)).toBe(980);
-  expect(letter.id).toBe('quarry-letter-r');
-});
-
-it('uses the same shelf anchor for letter contact, tile drawing and collection flight', () => {
-  const { scene, live } = sceneFixture();
-  const letter = { ...scene.education.pickups[0], x: 230, supportY: 140 };
-  // Explicit placement fixture: reuse the real identity/session, replace only placement data.
-  Object.defineProperty(scene.education, 'pickups', { value: [letter] });
-  const drawn: unknown[][] = [];
-  const ctx = textContext((...args) => drawn.push(args));
-  const view = scene as unknown as { drawLetters(ctx: CanvasRenderingContext2D): void; letterFlights: { x: number; y: number; letter: string }[]; camera: { position: { x: number; y: number } } };
-  view.drawLetters(ctx);
-  const baseline = Number(drawn.find(args => args[0] === letter.letter)?.[2]) + view.camera.position.y;
-  expect(baseline).toBeGreaterThan(letter.supportY - 32);
-  expect(baseline).toBeLessThan(letter.supportY);
-  // The same X at the bottom cannot collect a letter planted on the rim.
-  Object.assign(live.player, { x: 230, y: 980 - 34, onGround: true });
-  scene.update(1 / 60, neutral);
-  expect(scene.education.letterCount).toBe(0);
-  Object.assign(live.player, { x: 230, y: 140 - 34, onGround: true });
-  const cameraBefore = view.camera.position;
-  scene.update(1 / 60, neutral);
-  expect(scene.education.letterCount).toBe(1);
-  expect(view.letterFlights).toEqual([{ letter: letter.letter, x: 230 - cameraBefore.x, y: 120 - cameraBefore.y, age: 0 }]);
-  view.drawLetters(ctx);
-  expect(drawn.filter(args => args[0] === letter.letter)).toHaveLength(1);
-  scene.update(1 / 60, neutral);
-  expect(scene.education.letterCount).toBe(1);
-  expect(view.letterFlights).toHaveLength(1);
 });

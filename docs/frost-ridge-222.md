@@ -7,8 +7,8 @@ is above the first ridge. All six trails remain freely selectable.
 
 Ice remains terrain at friction 0.45. No movement, jump, recovery, input,
 progression, persistence or camera defaults changed. Frost enables the existing
-vertical camera with a local 60px forward lead while retaining horizontal progress, grounded checkpoints,
-supported finish activation and the existing finish/retrace/word flow.
+vertical camera with a local 60px forward lead while retaining horizontal progress, grounded checkpoints
+and a supported finish.
 
 The terrain spans 5600px. Snow runouts follow ice at x360, x2350 and x3650.
 Checkpoints stand on snow at x1350, x2760 and x4040. Return supports are permanent
@@ -26,14 +26,12 @@ spring and its higher gem arc are optional; a held flight permits collection,
 landing fully clear on normal snow and another deliberate attempt. Each of the
 three reward flights is counted from setup through settled landing and repositioning,
 with exactly one spring launch; the right-side landing returns over the spring by a jump. Main-route jumps can bypass it in either
-direction. SNOW keeps its original identities on snow at x110, x1190, x2620 and
-x5320. S moved away from the starting body so a zero-letter journey is possible.
+direction.
 Walking through the arch at x5520 finishes the trail. A jump over the arch
 finishes on landing anywhere beyond it on the flat summit. Henry's centre
 stops 18px before the right edge so his whole landing stays in view.
-**Find more letters** returns Henry to x5410. He can run all the way to the
-edge again without triggering the celebration. Going back to x5360 or farther
-left rearms the finish.
+Turn back before the arch to take the return shelves down the ridge.
+Pickups stay collected on the return trip and the next ascent.
 
 The all-gem pilot takes the ice bowl jump before reaching the spring.
 Each of the five timing patterns still gives one launch per spring attempt.
@@ -58,6 +56,27 @@ you missed. The higher shelves still lead back to the N.
 
 On a first playthrough, watch whether Henry notices the pair without a
 hint and whether he turns back for another go after a miss.
+
+## Roll a snowman
+
+Just past the first checkpoint and the bobble-hat slime, stop on the last
+patch of flat snow before the long blue slope. The glint and downhill
+arrow at the ball give way to **Push**. Press **E** or **D-pad Up**
+or tap **Push** or the little snowball. Run right to follow it as it grows.
+Try the shelf jump one time and the slide underneath another. Look for
+the red hat and striped scarf beyond the end of the shelf, before the O.
+
+The ball rolls for about four seconds on normal trail time in both modes.
+It passes behind Henry, the gems and the return ledges. Henry can walk
+through the snowman. There are no extra points or pickups. With reduced
+motion the ball appears at a few still positions down the slope.
+
+Pause halfway, resume, then let the ball roll out of sight. The snowman
+should be waiting on the runout even after recovery. Take the return
+ledges back up, drop down at the left end and approach the lip again.
+**Roll again** replaces the old snowman with one new roll. Walking by or
+holding a button on approach leaves the scene alone. A new outing starts
+with the little ball.
 
 ## Observation and evidence limits
 

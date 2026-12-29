@@ -4,16 +4,16 @@ The first scaffold has two routes across the site. The crane leads to two
 running jumps for stars. The long girder under it lets you walk all the way
 across. Both routes descend through the frame to a quiet yard, then climb a
 second tower to the rooftop. Four checkpoints work in both directions.
-Retracing the trail keeps the rewards and any completed run.
+Turn back before the rooftop arch to revisit any missed rewards.
 
 ## Try the crane crossing
 
 At the first flag, look for a star over the moving carriage. Board it and let
-go of the direction button. It carries Henry through the star to the A dock.
+go of the direction button. It carries Henry through the star to the far dock.
 Run right and jump at the gem near the edge. The next gem marks the landing.
 Repeat across the wider gap. On the long beam, jump at the next gem to
 bounce off the hard hat. Follow the gems down to the first beam of the
-descent. Turn left on that beam for E.
+descent.
 
 The gaps are 80 and 100 pixels wide. The first landing gives Henry room to
 stop or keep running. The camera shows both directions, including the stars
@@ -25,21 +25,44 @@ For an iPad playtest, start at the first scaffold and let the player choose
 a route without a hint. Watch where they jump, what they do after a miss
 and whether they repeat the crossing once the stars are gone.
 
+## Stack blocks in the lower yard
+
+Look for a striped block under a hook as you drop into the yard.
+Walk right past the third flag to the yellow crane between two gems.
+Use **Crane** with E, D-pad Up or a tap and release the controls. The high
+ferry and the Race clock wait while you play.
+
+1. Steer with Left/Right, the stick or D-pad. Or tap a block and drag the
+   hook. Pick a dot, stripes or triangle. Choose **Pick up** with Space,
+   Enter, a face button or a tap.
+2. Try placing it over the gap. The block stays on the hook. Move over a
+   base until the shadow lands on it and choose **Place**. Each block needs
+   its own trip. Use Down or **Undo** to return the load or remove the last
+   placement. A stack of three sparkles and offers **New tower**.
+3. Exit while carrying a block. Check the tiny stacks under the crane
+   show only the blocks you placed. Walk away, return and try the other base.
+   Confirmed work survives a checkpoint retry. A new outing clears it.
+   Run through the toy on the way to the final climb without stopping.
+
+The [art notes](../assets/source/discoveries/README.md) cover the new
+sprites. The toy uses the same controls and safe return as the
+[Quarry minecart](QUARRY-PLAYTEST.md#try-the-minecart).
+
 ## Three optional stomps
 
-- **At B**, keep running right off the beam. Henry lands on the first hard
+- **On the second beam of the first climb**, run off the right end. Henry lands on the first hard
   hat and bounces toward a gem. Turn back and jump up to resume the climb.
 - **After the second high jump**, the slime patrols between two gems. Either
   gem marks a running jump toward it. If Henry bumps into its side, there
   is room to turn around and try from the other direction.
-- **At E**, run left off the edge. The last slime is one beam down. The
-  camera keeps it in sight as Henry lands beside E.
+- **On the descent**, run left off the first step. The last slime is one beam down. The
+  camera keeps it in sight as Henry lands.
 
 The side beams extend past the bounce so Henry has room to stop. To come
 back up, jump where two gems line up under the last high beam or at the
-gem two tiers below E. Both spots put Henry clear of the patrol.
+gem two tiers below the step. Both spots put Henry clear of the patrol.
 
-To skip all three, keep climbing at B, cross on the lower girder and
+To skip all three, keep climbing on the left, cross on the lower girder and
 continue right through the descent. The yard and checkpoint approaches
 stay clear.
 
@@ -62,9 +85,9 @@ the far end, he drops onto the first beam of the descent.
 flowchart LR
   start[Entrance / local catches] --> climb[First climb / CP1 y320]
   climb --> crossing[Lower girder y380]
-  climb --> crane[Crane and A dock] --> jumps[Two high jumps]
+  climb --> crane[Crane and far dock] --> jumps[Two high jumps]
   jumps --> crossing
-  crossing --> descent[Frame descent / E y440 / CP2 y500]
+  crossing --> descent[Frame descent / CP2 y500]
   descent --> yard[Yard / CP3 y620]
   yard --> tower[Final climb / CP4 y440]
   tower --> roof[Highest roof y140]
@@ -91,10 +114,8 @@ from the bottom of the gap.
 ### Rooftop and return
 
 The rooftop finish requires a grounded body at y140 inside x3050–3096.
-Find more letters returns to x2930 on the same roof with no inherited motion.
-Completion is disarmed until moving left to x2870 or descending to y200.
-Lower crossings of finish X remain inert. M, the return point and the arch have
-separate standing areas. Existing results-first word building and replay remain.
+Lower crossings of finish X stay playable. Before the arch, turn left
+and drop to the next girder to revisit the yard and first scaffold.
 
 Horizontal progress follows Henry during the two climbs and the descent.
 The marker moves back on the return trip. The camera leads forward on the
@@ -107,10 +128,10 @@ preserves the rollout notes and the checks used before the crane experiment.
 ## Current checks
 
 - [Scaffold routes](../tests/sunset-scaffolds.test.ts) cover the lower crossing
-  without crane or letters, the return for BEAM, checkpoint reactivation and
+  without the crane, a return from the roof, checkpoint reactivation and
   the view of each landing and star.
 - [Exploration](../tests/sunset-exploration.test.ts) covers a single run that
-  finishes, returns for letters, rides the crane, stomps all three slimes
+  turns back on the roof, rides the crane, stomps all three slimes
   and collects all 62 gems and three stars. It also checks retries at both
   gaps and a return stomp after a side hit on the high beam.
 - [Fixed edges](../tests/sunset-catches.test.ts) check both ends of each

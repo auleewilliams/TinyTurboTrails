@@ -2,6 +2,9 @@ import { surfaceY, type Surface, type Terrain } from '../game/movement';
 import type { LevelData, WorldEntity } from './level';
 import { withSlimePatrols, SLIME_SPEED } from './slimes';
 
+// Scenery on snow beyond the first patrol and beyond the bowl's lowest return ledge.
+export const ICE_BOWL = { push: 1538, runout: 2524 } as const;
+
 const width = 5600;
 // Ice carries movement; the connected snow shelves hold every decision.
 const contour: readonly (readonly [number, number])[] = [
@@ -49,9 +52,8 @@ export const FROST_RIDGE: LevelData = withSlimePatrols({
   gemArcs: [['frost-bonus-1', 'frost-bonus-2', 'frost-bonus-3']],
   width, height: 680, ...terrain,
   start: { x: 60, y: 500 },
-  finish: { x: 5520, y: 240, asset: 'finish-arch', supportOnly: true,
-    rearmBelowY: 300, rearmLeftX: 5360 },
-  retrace: { x: 5410, y: 240 }, verticalCamera: true, cameraLead: 60, checkpointActivation: 'grounded',
+  finish: { x: 5520, y: 240, asset: 'finish-arch', supportOnly: true },
+  verticalCamera: true, cameraLead: 60, checkpointActivation: 'grounded',
   sections: [{ x: 0, name: 'FIRST SLIDE' }, { x: 700, name: 'FIR CLIMB' },
     { x: 1400, name: 'ICE BOWL' }, { x: 2800, name: 'HIGH LEDGES' },
     { x: 3450, name: 'UPPER GLIDE' }, { x: 4200, name: 'SNOWY SUMMIT' }],

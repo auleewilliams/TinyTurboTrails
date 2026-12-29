@@ -2,6 +2,9 @@ import type { MovingPlatform } from '../game/platforms';
 import type { LevelData, WorldEntity } from './level';
 import { SLIME_SPEED } from './slimes';
 
+// Between the first two gems, on the walk from the rim to the upper workings.
+export const MINECART_LEVER = { x: 375, y: 140, support: 'quarry-rim', label: 'Minecart' } as const;
+
 /** Permanent one-way rock shelves above the single continuous quarry floor. */
 function shelf(id: string, x: number, y: number, width: number): MovingPlatform {
   return { id, from: { x, y }, to: { x, y }, width, seconds: 1 };
@@ -63,7 +66,7 @@ export const QUARRY_RUN: LevelData = {
   start: { x: 300, y: 140 },
   finish: { x: 680, y: 980, asset: 'finish-arch', supportOnly: true },
   dropView: { start: 420, end: 560, lead: 52, transition: 70 },
-  retrace: { x: 470, y: 980 }, progressAxis: 'y', checkpointActivation: 'grounded',
+  progressAxis: 'y', checkpointActivation: 'grounded',
   surfaces: [{ x1: 0, x2: 820, y1: 980, y2: 980 }],
   checkpoints, platforms, landingBands: [{ x: 450, width: 100 }],
   entities: [

@@ -7,16 +7,16 @@ import type { GameAudio } from '../src/core/audio';
 import { TREETOP_TIMBERS } from '../src/world/levels';
 import type { Player } from '../src/game/movement';
 import { entityState, MAX_HEALTH, type RunState } from '../src/game/interactions';
-import { CUSHION_X, TreehouseVisit } from '../src/game/treehouse';
+import { CUSHION_X, PORCH, TreehouseVisit } from '../src/game/treehouse';
 
 const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePressed: false, mutePressed: false };
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic() {}, play() {}, stop() {}, dispose() {} };
 
-function pilot(play: GameAudio['play'] = audio.play) {
+function pilot(play: GameAudio['play'] = audio.play, mode: 'Explore' | 'Race' = 'Explore') {
   const scene = new AdventureScene({} as HTMLImageElement, {} as never,
     { timbers: {} as never, plains: {} as never, quarry: {} as never,
       site: {} as never, frost: {} as never, cove: {} as never }, { ...audio, play }, TREETOP_TIMBERS);
-  scene.startSelected();
+  scene.startSelected(mode);
   const { player, run } = scene as unknown as { player: Player; run: RunState };
   const tick = (horizontal = 0, jumpPressed = false, jumpHeld = false) =>
     scene.update(1 / 60, { ...neutral, horizontal, jumpPressed, jumpHeld });
@@ -76,13 +76,12 @@ function climbRight(route: ReturnType<typeof pilot>): void {
   for (const y of [600, 540, 480, 420, 360, 300, 240, 180]) jump(y, 400);
 }
 
-function finishAndRetrace(route: ReturnType<typeof pilot>): void {
-  const { scene, tick } = route;
-  for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
-  expect(scene.screenState).toBe('finish');
-  scene.activateFinish('Build');
-  scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
-  expect(scene.screenState).toBe('playing');
+function jumpToReturn(route: ReturnType<typeof pilot>): void {
+  // Stay airborne over the bounded arch and land on the outer return bough.
+  route.walk(510);
+  route.jump(240, 650);
+  expect(route.player.platformId).toBe('timber-return-240');
+  expect(route.scene.session.results.size).toBe(0);
 }
 
 it('reaches the lookout through the right fork with ordinary input and no spring', () => {
@@ -90,7 +89,6 @@ it('reaches the lookout through the right fork with ordinary input and no spring
   const { scene, tick } = route;
   climbRight(route);
   expect(scene.screenState).toBe('playing');
-  expect(scene.education.letterCount).toBe(0);
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
 });
@@ -146,28 +144,19 @@ it('keeps the lower finish-X crossing inert and gives a standing, short-held jum
   expect(route.scene.screenState).toBe('playing');
 });
 
-it('returns for every missed TREE tile and finishes both climbs with all gems, stars and hearts', () => {
+it('takes the outer descent before finishing with all gems, stars and hearts', () => {
   const route = pilot();
   const { scene, player, tick, walk, jump, drop, run } = route;
   toMiddle(route);
-  // Take the right-hand gems on the way up. Leave the spring and all
-  // four letters for the return journey.
+  // Take the right-hand gems on the way up. Save the spring for the second climb.
   walk(400); jump(600, 400); walk(360); walk(425);
   jump(540, 400); jump(480, 400); walk(300); walk(400);
   for (const y of [420, 360, 300, 240, 180]) jump(y, 400);
-  finishAndRetrace(route);
-  expect(scene.education.letterCount).toBe(0);
-  expect(player.vx).toBe(0);
-  walk(350);
-  expect(scene.education.hasLetter('timbers-letter-e2')).toBe(true);
-  walk(560);
-  expect(scene.screenState).toBe('playing');
-  drop(590, 1, 240, 650);
+  jumpToReturn(route);
   drop(570, -1, 300, 540);
   drop(660, 1, 360, 690);
   drop(580, -1, 420, 540);
   walk(300);
-  expect(scene.education.hasLetter('timbers-letter-e1')).toBe(true);
   walk(510);
   expect(run.checkpointId).toBe('timber-checkpoint-canopy');
   drop(620, 1, 480, 650);
@@ -182,7 +171,6 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
   drop(660, 1, 840, 690);
   drop(470, -1, 900, 440);
   walk(270);
-  expect(scene.education.hasLetter('timbers-letter-r')).toBe(true);
   walk(510);
   expect(run.checkpointId).toBe('timber-checkpoint-fork');
   drop(620, 1, 960, 650);
@@ -190,11 +178,9 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
   for (let i = 0; i < 100 && player.y + 34 < 1080; i++) tick(-1);
   expect(player.y + 34).toBe(1080);
   walk(220);
-  expect(scene.education.hasLetter('timbers-letter-t')).toBe(true);
-  expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(0);
   expect(run.health).toBe(MAX_HEALTH);
-  expect(scene.session.results.has('timbers')).toBe(true);
+  expect(scene.session.results.has('timbers')).toBe(false);
   // Revisit the side branches, including the low catch past the first slime.
   walk(270); jump(1020, 270);
   walk(255); jump(960, 175); walk(115);
@@ -222,7 +208,6 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
   walk(400); jump(240, 400); walk(440); jump(180, 440);
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
-  expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(3);
   expect(run.collectedGems.size).toBe(run.gemTotal);
   expect(run.health).toBe(MAX_HEALTH);
@@ -232,38 +217,11 @@ it('returns for every missed TREE tile and finishes both climbs with all gems, s
 it('catches a wrong-end return walk-off on the next visible outer bough', () => {
   const route = pilot();
   climbRight(route);
-  finishAndRetrace(route);
-  route.drop(590, 1, 240, 650);
+  jumpToReturn(route);
   route.drop(740, 1, 300, 780);
   expect(route.player.y + 34).toBe(300);
   route.drop(700, -1, 360, 680);
   expect(route.player.y + 34).toBe(360);
-});
-
-it('allows the only-missed-summit-E flow to rearm by a deliberate lookout turn', () => {
-  const route = pilot();
-  const { scene, walk, tick } = route;
-  walk(220);
-  expect(scene.education.hasLetter('timbers-letter-t')).toBe(true);
-  walk(270); route.jump(1020, 270);
-  walk(385); route.jump(960, 385); route.jump(900, 385);
-  walk(270);
-  expect(scene.education.hasLetter('timbers-letter-r')).toBe(true);
-  walk(500);
-  for (const y of [840, 780, 720, 660]) route.jump(y, 500);
-  walk(400);
-  for (const y of [600, 540, 480, 420]) route.jump(y, 400);
-  walk(300);
-  expect(scene.education.hasLetter('timbers-letter-e1')).toBe(true);
-  walk(400);
-  for (const y of [360, 300, 240, 180]) route.jump(y, 400);
-  finishAndRetrace(route);
-  expect(scene.education.letterCount).toBe(3);
-  walk(350);
-  expect(scene.education.letterCount).toBe(4);
-  walk(290);
-  for (let i = 0; i < 100 && scene.screenState === 'playing'; i++) tick(1);
-  expect(scene.screenState).toBe('finish');
 });
 
 it('climbs the left fork and visits the low and upper side stars with local catches', () => {
@@ -354,19 +312,25 @@ it('retries the shortcut without Jump after running off the balcony and after mi
   runLeftToBalcony(true);
 });
 
-it('visits the treehouse, rings a tune, then continues the climb with the same rewards', () => {
-  const notes: number[] = [];
-  const route = pilot((effect, pitch = 0) => { if (effect === 'bell') notes.push(pitch); });
-  const { scene, tick, walk, jump, player, run } = route;
+function visitTreehouse(route: ReturnType<typeof pilot>): void {
+  const { scene, tick, walk, jump } = route;
   toMiddle(route);
   walk(425); walk(185);
   jump(480, 155);
   expect(scene.inTreehouse).toBe(false);
   for (let i = 0; i < 60 && !scene.inTreehouse; i++) tick(-1);
-  expect(scene.inTreehouse).toBe(true);
+  expect(scene.treehouseRoom).toBe('bell');
+  tick();
+}
+
+it('rings a tune, turns back from the lookout and takes the old exit to continue the climb', () => {
+  const notes: number[] = [];
+  const route = pilot((effect, pitch = 0) => { if (effect === 'bell') notes.push(pitch); });
+  const { scene, tick, walk, jump, player, run } = route;
+  visitTreehouse(route);
   const progress = () => ({
     checkpoint: run.checkpointId, hearts: run.health, gems: [...run.collectedGems],
-    stars: scene.specialTotal, letters: scene.education.letterCount, time: run.seconds,
+    stars: scene.specialTotal, time: run.seconds,
   });
   const before = progress();
   expect(before).toMatchObject({ checkpoint: 'timber-checkpoint-middle', stars: 1, hearts: MAX_HEALTH });
@@ -378,13 +342,59 @@ it('visits the treehouse, rings a tune, then continues the climb with the same r
   expect(notes).toHaveLength(2);
   expect(notes[1]).not.toBe(notes[0]);
 
+  // Holding across either doorway must not commit to the next one.
+  for (let i = 0; i < 180; i++) tick(-1);
+  expect(scene.treehouseRoom).toBe('lookout');
+  for (let i = 0; i < 150; i++) tick(1);
+  expect(scene.treehouseRoom).toBe('bell');
+  tick();
   for (let i = 0; i < 120 && scene.inTreehouse; i++) tick(1);
   expect(scene.inTreehouse).toBe(false);
   expect(player.onGround).toBe(true);
   expect(player.platformId).toBe('timber-spring');
   expect(progress()).toEqual(before);
+  for (let i = 0; i < 60; i++) tick(1);
+  expect(player.x).toBe(PORCH.returnX);
+  tick();
   walk(205); jump(420, 205);
   expect(player.platformId).toBe('timber-canopy');
+});
+
+it('waits through the slide in Race, lands safely even holding Left, and can ride again', () => {
+  const route = pilot(undefined, 'Race');
+  const { scene, tick, player, run } = route;
+  visitTreehouse(route);
+  const before = scene.competitiveScore;
+  expect(before).toMatchObject({ stars: 1, finished: false });
+  const time = run.seconds;
+  function startRide(): void {
+    for (let i = 0; i < 180 && scene.treehouseRoom === 'bell'; i++) tick(-1);
+    expect(scene.treehouseRoom).toBe('lookout');
+    tick();
+    for (let i = 0; i < 120 && scene.treehouseRoom === 'lookout'; i++) tick(-1);
+    expect(scene.treehouseRoom).toBe('slide');
+  }
+  startRide();
+  for (let i = 0; i < 40; i++) tick(-1);
+  expect(scene.treehouseRoom).toBe('slide');
+  for (let i = 0; i < 90 && scene.inTreehouse; i++) tick(-1, i === 0, true);
+  expect(scene.inTreehouse).toBe(false);
+  expect(run.seconds).toBe(time);
+  expect(scene.competitiveScore).toEqual(before);
+  expect(run).toMatchObject({ checkpointId: 'timber-checkpoint-middle', health: MAX_HEALTH });
+  for (let i = 0; i < 90; i++) tick(-1, false, true);
+  expect(run.seconds).toBeGreaterThan(time);
+  expect(scene.inTreehouse).toBe(false);
+  expect(player).toMatchObject({ x: PORCH.returnX, vx: 0, onGround: true, platformId: PORCH.support });
+  tick();
+  for (let i = 0; i < 60 && !scene.inTreehouse; i++) tick(-1);
+  expect(scene.treehouseRoom).toBe('bell');
+  tick();
+  startRide();
+  scene.restartTrail();
+  expect(scene.inTreehouse).toBe(false);
+  expect(scene.playerX).toBe(TREETOP_TIMBERS.start.x);
+  expect(scene.competitiveScore?.total).toBe(0);
 });
 
 it('accepts a running jump, an immediate exit and another visit, then resets on leaving the trail', () => {
@@ -400,6 +410,11 @@ it('accepts a running jump, an immediate exit and another visit, then resets on 
   expect(scene.inTreehouse).toBe(false);
   for (let i = 0; i < 60 && !scene.inTreehouse; i++) tick(-1);
   expect(scene.inTreehouse).toBe(true);
+  for (let i = 0; i < 150; i++) tick(-1);
+  expect(scene.treehouseRoom).toBe('bell');
+  tick();
+  for (let i = 0; i < 150 && scene.treehouseRoom === 'bell'; i++) tick(-1);
+  expect(scene.treehouseRoom).toBe('lookout');
   scene.returnToTrails();
   scene.startSelected();
   expect(scene.inTreehouse).toBe(false);
@@ -419,7 +434,7 @@ it('rings only once on an early leap and lets Henry walk all the way back out', 
   for (let i = 0; i < 90; i++) move(visit.player.x > CUSHION_X + 20 ? -1 : 0, false, true);
   expect(visit.rings).toBe(1);
   expect(visit.player.onGround).toBe(true);
-  for (let i = 0; i < 90; i++) move(-1);
+  for (let i = 0; i < 60 && visit.player.x > CUSHION_X - 65; i++) move(-1);
   expect(visit.player.x).toBeLessThan(CUSHION_X);
   let exited = false;
   for (let i = 0; i < 150 && !exited; i++) exited = move(1) === 'exit';

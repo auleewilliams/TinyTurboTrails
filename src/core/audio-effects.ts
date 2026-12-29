@@ -15,8 +15,11 @@ export const EFFECTS: Readonly<Record<SoundEffect, EffectScore>> = {
   cushion: { tones: [[155, 0.15, 'triangle', 470]], volume: 0.22 },
   bell: { tones: [[1568, 0.055, 'sine'], [784, 0.72, 'sine']], volume: 0.32 },
   sandcastle: { tones: [[180, 0.13, 'triangle', 75], [240, 0.16, 'triangle', 440], [659, 0.12, 'sine'], [880, 0.26, 'sine']], volume: 0.22 },
+  rattle: { tones: [[280, 0.045, 'triangle', 75], [155, 0.075, 'sine', 57],
+    [360, 0.05, 'triangle', 110], [220, 0.08, 'triangle', 60]], volume: 0.14 },
   squash: { tones: [[230, 0.09, 'sine', 65], [130, 0.045, 'triangle', 200]], volume: 0.12 },
   damage: { tones: [[170, 0.12, 'sawtooth', 55], [95, 0.13, 'square', 35]], volume: 0.48 },
   checkpoint: { tones: [[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [784, 0.22, 'triangle']], volume: 0.48 },
+  record: { tones: [[740, 0.09, 'triangle', 1175], [1480, 0.08, 'sine'], [1976, 0.31, 'sine']], volume: 0.34 },
   complete: { tones: [[523, 0.1, 'square'], [659, 0.1, 'square'], [784, 0.1, 'square'], [1047, 0.34, 'triangle']], volume: 0.48 },
 };

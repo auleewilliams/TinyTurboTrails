@@ -13,8 +13,8 @@ out of his little pack adds gentle humour.
 
 There is no crisis, gathering, deadline or overarching mission. Each trail is
 an independent outing: choose a place, explore, discover collectibles and
-celebrate reaching the end. Letters and word stickers are optional discoveries;
-they never gate a trail or its completion. No overall six-trail ending,
+celebrate reaching the end. Henry earns a sticker at each new finish.
+All six trails stay open from the start. No overall six-trail ending,
 completion obligation, quest or repair is promised.
 Henry can [ring a bell in the Timbers treehouse](TIMBERS-ASCENT.md#a-treehouse-above-the-star)
 or [build a sandcastle in Sandy Cove](sandy-cove-223.md#build-a-sandcastle-186).
@@ -30,8 +30,8 @@ Henry back to his selected stop on the map.
 
 At the end of every outing, Henry cheers beside that trail's finish arch.
 Choose **Next trail** to continue, **Again** for another go, or **Map** to
-pick somewhere else. After Sandy Cove, Map is the first choice. The word
-prize and sticker book are optional. There is no story-only control or
+pick somewhere else. After Sandy Cove, Map is the first choice. Open the
+sticker book from the title or map. There is no story-only control or
 reunion picture.
 
 ## Celebration integration
@@ -39,8 +39,8 @@ reunion picture.
 Henry appears at twice his normal size. The presentation timer resets on
 each finish and new run, plays the eight poses once over 1.2 seconds, and
 holds victory. Sparkles and confetti end within two seconds. Reduced motion
-immediately shows victory and fixed sparkles. Opening Settings or the word
-activity, or switching away from the game, freezes the cheer. Celebration
+immediately shows victory and fixed sparkles. Opening Settings or switching
+away from the game freezes the cheer. Celebration
 state stays separate from deterministic gameplay and lasts only for this page.
 
 ## History
@@ -59,7 +59,7 @@ With sound muted, let Henry choose an outing before explaining anything.
 - At the finish, ask what he did there. Does he understand completion as having explored that place?
 - Ask him to choose another trail from the map, then return using Map.
 - Ask him to point out a gold star versus an ordinary gem and explain what he can collect.
-- Watch whether he recognises crouch, jump and cheer and can still find Next trail, Again, Map and the word prize.
+- Watch whether he recognises crouch, jump and cheer and can still find Next trail, Again, Map and the sticker book.
 - Try controller input and the small window. Record any adult help or coaching needed.
 
 Record device, viewport, input, coaching and exact observations in the issue or

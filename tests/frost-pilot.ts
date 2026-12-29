@@ -65,5 +65,3 @@ export function frostRewards(cadence: readonly number[] = [0.016], landingX = 30
   if(route.events.filter(e=>e.type==='spring').length!==3) throw new Error('extra spring launch outside attempts');
   return {...route,springAttempts};
 }
-
-export const FROST_MISS_S: readonly TimberPilotStage[] = frostStages([jump(145, 500), travel(3000,1), walk(3100), jump(3220, 492), travel(5400,1), { kind: 'finish' }]);

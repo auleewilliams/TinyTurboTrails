@@ -12,6 +12,24 @@ The right lift runs against the wall. Its lower dock spans the entire shaft,
 so Henry can wait on solid ground and board as it arrives. The carriage
 draws over the rock and carries Henry up from their shared top.
 
+## Try the minecart
+
+1. Look for the full hopper over the red lever between the first two gems.
+   Walk a few steps right. The picture changes to **Minecart**.
+   Use E, D-pad Up or a tap. Release the
+   controls while the cart rolls onto the rail.
+2. Try **Tip** in the middle. The rocks stay in the cart. Steer left with
+   arrows, D-pad or stick until the blue star bin lights up. Press Space,
+   Enter or a face button. Use **Pause** during the drop and resume.
+3. Choose **Another load**, drag or tap over the red heart and tap **Tip**.
+   Check the rocks fill the other bin with the sound off and reduced motion.
+4. Leave with **Exit**, Escape or Start. Look for the full heart hopper
+   where the cart stood on the rim. Reopen, exit while aiming and
+   check Henry is still on the rim. In Race the clock and lifts should wait
+   together. Walk right past the lever and continue to the upper flag.
+
+See the [sprite sources and packing steps](../assets/source/discoveries/README.md).
+
 ## Try the middle chamber
 
 1. Walk right from the upper flag. The camera looks down far enough to see
@@ -26,14 +44,13 @@ draws over the rock and carries Henry up from their shared top.
    the broad shelf. From the mine, walk off the right edge into the 80px
    gap before the lower dock to continue towards the floor.
 
-R/O/C/K retain their identities and use explicit support heights. The three
+The three
 checkpoints require grounded contact on their own resting level, can reactivate
 on an upward visit, and retain the run's rewards. Existing horizontal trails
 keep their forgiving swept checkpoint activation. The floor finish requires
-actual floor support. Find more letters returns to (470, 980), between K and
-the arch, and deliberate re-entry uses the existing results and word flow.
-The ribbon follows descent height and climbs back during retracing; visited
-checkpoint posts and completion remain recorded independently.
+actual floor support. To look for extra gems and stars, turn left on the
+floor before the arch and ride the lifts back up. The progress marker follows
+Henry's height in both directions. Visited checkpoint posts stay marked.
 
 ## Baseline and observations
 
@@ -52,18 +69,18 @@ measurement.
 
 ## Automated verification and retained evidence
 
-`tests/quarry-descent.test.ts` drives the real AdventureScene from the rim,
-finishes without letters/stars/lift rides, uses the actual Find more letters
-action, rides C → B → A, retrieves ROCK, takes all three star branches and
-returns to finish without teleports, restarts or reward writes. The upper and
+`tests/quarry-descent.test.ts` drives the scene from the rim. One route
+finishes without stars or lift rides. Another turns back on the floor, rides
+C → B → A, then takes all three star branches and finishes in the same run.
+The upper and
 lower side return jumps reconnect through the nearby terrace above the branch.
 
 `tests/quarry-run.test.ts` uses explicitly labelled local phase/position
 fixtures for endpoint pauses, absent berths, both slip directions, full ride
 cycles at 60/30/10 Hz and fixed checkpoint recovery. Those fixtures are not
 claims of complete input routes. `tests/vertical-support.test.ts` supplies
-unsupported/edge/moving-support negatives, shelf discrimination, letter
-render/contact/flight agreement, floor-only finish and retained HUD history.
+unsupported/edge/moving-support negatives, shelf discrimination,
+floor-only finish and retained HUD history.
 
 `tests/quarry-framing.test.ts` checks the view at each landing and the
 position of notices during the return ride. `tests/quarry-owner-revision.test.ts`

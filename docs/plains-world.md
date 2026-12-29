@@ -12,8 +12,8 @@ Big downhill (820–1500), Orchard bumps (1500–2400), Spring hill (2400–3300
 and Final climb (3300–4300). Start feet are (60,206); finish feet are
 (4230,128). The canonical issue contour is transcribed without geometry changes.
 
-There are 33 gems (`gem-001`…`gem-033`), three existing star identities at
-(1150,78), (1930,150), (2800,135), and HILL letters at x650/2180/3150/3750.
+There are 33 gems (`gem-001`…`gem-033`) and three stars at
+(1150,78), (1930,150) and (2800,135).
 Four flags and matching recovery entities stand at (740,206), (1430,218),
 (2370,220), (3260,204). The sole spring is (2760,220). Old cave/canyon flags,
 repeated springs, stone section and out-of-bounds objects are retired. No pits,
@@ -22,17 +22,15 @@ platforms, new controls or movement changes are introduced.
 One straw-hat orchard slime starts at x1750 and patrols x1720–1780 at the
 shared 36px/s. Its entire 32px body stays within x1704–1796 across the cycle,
 clear of the orchard star return (1840–2030), downhill runout (1210–1430),
-spring retry/landing (2680–3100), letters, flags and summit. Static props retain
+spring retry/landing (2680–3100), flags and summit. Static props retain
 the shared harmless/pass-through rule.
 
 Existing oaks group at x1550,1670,2100: the first pair uses young oak art and
 the third round oak, from the existing x/1000 selection. Back-layer trees draw
 before rewards and Henry; the hollow around the star stays open. Sparse bushes,
 flowers and rocks are regrounded. No new art or implied cave interior is added.
-The old foreground >=180px-flat heuristic would leave a tuft at x3136 beside
-L1 and little elsewhere. Plains now uses four low authored tufts at
-x800/3340/3950/4140, on flats or slopes <=0.1, with explicit 60px letter and
-interaction clearance. This bounded composition change avoids dense flowers.
+Plains uses four low authored tufts at x800/3340/3950/4140, on flats or
+slopes <=0.1, with 60px clearance from interactive entities.
 The existing flattened panorama still pans once by a bounded aspect-correct
 crop over the shorter route; it is never tiled or treated as separate layers.
 The downhill landing band is regrounded and widened to 180px at x1320 for the

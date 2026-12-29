@@ -168,8 +168,7 @@ it.each(['Again', 'Next trail', 'Map'])('%s clears specials on the next run whil
   live.player.y = LEVELS[2].finish.y - 34;
   scene.update(1 / 60, neutral);
   expect(scene.screenState).toBe('finish'); expect(scene.specialTotal).toBe(3);
-  expect(scene.educationOverlay.open).toBe(false);
-  expect(scene.menuTargets.map(target => target.label)).toEqual(['Next trail', 'Again', 'Map', 'Build']);
+  expect(scene.menuTargets.map(target => target.label)).toEqual(['Next trail', 'Again', 'Map']);
   scene.activateFinish(action);
   if (action === 'Map') { expect(scene.screenState).toBe('map'); scene.startSelected(); }
   expect(scene.screenState).toBe('playing'); expect(scene.specialTotal).toBe(0);
@@ -236,6 +235,5 @@ it.each(LEVELS)('$name can finish with no special rewards', level => {
   scene.update(1 / 60, neutral);
   expect(scene.screenState).toBe('finish');
   expect(scene.specialTotal).toBe(0);
-  expect(scene.educationOverlay.open).toBe(false);
   expect(scene.menuTargets.map(target => target.label)).toContain('Again');
 });

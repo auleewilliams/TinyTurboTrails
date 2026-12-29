@@ -23,11 +23,19 @@ Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove. All routes
 3–5 minutes of exploratory play, with momentum, slopes and springs.
 Plains #218 is the owner-approved first compact pilot: a 4300×240 continuous
 soil route through Meadow rollers, Big downhill, Orchard bumps, Spring hill and
-Final climb, with 33 gems, three optional stars, four existing HILL identities,
+Final climb, with 33 gems, three optional stars,
 four grounded checkpoints and one existing spring. A running tap at the meadow
 daisies collects three gems. Holding Jump at the daisies on the final climb
-collects four and lands Henry by the last L. Both arcs have continuous grass
+collects four and lands Henry on grass. Both arcs have continuous grass
 underneath for walking through or turning back.
+
+A perched butterfly marks each of those two takeoffs. A jump from or
+through the patch in either direction lifts three butterflies. They follow
+briefly behind Henry, drift away and settle. Keep the landing, gem shapes
+and pickup cues clear. Walking through or staying put never repeats the
+effect. Leave and return to try again, even with the gems gone. Reduced
+motion changes the perched poses. Use ordinary trail time, award nothing
+and clear flights on recovery and new outings.
 
 The **3–5 minute target for human exploration remains unverified**. The owner
 still needs to time a playthrough, assess fun and clarity, and decide whether
@@ -43,12 +51,16 @@ from roots to a lookout through two optional forks and a shared middle bough.
 Permanent timber branches provide the descent and local catches. The main climb
 uses ordinary jumps. A spring at the middle flag skips two hops to the star
 balcony, with a catch one branch below for another try. An optional treehouse
-above the star lets Henry bounce, ring a bell and return to the same branch
-with all trail progress intact. Each forest slime has
+above the star lets Henry bounce, ring a bell and walk left into a second
+room. Walk right to go back or take the red slide to the same branch as the
+ordinary exit. Each doorway waits for a fresh direction. The outside world
+and Race clock wait through both rooms and the pausable ride. Both exits
+preserve progress and give no reward or shortcut. Reduced motion goes
+straight to a still arrival cue. Each forest slime has
 room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck
-checkpoints and permanent catches support the return for optional BEAM letters.
+checkpoints and permanent catches let Henry turn back for missed rewards.
 Sunset has 62 gems and three optional stars. Ride the crane through the first
 star and jump across two gaps for the others. The lower girder catches misses
 and stays walkable in both directions without waiting for the crane.
@@ -77,6 +89,14 @@ Henry can [jump onto a snow shelf](frost-ridge-222.md#jump-out-of-the-ice-bowl)
 for two of the trail's 39 gems. Sliding underneath stays safe and leaves
 both gems available on the way back.
 
+On snow beyond the first patrol, [push a snowball](frost-ridge-222.md#roll-a-snowman)
+with E, D-pad Up or a tap. It grows on the existing ice slope and becomes
+a smiling snowman beyond the shelf. Both are harmless scenery. The usual
+trail clock, controls, camera, points and grip continue unchanged. The
+reveal works off screen and survives recovery. A fresh push at the top
+starts a single new roll. A fresh outing restores the little ball. With
+reduced motion, show successive still sizes and the finished snowman.
+
 Sandy Cove uses soft sand and harmless shallow water to slow running.
 Henry can walk under the snorkelling slimes on their rocks. In
 [Sheltered bay](sandy-cove-223.md#jump-across-sheltered-bay), a short hop and
@@ -93,7 +113,8 @@ slime patrols. Moving platforms are drawn from the level's own theme colors.
 Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
-Pointer input operates menus, Pause/settings, word-building and the Sandy Cove spade.
+Pointer input operates menus, Pause/settings, the sticker book, the Quarry lever,
+the Sunset yard crane, the Sandy Cove spade and the Frost Ridge snowball.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 
@@ -149,13 +170,13 @@ screen. On resume, restore focus to the game and ignore held menu input.
 
 - **Start again** asks “Start this trail again?” with Cancel selected. Confirming
   starts the same trail in the same mode with full health and fresh pickups,
-  checkpoints, points and time. Keep letters, word placements, stickers and
-  completed session bests. A Race restart gets a new scorable run.
+  checkpoints, points and time. Keep stickers and session bests. A Race restart gets a new scorable run.
 - **Map** asks “Leave this trail?” with Stay selected. Leave returns to the
   selected trail on the map. T while paused opens this check and a second T
   confirms. Cancelling either check returns to Pause with the run intact.
 - **Settings** has separate switches for Sound, Controller rumble and Touch
-  buttons, a controls reminder and Done. Apply changes immediately
+  buttons, a controls reminder and Done. Race adds a **Ghost** switch.
+  Apply changes immediately
   and reset them on reload. M still toggles sound. On the map and results,
   the gear, Escape and Start open Settings directly. Done returns to the
   originating screen and restores its selection.
@@ -175,7 +196,14 @@ dependency — the shipped game never calls an image generator.
 
 ## Progress and persistence
 
-Run progress and separate cosmetic completion badges exist only in memory. Checkpoint retries
+Each valid finish in Explore or Race immediately records the trail's sticker
+and completion together (#295). This one page-session record also holds the
+best gem and star counts independently. A replay can improve either count
+without awarding another sticker. Pickups, discoveries, time, points,
+connectivity and initials have no bearing on the award. Leaving or restarting
+before the arch earns nothing. Reload clears all six trails' records.
+
+Run progress exists only in memory. Checkpoint retries
 preserve collected gems and special stars. Current health is also memory-only and resets on
 respawn, replay and level selection. Choosing Again starts a fresh run.
 Level changes also clear special stars. Do not persist checkpoints,
@@ -193,15 +221,44 @@ the chosen mode across replays, returns to the map and trail changes. The
 Each Race run covers one trail. Show elapsed simulation time and earned
 points during play. Count each gem, star and squashed slime once per run.
 Checkpoint recovery keeps these points. Mistakes cost time only. Pause and
-focus loss stop the clock. Hearts, unlimited retries, movement, letter collection
-and word building work in both modes.
+focus loss stop the clock. Hearts, unlimited retries, movement and collectibles
+work in both modes.
 
-At the first finish, add a nonnegative time bonus and lock the counts, time,
+At the finish, add a nonnegative time bonus and lock the counts, time,
 bonus and total. Show the breakdown alongside the celebration and usual actions.
-**Find more letters** can resume exploration without changing that result.
+Henry can turn back for missed rewards until he finishes. Each finish ends that run.
 Start again, Again, Next trail and fresh starts from the map or sticker book
 reset scoring and timing.
 The [initial values](plains-adventure.md#race-mode) are for playtesting.
+
+Keep each trail's fastest completed Race in page memory (#307, #308). Use the
+first locked finish time in displayed tenths. Show **Best time** on that
+trail's Race card and results. Keep the earlier run on a tie. Only beating
+a previous time earns **New record!**, the time saved, one announcement and
+a short finish accent. Keep the callout readable with reduced motion and mute.
+The sticker, initials and controls stay available. Times survive mode changes,
+replays and map visits until reload, independent of points and network access.
+
+For each Race, compare first checkpoint activations with that same trail's
+fastest completed run at the start (#309). Use the displayed clock tenths
+and match flags by ID. After the confirmation, briefly show the time ahead
+or behind, or **Same time**, in the same space. Missing and revisited flags
+get the normal confirmation alone. Returns still move the recovery point.
+Keep the first visits together with their finish, including when a faster
+run skips flags. Pause freezes the notice. A new run clears it.
+
+In Race settings, **Ghost** starts Off on every page load (#310). Keep the
+choice across trails and allow changes during a run. After opt-in, show a
+translucent Henry behind the live player only when the same fastest finish
+used for comparisons has a replay. Use world coordinates, the live camera
+and the Race clock. Respect pause, focus loss and time spent in side rooms
+or activities. Interpolate ordinary movement and skip gaps, room transitions
+and recoveries. Hide the replay outside the camera, inside the treehouse and
+at the end of either run. It has no gameplay, camera, sound or rumble effects.
+
+Keep one bounded replay per trail plus the current attempt, only in memory.
+Discard abandoned attempts. A run longer than ten minutes can set a time
+and splits but has no replay. Never substitute a previous or slower outing.
 
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
 begin Monday at 00:00 UTC. Rank the best score per set of initials separately
@@ -237,8 +294,10 @@ sound when activation changes. A new run clears this state.
 The in-game bar uses one row throughout a trail, including the treehouse.
 Three hearts share a panel with the gem total and the trail's own gem icon.
 Empty hearts keep their outlines and a lost heart flashes briefly. Show the
-star panel only on trails with stars, then the progress ribbon, four-letter
-pouch and Pause. Race time and points sit immediately below the ribbon.
+star panel only on trails with stars, then extend the progress ribbon to
+the Pause button. Race time and points sit immediately below the ribbon.
+In the bell room, align the clock with the right edge of the ribbon to
+keep the bell visible.
 Keep location and checkpoint notices clear of the bar, clock and Henry.
 Show friendly area names on approach and give checkpoint feedback priority.
 Brief movement and jump hints follow the current device and disappear once
@@ -300,8 +359,10 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
 - Up selects **Explore** and Down selects **Race**. Start the selected mode
   with Space, Enter or a face button. Pointer users can inspect a mode with
   its arrow or press Explore or Race to start that trail immediately.
-- The bottom card shows the full trail name and sticker. Explore shows
-  the letters found and the best gem and star counts from completed runs,
+- Show the full name on the bottom card. The card and the Stickers button
+  show the selected trail's silhouette until completion, then its sticker in
+  colour. The button counts distinct completed trails. Explore shows
+  the best gem and star counts from completed runs,
   tracked independently for this page session. Show zero before the first
   finish and omit stars for trails without them. Race shows the time bonus
   window and Top 10. A flag on a place name marks completion, even with
@@ -313,7 +374,7 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
   place and mode. Hold input across a transition without activating another
   screen. New runs reset gameplay and presentation state.
 
-## Trail results and rewards (#286)
+## Trail results and rewards (#286, #297)
 
 Show **Trail complete!** first on every trail. Keep the actual trail visible
 with Henry cheering at double size beside the finish arch. The main panel
@@ -322,18 +383,21 @@ the next trail immediately in the current mode. **Again** restarts the same
 trail and **Map** returns to its stop. On Sandy Cove, **Map** takes the
 primary position and **Again** remains below it.
 
+- Both modes show the full-colour sticker on a paper card from the first
+  results frame. Briefly show **Sticker earned!** during the first cheer,
+  then the trail name. Replays show the sticker and name immediately.
+  Announce each new sticker and its trail once, independently of score
+  updates. Reduced motion keeps the sticker and victory pose still.
 - Explore shows the gem count and total, plus star icons on trails with stars.
-  The paper prize card shows letters found in word order and a **Build** button.
-  An earned sticker appears in colour and replaces the offer to build.
-- Race shows the first finish's gem, star and slime counts and points, time
-  and bonus, and total score. Omit unavailable categories. Put **Top 10** and
-  **Word** side by side until the sticker is earned, then keep **Top 10**.
-  Put leaderboard status below Henry. Keep the qualifying initials flow
-  after his cheer.
+- Race shows the run's gem, star and slime counts and points, time
+  and bonus, and total score. Omit unavailable categories. Put **Top 10** above
+  the primary action. Place the prize below Henry and the leaderboard
+  message below the prize. Keep the controls available during the cheer
+  and the qualifying initials flow afterward.
 - Match the native buttons to the visible labels and targets. Accept arrows,
   Tab, Space, Enter, D-pad, stick, face buttons, click and tap. A held input
-  must never confirm an action on a new screen. Check results, word activity
-  and sticker book at 426 × 240, 320 px wide and desktop sizes.
+  must never confirm an action on a new screen. Check results and the
+  sticker book at 426 × 240, 320 px wide and desktop sizes.
 
 ## Running and sliding (#298, #299)
 
@@ -401,8 +465,8 @@ The [story reference](patchwork-vale-story.md) defines Henry Turbo as an
 explorer of Patchwork Vale. Each of the six trails is an independent outing:
 choose a place, explore, discover collectibles and celebrate reaching the end.
 There is no crisis, gathering, mission, overall ending or completion obligation,
-and the game promises no quests, repairs or new progression. Letters, stickers,
-the treehouse and the sandcastle remain optional and never gate completion.
+and the game promises no quests, repairs or new progression. Gems, stars, the
+treehouse and the sandcastle remain optional and never gate completion.
 
 The title leads straight to the map. There is no opening picture story, story
 replay, reunion picture or story-only key or controller binding.
@@ -411,7 +475,7 @@ Play Henry's eight celebration poses once over about 1.2 seconds, then hold
 victory. End sparkles and confetti within two seconds. Reduced motion shows
 still victory and fixed sparkles immediately, without moving confetti. The
 celebration resets on finish and on a new run. It advances while controls
-wait for release and freezes on pause, focus loss or opening the word activity.
+wait for release and freezes on pause or focus loss.
 Finish actions remain available throughout the cheer.
 
 No inventory, vehicles, dialogue system, persistent saves or quest mechanics are
@@ -441,58 +505,81 @@ spade and require no weapon or special mode. Exact bounce/edge tuning and child-
 remain owner playtest decisions; implementation values are documented in
 `gameplay-interactions.md` rather than treated as approved requirements.
 
+## Discoveries on the trail
+
+In Explore and Race, show [one local invitation](gameplay-interactions.md#discovery-cues)
+at a time. A picture suggests a result before Henry can use a station.
+An arrow can suggest a jump, a walk through the door or a downhill roll.
+Only show an action button within reach and follow the current input device.
+Keep pictures out of the hit targets. Give Henry, gems, landings, checkpoint
+feedback and touch controls priority. All cues must work silently, stay
+still with reduced motion and work independently of the HUD layout.
+
+Leave every discovery optional. Passing by never opens a station, chooses
+a target, places a piece or pushes the ball. Keep the existing jump and
+walk-in gestures. None of these activities grants points, time, speed,
+transport, pickups or required progress.
+
+## Optional trail stations
+
+In Explore and Race, open a nearby station from safe ground with E, D-pad Up
+or a tap. Release the controls, steer with arrows, D-pad or stick and confirm
+with Space, Enter or a face button. A tap or drag aims without confirming.
+Use the gold action button to confirm. Exit, Escape or Start leaves the
+activity at any time. Pause with the on-screen button. Focus loss and Pause
+freeze the activity too.
+
+The outside trail, platform phases and Race clock wait together. Return to
+the same support with held controls released, progress intact and no extra
+points, time bonus, pickups, speed or transport. No countdown, penalty or
+required progression. Each new outing resets these toys.
+
+- [Quarry Run](QUARRY-PLAYTEST.md#try-the-minecart) has a toy minecart on
+  the starting rim. Steer above a star or heart hopper and tip the load.
+  A miss keeps the rocks. Show the last filled hopper on the rim for this
+  outing. Offer another load after each delivery. This
+  exception allows the toy without adding vehicles to the route or mining.
+- [Sunset Site](SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) has
+  a separate toy crane on the lower yard deck. Pick up a patterned block,
+  choose either base and place it. A miss keeps the load. Undo a placement
+  or start again after stacking three. Confirmed blocks survive leaving and
+  recovery, loose loads return to the pile. This exception adds no inventory
+  or general building system and leaves the ferry above the girders alone.
+
 ## Optional construction in Sandy Cove (#186)
 
-At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
-use the supplied spade with E, standard D-pad Up or a tap to dig and build a
-sandcastle. Both states are walk-through scenery. Building changes no score,
-collectible, enemy or route. The castle survives recovery and retracing for
-letters. Each new run starts with the pile. The finished castle on the
-headland is a separate landmark and has no Build prompt.
+At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), a glint on
+the spade is visible from either direction before Henry can build. A small
+castle picture above it shows what he can make. Keep the picture still and
+the glint steady with reduced motion. Replace the picture with **Build**
+within grounded reach. Only a fresh action there opens the station. Leave
+without building to see the picture again. Build shows the scoop and rising
+wall and retires both the picture and glint.
+Choose and place turrets, two kinds of shells and three distinct flags on
+the wall or towers. Preview supported positions, confirm each piece and
+allow undo. Decorate reopens the confirmed design. Repeated confirmation
+in place changes nothing. The walk-through beach castle survives recovery
+and backtracking, with no score, collectible, enemy or route change.
+Each new run starts with the pile. The finished castle on the headland is a
+separate landmark and has no Build prompt.
 
-## Optional spelling across all six trails (#189)
+## Sticker book (#286, #296, #297)
 
-The owner has removed maths from PR #190. The activity spot, sign/prompt,
-questions, answer controls and number-leaf reward are absent, not hidden or
-feature-flagged. The deferred design is tracked in
-[issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).
+Open the book from the title or map. The left page shows the earned count
+and all six stickers. The right page shows the chosen trail's name, a larger
+illustration, best gems and stars where available. Use silhouettes on both
+pages until earned. Use the same session progress as the map. Left and right
+browse the trails. Up and down choose **Play this trail** or **Back**.
+Support direct selection by pointer and Tab. Play this trail uses the last
+map mode, initially Explore. Back restores the opener and its selection.
 
-Keep independent progress for Plains HILL, Quarry Run ROCK, Treetop Timbers
-TREE, Sunset Site BEAM, Frost Ridge SNOW and Sandy Cove SAND. Each L and E
-has its own pickup identity. Collect letters in any order and show each in
-its position in the pouch. Announce the count. The tile flies to the pouch
-or fades in place with reduced motion. Collection alone never places a tile
-or earns a sticker.
-
-**Build** in Explore and **Word** in Race open the same optional activity.
-Show four guided spaces and a mixed pile of collected, unplaced tiles.
-**Pick a letter** places that tile in the next matching space in one action.
-Either copy of a repeated letter works, once each. **Later** preserves
-placed letters. Completing the word shows the assembled tiles and the
-full-colour sticker immediately, with **Done** as the sole, focused button.
-Award exactly one sticker per word per page session. Later, Done, Escape and
-Start return to the same results with Next trail or the final Map selected.
-Freeze the run while the activity is open and discard elapsed time and held
-confirmation on transitions.
-
-When letters are missing, **Find more letters** returns Henry to solid ground
-near the finish in the same run. Preserve letters, gems, stars, checkpoints,
-squashed slimes and the locked Race result. Henry retraces the trail himself.
-Leaving the finish area rearms the arch for another crossing. Progress survives
-recovery, replay, map return and trail changes. Reload clears it.
-
-### Sticker book (#286)
-
-Open the book from the title or map. The left page has all six stickers,
-shown as silhouettes until earned. The right page shows the chosen trail's
-name, sticker, letters, best gems and stars where available. Use the same
-session progress as the map. Left and right browse the trails. Up and down
-choose **Play this trail** or **Back**. Support direct selection by pointer
-and Tab. Play this trail starts the chosen trail in the last map mode,
-initially Explore. Back returns to the opener without changing its selection.
-
-Use the existing 56 × 56 trail stickers, pouch and wooden tiles. Draw the
-lettering and focus cues separately. Tile the [paper artwork](../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
+Use the six existing 56 × 56 trail stickers. Tile the [paper artwork](../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
 behind the prize and the two book pages, preserving corners and edge detail.
-Keep the original art, prompt and preparation record with the assets. The
-owner plays and accepts each stage before it merges.
+Keep the original art, prompts and preparation records with the assets.
+Load stickers by trail ID. A missing or invalid illustration uses the normal
+loading error and Retry path. Only Race initials use the wooden backing.
+
+The finish reward replaces the retired spelling activity (#296). There are
+no trail letters, pouch, assembly controls or trips back from results.
+The deferred maths activity remains tracked in
+[issue #193](https://github.com/auleewilliams/TinyTurboTrails/issues/193).

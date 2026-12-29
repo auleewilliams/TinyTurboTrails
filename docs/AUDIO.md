@@ -82,6 +82,10 @@ Small contacts and standing still emit neither. Recovery from a pit does not
 create a landing cue. Both new effects use the normal unlock, mute, focus-loss
 suspension, voice cap and node cleanup paths. Surface timbres remain uniform.
 
+The Quarry cart plays a single soft `rattle` as the load reaches a hopper.
+Four short falling impacts use the existing effect mixer and mute switch.
+A missed tip is silent. Try the sound on `/?audio`.
+
 The Sandy Cove spade plays `sandcastle` once when Henry starts digging. Two
 short triangle sweeps lead into a rising pair of sine notes at gain 0.22.
 The cue shares the usual mute and pause controls and is available in `/?audio`.

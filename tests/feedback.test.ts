@@ -310,17 +310,14 @@ it('shows point labels at pickups and the live slime position only while scoring
   expect(labels()).toEqual(['+100', '+1000', '+200']);
 });
 
-it('shows points and tenths in the Competitive ribbon and marks the first finish as final', () => {
+it('shows the live Race points and time in tenths below the progress ribbon', () => {
   const run = createRun(PLAINS_LEVEL);
   run.seconds = 65.5;
   const progress = new HudPresentation().progress(PLAINS_LEVEL, PLAINS_LEVEL.start.x);
-  const render = (finished: boolean) => {
-    const drawing = hudDrawing();
-    drawTrailRibbon(drawing.ctx, progress, { score: scoreRun(PLAINS_LEVEL.id, run, finished) });
-    return drawing.texts;
-  };
-  expect(render(false)).toEqual(['1:05.5', '0']);
-  expect(render(true)).toEqual(['1:05.5', 'Final 545']);
+  run.collectedGems.add(PLAINS_LEVEL.entities.find(entity => entity.kind === 'gem')!.id);
+  const drawing = hudDrawing();
+  drawTrailRibbon(drawing.ctx, progress, { score: scoreRun(PLAINS_LEVEL.id, run, false) });
+  expect(drawing.texts).toEqual(['1:05.5', '100']);
 });
 
 it('keeps Henry short of the finish flag until the finish threshold, including pixel rounding', () => {

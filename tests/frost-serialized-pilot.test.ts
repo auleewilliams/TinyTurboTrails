@@ -10,7 +10,7 @@ import { LEVELS } from '../src/world/levels';
 import { FROST_RIDGE } from '../src/world/frost-ridge';
 import { drawSlime } from '../src/world/renderer';
 import { drawFacingSprite } from '../src/art/sprite';
-import { FROST_MAIN, FROST_RETURN, FROST_REASCENT, FROST_MISS_S } from './frost-pilot';
+import { FROST_MAIN, FROST_RETURN, FROST_REASCENT } from './frost-pilot';
 import { timberKeyboardPilotInit, type TimberPilotStage } from './timbers-browser-pilot';
 
 // Mechanism fixtures, not historical native replay: the actual serialized init,
@@ -104,7 +104,6 @@ function harness(cadence: readonly number[], controller = false) {
 it.each([false, true])('serialized Frost main route clears restored patrols via BrowserInput (controller=%s)', controller => {
   const h = harness([1000 / 60], controller); h.run(FROST_MAIN);
   expect(h.scene.screenState).toBe('finish');
-  expect(h.scene.education.letterCount).toBe(0);
   expect(h.events.filter(e => ['damage', 'recover', 'spring'].includes(e.type))).toEqual([]);
 });
 
@@ -173,26 +172,14 @@ it.each(['forward', 'mirrored', 'squashed', 'other-floor', 'stale'])('installs t
   expect(keys.get('Space')).toBe(pose === 'forward' || pose === 'mirrored');
 });
 
-it('serialized Frost pilot completes actual return, SNOW assembly and re-ascent', () => {
-  const h = harness([1000 / 60]); h.run(FROST_MAIN);
-  h.scene.activateFinish('Build');
-  h.scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
-  h.run(FROST_RETURN);
-  expect(h.scene.education.letterCount).toBe(4);
-  h.run(FROST_REASCENT);
-  h.scene.activateFinish('Build');
-  for (const letter of 'SNOW') {
-    h.scene.menuTargets.find(t => t.label === `Letter ${letter}`)!.action();
-  }
-  expect(h.scene.education.hasWordSticker).toBe(true);
-});
-
-it.each([0, 30, 60, 90, 120, 150, 180, 200])('serialized missed-letter route retains its finish and missing letters at patrol phase %i', phase => {
+it('turns around at the summit and uses the return shelves before finishing', () => {
   const h = harness([16, 32, 24]);
-  for (let i = 0; i < phase; i++) h.step();
-  h.run(FROST_MISS_S);
+  h.run(FROST_MAIN.slice(0, -1));
+  expect(h.scene.session.results.size).toBe(0);
+  h.run(FROST_RETURN);
+  h.run(FROST_REASCENT);
   expect(h.scene.screenState).toBe('finish');
-  expect(h.scene.education.hasLetter('frost-letter-s')).toBe(false);
+  expect(h.scene.session.results.has('frost')).toBe(true);
 });
 
 it('covers a whole 200-tick patrol cycle with unchanged stage caps and zero damage', () => {

@@ -109,8 +109,8 @@ export const TREETOP_TIMBERS: LevelData = {
   // tops, so a held-left miss cannot slip through an unguarded 40px sky strip.
   width: 820, height: 1180, minX: 40, maxX: 820,
   start: { x: 100, y: 1080 },
-  finish: { x: 530, y: 180, asset: 'finish-arch', supportOnly: true, boundedWidth: 46, rearmBelowY: 240, rearmLeftX: 300 },
-  retrace: { x: 440, y: 180 }, progressAxis: 'y', checkpointActivation: 'grounded',
+  finish: { x: 530, y: 180, asset: 'finish-arch', supportOnly: true, boundedWidth: 46 },
+  progressAxis: 'y', checkpointActivation: 'grounded',
   forkView: { centerX: 330, baseY: 660, balconyY: 540, exitX: 580 },
   surfaces: [{ x1: 40, x2: 820, y1: 1080, y2: 1080 }],
   checkpoints, platforms, entities,

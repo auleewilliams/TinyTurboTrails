@@ -71,9 +71,8 @@ export const SANDY_COVE: LevelData = {
   ],
   width, height: 480, ...terrain,
   start: { x: 60, y: 360 },
-  finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true,
-    rearmBelowY: 250, rearmLeftX: 3960 },
-  retrace: { x: 4030, y: 200 }, verticalCamera: true, cameraLead: 45,
+  finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true },
+  verticalCamera: true, cameraLead: 45,
   // Frame the rocks below the HUD and give a returning player the same run-up.
   crossingView: { left: 360, right: 3180, descentX: 3050, deckY: 292, catchY: 420 },
   springView: { startX: 2800, springX, landingX: castleX, landingY: surfaceY(terrain, castleX) },

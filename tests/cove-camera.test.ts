@@ -9,7 +9,7 @@ it('shows the snorkels below the HUD before a running jump from either side', ()
   const patrols = level.entities.filter(e => e.kind === 'slime');
   for (const direction of [1, -1]) {
     const camera = Camera.forLevel(level);
-    const start = direction === 1 ? level.start : level.retrace!;
+    const start = direction === 1 ? level.start : level.finish;
     camera.update(start.x, start.y - DEFAULT_MOVEMENT.height);
     for (const slime of direction === 1 ? patrols : [...patrols].reverse()) {
       const approach = slime.x - direction * 130;

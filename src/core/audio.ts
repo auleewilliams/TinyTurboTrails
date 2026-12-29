@@ -1,6 +1,7 @@
 import type { MusicId } from './music';
 
-export type SoundEffect = 'footstep' | 'landing' | 'jump' | 'gem' | 'sweep' | 'star' | 'spring' | 'cushion' | 'bell' | 'sandcastle' | 'squash' | 'damage' | 'checkpoint' | 'complete';
+export type SoundEffect = 'footstep' | 'landing' | 'jump' | 'gem' | 'sweep' | 'star' |
+  'spring' | 'cushion' | 'bell' | 'sandcastle' | 'rattle' | 'squash' | 'damage' | 'checkpoint' | 'complete' | 'record';
 
 /** All methods remain safe if audio is unavailable. */
 export interface GameAudio {

@@ -17,11 +17,9 @@ it('keeps all 62 gem identities and places each within reach of permanent suppor
 });
 
 it('earns the quiet yard gems on foot and preserves them through the real return', () => {
-  const route = sunsetPilot(); route.run(MAIN_ROUTE);
+  const route = sunsetPilot(); route.run(MAIN_ROUTE.slice(0, -1));
   for (const id of ['site-gem-030', 'site-gem-031', 'site-gem-032', 'site-gem-033']) expect(route.runState.collectedGems.has(id), id).toBe(true);
   const earned = new Set(route.runState.collectedGems);
-  route.scene.activateFinish('Build');
-  route.scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
   route.run(ALL_RETURN);
   route.run([walk(400), walk(350)]);
   route.run(REASCENT);
@@ -58,14 +56,12 @@ function rideCrane(route: Route): void {
   expect(route.scene.specialTotal).toBe(1);
 }
 
-it('returns for BEAM, stomps all three slimes and collects all 62 gems and three stars in one run', () => {
-  const route = sunsetPilot(); route.run(MAIN_ROUTE);
-  route.scene.activateFinish('Build');
-  route.scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
+it('turns back before the arch, stomps all three slimes and collects all 62 gems and three stars in one run', () => {
+  const route = sunsetPilot(); route.run(MAIN_ROUTE.slice(0, -1));
   expect(route.scene.specialTotal).toBe(0);
-  route.run([walk(3110), walk(2930), ...DOWN_FINAL.slice(0, 1), walk(2840), ...DOWN_FINAL.slice(1),
+  route.run([walk(3010), walk(2930), ...DOWN_FINAL.slice(0, 1), walk(2840), ...DOWN_FINAL.slice(1, 3), walk(2650), ...DOWN_FINAL.slice(3),
     ...UP_DESCENT.slice(0, 2), walk(2060), ...UP_DESCENT.slice(2),
-    // Run off the B ledge, bounce on the first slime and land at the bonus gem.
+    // Run off the first ledge, bounce on the first slime and land at the bonus gem.
     ...BACK_FIRST, walk(580), walk(460), jump(400, 440), walk(350),
     walk(275), jump(275, 380), jump(300, 320), walk(430)]);
   rideCrane(route);
@@ -76,14 +72,13 @@ it('returns for BEAM, stomps all three slimes and collects all 62 gems and three
   runningJump(route, 1390, 0.18);
   expect(route.player.platformId).toBe('site-high-runout');
   route.run([walk(1880),
-    // Turn back past E for the mirrored drop, then explore the catch below.
+    // Turn back along the girder for the mirrored drop, then explore the catch below.
     drop(1900, 1, 1940, 440), walk(1670), drop(1620, -1, 1570, 560), walk(1840),
     jump(1840, 500), walk(2030), ...CROSS_DESCENT.slice(5),
     ...FINAL_CLIMB.slice(0, 7), walk(2870), walk(2690), jump(2690, 380), walk(2600),
     drop(2560, -1, 2520, 440), walk(2540), jump(2590, 380), walk(2690), jump(2720, 320),
     walk(2810), jump(2810, 260), walk(2890), jump(2820, 200), walk(2840), jump(2850, 140), { kind: 'finish' }]);
   expect(route.scene.screenState).toBe('finish');
-  expect(route.scene.education.letterCount).toBe(4);
   expect(route.scene.specialTotal).toBe(3);
   expect(route.events.filter(event => event.type === 'squash').map(event => event.entityId))
     .toEqual(['site-slime-1', 'site-slime-2', 'site-slime-3']);

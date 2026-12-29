@@ -13,8 +13,6 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
   const { SUNSET_SITE: level } = await server.ssrLoadModule('/src/world/sunset-site.ts');
-  const { TRAIL_WORDS } = await server.ssrLoadModule('/src/game/education.ts');
-  const letters = TRAIL_WORDS.find(word => word.id === 'sunset').pickups;
   const henryManifest = JSON.parse(await readFile('public/assets/henry/manifest.json', 'utf8'));
   const henry = decodePng(await readFile(`public/assets/henry/${henryManifest.image}`));
   const bounds = (image, frame) => {
@@ -67,7 +65,6 @@ try {
         nearestLowerTopSeparation: separation, conservativeStandingClearance: separation - proposedDepth - walkingHeight },
       lowerSupports: below.filter(q => q.top - p.top === separation).map(q => q.id),
       gems: gems.filter(g => supportIds(g.x, g.y + 18).includes(p.id)).map(g => g.id),
-      letters: letters.filter(l => supportIds(l.x, l.supportY).includes(p.id)).map(l => l.id),
       checkpoints: level.checkpoints.filter(c => supportIds(c.x, c.y).includes(p.id)).map(c => c.id),
       decorations: level.entities.filter(e => e.kind === 'decoration' && supportIds(e.x, e.y).includes(p.id)).map(e => e.id),
       joins: sameLevelJoins.filter(j => j.ids.includes(p.id)),
@@ -89,17 +86,16 @@ try {
   const files = execFileSync('git', ['ls-files', '-z', 'src', 'public', 'tests', 'scripts', 'package.json', 'package-lock.json', 'vite.config.ts', 'playwright.config.ts']).toString().split('\0').filter(Boolean);
   const sourceHashes = {};
   for (const file of files) sourceHashes[file] = hash(await readFile(file));
-  assert.equal(platforms.length, 40);
-  assert.equal(platforms.filter(p => p.role === 'whole-steel-ferry').length, 1);
+  const moving = supports.filter(p => p.moving).length;
+  assert.equal(moving, 1);
   assert.equal(gems.length, 62);
-  assert.equal(letters.length, 4);
   assert.equal(walkingHeight, 40);
   assert.ok(platforms.every(p => p.proposal.conservativeStandingClearance >= 2));
   assert.ok(scenery.every(s => s.visibleBottomExclusive === s.y && s.visibleBaseWidth > 20));
   const inventory = {
     schema: 1, status: 'proposal-awaiting-owner-approval',
     sourceRevision: execFileSync('git', ['rev-parse', 'HEAD']).toString().trim(),
-    sourceHashes, geometry: { width: level.width, height: level.height, start: level.start, finish: level.finish, retrace: level.retrace,
+    sourceHashes, geometry: { width: level.width, height: level.height, start: level.start, finish: level.finish,
       checkpoints: level.checkpoints, verticalCamera: level.verticalCamera, cameraLead: level.cameraLead },
     measurement: { unit: 'logical game pixels; y increases downward', walkingHeight, proposedDepth,
       limits: 'Conservative static alpha bounding envelopes, not animated gameplay clearance certification; lower-support search expands by 16px at edges.',
@@ -109,13 +105,13 @@ try {
       role: s.y1 === 1000 && s.y2 === 1000 ? 'below-world pit floor' : s.y1 === s.y2 ? 'gravel ground' : 'steep recovery-gap wall',
       currentAssets: ['public/assets/trails/materials.png#gravel', 'src/world/trail-presentation.ts#drawTerrainEdge'],
       proposal: 'Preserve complete contour; illustrated gravel lip and substrate, with whole edge pieces for the steep walls.' })),
-    gems: gems.map(g => ({ ...g, supportIds: supportIds(g.x, g.y + 18) })), letters, proposedGemChanges, scenery,
-    absent: ['stars', 'springs', 'crumbling platforms', 'slime entities', 'ice/water bands', 'new scenery requested'],
-    invariants: 'All platform coordinates/widths/paths/timing, terrain, letters, checkpoints, finish/retrace, physics, input, camera, all other trails and shared artwork remain unchanged. Only listed gem Y changes are proposed.'
+    gems: gems.map(g => ({ ...g, supportIds: supportIds(g.x, g.y + 18) })), proposedGemChanges, scenery,
+    absent: ['springs', 'crumbling platforms', 'ice/water bands', 'new scenery requested'],
+    invariants: 'All platform coordinates/widths/paths/timing, terrain, checkpoints, finish, physics, input, camera, all other trails and shared artwork remain unchanged. Only listed gem Y changes are proposed.'
   };
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, JSON.stringify(inventory, null, 2) + '\n', { flag: 'wx' });
-  console.log(JSON.stringify({ output, fixed: 39, moving: 1, terrain: inventory.terrain.length, joins: sameLevelJoins.length,
+  console.log(JSON.stringify({ output, fixed: supports.length - moving, moving, terrain: inventory.terrain.length, joins: sameLevelJoins.length,
     gemChanges: proposedGemChanges.length, minimumStandingClearance: Math.min(...platforms.map(p => p.proposal.conservativeStandingClearance)) }));
 } finally {
   await server.close();
