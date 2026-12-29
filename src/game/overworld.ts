@@ -1,7 +1,7 @@
 import type { HenryAssets } from '../art/henry';
 import { drawKitButton, drawKitFrame, type InterfaceKit } from '../art/interface-kit';
 import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
-import type { StickerAssets } from '../art/stickers';
+import { drawSticker, type StickerAssets } from '../art/stickers';
 import type { InputSource } from '../core/input';
 import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
@@ -54,16 +54,18 @@ export function timeBonusHint(level: LevelData): string {
 /** Each finished trail owns one sticker and two independent best counts for this page. */
 export class TrailSession {
   readonly results = new Map<string, TrailResult>();
-  mark(level: LevelData, gems: number, stars: number): void {
+  /** Returns true only for the finish that added this sticker. */
+  mark(level: LevelData, gems: number, stars: number): boolean {
     const previous = this.results.get(level.id);
     this.results.set(level.id, { gems: Math.max(previous?.gems ?? 0, gems), stars: Math.max(previous?.stars ?? 0, stars) });
+    return !previous;
   }
   description(level: LevelData): string {
     const result = this.results.get(level.id);
-    if (!result) return 'Ready to explore';
+    if (!result) return 'Ready to explore · Finish to earn this sticker';
     const gemTotal = level.entities.filter(entity => entity.kind === 'gem').length;
     const starTotal = level.entities.filter(entity => entity.kind === 'special').length;
-    return `Completed · Sticker earned · Session best: ${result.gems} of ${gemTotal} gems${starTotal ? `, ${result.stars} of ${starTotal} stars` : ''}`;
+    return `Completed · Sticker in book · Session best: ${result.gems} of ${gemTotal} gems${starTotal ? `, ${result.stars} of ${starTotal} stars` : ''}`;
   }
 }
 
@@ -127,13 +129,14 @@ function drawPlaces(ctx: CanvasRenderingContext2D, view: MapView): void {
   });
 }
 
-function drawMapHeader(ctx: CanvasRenderingContext2D, { results, source, artwork, ui }: MapView): void {
+function drawMapHeader(ctx: CanvasRenderingContext2D, { selected, results, source, artwork, ui }: MapView): void {
   const { stickers, settings } = OVERWORLD_LAYOUT;
   ctx.textAlign = 'left'; ctx.strokeStyle = '#10252c'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
   ctx.fillStyle = '#fff5d2'; ctx.strokeText('Patchwork Vale', 8, 21); ctx.fillText('Patchwork Vale', 8, 21);
   drawKitButton(ctx, ui, stickers);
   drawKitButton(ctx, ui, settings);
-  if (artwork) ctx.drawImage(artwork.plains, stickers.x + 4, stickers.y + 2, 20, 20);
+  const id = LEVELS[selected].id;
+  drawSticker(ctx, artwork?.[id], stickers.x + 4, stickers.y + 2, 20, results.has(id) ? undefined : '#94afb2');
   ctx.fillStyle = '#e9f2df';
   drawCenteredText(ctx, `${results.size}/${LEVELS.length}`, stickers.x + 35, stickers.y + 17);
   drawIcon(ctx, 'settings', settings.x + 14, settings.y + 12);
@@ -149,12 +152,8 @@ function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
   const level = LEVELS[selected];
   drawKitFrame(ctx, ui, 'plaque', panel.x, panel.y, panel.width, panel.height, { fill: '#17333b' });
   ctx.fillStyle = '#0c1922'; ctx.fillRect(14, 188, 42, 41);
-  if (artwork) {
-    ctx.save();
-    if (!results.has(level.id)) ctx.globalAlpha = 0.24;
-    ctx.drawImage(artwork[level.id], 15, 188, 40, 40);
-    ctx.restore();
-  }
+  const best = results.get(level.id);
+  drawSticker(ctx, artwork?.[level.id], 15, 188, 40, best ? undefined : '#6c9296');
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffda75';
   ctx.fillText(trailName(level), 64, 204);
   ctx.fillStyle = '#e9f2df';
@@ -162,13 +161,13 @@ function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
     ctx.fillText(timeBonusHint(level), 64, 223);
     drawScoresButton(ctx, ui, scores, source);
   } else {
-    const best = results.get(level.id);
     const gemCount = level.entities.filter(entity => entity.kind === 'gem').length;
     const stars = level.entities.filter(entity => entity.kind === 'special').length;
-    ctx.save(); ctx.translate(72, 224); ctx.scale(0.5, 0.5);
+    ctx.fillText('Best', 64, 223);
+    ctx.save(); ctx.translate(108, 224); ctx.scale(0.5, 0.5);
     drawGem(ctx, gems, 0, 0, level.atlas); ctx.restore();
-    ctx.fillText(`${best?.gems ?? 0}/${gemCount}`, 83, 223);
-    drawStarPips(ctx, best?.stars ?? 0, stars, 126, 214);
+    ctx.fillText(`${best?.gems ?? 0}/${gemCount}`, 120, 223);
+    drawStarPips(ctx, best?.stars ?? 0, stars, 169, 214);
   }
   // A pointer can inspect Race and its Top 10 before pressing a start button.
   modes.forEach((choice, index) => {

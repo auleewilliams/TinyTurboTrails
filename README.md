@@ -127,15 +127,17 @@ Gold marks the current choice. The switch labels show which settings are on.
 
 Finishing in Explore or Race earns the trail's sticker immediately, even
 with no pickups or an offline leaderboard. Each trail counts once per page.
-Henry cheers beside the finish arch. With reduced motion he holds a victory
-pose. **Next trail** starts the next outing in the same mode. **Again** starts
+Look for **Sticker earned!** as Henry cheers beside the arch. With reduced
+motion he holds a victory pose. On replays you'll see the sticker and trail
+name. **Next trail** starts the next outing in the same mode. **Again** starts
 this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
 trail, Map is the large first choice.
 
 ### Sticker book
 
-Open **Stickers** on the title screen or map. Choose any sticker or silhouette
-to see its trail and best gem and star counts. **Play this trail**
+Open **Stickers** on the title screen or map. Each trail starts as a
+silhouette. Finish it to see the sticker in colour on the map and in the book.
+Choose any picture to see its trail and best gem and star counts. **Play this trail**
 uses the last mode you chose on the map, initially Explore. **Back** returns
 to the screen where you opened the book.
 

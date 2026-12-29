@@ -31,10 +31,14 @@ latest checkpoint with health refilled and gems retained. See
 At the finish, Henry cheers beside the arch and you earn that trail's sticker.
 Explore and Race share one collection until you reload. Even a finish with
 no pickups or points counts, and you can leave right away without posting a
-score. Explore shows the gems you
-collected out of the trail total, stars where available and a paper prize
-card. Race shows how each pickup, slime and time bonus contributed to your
-score. Leaderboard messages appear below Henry.
+score. Both modes show the sticker on a paper card. **Sticker earned!**
+appears briefly on your first finish. After that, the card shows the
+trail name next to your sticker.
+
+Explore shows the gems you collected out of the trail total and stars where
+available. Race shows how each pickup, slime and time bonus contributed to
+your score. Leaderboard messages appear below the sticker. You can choose
+an action while Henry is still cheering.
 
 **Next trail** is selected first. It immediately starts the next trail in
 the same mode. **Again** restarts this trail. **Map** returns to its flag.

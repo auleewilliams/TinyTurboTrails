@@ -180,19 +180,23 @@ the finish grants nothing. Replaying can improve either count while keeping
 a single sticker. Reload clears the collection. The six [sticker images](art/README.md#trail-stickers-and-race-initials-194)
 load by trail ID with the other required art.
 
+The first finish shows **Sticker earned!** during Henry's cheer. The paper
+card then keeps the sticker and trail name visible, including on replays.
+The award has its own live region so leaderboard changes, score submission
+and opening Settings cannot repeat the announcement.
+
 Open **Stickers** from the title or map with its button, E or the left bumper.
-The book opens on the currently selected trail. Its left page has six stickers
-in two rows, including silhouettes for unearned stickers. The right page
-shows the selected sticker, best gem count and stars
-where applicable. Left and Right browse. Up and Down select **Play this
-trail** or **Back**. Select a sticker directly by tapping, clicking or
-using Tab. Play this trail uses the mode last chosen on the map. Back,
-Escape, Start, E or the left bumper returns to the original screen without
-changing its selection.
+The book opens on the currently selected trail. The left page has six
+stickers in two rows and a count of completed trails. The right page shows
+a larger illustration, best gem count and stars where applicable. The map
+and both pages use silhouettes until completion. Left and Right browse.
+Up and Down select **Play this trail** or **Back**. Select a sticker by
+tapping, clicking or using Tab. Play this trail uses the last mode chosen on
+the map. Back, Escape, Start, E or the left bumper returns to the original
+screen without changing its selection.
 
 Opening the book stops the simulation, animation, timers, audio and rumble.
 Each transition clears held actions and elapsed time, even between frames.
-Rendering
-never advances state. Finish grounding and harmless static props/slime contact
-remain unchanged. Automated input does not establish child comprehension,
-enjoyment or physical-controller ergonomics; those remain owner-led acceptance.
+Rendering never advances state. Finish grounding and harmless static
+props/slime contact remain unchanged. The owner checks child comprehension,
+enjoyment and physical-controller ergonomics in playtesting.

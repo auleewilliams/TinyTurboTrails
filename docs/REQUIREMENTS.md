@@ -288,7 +288,9 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
 - Up selects **Explore** and Down selects **Race**. Start the selected mode
   with Space, Enter or a face button. Pointer users can inspect a mode with
   its arrow or press Explore or Race to start that trail immediately.
-- The bottom card shows the full trail name and sticker. Explore shows
+- Show the full name on the bottom card. The card and the Stickers button
+  show the selected trail's silhouette until completion, then its sticker in
+  colour. The button counts distinct completed trails. Explore shows
   the best gem and star counts from completed runs,
   tracked independently for this page session. Show zero before the first
   finish and omit stars for trails without them. Race shows the time bonus
@@ -301,7 +303,7 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
   place and mode. Hold input across a transition without activating another
   screen. New runs reset gameplay and presentation state.
 
-## Trail results and rewards (#286)
+## Trail results and rewards (#286, #297)
 
 Show **Trail complete!** first on every trail. Keep the actual trail visible
 with Henry cheering at double size beside the finish arch. The main panel
@@ -310,13 +312,17 @@ the next trail immediately in the current mode. **Again** restarts the same
 trail and **Map** returns to its stop. On Sandy Cove, **Map** takes the
 primary position and **Again** remains below it.
 
+- Both modes show the full-colour sticker on a paper card from the first
+  results frame. Briefly show **Sticker earned!** during the first cheer,
+  then the trail name. Replays show the sticker and name immediately.
+  Announce each new sticker and its trail once, independently of score
+  updates. Reduced motion keeps the sticker and victory pose still.
 - Explore shows the gem count and total, plus star icons on trails with stars.
-  The paper prize card shows the earned sticker in colour.
 - Race shows the run's gem, star and slime counts and points, time
   and bonus, and total score. Omit unavailable categories. Put **Top 10** above
-  the primary action.
-  Put leaderboard status below Henry. Keep the qualifying initials flow
-  after his cheer.
+  the primary action. Place the prize below Henry and the leaderboard
+  message below the prize. Keep the controls available during the cheer
+  and the qualifying initials flow afterward.
 - Match the native buttons to the visible labels and targets. Accept arrows,
   Tab, Space, Enter, D-pad, stick, face buttons, click and tap. A held input
   must never confirm an action on a new screen. Check results and the
@@ -423,15 +429,15 @@ sandcastle. Both states are walk-through scenery. Building changes no score,
 collectible, enemy or route. The castle survives recovery and backtracking. Each new run starts with the pile. The finished castle on the
 headland is a separate landmark and has no Build prompt.
 
-## Sticker book (#286, #296)
+## Sticker book (#286, #296, #297)
 
-Open the book from the title or map. The left page has all six stickers,
-shown as silhouettes until earned. The right page shows the chosen trail's
-name, sticker, best gems and stars where available. Use the same
-session progress as the map. Left and right browse the trails. Up and down
-choose **Play this trail** or **Back**. Support direct selection by pointer
-and Tab. Play this trail starts the chosen trail in the last map mode,
-initially Explore. Back returns to the opener without changing its selection.
+Open the book from the title or map. The left page shows the earned count
+and all six stickers. The right page shows the chosen trail's name, a larger
+illustration, best gems and stars where available. Use silhouettes on both
+pages until earned. Use the same session progress as the map. Left and right
+browse the trails. Up and down choose **Play this trail** or **Back**.
+Support direct selection by pointer and Tab. Play this trail uses the last
+map mode, initially Explore. Back restores the opener and its selection.
 
 Use the six existing 56 × 56 trail stickers. Tile the [paper artwork](../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
 behind the prize and the two book pages, preserving corners and edge detail.

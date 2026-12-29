@@ -3,7 +3,7 @@ import { drawTitle, TITLE_BUTTONS } from './title-screen';
 import { StickerBook } from './sticker-book';
 import type { StickerAssets } from '../art/stickers';
 import type { InterfaceKit } from '../art/interface-kit';
-import { advanceMapMarker, drawOverworld, OVERWORLD_LAYOUT, placeBounds, timeBonusHint, TrailSession, type MenuTarget, type PlayMode } from './overworld';
+import { advanceMapMarker, drawOverworld, OVERWORLD_LAYOUT, placeBounds, timeBonusHint, trailName, TrailSession, type MenuTarget, type PlayMode } from './overworld';
 import { scoreRun, type CompetitiveScore } from './scoring';
 import type { ScoreSession } from './score-session';
 import { drawResults, finishChoices } from './reward-result';
@@ -46,6 +46,7 @@ export class AdventureScene implements Scene {
   private run: RunState;
   private mode: PlayMode = 'Explore';
   private finalScore?: CompetitiveScore;
+  private firstFinish = false;
   private camera: Camera;
   private finishCamera?: Camera;
   private platforms: PlatformBody[];
@@ -87,6 +88,9 @@ export class AdventureScene implements Scene {
   get competitiveScore(): CompetitiveScore | undefined {
     if (this.mode === 'Explore' || (this.screenState !== 'playing' && this.screenState !== 'finish')) return undefined;
     return this.finalScore ?? scoreRun(this.level.id, this.run, false);
+  }
+  get stickerAnnouncement(): string {
+    return this.screenState === 'finish' && this.firstFinish ? `Sticker earned! ${trailName(this.level)}.` : '';
   }
   get gemTotal(): number { return this.screens.gems; }
   get trailGemTotal(): number { return this.run.gemTotal; }
@@ -179,7 +183,7 @@ export class AdventureScene implements Scene {
         && Math.abs(this.player.y + DEFAULT_MOVEMENT.height - this.level.finish.y) < 2))) {
       // Completion owns the sticker, even if score qualification is slow or offline.
       this.screens.complete(this.run.collectedGems.size);
-      this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
+      this.firstFinish = this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
       if (this.mode === 'Race') {
         this.finalScore = scoreRun(this.level.id, this.run, true);
         void this.scores?.finish(this.finalScore);
@@ -488,6 +492,7 @@ export class AdventureScene implements Scene {
     this.stickerBook.close();
     this.elapsed = 0;
     this.finalScore = undefined;
+    this.firstFinish = false;
     this.finishCamera = undefined;
     this.scores?.reset();
     this.celebration.reset();
@@ -511,6 +516,7 @@ export class AdventureScene implements Scene {
     drawResults(ctx, {
       level: this.level, gems: this.world.gems, gemCount: this.gemTotal, gemTotal: this.trailGemTotal,
       starCount: this.specialTotal, starTotal: this.trailStarTotal, score: this.finalScore, status: this.scores?.status,
+      showAwardMessage: this.firstFinish && this.celebration.seconds < 1.8,
       ui: this.ui, stickers: this.stickers, source: this.inputSource, actions: this.finishTargets,
     });
   }

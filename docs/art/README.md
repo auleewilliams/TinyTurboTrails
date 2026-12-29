@@ -206,8 +206,9 @@ The original environment atlas cells remain as source history. See
 ## Trail stickers and Race initials (#194)
 
 Each trail uses one existing 56 × 56 sticker in `public/assets/spelling/`.
-The book uses the image's alpha mask for a silhouette until Henry finishes
-that trail. Race initials still use the approved blank timber backing at
+The map and both book pages use the image's alpha mask for a silhouette
+until Henry finishes that trail. The results card shows the same artwork
+in colour in Explore and Race. Race initials use the blank timber backing at
 `public/assets/interface/initial.png`. Only the initials picker requests it.
 
 Run `node scripts/prepare-spelling-art.mjs` to verify and copy these seven

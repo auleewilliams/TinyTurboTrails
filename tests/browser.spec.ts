@@ -388,6 +388,10 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(page.locator('#status')).toContainText(/Time \d+:\d\d\.\d · Time bonus [1-9]\d* · Final score [1-9]\d*/);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Enter your initials');
+  // Updated leaderboard messages must not repeat the award.
+  const award = page.locator('#sticker-award');
+  await expect(award).toHaveText('Sticker earned! Plains.');
+  await expect(page.locator('#status')).not.toContainText('Sticker earned');
   await expect(dialog.getByRole('button', { name: 'Skip' })).toBeInViewport();
   await page.keyboard.type('ace');
   await page.keyboard.press('ArrowLeft');
@@ -407,6 +411,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
   await expectRaceResults(page);
+  await expect(award).toHaveText('Sticker earned! Plains.');
   // The D-pad reaches Top 10 directly. Held confirm must leave it open.
   const press = async (index: number) => {
     await acknowledgeTrailNeutral(page);
@@ -431,6 +436,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.keyboard.press('Space');
   await expect(page.locator('#status')).toContainText('Playing · Race');
   await expect(page.locator('#status')).toContainText('X 60');
+  await expect(award).toBeEmpty();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.getByRole('button', { name: 'Leave', exact: true }).click();
@@ -438,7 +444,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(race).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Stickers', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Sticker book' })).toHaveAttribute('aria-description', /1\/6 stickers.*Plains/);
-  await expect(page.getByRole('button', { name: 'Plains', exact: true })).toHaveAttribute('aria-description', /Sticker earned/);
+  await expect(page.getByRole('button', { name: 'Plains', exact: true })).toHaveAttribute('aria-description', /Sticker in book/);
   await expectClearViewport(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'PLAINS', exact: true })).toBeFocused();

@@ -52,10 +52,10 @@ it('the book shows the selected trail’s progress, and Back leaves the original
   scene.session.mark(LEVELS[0], 7, 1);
   scene.menuTargets.find(target => target.label === 'Stickers')!.action();
   expect(scene.stickerBook.description).toContain('1/6 stickers');
-  expect(scene.stickerBook.description).toContain('Sticker earned');
+  expect(scene.stickerBook.description).toContain('Sticker in book');
   const texts: string[] = [];
   scene.stickerBook.draw(textContext(value => texts.push(value)));
-  expect(texts).toEqual(expect.arrayContaining(['Plains', '1 of 6', '12/' + LEVELS[0].entities.filter(e => e.kind === 'gem').length]));
+  expect(texts).toEqual(expect.arrayContaining(['Plains', '1 of 6', 'Best', '12/' + LEVELS[0].entities.filter(e => e.kind === 'gem').length]));
   scene.menuTargets.find(target => target.label === 'Treetop Timbers')!.action();
   expect(scene.stickerBook.description).toContain('Ready to explore');
   scene.menuTargets.find(target => target.label === 'Back')!.action();

@@ -64,6 +64,9 @@ it('owns each sticker at the arch, even on a zero-point offline Race and an imme
 
     scene.startSelected('Race');
     cross(0);
+    expect(scene.stickerAnnouncement).toBe('');
+    expect(finishText(scene)).toContain('Plains');
+    expect(finishText(scene)).not.toContain('Sticker earned!');
     scene.activateFinish('Next trail');
     expect(scene.session.results.size).toBe(1);
     live.run.seconds = 300;
@@ -72,13 +75,15 @@ it('owns each sticker at the arch, even on a zero-point offline Race and an imme
     expect(scene.session.results.get('quarry')).toEqual({ gems: 0, stars: 0 });
     await vi.waitFor(() => expect(scores.status).toBe(UNAVAILABLE));
     expect(network).toHaveBeenCalledTimes(2);
+    expect(scene.stickerAnnouncement).toBe('Sticker earned! Quarry Run.');
     expect(finishText(scene).join(' ')).toContain(UNAVAILABLE);
+    expect(finishText(scene)).toContain('Sticker earned!');
     scene.activateFinish('Map');
     target(scene, 'Stickers').action();
     expect(scene.stickerBook.description).toContain('2/6 stickers');
-    expect(target(scene, 'Plains').description).toContain('Sticker earned');
-    expect(target(scene, 'Quarry Run').description).toContain('Sticker earned');
-    expect(target(scene, 'Treetop Timbers').description).not.toContain('Sticker earned');
+    expect(target(scene, 'Plains').description).toContain('Sticker in book');
+    expect(target(scene, 'Quarry Run').description).toContain('Sticker in book');
+    expect(target(scene, 'Treetop Timbers').description).toContain('Finish to earn this sticker');
   } finally {
     network.mockRestore();
   }

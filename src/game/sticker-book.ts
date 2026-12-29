@@ -136,16 +136,17 @@ export function drawStickerBook(ctx: CanvasRenderingContext2D, view: BookView): 
   const level = LEVELS[index], best = results.get(level.id);
   ctx.fillStyle = '#10252c';
   drawCenteredText(ctx, trailName(level), 309, 46);
-  drawSticker(ctx, artwork?.[level.id], 281, 52, 56, best ? undefined : '#cc8b48');
+  drawSticker(ctx, artwork?.[level.id], 267, 51, 84, best ? undefined : '#cc8b48');
   const gemCount = level.entities.filter(entity => entity.kind === 'gem').length;
   const stars = level.entities.filter(entity => entity.kind === 'special').length;
-  const gemX = stars ? 264 : 292;
+  const gemX = stars ? 278 : 305;
+  ctx.textAlign = 'left'; ctx.fillText('Best', gemX - 42, 153);
   if (gems) {
     ctx.save(); ctx.translate(gemX, 154); ctx.scale(0.5, 0.5);
     drawGem(ctx, gems, 0, 0, level.atlas); ctx.restore();
   }
-  ctx.textAlign = 'left'; ctx.fillText(`${best?.gems ?? 0}/${gemCount}`, gemX + 12, 153);
-  drawStarPips(ctx, best?.stars ?? 0, stars, 327, 144);
+  ctx.fillText(`${best?.gems ?? 0}/${gemCount}`, gemX + 12, 153);
+  drawStarPips(ctx, best?.stars ?? 0, stars, 338, 144);
   drawMenuChoice(ctx, ui, targets[0], view.source);
   drawMenuChoice(ctx, ui, targets[1]);
   ctx.restore();

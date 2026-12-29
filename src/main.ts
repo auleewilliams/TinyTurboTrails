@@ -28,6 +28,7 @@ import { DEFAULT_LEVEL, LEVELS } from './world/levels';
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const main = document.querySelector<HTMLElement>('main')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
+const stickerAward = document.querySelector<HTMLParagraphElement>('#sticker-award')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry')!;
 const touchRail = document.querySelector<HTMLElement>('#touch-rail')!;
@@ -95,7 +96,6 @@ if (!context) {
     if (book) details.push(book);
     if (sandcastle) details.push(sandcastle);
     if (scene.screenState === 'finish') {
-      details.push('Sticker earned');
       details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
       if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
     }
@@ -283,6 +283,9 @@ if (!context) {
     context.imageSmoothingEnabled = false;
     scenes.render(context, !focused || userPaused);
     const scene = simulation.adventure;
+    // Score lookups, initials and focus changes must not repeat a first-finish announcement.
+    const award = scene?.stickerAnnouncement ?? '';
+    if (stickerAward.textContent !== award) stickerAward.textContent = award;
     syncTouchControls();
     syncShortcut();
     if (!pauseButton.hidden) drawShortcut(context, scene?.screenState, ui);
