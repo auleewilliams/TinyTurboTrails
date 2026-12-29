@@ -12,18 +12,24 @@ export class SimulationClock {
   setPaused(paused: boolean): void {
     if (this.paused === paused) return;
     this.paused = paused;
-    this.previous = undefined;
+    this.reset();
+  }
+
+  reset(now?: number): void {
+    this.previous = now;
     this.accumulator = 0;
   }
 
-  advance(now: number, update: (seconds: number) => void): void {
-    if (this.paused) return;
-    if (this.previous === undefined) {
-      this.previous = now;
-      return;
-    }
-    const elapsed = Math.max(0, now - this.previous);
+  /** Active wall time for presentations that must stay in sync with recorded sound. */
+  elapsedMs(now: number): number {
+    if (this.paused) return 0;
+    const elapsed = Math.max(0, now - (this.previous ?? now));
     this.previous = now;
+    return elapsed;
+  }
+
+  advance(now: number, update: (seconds: number) => void): void {
+    const elapsed = this.elapsedMs(now);
     this.accumulator = Math.min(this.accumulator + elapsed, STEP_MS * MAX_STEPS);
     while (this.accumulator + 1e-7 >= STEP_MS) {
       update(STEP_MS / 1000);

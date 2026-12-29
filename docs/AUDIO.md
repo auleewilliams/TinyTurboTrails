@@ -1,8 +1,8 @@
 # Retro audio
 
-All music and effects are original project-local Web Audio oscillator synthesis.
-No recordings, borrowed melodies, external services, credentials or persistence
-are used. Music scores live in `src/core/music.ts`, effect scores and their mix
+Web Audio synthesizes the music and gameplay effects locally. The bus uses a
+pre-mixed stereo file made from the owner's original Brickwork Trails effects.
+Music scores live in `src/core/music.ts`, effect scores and their mix
 levels in `src/core/audio-effects.ts`, and scheduling in `retro-audio.ts`.
 
 | Level ID | Composition | BPM | Character |
@@ -34,6 +34,20 @@ The regular foundation preview also starts music after a supported keyboard,
 controller or canvas pointer interaction. Browser policy may require a keyboard
 or pointer interaction even when playing with a controller.
 
+## Bus ride
+
+The first game interaction can preload the [five-second mix](../public/assets/trail-bus/ride.wav).
+It contains the moving engine, one automatic double toot, air brakes, doors,
+idle and departure. See the [source and cue notes](../assets/source/trail-bus/PROVENANCE.md).
+The mix plays at its authored level directly into the existing audio context.
+The oscillator gain below applies to synthesized voices only.
+
+Only an active ride can start the buffer. If decoding or unlocking finishes
+late, the buffer joins at the current picture. Mute and pause disconnect it.
+On return the sound resumes at the active ride time. Skipping or arriving
+stops it before the trail music starts. A silent browser still plays the
+animation and never has to wait for audio.
+
 ## Gameplay integration
 
 `RetroAudio` implements `GameAudio` in `src/core/audio.ts`. `unlock()` must be
@@ -42,7 +56,7 @@ AudioContext. `startMusic(trackId)` records intent and can precede unlocking. Ca
 `play(effect)` only when the corresponding gameplay event is accepted.
 
 The foundation already owns focus/pause/mute and calls `stop()` before scene
-changes. The title and map are silent. Starting a trail, choosing Again or
+changes. The title and map are silent. Arriving at a trail, choosing Again or
 confirming Start again starts the selected trail's track from the beginning.
 Checkpoint recovery keeps the current track playing. Unknown custom level IDs
 fall back to Plains. Unit tests

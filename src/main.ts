@@ -6,6 +6,7 @@ import { BrowserInput, type InputFrame, type InputSource } from './core/input';
 import { SceneHost, type Scene } from './core/scene';
 import { fitGameViewport, LOGICAL_WIDTH } from './core/viewport';
 import { FoundationScene } from './foundation-scene';
+import { loadTrailBus } from './art/trail-bus';
 import { loadTitleArtwork } from './art/title';
 import { loadHenry, loadHenryPreview, loadImage } from './art/henry';
 import { ArtPreviewScene } from './art/preview-scene';
@@ -42,8 +43,11 @@ if (!context) {
   context.textRendering = 'geometricPrecision';
   const audio = new RetroAudio();
   let removeAudioPreview: (() => void) | undefined;
-  const unlockAudio = (): void => { void audio.unlock(); };
-  const input = new BrowserInput(window, () => { void audio.unlock().catch(() => {}); });
+  const unlockAudio = (): void => {
+    void audio.unlock();
+    if (adventure && !muted && !matchMedia('(prefers-reduced-motion: reduce)').matches) void audio.preloadBus();
+  };
+  const input = new BrowserInput(window, unlockAudio);
   const rumble = input.rumble;
   const scenes = new SceneHost(() => { audio.stop(); rumble.stop(); });
   const simulation = new GameSimulation(scenes, input);
@@ -83,7 +87,8 @@ if (!context) {
       lookout: 'Treehouse lookout. Walk left to slide outside or right to return to the bell room.',
       slide: 'Treehouse slide. Returning to the porch.',
     }[scene.treehouseRoom];
-    const description = [treehouse, book, discovery].filter(Boolean).join(' · ');
+    const description = scene.screenState === 'travelling' ? `Bus ride to ${scene.selectedLevelName}`
+      : [treehouse, book, discovery].filter(Boolean).join(' · ');
     const score = scene.stickerBook.open ? undefined : scene.competitiveScore;
     const time = score ? formatRunTime(score.elapsedTenths) : '';
     const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
@@ -93,7 +98,7 @@ if (!context) {
     else canvas.removeAttribute('aria-description');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
     const details = [state];
-    if (!scene.stickerBook.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
+    if (!scene.stickerBook.open && (scene.screenState === 'map' || scene.screenState === 'travelling')) details.push(scene.selectedLevelName, scene.playMode);
     else if (!scene.stickerBook.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
     if (treehouse) details.push(treehouse);
     if (book) details.push(book);
@@ -130,6 +135,10 @@ if (!context) {
     if (simulation.adventure?.inStation) return `${scene} preview${adventureStatus()}${muted ? ' · Muted' : ''}`;
     const action = inRun() ? 'pause' : 'open Settings';
     const sound = inputSource === 'touch' ? 'Sound in Settings' : muted ? 'Muted · M to unmute' : 'M to mute';
+    if (simulation.adventure?.screenState === 'travelling') {
+      const skip = inputSource === 'touch' ? 'Tap Skip' : inputSource === 'controller' ? 'Face button to skip' : 'Space or Enter to skip';
+      return `${scene} preview${adventureStatus()} · ${skip} · ${sound}`;
+    }
     const hint = inputSource === 'touch' ? inRun() ? 'Tap Pause' : 'Tap Settings' : `${pauseControl()} to ${action}`;
     return `${scene} preview${adventure ? adventureStatus() : ''} · ${hint} · ${sound}`;
   };
@@ -199,7 +208,7 @@ if (!context) {
   const syncShortcut = (): void => {
     const scene = simulation.adventure;
     const visible = focused && !userPaused && !scoreDialog.open && !scene?.stickerBook.open
-      && scene?.screenState !== 'title' && scene?.screenState !== 'map';
+      && scene?.screenState !== 'title' && scene?.screenState !== 'map' && scene?.screenState !== 'travelling';
     pauseButton.hidden = !visible;
     const rect = shortcutBounds(scene?.screenState);
     if (!visible || lastShortcut === rect) return;
@@ -347,7 +356,7 @@ if (!context) {
   window.addEventListener('blur', blur);
   window.addEventListener('focus', focus);
   document.addEventListener('visibilitychange', visibility);
-  canvas.addEventListener('pointerdown', unlockAudio);
+  main.addEventListener('pointerdown', unlockAudio);
   canvas.addEventListener('pointerdown', startAim);
   canvas.addEventListener('pointermove', aim);
   canvas.addEventListener('pointerup', endAim);
@@ -359,12 +368,14 @@ if (!context) {
   applyTouchMode();
   const loadScene = async (kit: Promise<InterfaceKit>): Promise<Scene> => {
     if (adventure) {
-      const [title, henry, worlds, background, stickers, art] = await Promise.all([
+      const [title, henry, worlds, background, stickers, art, bus] = await Promise.all([
         loadTitleArtwork(), loadHenry(), loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
         loadImage(`${import.meta.env.BASE_URL}assets/overworld/adventure-map.png`),
         loadStickers(), kit,
+        // Travel is optional if the bus artwork is unavailable. All six trails remain playable.
+        loadTrailBus().catch(() => undefined),
       ]);
-      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, stickers, art, scores, openPause);
+      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, stickers, art, scores, openPause, bus);
     }
     if (gameplayPreview) {
       const assets = await loadGameplayAssets();
@@ -411,7 +422,7 @@ if (!context) {
     scenes.dispose();
     menu.dispose();
     scoreDialog.dispose();
-    canvas.removeEventListener('pointerdown', unlockAudio);
+    main.removeEventListener('pointerdown', unlockAudio);
     canvas.removeEventListener('pointerdown', startAim);
     canvas.removeEventListener('pointermove', aim);
     canvas.removeEventListener('pointerup', endAim);

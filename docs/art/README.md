@@ -129,6 +129,11 @@ are project-local; runtime copies live in `public/assets/overworld/` and
 `public/assets/trails/`. The approved [title source](../../assets/source/title/PROVENANCE.md)
 is unchanged and also appears in the root README.
 
+The [country bus and six stops](../../assets/source/trail-bus/PROVENANCE.md)
+use two prepared sheets. The map and the ride share the bus illustration.
+Each journey combines the departure and destination roads with the existing
+trail panoramas, Henry animation frames, sticker and interface kit.
+
 Material identity: warm soil/turf and sparse roots in Plains, exposed rock in its
 canyon/cave, cool quarry strata and chipped edges, timber grain/plank edges,
 construction gravel, snowy caps over cool rock, and dry sand with distinct

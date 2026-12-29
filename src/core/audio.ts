@@ -10,6 +10,8 @@ export interface GameAudio {
   setSuspended(suspended: boolean): void;
   startMusic(track?: MusicId): void;
   play(effect: SoundEffect, semitones?: number): void;
+  /** Join the optional effects mix at the current on-screen time. */
+  syncBusRide?(seconds: number): void;
   stop(): void;
   dispose(): void;
 }

@@ -360,7 +360,7 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
   its stone and label, and use the full trail name for accessibility.
 - Up selects **Explore** and Down selects **Race**. Start the selected mode
   with Space, Enter or a face button. Pointer users can inspect a mode with
-  its arrow or press Explore or Race to start that trail immediately.
+  its arrow or press Explore or Race to set off for that trail.
 - Show the full name on the bottom card. The card and the Stickers button
   show the selected trail's silhouette until completion, then its sticker in
   colour. The button counts distinct completed trails. Explore shows
@@ -370,18 +370,36 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
   window and Top 10. A flag on a place name marks completion, even with
   zero pickups. Results never gate access or affect simulation.
 - Stickers (E or left bumper) and Settings (Escape or Start) are available
-  from title and map and return to their opener. Keep names, Henry, flags,
+  from title and map and return to their opener. Keep names, the bus, flags,
   card and controls legible at 426 × 240, 320 px wide and desktop sizes.
 - Leaving or finishing a trail and choosing Map returns to the selected
   place and mode. Hold input across a transition without activating another
   screen. New runs reset gameplay and presentation state.
 
+## The trail bus (#325, #326, #327)
+
+Show the miniature cream and green bus on the dotted map route. A new
+selection can reverse the bus mid-trip. The map card always describes the
+chosen destination. Players can confirm while the bus is moving.
+
+From the map, **Play this trail** or **Next trail**, show a five-second ride
+in the selected mode. Henry rides past scenery from the departure and
+destination trails. The bus stops at the destination's shelter, Henry hops
+down and the bus pulls away. Show the trail name, sticker and **Skip**.
+Accept a tap, click, fresh Space, Enter or controller face button to skip.
+Keep retries and checkpoint recovery instant. Reduced motion places the
+map bus directly at the stop and bypasses the ride.
+
+The [bus effects](AUDIO.md#bus-ride) follow the picture. Mute silences
+them and focus loss pauses travel. Start gameplay, music and any Race
+clock and leaderboard run only when the player gains control.
+
 ## Trail results and rewards (#286, #297)
 
 Show **Trail complete!** first on every trail. Keep the actual trail visible
 with Henry cheering at double size beside the finish arch. The main panel
-shows the results and a single large, selected action. **Next trail** starts
-the next trail immediately in the current mode. **Again** restarts the same
+shows the results and a single large, selected action. **Next trail** takes
+the bus to the next stop in the current mode. **Again** restarts the same
 trail and **Map** returns to its stop. On Sandy Cove, **Map** takes the
 primary position and **Again** remains below it.
 
