@@ -460,10 +460,12 @@ required progression. Each new outing resets these toys.
 ## Optional construction in Sandy Cove (#186)
 
 At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), a glint on
-the spade is visible from either direction before Henry can build. Keep it
-steady with reduced motion and retire it when the wall goes up. Only a fresh
-action on the ground beside the pile opens the station. Build shows the
-scoop and rising wall.
+the spade is visible from either direction before Henry can build. A small
+castle picture above it shows what he can make. Keep the picture still and
+the glint steady with reduced motion. Replace the picture with **Build**
+within grounded reach. Only a fresh action there opens the station. Leave
+without building to see the picture again. Build shows the scoop and rising
+wall and retires both the picture and glint.
 Choose and place turrets, two kinds of shells and three distinct flags on
 the wall or towers. Preview supported positions, confirm each piece and
 allow undo. Decorate reopens the confirmed design. Repeated confirmation

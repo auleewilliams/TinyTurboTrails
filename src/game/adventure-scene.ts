@@ -38,7 +38,7 @@ import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
 import { Camera } from '../world/camera';
 import { drawWorld, drawWorldForeground } from '../world/renderer';
-import { drawBuildPrompt, drawCastleBuilder, PALETTE, sandcastleTarget } from '../world/sandcastle';
+import { drawCastlePicture, drawCastleBuilder, PALETTE, sandcastleTarget } from '../world/sandcastle';
 import { drawPorch, drawTreehouse } from '../world/treehouse';
 import { enteringTreehouse, PORCH, TreehouseVisit, type TreehouseRoom } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
@@ -185,7 +185,20 @@ export class AdventureScene implements Scene {
     if (this.screenState !== 'playing' || this.station || this.educationOverlay.open) return;
     return nearbySandPile(this.run, this.level, this.player);
   }
+
+  private get castlePicture(): { x: number; y: number } | undefined {
+    if (this.level.id !== 'cove' || this.screenState !== 'playing' || this.educationOverlay.open || this.station || this.sandPile) return;
+    const pile = this.level.entities.find(entity => entity.kind === 'sand-pile');
+    if (!pile || entityPosition(this.run, pile).castle) return;
+    const camera = this.camera.position;
+    const x = Math.round(pile.x - camera.x), y = Math.round(pile.y - camera.y) - 76;
+    // Wait for the whole thought to fit. Let Henry jump through the space above the pile.
+    if (x < 28 || x > 398 || y < 76 || (Math.abs(this.player.x - pile.x) < 44 && !this.player.onGround)) return;
+    return { x, y };
+  }
+
   get sandcastleDescription(): string {
+    if (this.castlePicture) return 'A picture of a sandcastle above the spade.';
     const pile = this.sandPile;
     if (!pile) return '';
     return (pile.castle ? 'Sandcastle built! Decorate' : 'Build a sandcastle') + ' with E, D-pad Up or a tap.';
@@ -375,6 +388,8 @@ export class AdventureScene implements Scene {
     if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position);
     if (this.world.crane) drawYardEntrance(ctx, this.world.crane, camera.position);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.arrivalAge, this.reducedMotion);
+    const picture = !backgroundOnly && this.castlePicture;
+    if (picture && this.world.sandcastle) drawCastlePicture(ctx, this.world.sandcastle, picture.x, picture.y);
     const pile = this.sandPile;
     if (this.screens.state === 'playing') {
       this.drawLetters(ctx);
@@ -391,10 +406,8 @@ export class AdventureScene implements Scene {
       const entrance = this.entrance;
       if (entrance) drawEntrance(ctx, this.ui, entrance.label,
         entranceRect(entrance, this.camera.position, this.inputSource), this.inputSource);
-      if (pile && this.world.sandcastle) {
-        drawBuildPrompt(ctx, this.world.sandcastle, this.ui,
-          sandcastleTarget(pile, this.camera.position, this.inputSource), this.inputSource, !!pile.castle);
-      }
+      if (pile) drawEntrance(ctx, this.ui, pile.castle ? 'Decorate' : 'Build',
+        sandcastleTarget(pile, this.camera.position, this.inputSource), this.inputSource);
       if (this.educationOverlay.open) this.educationOverlay.draw(ctx);
     } else if (this.screens.state === 'finish') {
       if (this.educationOverlay.open) this.educationOverlay.draw(ctx);
@@ -414,7 +427,7 @@ export class AdventureScene implements Scene {
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
       scoreUnderBag: this.treehouse?.room === 'bell',
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
-      hint: showHints && !this.entrance && !this.sandPile && !this.pushLabel ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
+      hint: showHints && !this.entrance && !this.sandPile && !this.castlePicture && !this.pushLabel ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
     if (this.hasWordActivity) drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
     if (showHints && this.letterFlights.length) drawLetterFlights(ctx, this.letterFlights, this.reducedMotion, this.spelling?.tile);

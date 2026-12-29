@@ -76,14 +76,20 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   const { scene, run, runState, player, tick } = covePilot([.01, .022, .016]);
   const useSpade = () => scene.handleMenuInput({ ...neutral, activityPressed: true });
   const prompt = () => scene.menuTargets.find(target => target.label === 'Build a sandcastle');
+  run([walk(sandPile.x - 120)]);
+  expect(scene.sandcastleDescription).toContain('picture of a sandcastle');
+  expect(prompt()).toBeUndefined();
   useSpade();
   run([walk(sandPile.x - 32)]);
+  expect(scene.sandcastleDescription).not.toContain('picture');
   const previousTap = prompt()!.action;
   tick(0, true);
   expect(prompt()).toBeUndefined();
   useSpade();
   run([walk(sandPile.x + 80)]);
   previousTap();
+  expect(scene.sandcastleDescription).toContain('picture of a sandcastle');
+  expect(prompt()).toBeUndefined();
   run([walk(sandPile.x + 32)]);
   expect(prompt()).toBeDefined();
 
@@ -93,6 +99,7 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   useSpade();
   expect(scene.inStation).toBe(true);
   expect(prompt()).toBeUndefined();
+  expect(scene.sandcastleDescription).toBe('');
   for (let i = 0; i < 42; i++) tick();
   const castle = entityPosition(runState, sandPile).castle!;
   scene.handleMenuInput({ ...neutral, activityHeld: true, horizontal: 1, jumpPressed: true });
@@ -129,8 +136,12 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   run([jump(sandPile.x, sandPile.y), walk(sandPile.x - 32)]);
   expect(player.platformId).toBeNull();
   expect(scene.sandcastleDescription).toContain('Sandcastle built');
+  run([walk(sandPile.x + 80)]);
+  expect(scene.sandcastleDescription).toBe('');
   run(COVE_LOWER);
   scene.activateFinish('Again');
+  run([walk(sandPile.x - 120)]);
+  expect(scene.sandcastleDescription).toContain('picture of a sandcastle');
   run([walk(sandPile.x)]);
   expect(prompt()).toBeDefined();
 });

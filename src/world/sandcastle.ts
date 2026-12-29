@@ -1,12 +1,12 @@
 import type { HenryAssets } from '../art/henry';
-import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
+import { drawIcon } from '../art/interface-text';
 import { drawKitButton, type InterfaceKit } from '../art/interface-kit';
 import type { InputSource } from '../core/input';
 import type { Rect } from '../game/adventure-scene';
 import { CASTLE_PIECES, RISE_SECONDS, SCOOP_SECONDS, WALL_SPOTS, type CastleBuilder, type Sandcastle } from '../game/castle-builder';
 import { drawMenuHenry } from '../game/title-screen';
 import type { WorldAssets } from './assets';
-import { drawStationBackground } from './station';
+import { drawStationBackground, entranceRect } from './station';
 
 export const PALETTE = CASTLE_PIECES.map(({ name }, i) => ({
   label: name, x: 296 + i % 2 * 63, y: 38 + Math.floor(i / 2) * 54, width: 60, height: 50,
@@ -182,28 +182,26 @@ export function drawCastleBuilder(ctx: CanvasRenderingContext2D, world: WorldAss
   });
 }
 
-/** One tap target spans both the illustrated button above Henry and the pile below. */
-export function sandcastleTarget(pile: { x: number; y: number; castle?: Sandcastle }, camera: { x: number; y: number }, source: InputSource): Rect {
-  const width = (source === 'controller' ? 136 : source === 'touch' ? 86 : 104) + (pile.castle ? 24 : 0);
-  const height = pile.castle ? 102 : 84;
-  return { x: Math.round(pile.x - camera.x) - width / 2, y: Math.round(pile.y - camera.y) - height, width, height };
+/** A thought above the grip. Only the separate station control has a hit target. */
+export function drawCastlePicture(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, x: number, y: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  const bubbles = [[-13, 2, 13], [0, -4, 16], [13, 1, 13], [0, 6, 10], [-2, 21, 3], [-6, 28, 2]];
+  for (const border of [2, 0]) {
+    ctx.fillStyle = border ? '#214052' : '#fffceb';
+    ctx.beginPath();
+    for (const [cx, cy, radius] of bubbles) {
+      ctx.moveTo(cx + radius + border, cy);
+      ctx.arc(cx, cy, radius + border, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+  ctx.drawImage(sheet, 0, 0, 72, 36, -18, -7, 36, 18);
+  ctx.drawImage(sheet, 92, 0, 20, 24, 2, -16, 10, 12);
+  ctx.restore();
 }
 
-export function drawBuildPrompt(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, ui: InterfaceKit | undefined,
-  target: Rect, source: InputSource, built: boolean): void {
-  const { x, y, width } = target;
-  ctx.save();
-  drawKitButton(ctx, ui, { ...target, height: 30 }, { fill: '#17333b', selectedFill: '#ffda75' });
-  ctx.drawImage(sheet, 0, 0, 72, 36, x + width - 36, y + 10, 28, 14);
-  ctx.drawImage(sheet, 92, 0, 20, 24, x + width - 15, y + 3, 7, 9);
-  if (source !== 'touch') {
-    if (source === 'controller') drawKey(ctx, 'D-UP', x + 10, y + 15, 38);
-    else drawKey(ctx, 'E', x + 8, y + 15, 16);
-  }
-  ctx.fillStyle = '#fff9bb';
-  ctx.font = UI_FONT;
-  drawCenteredText(ctx, built ? 'Decorate' : 'Build', x + width - (built ? 70 : 58), y + 19);
-  ctx.fillStyle = '#10252c';
-  for (let i = 0; i < 5; i++) ctx.fillRect(x + width / 2 - 5 + i, y + 30 + i, 10 - 2 * i, 1);
-  ctx.restore();
+/** The actionable target spans the control and the pile or finished wall below. */
+export function sandcastleTarget(pile: { x: number; y: number; castle?: Sandcastle }, camera: { x: number; y: number }, source: InputSource): Rect {
+  return entranceRect({ x: pile.x, y: pile.y, label: pile.castle ? 'Decorate' : 'Build' }, camera, source, pile.castle ? 102 : 84);
 }

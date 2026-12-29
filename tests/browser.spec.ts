@@ -241,7 +241,8 @@ test.describe('tablet touch prototype', () => {
       });
       await expect(page.locator('#touch-controls')).toBeHidden();
       const canvas = page.locator('#game');
-      await expect(canvas).toHaveAccessibleName(/Aim the turret/);
+      await expect(build).toHaveCount(0);
+      await expect(canvas).toHaveAccessibleName(/Aim the turret.*Plain wall/);
       await page.getByRole('button', { name: 'Fan shell' }).tap();
       const box = (await canvas.boundingBox())!;
       await page.touchscreen.tap(box.x + box.width * 0.36, box.y + box.height * 0.6);
