@@ -106,7 +106,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
     const position = positionOf(entity);
     if (entity.asset === 'sandcastle') {
       if (assets.sandcastle) drawSandcastle(ctx, assets.sandcastle, position.x - offset.x, position.y - offset.y,
-        entity.kind === 'decoration' ? 'headland' : position.castle, assets.castlePieces);
+        entity.kind === 'decoration' ? 'headland' : position.castle, assets.castlePieces, reducedMotion ? 0 : runSeconds);
     } else if (entity.kind === 'slime' && assets.slimes) {
       drawSlime(ctx, assets.slimes, level.theme.slimeAccessory ?? 'straw', position.x - offset.x, position.y - offset.y,
         position.squashProgress, reducedMotion);

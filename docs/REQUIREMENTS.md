@@ -432,6 +432,21 @@ spade and require no weapon or special mode. Exact bounce/edge tuning and child-
 remain owner playtest decisions; implementation values are documented in
 `gameplay-interactions.md` rather than treated as approved requirements.
 
+## Discoveries on the trail
+
+In Explore and Race, show [one local invitation](gameplay-interactions.md#discovery-cues)
+at a time. A picture suggests a result before Henry can use a station.
+An arrow can suggest a jump, a walk through the door or a downhill roll.
+Only show an action button within reach and follow the current input device.
+Keep pictures out of the hit targets. Give Henry, gems, landings, checkpoint
+feedback and touch controls priority. All cues must work silently, stay
+still with reduced motion and work independently of the HUD layout.
+
+Leave every discovery optional. Passing by never opens a station, chooses
+a target, places a piece or pushes the ball. Keep the existing jump and
+walk-in gestures. None of these activities grants points, time, speed,
+transport, pickups or required progress.
+
 ## Optional trail stations
 
 In Explore and Race, open a nearby station from safe ground with E, D-pad Up
@@ -448,7 +463,8 @@ required progression. Each new outing resets these toys.
 
 - [Quarry Run](QUARRY-PLAYTEST.md#try-the-minecart) has a toy minecart on
   the starting rim. Steer above a star or heart hopper and tip the load.
-  A miss keeps the rocks. Offer another load after each delivery. This
+  A miss keeps the rocks. Show the last filled hopper on the rim for this
+  outing. Offer another load after each delivery. This
   exception allows the toy without adding vehicles to the route or mining.
 - [Sunset Site](SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) has
   a separate toy crane on the lower yard deck. Pick up a patterned block,
@@ -459,8 +475,13 @@ required progression. Each new outing resets these toys.
 
 ## Optional construction in Sandy Cove (#186)
 
-At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
-open a station with the spade. Build shows the scoop and rising wall.
+At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), a glint on
+the spade is visible from either direction before Henry can build. A small
+castle picture above it shows what he can make. Keep the picture still and
+the glint steady with reduced motion. Replace the picture with **Build**
+within grounded reach. Only a fresh action there opens the station. Leave
+without building to see the picture again. Build shows the scoop and rising
+wall and retires both the picture and glint.
 Choose and place turrets, two kinds of shells and three distinct flags on
 the wall or towers. Preview supported positions, confirm each piece and
 allow undo. Decorate reopens the confirmed design. Repeated confirmation

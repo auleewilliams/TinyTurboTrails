@@ -44,7 +44,8 @@ all four HILL letters within reach. The seven gems count towards the usual
 
 ## Butterflies at the daisies
 
-Watch for the little pink butterfly sitting on the flowers. Walk by, then
+Watch for the pink butterfly with open wings at the flowers. Look for an
+up arrow on touch or once the first Jump lesson clears. Walk by, then
 jump through the patch from either side. Three butterflies should rise,
 follow Henry for about a second and drift away. Keep an eye on the gem
 arc, the points and the next landing. Can Henry still see all three?

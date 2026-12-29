@@ -1,12 +1,13 @@
 import type { HenryAssets } from '../art/henry';
-import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
+import { drawIcon } from '../art/interface-text';
 import { drawKitButton, type InterfaceKit } from '../art/interface-kit';
 import type { InputSource } from '../core/input';
 import type { Rect } from '../game/adventure-scene';
 import { CASTLE_PIECES, RISE_SECONDS, SCOOP_SECONDS, WALL_SPOTS, type CastleBuilder, type Sandcastle } from '../game/castle-builder';
 import { drawMenuHenry } from '../game/title-screen';
 import type { WorldAssets } from './assets';
-import { drawStationBackground } from './station';
+import { drawGlint } from './discovery';
+import { drawStationBackground, entranceRect } from './station';
 
 export const PALETTE = CASTLE_PIECES.map(({ name }, i) => ({
   label: name, x: 296 + i % 2 * 63, y: 38 + Math.floor(i / 2) * 54, width: 60, height: 50,
@@ -60,7 +61,7 @@ function pieceRect(castle: Sandcastle, piece: number, spot: number): Rect {
   }
 }
 
-function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, pieces: HTMLImageElement,
+function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, pieces: HTMLImageElement | undefined,
   castle: Sandcastle, rise = 1): void {
   // Slide the original masonry out of the sand. Leave the shell space above the arch blank.
   ctx.save();
@@ -71,6 +72,7 @@ function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, piece
   ctx.drawImage(wall, 0, 0, 72, 36, -36, -WALL_HEIGHT, 72, WALL_HEIGHT);
   ctx.drawImage(wall, 24, 8, 6, 10, -5, -WALL_HEIGHT + 7, 11, 9);
   ctx.restore();
+  if (!pieces) return;
   for (const kind of ['tower', 'shell', 'flag']) {
     for (const { piece, spot } of castle.parts) {
       if (CASTLE_PIECES[piece].kind === kind) drawPiece(ctx, pieces, piece, pieceRect(castle, piece, spot));
@@ -79,14 +81,14 @@ function drawDesign(ctx: CanvasRenderingContext2D, wall: HTMLImageElement, piece
 }
 
 export function drawSandcastle(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement,
-  x: number, y: number, design?: Sandcastle | 'headland', pieces?: HTMLImageElement): void {
+  x: number, y: number, design?: Sandcastle | 'headland', pieces?: HTMLImageElement, seconds = 0): void {
   x = Math.round(x);
   y = Math.round(y);
   if (x < -50 || x > 476) return;
   if (design === 'headland') {
     ctx.drawImage(sheet, 0, 0, 72, 36, x - 36, y - 36, 72, 36);
     ctx.drawImage(sheet, 92, 0, 20, 24, x + 17, y - 58, 20, 24);
-  } else if (design && pieces) {
+  } else if (design) {
     ctx.save();
     ctx.translate(x, y);
     drawDesign(ctx, sheet, pieces, design);
@@ -94,6 +96,7 @@ export function drawSandcastle(ctx: CanvasRenderingContext2D, sheet: HTMLImageEl
   } else {
     spade(ctx, sheet, x - 8, y - 24, -0.32);
     ctx.drawImage(sheet, 0, 38, 64, 17, x - 32, y - 17, 64, 17);
+    drawGlint(ctx, x - 7, y - 35, seconds);
   }
 }
 
@@ -162,28 +165,7 @@ export function drawCastleBuilder(ctx: CanvasRenderingContext2D, world: WorldAss
   });
 }
 
-/** One tap target spans both the illustrated button above Henry and the pile below. */
+/** The actionable target spans the control and the pile or finished wall below. */
 export function sandcastleTarget(pile: { x: number; y: number; castle?: Sandcastle }, camera: { x: number; y: number }, source: InputSource): Rect {
-  const width = (source === 'controller' ? 136 : source === 'touch' ? 86 : 104) + (pile.castle ? 24 : 0);
-  const height = pile.castle ? 102 : 84;
-  return { x: Math.round(pile.x - camera.x) - width / 2, y: Math.round(pile.y - camera.y) - height, width, height };
-}
-
-export function drawBuildPrompt(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, ui: InterfaceKit | undefined,
-  target: Rect, source: InputSource, built: boolean): void {
-  const { x, y, width } = target;
-  ctx.save();
-  drawKitButton(ctx, ui, { ...target, height: 30 }, { fill: '#17333b', selectedFill: '#ffda75' });
-  ctx.drawImage(sheet, 0, 0, 72, 36, x + width - 36, y + 10, 28, 14);
-  ctx.drawImage(sheet, 92, 0, 20, 24, x + width - 15, y + 3, 7, 9);
-  if (source !== 'touch') {
-    if (source === 'controller') drawKey(ctx, 'D-UP', x + 10, y + 15, 38);
-    else drawKey(ctx, 'E', x + 8, y + 15, 16);
-  }
-  ctx.fillStyle = '#fff9bb';
-  ctx.font = UI_FONT;
-  drawCenteredText(ctx, built ? 'Decorate' : 'Build', x + width - (built ? 70 : 58), y + 19);
-  ctx.fillStyle = '#10252c';
-  for (let i = 0; i < 5; i++) ctx.fillRect(x + width / 2 - 5 + i, y + 30 + i, 10 - 2 * i, 1);
-  ctx.restore();
+  return entranceRect({ x: pile.x, y: pile.y, label: pile.castle ? 'Decorate' : 'Build' }, camera, source, pile.castle ? 102 : 84);
 }
