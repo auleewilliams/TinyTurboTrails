@@ -52,6 +52,7 @@ it.each(['Paused', 'Settings', 'Map'])('aligns the %s panel and buttons with the
   const menu = new PauseMenu({
     resume() {}, restart() {}, leave() {}, toggleSound() {}, toggleRumble() {}, toggleTouch() {},
     soundEnabled: () => true, rumbleEnabled: () => true, touchEnabled: () => false,
+    ghostEnabled: () => false, toggleGhost() {},
   });
   menu.open(true);
   if (page !== 'Paused') menu.targets.find(target => target.label === page)!.action();

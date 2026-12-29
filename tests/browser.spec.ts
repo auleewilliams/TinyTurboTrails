@@ -345,6 +345,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(page.locator('#status')).toContainText('Playing');
   await checkViewports();
   await expect(page.locator('#game')).toHaveAttribute('aria-description', /^Score 0 · Time (?!0:00\.0$)\d+:\d\d\.\d$/);
+  const ghost = page.getByRole('button', { name: 'Ghost', exact: true });
   // Focused settings must not send Space through to jump or menu confirmation.
   const standingY = (await page.locator('#status').innerText()).match(/Y \d+/)![0];
   await page.locator('#pause').click();
@@ -353,6 +354,8 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: 'Controller rumble', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
+  await expectClearViewport(page);
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
@@ -412,6 +415,9 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await checkViewports();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
+  await ghost.click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Done' }).click();
   await expectRaceResults(page);
   await expect(award).toHaveText('Sticker earned! Plains.');
@@ -441,6 +447,12 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(page.locator('#status')).toContainText('X 60');
   await expect(award).toBeEmpty();
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'true');
+  await ghost.focus();
+  await page.keyboard.press('Space');
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.getByRole('button', { name: 'Leave', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Explore', exact: true })).toBeVisible();
@@ -452,10 +464,15 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expectClearViewport(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'PLAINS', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await ghost.click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Show Race details' }).click();
   await expect(race).not.toHaveAttribute('aria-description', /Best time/);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
   expect(errors).toEqual([]);
 });
 

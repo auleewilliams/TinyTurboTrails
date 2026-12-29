@@ -6,7 +6,9 @@ import type { InterfaceKit } from '../art/interface-kit';
 import { advanceMapMarker, drawOverworld, OVERWORLD_LAYOUT, placeBounds, timeBonusHint, trailName, TrailSession, type MenuTarget, type PlayMode } from './overworld';
 import { scoreRun, type CompetitiveScore } from './scoring';
 import type { ScoreSession } from './score-session';
-import { bestTimeLabel, RaceAttempt, type RaceRecord } from './race-timing';
+import { bestTimeLabel, RaceAttempt, type RaceRecord, type RaceResult } from './race-timing';
+import { ghostAt, type GhostPose } from './race-ghost';
+import { drawGhost } from '../art/ghost';
 import { drawResults, finishChoices } from './reward-result';
 import { moveChoice } from './menu-choice';
 import { MUSIC, musicForLevel } from '../core/music';
@@ -49,6 +51,8 @@ export class AdventureScene implements Scene {
   private finalScore?: CompetitiveScore;
   private readonly bestRaces = new Map<string, RaceRecord>();
   private race?: RaceAttempt;
+  private raceResult?: RaceResult;
+  ghostEnabled = false;
   private firstFinish = false;
   private camera: Camera;
   private finishCamera?: Camera;
@@ -96,6 +100,10 @@ export class AdventureScene implements Scene {
     const best = this.mode === 'Race' && this.bestRaces.get(LEVELS[this.selectedIndex].id);
     return best ? bestTimeLabel(best.elapsedTenths) : '';
   }
+  get ghostPose(): GhostPose | undefined {
+    if (!this.ghostEnabled || this.treehouse || this.screenState !== 'playing') return undefined;
+    return ghostAt(this.race?.reference?.trace, this.run.seconds);
+  }
   get checkpointNotice(): string {
     const remaining = this.feedback.checkpointSeconds;
     if (this.screenState !== 'playing' || !remaining || this.treehouse) return '';
@@ -106,7 +114,7 @@ export class AdventureScene implements Scene {
   get finishAnnouncement(): string {
     if (this.screenState !== 'finish') return '';
     if (this.firstFinish) return `Sticker earned! ${trailName(this.level)}.`;
-    const gain = this.race?.result?.improvementTenths;
+    const gain = this.raceResult?.improvementTenths;
     return gain ? `New record! ${trailName(this.level)}. ${(gain / 10).toFixed(1)} seconds faster.` : '';
   }
   get gemTotal(): number { return this.screens.gems; }
@@ -164,6 +172,7 @@ export class AdventureScene implements Scene {
       if (event === 'exit') {
         if (this.treehouse.rings) this.flockAge = 0;
         this.treehouse = undefined;
+        this.race?.recorder.interrupt();
         Object.assign(this.player, { x: PORCH.returnX, vx: 0, facing: 1, jumpBufferSeconds: 0 });
         this.camera.update(this.player.x, this.player.y);
       } else if (event === 'bell') {
@@ -192,21 +201,26 @@ export class AdventureScene implements Scene {
     if (this.player.y > this.level.height + 80) recoverFromFall(this.run, this.player, this.events, this.level);
     for (const event of this.events) {
       if (event.type === 'checkpoint') this.race?.checkpoint(event.entityId, this.run.seconds);
+      else if (event.type === 'recover') this.race?.recorder.interrupt();
     }
     this.feedback.consume(this.events, this.level, this.mode === 'Race' ? this.run : undefined);
     if (!wasGrounded || this.events.some(event => event.type === 'recover' || event.type === 'damage' || event.type === 'spring')) this.footsteps.reset();
     else if (this.footsteps.step(step, this.player, previousPosition.x)) this.audio.play('footstep');
-    if (this.player.x >= this.level.finish.x
+    const finished = this.player.x >= this.level.finish.x
       && (this.level.finish.boundedWidth === undefined || this.player.x <= this.level.finish.x + this.level.finish.boundedWidth)
       && this.screens.state === 'playing'
       && (!this.level.finish.supportOnly || (this.player.onGround
-        && Math.abs(this.player.y + DEFAULT_MOVEMENT.height - this.level.finish.y) < 2))) {
+        && Math.abs(this.player.y + DEFAULT_MOVEMENT.height - this.level.finish.y) < 2));
+    this.race?.recorder.capture(this.run.seconds, this.player, this.elapsed, this.run.invulnerableSeconds > 0, finished);
+    if (finished) {
       // Completion owns the sticker, even if score qualification is slow or offline.
       this.screens.complete(this.run.collectedGems.size);
       this.firstFinish = this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
       if (this.mode === 'Race') {
         this.finalScore = scoreRun(this.level.id, this.run, true);
-        this.race?.finish(this.finalScore.elapsedTenths);
+        this.raceResult = this.race?.finish(this.finalScore.elapsedTenths);
+        // Release the runner-up trace as soon as the result is locked.
+        this.race = undefined;
         void this.scores?.finish(this.finalScore);
       }
       // Frame the arch beside Henry on every trail.
@@ -218,7 +232,7 @@ export class AdventureScene implements Scene {
       this.menuArmed = false;
       this.audio.stop();
       this.rumble?.stop();
-      this.audio.play(this.race?.result?.improvementTenths ? 'record' : 'complete');
+      this.audio.play(this.raceResult?.improvementTenths ? 'record' : 'complete');
     }
     this.hud.consume(this.events);
     if (this.events.some(event => event.type === 'squash')) this.audio.play('squash');
@@ -270,11 +284,12 @@ export class AdventureScene implements Scene {
     }
     const finish = this.screenState === 'finish';
     const camera = finish && this.finishCamera ? this.finishCamera : this.camera;
+    const ghost = this.ghostPose;
     drawWorld(ctx, this.world, this.level, camera,
       (entity) => finish ? entity.kind === 'decoration' : isEntityActive(this.run, entity.id), (entity) => ({ ...entityPosition(this.run, entity),
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
-      this.run.seconds, this.reducedMotion);
+      this.run.seconds, this.reducedMotion, ghost && (() => drawGhost(ctx, this.henry, ghost, camera.position)));
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.reducedMotion);
     const pile = this.sandPile;
     if (this.screens.state === 'playing') {
@@ -375,6 +390,7 @@ export class AdventureScene implements Scene {
     this.loadLevel(LEVELS[this.selectedIndex]);
     if (this.mode === 'Race') {
       this.race = new RaceAttempt(this.level.id, this.bestRaces);
+      this.race.recorder.capture(0, this.player, 0);
       this.scores?.begin(this.level);
     }
     this.selectionDirection = 0;
@@ -518,6 +534,7 @@ export class AdventureScene implements Scene {
     this.elapsed = 0;
     this.finalScore = undefined;
     this.race = undefined;
+    this.raceResult = undefined;
     this.firstFinish = false;
     this.finishCamera = undefined;
     this.scores?.reset();
@@ -542,7 +559,7 @@ export class AdventureScene implements Scene {
     drawResults(ctx, {
       level: this.level, gems: this.world.gems, gemCount: this.gemTotal, gemTotal: this.trailGemTotal,
       starCount: this.specialTotal, starTotal: this.trailStarTotal, score: this.finalScore, status: this.scores?.status,
-      race: this.race?.result,
+      race: this.raceResult,
       showAwardMessage: this.firstFinish && this.celebration.seconds < 1.8,
       ui: this.ui, stickers: this.stickers, source: this.inputSource, actions: this.finishTargets,
     });

@@ -1,8 +1,10 @@
+import { GhostRecorder, type GhostTrace } from './race-ghost';
 import { displayedTenths, formatRunTime } from './scoring';
 
 export interface RaceRecord {
   readonly elapsedTenths: number;
   readonly splits: ReadonlyMap<string, number>;
+  readonly trace?: GhostTrace;
 }
 
 export interface RaceResult {
@@ -22,7 +24,8 @@ export function formatGap(tenths: number): string {
 /** Keep the same reference from the start until the finish, even after replacing the best. */
 export class RaceAttempt {
   readonly reference?: RaceRecord;
-  result?: RaceResult;
+  readonly recorder = new GhostRecorder();
+  private result?: RaceResult;
   private readonly splits = new Map<string, number>();
   comparison = '';
 
@@ -48,7 +51,7 @@ export class RaceAttempt {
     const improvementTenths = previous ? Math.max(0, previous.elapsedTenths - elapsedTenths) : 0;
     let best = previous;
     if (!best || improvementTenths > 0) {
-      best = { elapsedTenths, splits: this.splits };
+      best = { elapsedTenths, splits: this.splits, trace: this.recorder.trace };
       this.records.set(this.trail, best);
     }
     this.result = { best, improvementTenths };
