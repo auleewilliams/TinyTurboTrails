@@ -72,6 +72,27 @@ elapsed minutes, seconds and tenths beside your points. Pause or
 switch away from the game to stop the clock. Returning to the map keeps the
 mode for this page session. Reloading selects Explore again.
 
+Finish a Race to set a **Best time** for that trail on its map card and
+results. Beat it by at least a tenth to see **New record!** and the time
+you saved. A tie keeps your earlier run. You can set a record with fewer
+points, offline or after skipping initials. Reloading clears your times.
+
+On a replay, the first visit to a checkpoint can show **0.8s ahead**,
+**0.5s behind** or **Same time** just after **Checkpoint reached!**.
+The comparison is with that flag on your fastest finish. If either run
+skips a flag, there's no comparison. You can still go back to change your
+recovery point without changing the first time you reached it.
+
+To race your fastest finish, choose **Race** and open **Settings** from
+the map, results or pause menu. Turn on **Ghost**. A translucent Henry
+replays that run when he is in view. He waits when the clock stops and
+disappears when his run ends. Only you can collect rewards. Switch him off
+at any time and the best time and checkpoint comparisons still work.
+
+The switch starts **Off** on each page load. The game keeps your choice
+across trails. It can replay up to ten minutes per trail. A longer finish
+still counts for your best time and checkpoint comparisons.
+
 Each gem earns **100 points**, each squashed slime **200** and each gold star
 **1,000**. Each one counts once, even after returning to a checkpoint.
 Stickers add no points. Reaching the finish adds one bonus point for each

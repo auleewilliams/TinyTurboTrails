@@ -3,14 +3,15 @@ import { PauseMenu } from '../src/game/pause-menu';
 
 const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePressed: false, mutePressed: false };
 
-function setup(fromRun = true) {
-  let sound = true, rumble = true, touch = false;
+function setup(fromRun = true, race = false) {
+  let sound = true, rumble = true, touch = false, ghost = false;
   const resume = vi.fn(), restart = vi.fn(), leave = vi.fn();
   const menu = new PauseMenu({
     resume, restart, leave,
     soundEnabled: () => sound, rumbleEnabled: () => rumble, touchEnabled: () => touch,
     toggleSound: () => { sound = !sound; }, toggleRumble: () => { rumble = !rumble; },
     toggleTouch: () => { touch = !touch; },
+    ghostEnabled: () => race ? ghost : undefined, toggleGhost: () => { ghost = !ghost; },
   });
   menu.open(fromRun);
   const selected = () => menu.targets.find(target => target.selected)!.label;
@@ -82,4 +83,23 @@ it('keeps independent settings between visits and returns to the screen that ope
   expect(values()).toEqual([false, false, true]);
   choose('Done');
   expect(resume).toHaveBeenCalledOnce();
+});
+
+it('lets a controller opt into a Race ghost, return from Settings and turn it back off', () => {
+  const { menu, selected, choose } = setup(true, true);
+  const ghost = () => menu.targets.find(target => target.label === 'Ghost')!;
+  choose('Settings');
+  expect(ghost().pressed).toBe(false);
+  for (let i = 0; i < 2; i++) {
+    menu.update({ ...neutral, vertical: -1 });
+    menu.update(neutral);
+  }
+  expect(selected()).toBe('Ghost');
+  menu.update({ ...neutral, jumpPressed: true });
+  expect(ghost().pressed).toBe(true);
+  choose('Done');
+  choose('Settings');
+  expect(ghost().pressed).toBe(true);
+  choose('Ghost');
+  expect(ghost().pressed).toBe(false);
 });

@@ -7,6 +7,7 @@ import { drawGem } from '../world/renderer';
 import { drawStarPips } from './hud';
 import { drawMenuChoice } from './menu-choice';
 import { trailName, type MenuTarget } from './overworld';
+import { bestTimeLabel, formatGap, type RaceResult } from './race-timing';
 import { formatRunTime, POINTS, type CompetitiveScore } from './scoring';
 
 export type FinishAction = 'Next trail' | 'Map' | 'Again' | 'Top 10';
@@ -24,7 +25,9 @@ export function finishChoices(race: boolean, last: boolean): Choice[] {
   return choices;
 }
 
-function drawCompetitiveResult(ctx: CanvasRenderingContext2D, score: CompetitiveScore, level: LevelData): void {
+function drawCompetitiveResult(ctx: CanvasRenderingContext2D, score: CompetitiveScore, level: LevelData, race?: RaceResult): void {
+  ctx.fillStyle = '#9df1d6';
+  drawCenteredText(ctx, bestTimeLabel(race?.best.elapsedTenths ?? score.elapsedTenths), 131, 58);
   const rows = [
     { label: 'Gems', kind: 'gem', count: score.gems, value: POINTS.gem },
     { label: 'Stars', kind: 'special', count: score.stars, value: POINTS.special },
@@ -37,10 +40,10 @@ function drawCompetitiveResult(ctx: CanvasRenderingContext2D, score: Competitive
   };
   ctx.fillStyle = '#e9f2df';
   rows.forEach(({ label, count, value, available }, index) => {
-    drawRow(`${label} ${count}/${available}`, count * value, 62 + index * 48 / rows.length);
+    drawRow(`${label} ${count}/${available}`, count * value, 72 + index * 40 / rows.length);
   });
-  drawRow(`Time ${formatRunTime(score.elapsedTenths)}`, score.timeBonus, 110);
-  ctx.fillStyle = '#597980'; ctx.fillRect(26, 115, 209, 1);
+  drawRow(`Time ${formatRunTime(score.elapsedTenths)}`, score.timeBonus, 112);
+  ctx.fillStyle = '#597980'; ctx.fillRect(26, 116, 209, 1);
   ctx.fillStyle = '#ffda75'; drawRow('Score', score.total, 131);
 }
 
@@ -83,6 +86,7 @@ export interface ResultsView {
   starTotal: number;
   showAwardMessage: boolean;
   score?: CompetitiveScore;
+  race?: RaceResult;
   status?: string;
   ui?: InterfaceKit;
   stickers?: StickerAssets;
@@ -98,7 +102,13 @@ export function drawResults(ctx: CanvasRenderingContext2D, view: ResultsView): v
   drawCenteredText(ctx, 'Trail complete!', 131, 44);
   ctx.font = UI_FONT;
   if (score) {
-    drawCompetitiveResult(ctx, score, level);
+    drawCompetitiveResult(ctx, score, level, view.race);
+    if (view.race?.improvementTenths) {
+      drawKitFrame(ctx, ui, 'plaque', 259, 5, 128, 38, { fill: '#10252c' });
+      ctx.fillStyle = '#ffda75'; drawCenteredText(ctx, 'New record!', 323, 22);
+      ctx.fillStyle = '#e9f2df';
+      drawCenteredText(ctx, `${formatGap(view.race.improvementTenths)} faster`, 323, 36);
+    }
     if (view.status) drawLeaderboardStatus(ctx, ui, view.status);
   } else {
     const x = view.starTotal ? 38 : 84;

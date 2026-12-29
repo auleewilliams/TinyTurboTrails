@@ -16,5 +16,6 @@ export const EFFECTS: Readonly<Record<SoundEffect, EffectScore>> = {
   squash: { tones: [[230, 0.09, 'sine', 65], [130, 0.045, 'triangle', 200]], volume: 0.12 },
   damage: { tones: [[170, 0.12, 'sawtooth', 55], [95, 0.13, 'square', 35]], volume: 0.48 },
   checkpoint: { tones: [[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [784, 0.22, 'triangle']], volume: 0.48 },
+  record: { tones: [[740, 0.09, 'triangle', 1175], [1480, 0.08, 'sine'], [1976, 0.31, 'sine']], volume: 0.34 },
   complete: { tones: [[523, 0.1, 'square'], [659, 0.1, 'square'], [784, 0.1, 'square'], [1047, 0.34, 'triangle']], volume: 0.48 },
 };

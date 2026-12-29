@@ -47,7 +47,11 @@ Space, Enter or a face button to start. You can also click or tap the arrows to
 see each mode's details, or choose **Explore** or **Race** to start immediately.
 In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
 Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
-The timer counts up and you can always finish. Reloading returns you to Explore.
+The timer counts up and you can always finish. The Race map and results show
+your **Best time** for each trail, even offline. Checkpoint flags compare
+first visits with that run. In Race, turn on **Ghost** in Settings to race
+a translucent replay. Reloading clears your times, turns Ghost off and
+returns you to Explore.
 
 Each trail has **This week** and **All time** top 10s. Choose **Top 10** on
 the Race map or results screen. The week starts on Monday at 00:00 UTC.

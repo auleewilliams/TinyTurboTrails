@@ -28,7 +28,7 @@ export type EntityPosition = (entity: WorldEntity) => { x: number; y: number; wa
 
 export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, level: LevelData, camera: Camera,
   isVisible: EntityFilter = () => true, positionOf: EntityPosition = (entity) => entity,
-  platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false): void {
+  platforms: readonly PlatformBody[] = [], runSeconds = 0, reducedMotion = false, drawGhost?: () => void): void {
   const offset = camera.position;
   const { atlas, manifest } = assets;
   const cell = manifest.cellSize;
@@ -96,6 +96,11 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
   const layerOrder: Record<WorldEntity['layer'], number> = { back: 0, world: 1, front: 2 };
   const entities = [...level.entities].sort((left, right) => layerOrder[left.layer] - layerOrder[right.layer]);
   for (const entity of entities) {
+    // Let the replay pass in front of shrubs, behind flags, pickups and hazards.
+    if (drawGhost && entity.layer !== 'back') {
+      drawGhost();
+      drawGhost = undefined;
+    }
     if (!isVisible(entity)) continue;
     const position = positionOf(entity);
     if (entity.asset === 'sandcastle') {
@@ -144,6 +149,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, assets: WorldAssets, le
       }
     }
   }
+  drawGhost?.();
   // The finish artwork is ground-anchored, including on Cove's exit slope.
   // A vertical shear follows the terrain without leaning the upright pillars.
   const finishSurface = level.surfaces.find(surface => level.finish.x >= surface.x1 && level.finish.x <= surface.x2);
