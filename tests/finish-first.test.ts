@@ -64,24 +64,78 @@ it('owns each sticker at the arch, even on a zero-point offline Race and an imme
 
     scene.startSelected('Race');
     cross(0);
+    expect(scene.bestTime).toBe('Best time 0:00.0');
+    expect(scene.finishAnnouncement).toBe('');
+    expect(finishText(scene)).toContain('Plains');
+    expect(finishText(scene)).not.toContain('Sticker earned!');
     scene.activateFinish('Next trail');
     expect(scene.session.results.size).toBe(1);
+    expect(scene.bestTime).toBe('');
     live.run.seconds = 300;
     cross(1);
     expect(scene.competitiveScore).toMatchObject({ finished: true, timeBonus: 0, total: 0 });
     expect(scene.session.results.get('quarry')).toEqual({ gems: 0, stars: 0 });
     await vi.waitFor(() => expect(scores.status).toBe(UNAVAILABLE));
     expect(network).toHaveBeenCalledTimes(2);
+    expect(scene.bestTime).toBe('Best time 5:00.0');
+    expect(scene.finishAnnouncement).toBe('Sticker earned! Quarry Run.');
     expect(finishText(scene).join(' ')).toContain(UNAVAILABLE);
+    expect(finishText(scene)).toContain('Sticker earned!');
     scene.activateFinish('Map');
     target(scene, 'Stickers').action();
     expect(scene.stickerBook.description).toContain('2/6 stickers');
-    expect(target(scene, 'Plains').description).toContain('Sticker earned');
-    expect(target(scene, 'Quarry Run').description).toContain('Sticker earned');
-    expect(target(scene, 'Treetop Timbers').description).not.toContain('Sticker earned');
+    expect(target(scene, 'Plains').description).toContain('Sticker in book');
+    expect(target(scene, 'Quarry Run').description).toContain('Sticker in book');
+    expect(target(scene, 'Treetop Timbers').description).toContain('Finish to earn this sticker');
   } finally {
     network.mockRestore();
   }
+});
+
+it('celebrates only a faster displayed time, even with fewer points, once per finish', () => {
+  const level = LEVELS[0];
+  const scene = new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, level);
+  const live = scene as unknown as Live;
+  const cross = (seconds: number, star = false) => {
+    live.run.seconds = seconds;
+    if (star) live.run.collectedSpecials.add(level.entities.find(entity => entity.kind === 'special')!.id);
+    Object.assign(live.player, { x: level.finish.x, y: level.finish.y - DEFAULT_MOVEMENT.height });
+    scene.update(1 / 60, neutral);
+    expect(scene.screenState).toBe('finish');
+    return scene.competitiveScore!.total;
+  };
+  audio.play.mockClear();
+  scene.startSelected('Race');
+  scene.restartTrail();
+  scene.returnToTrails();
+  expect(target(scene, 'Race').description).not.toContain('Best time');
+  scene.startSelected();
+  const baseline = cross(100.04, true);
+  expect(finishText(scene)).toContain('Best time 1:40.0');
+  expect(audio.play).not.toHaveBeenCalledWith('record');
+
+  scene.activateFinish('Again');
+  const faster = cross(99.91);
+  expect(faster).toBeLessThan(baseline);
+  expect(scene.finishAnnouncement).toBe('New record! Plains. 0.1 seconds faster.');
+  expect(finishText(scene)).toEqual(expect.arrayContaining(['New record!', '0.1s faster', 'Best time 1:39.9', 'Plains']));
+  scene.update(3, neutral);
+  expect(finishText(scene)).toContain('New record!');
+  for (const seconds of [99.95, 105]) {
+    scene.activateFinish('Again');
+    expect(cross(seconds, true)).toBeGreaterThan(faster);
+    expect(finishText(scene)).not.toContain('New record!');
+    expect(scene.finishAnnouncement).toBe('');
+    expect(scene.bestTime).toBe('Best time 1:39.9');
+  }
+  expect(audio.play.mock.calls.filter(([effect]) => effect === 'record')).toHaveLength(1);
+  expect(audio.play.mock.calls.filter(([effect]) => effect === 'complete')).toHaveLength(3);
+  scene.activateFinish('Map');
+  scene.startSelected('Explore');
+  expect(scene.bestTime).toBe('');
+  scene.returnToTrails();
+  scene.moveSelection(0, 1);
+  expect(target(scene, 'Race').description).toContain('Best time 1:39.9');
 });
 
 it('keeps the Race clock, tally and award locked while Henry cheers and input is held', () => {

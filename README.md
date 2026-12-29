@@ -47,7 +47,11 @@ Space, Enter or a face button to start. You can also click or tap the arrows to
 see each mode's details, or choose **Explore** or **Race** to start immediately.
 In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
 Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
-The timer counts up and you can always finish. Reloading returns you to Explore.
+The timer counts up and you can always finish. The Race map and results show
+your **Best time** for each trail, even offline. Checkpoint flags compare
+first visits with that run. In Race, turn on **Ghost** in Settings to race
+a translucent replay. Reloading clears your times, turns Ghost off and
+returns you to Explore.
 
 Each trail has **This week** and **All time** top 10s. Choose **Top 10** on
 the Race map or results screen. The week starts on Monday at 00:00 UTC.
@@ -127,15 +131,17 @@ Gold marks the current choice. The switch labels show which settings are on.
 
 Finishing in Explore or Race earns the trail's sticker immediately, even
 with no pickups or an offline leaderboard. Each trail counts once per page.
-Henry cheers beside the finish arch. With reduced motion he holds a victory
-pose. **Next trail** starts the next outing in the same mode. **Again** starts
+Look for **Sticker earned!** as Henry cheers beside the arch. With reduced
+motion he holds a victory pose. On replays you'll see the sticker and trail
+name. **Next trail** starts the next outing in the same mode. **Again** starts
 this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
 trail, Map is the large first choice.
 
 ### Sticker book
 
-Open **Stickers** on the title screen or map. Choose any sticker or silhouette
-to see its trail and best gem and star counts. **Play this trail**
+Open **Stickers** on the title screen or map. Each trail starts as a
+silhouette. Finish it to see the sticker in colour on the map and in the book.
+Choose any picture to see its trail and best gem and star counts. **Play this trail**
 uses the last mode you chose on the map, initially Explore. **Back** returns
 to the screen where you opened the book.
 

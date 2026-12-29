@@ -154,7 +154,8 @@ screen. On resume, restore focus to the game and ignore held menu input.
   selected trail on the map. T while paused opens this check and a second T
   confirms. Cancelling either check returns to Pause with the run intact.
 - **Settings** has separate switches for Sound, Controller rumble and Touch
-  buttons, a controls reminder and Done. Apply changes immediately
+  buttons, a controls reminder and Done. Race adds a **Ghost** switch.
+  Apply changes immediately
   and reset them on reload. M still toggles sound. On the map and results,
   the gear, Escape and Start open Settings directly. Done returns to the
   originating screen and restores its selection.
@@ -208,6 +209,35 @@ Henry can turn back for missed rewards until he finishes. Each finish ends that 
 Start again, Again, Next trail and fresh starts from the map or sticker book
 reset scoring and timing.
 The [initial values](plains-adventure.md#race-mode) are for playtesting.
+
+Keep each trail's fastest completed Race in page memory (#307, #308). Use the
+first locked finish time in displayed tenths. Show **Best time** on that
+trail's Race card and results. Keep the earlier run on a tie. Only beating
+a previous time earns **New record!**, the time saved, one announcement and
+a short finish accent. Keep the callout readable with reduced motion and mute.
+The sticker, initials and controls stay available. Times survive mode changes,
+replays and map visits until reload, independent of points and network access.
+
+For each Race, compare first checkpoint activations with that same trail's
+fastest completed run at the start (#309). Use the displayed clock tenths
+and match flags by ID. After the confirmation, briefly show the time ahead
+or behind, or **Same time**, in the same space. Missing and revisited flags
+get the normal confirmation alone. Returns still move the recovery point.
+Keep the first visits together with their finish, including when a faster
+run skips flags. Pause freezes the notice. A new run clears it.
+
+In Race settings, **Ghost** starts Off on every page load (#310). Keep the
+choice across trails and allow changes during a run. After opt-in, show a
+translucent Henry behind the live player only when the same fastest finish
+used for comparisons has a replay. Use world coordinates, the live camera
+and the Race clock. Respect pause, focus loss and time spent in side rooms
+or activities. Interpolate ordinary movement and skip gaps, room transitions
+and recoveries. Hide the replay outside the camera, inside the treehouse and
+at the end of either run. It has no gameplay, camera, sound or rumble effects.
+
+Keep one bounded replay per trail plus the current attempt, only in memory.
+Discard abandoned attempts. A run longer than ten minutes can set a time
+and splits but has no replay. Never substitute a previous or slower outing.
 
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
 begin Monday at 00:00 UTC. Rank the best score per set of initials separately
@@ -288,7 +318,9 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
 - Up selects **Explore** and Down selects **Race**. Start the selected mode
   with Space, Enter or a face button. Pointer users can inspect a mode with
   its arrow or press Explore or Race to start that trail immediately.
-- The bottom card shows the full trail name and sticker. Explore shows
+- Show the full name on the bottom card. The card and the Stickers button
+  show the selected trail's silhouette until completion, then its sticker in
+  colour. The button counts distinct completed trails. Explore shows
   the best gem and star counts from completed runs,
   tracked independently for this page session. Show zero before the first
   finish and omit stars for trails without them. Race shows the time bonus
@@ -301,7 +333,7 @@ Plains. Reduced motion holds Henry still. Offer **Play**, **Stickers** and
   place and mode. Hold input across a transition without activating another
   screen. New runs reset gameplay and presentation state.
 
-## Trail results and rewards (#286)
+## Trail results and rewards (#286, #297)
 
 Show **Trail complete!** first on every trail. Keep the actual trail visible
 with Henry cheering at double size beside the finish arch. The main panel
@@ -310,13 +342,17 @@ the next trail immediately in the current mode. **Again** restarts the same
 trail and **Map** returns to its stop. On Sandy Cove, **Map** takes the
 primary position and **Again** remains below it.
 
+- Both modes show the full-colour sticker on a paper card from the first
+  results frame. Briefly show **Sticker earned!** during the first cheer,
+  then the trail name. Replays show the sticker and name immediately.
+  Announce each new sticker and its trail once, independently of score
+  updates. Reduced motion keeps the sticker and victory pose still.
 - Explore shows the gem count and total, plus star icons on trails with stars.
-  The paper prize card shows the earned sticker in colour.
 - Race shows the run's gem, star and slime counts and points, time
   and bonus, and total score. Omit unavailable categories. Put **Top 10** above
-  the primary action.
-  Put leaderboard status below Henry. Keep the qualifying initials flow
-  after his cheer.
+  the primary action. Place the prize below Henry and the leaderboard
+  message below the prize. Keep the controls available during the cheer
+  and the qualifying initials flow afterward.
 - Match the native buttons to the visible labels and targets. Accept arrows,
   Tab, Space, Enter, D-pad, stick, face buttons, click and tap. A held input
   must never confirm an action on a new screen. Check results and the
@@ -423,15 +459,15 @@ sandcastle. Both states are walk-through scenery. Building changes no score,
 collectible, enemy or route. The castle survives recovery and backtracking. Each new run starts with the pile. The finished castle on the
 headland is a separate landmark and has no Build prompt.
 
-## Sticker book (#286, #296)
+## Sticker book (#286, #296, #297)
 
-Open the book from the title or map. The left page has all six stickers,
-shown as silhouettes until earned. The right page shows the chosen trail's
-name, sticker, best gems and stars where available. Use the same
-session progress as the map. Left and right browse the trails. Up and down
-choose **Play this trail** or **Back**. Support direct selection by pointer
-and Tab. Play this trail starts the chosen trail in the last map mode,
-initially Explore. Back returns to the opener without changing its selection.
+Open the book from the title or map. The left page shows the earned count
+and all six stickers. The right page shows the chosen trail's name, a larger
+illustration, best gems and stars where available. Use silhouettes on both
+pages until earned. Use the same session progress as the map. Left and right
+browse the trails. Up and down choose **Play this trail** or **Back**.
+Support direct selection by pointer and Tab. Play this trail uses the last
+map mode, initially Explore. Back restores the opener and its selection.
 
 Use the six existing 56 × 56 trail stickers. Tile the [paper artwork](../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
 behind the prize and the two book pages, preserving corners and edge detail.

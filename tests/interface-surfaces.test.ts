@@ -7,6 +7,7 @@ import { StickerBook } from '../src/game/sticker-book';
 import { HUD_PLAQUES, TRAIL_RIBBON, drawGameplayHud, HudPresentation } from '../src/game/hud';
 import { OVERWORLD_LAYOUT, drawOverworld, TrailSession } from '../src/game/overworld';
 import { createRun } from '../src/game/interactions';
+import { calculateScore } from '../src/game/scoring';
 import { LEVELS } from '../src/world/levels';
 
 const kit = Object.fromEntries(Object.keys(INTERFACE_PIECES).map(name => [name, { piece: name }])) as unknown as InterfaceKit;
@@ -51,6 +52,7 @@ it.each(['Paused', 'Settings', 'Map'])('aligns the %s panel and buttons with the
   const menu = new PauseMenu({
     resume() {}, restart() {}, leave() {}, toggleSound() {}, toggleRumble() {}, toggleTouch() {},
     soundEnabled: () => true, rumbleEnabled: () => true, touchEnabled: () => false,
+    ghostEnabled: () => false, toggleGhost() {},
   });
   menu.open(true);
   if (page !== 'Paused') menu.targets.find(target => target.label === page)!.action();
@@ -78,7 +80,7 @@ it('keeps the selected primary action below the paper prize', () => {
   const { ctx, draws, text } = recordingContext();
   const run = createRun(level);
   drawResults(ctx, { ui: kit, level, gems: {} as never, gemCount: 1, gemTotal: run.gemTotal,
-    starCount: 0, starTotal: run.specialTotal, actions, source: 'keyboard' });
+    starCount: 0, starTotal: run.specialTotal, showAwardMessage: true, actions, source: 'keyboard' });
   const prize = bounds(draws, 'paper')!;
   expect(actions[0].y).toBeGreaterThan(prize.y + prize.height);
   expect(text.map(({ text }) => text)).toEqual(expect.arrayContaining(['Sticker earned!', `1 of ${run.gemTotal} gems`]));
@@ -86,6 +88,29 @@ it('keeps the selected primary action below the paper prize', () => {
     expect(inside(action, bounds(draws, 'panel')!)).toBe(true);
     expect(bounds(draws, action.selected ? 'button-selected' : 'button', action)).toEqual(rect(action));
   }
+});
+
+it('keeps the Race award clear of the tally, buttons and wrapped leaderboard message', () => {
+  const level = LEVELS[0], run = createRun(level);
+  const actions = finishChoices(true, false).map((target, i) => ({ ...target, selected: i === 0, action() {} }));
+  const { ctx, draws, text } = recordingContext();
+  drawResults(ctx, { ui: kit, level, gems: {} as never, gemCount: 0, gemTotal: run.gemTotal,
+    starCount: 0, starTotal: run.specialTotal, showAwardMessage: true, actions, source: 'controller',
+    score: calculateScore(level.id, { gems: 0, stars: 0, slimes: 0, elapsedTenths: 432 }),
+    status: '12,300 more points for the top 10' });
+  const prize = bounds(draws, 'paper')!, panel = bounds(draws, 'panel')!, status = bounds(draws, 'plaque')!;
+  expect(prize.x).toBeGreaterThan(panel.x + panel.width);
+  expect(status.y).toBeGreaterThan(prize.y + prize.height);
+  expect(inside(status, { x: 0, y: 0, width: 426, height: 240 })).toBe(true);
+  const words = text.map(line => line.text).join(' ');
+  const message = text.filter(line => line.x > status.x && line.y >= status.y);
+  expect(message.map(line => line.text).join(' ')).toBe('12,300 more points for the top 10');
+  for (const line of message) {
+    expect(line.y - 10).toBeGreaterThan(status.y);
+    expect(line.y).toBeLessThan(status.y + status.height);
+  }
+  expect(words).toContain('Sticker earned!');
+  expect(words).toContain('Top 10');
 });
 
 it('puts the six sticker choices and both actions on opposite pages of the book', () => {
