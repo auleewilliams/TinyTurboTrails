@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { PLAINS_LEVEL } from '../src/world/level';
 import { LEVELS } from '../src/world/levels';
-import { calculateScore } from '../src/game/scoring';
+import { calculateScore, formatRunTime } from '../src/game/scoring';
 
 const VIEWPORT_CASES = [
   { width: 1280, height: 720 }, { width: 426, height: 240 }, { width: 320, height: 240 },
@@ -389,7 +389,9 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Enter your initials');
   // Updated leaderboard messages must not repeat the award.
-  const award = page.locator('#sticker-award');
+  const best = 'Best time ' + formatRunTime(elapsedTenths);
+  await expect(page.locator('#status')).toContainText(best);
+  const award = page.locator('#finish-award');
   await expect(award).toHaveText('Sticker earned! Plains.');
   await expect(page.locator('#status')).not.toContainText('Sticker earned');
   await expect(dialog.getByRole('button', { name: 'Skip' })).toBeInViewport();
@@ -406,6 +408,7 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(dialog.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expectRaceResults(page);
+  await expect(page.locator('#status')).toContainText(best);
   await checkViewports();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
@@ -442,12 +445,17 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.getByRole('button', { name: 'Leave', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Explore', exact: true })).toBeVisible();
   await expect(race).toHaveAttribute('aria-pressed', 'true');
+  expect(await race.getAttribute('aria-description')).toContain(best);
   await page.getByRole('button', { name: 'Stickers', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Sticker book' })).toHaveAttribute('aria-description', /1\/6 stickers.*Plains/);
   await expect(page.getByRole('button', { name: 'Plains', exact: true })).toHaveAttribute('aria-description', /Sticker in book/);
   await expectClearViewport(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'PLAINS', exact: true })).toBeFocused();
+  await page.reload();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Show Race details' }).click();
+  await expect(race).not.toHaveAttribute('aria-description', /Best time/);
   expect(errors).toEqual([]);
 });
 

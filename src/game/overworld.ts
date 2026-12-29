@@ -82,6 +82,7 @@ interface MapView {
   seconds: number;
   reducedMotion: boolean;
   mode: PlayMode;
+  bestTime?: string;
   source: InputSource;
   results: ReadonlyMap<string, TrailResult>;
   gems: HTMLImageElement;
@@ -155,10 +156,15 @@ function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
   const best = results.get(level.id);
   drawSticker(ctx, artwork?.[level.id], 15, 188, 40, best ? undefined : '#6c9296');
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffda75';
-  ctx.fillText(trailName(level), 64, 204);
+  const bestTime = mode === 'Race' ? view.bestTime : undefined;
+  ctx.fillText(trailName(level), 64, bestTime ? 198 : 204);
   ctx.fillStyle = '#e9f2df';
   if (mode === 'Race') {
-    ctx.fillText(timeBonusHint(level), 64, 223);
+    if (bestTime) {
+      ctx.fillStyle = '#9df1d6'; ctx.fillText(bestTime, 64, 213);
+      ctx.fillStyle = '#e9f2df';
+    }
+    ctx.fillText(timeBonusHint(level), 64, bestTime ? 228 : 223);
     drawScoresButton(ctx, ui, scores, source);
   } else {
     const gemCount = level.entities.filter(entity => entity.kind === 'gem').length;

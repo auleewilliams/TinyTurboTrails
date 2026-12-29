@@ -6,6 +6,7 @@ import type { InterfaceKit } from '../art/interface-kit';
 import { advanceMapMarker, drawOverworld, OVERWORLD_LAYOUT, placeBounds, timeBonusHint, trailName, TrailSession, type MenuTarget, type PlayMode } from './overworld';
 import { scoreRun, type CompetitiveScore } from './scoring';
 import type { ScoreSession } from './score-session';
+import { bestTimeLabel, RaceAttempt, type RaceRecord } from './race-timing';
 import { drawResults, finishChoices } from './reward-result';
 import { moveChoice } from './menu-choice';
 import { MUSIC, musicForLevel } from '../core/music';
@@ -46,6 +47,8 @@ export class AdventureScene implements Scene {
   private run: RunState;
   private mode: PlayMode = 'Explore';
   private finalScore?: CompetitiveScore;
+  private readonly bestRaces = new Map<string, RaceRecord>();
+  private race?: RaceAttempt;
   private firstFinish = false;
   private camera: Camera;
   private finishCamera?: Camera;
@@ -89,8 +92,15 @@ export class AdventureScene implements Scene {
     if (this.mode === 'Explore' || (this.screenState !== 'playing' && this.screenState !== 'finish')) return undefined;
     return this.finalScore ?? scoreRun(this.level.id, this.run, false);
   }
-  get stickerAnnouncement(): string {
-    return this.screenState === 'finish' && this.firstFinish ? `Sticker earned! ${trailName(this.level)}.` : '';
+  get bestTime(): string {
+    const best = this.mode === 'Race' && this.bestRaces.get(LEVELS[this.selectedIndex].id);
+    return best ? bestTimeLabel(best.elapsedTenths) : '';
+  }
+  get finishAnnouncement(): string {
+    if (this.screenState !== 'finish') return '';
+    if (this.firstFinish) return `Sticker earned! ${trailName(this.level)}.`;
+    const gain = this.race?.result?.improvementTenths;
+    return gain ? `New record! ${trailName(this.level)}. ${(gain / 10).toFixed(1)} seconds faster.` : '';
   }
   get gemTotal(): number { return this.screens.gems; }
   get trailGemTotal(): number { return this.run.gemTotal; }
@@ -186,6 +196,7 @@ export class AdventureScene implements Scene {
       this.firstFinish = this.session.mark(this.level, this.run.collectedGems.size, this.run.collectedSpecials.size);
       if (this.mode === 'Race') {
         this.finalScore = scoreRun(this.level.id, this.run, true);
+        this.race?.finish(this.finalScore.elapsedTenths);
         void this.scores?.finish(this.finalScore);
       }
       // Frame the arch beside Henry on every trail.
@@ -197,7 +208,7 @@ export class AdventureScene implements Scene {
       this.menuArmed = false;
       this.audio.stop();
       this.rumble?.stop();
-      this.audio.play('complete');
+      this.audio.play(this.race?.result?.improvementTenths ? 'record' : 'complete');
     }
     this.hud.consume(this.events);
     if (this.events.some(event => event.type === 'squash')) this.audio.play('squash');
@@ -233,7 +244,7 @@ export class AdventureScene implements Scene {
       } else {
         drawOverworld(ctx, {
           selected: this.selectedIndex, marker: this.marker, seconds: this.elapsed, reducedMotion: this.reducedMotion,
-          mode: this.mode, source: this.inputSource, results: this.session.results,
+          mode: this.mode, source: this.inputSource, results: this.session.results, bestTime: this.bestTime,
           gems: this.worlds[LEVELS[this.selectedIndex].atlas].gems, henry: this.henry,
           background: this.mapBackground, artwork: this.stickers, ui: this.ui,
         }, backdrop);
@@ -353,7 +364,10 @@ export class AdventureScene implements Scene {
     this.mode = mode;
     this.marker = this.selectedIndex;
     this.loadLevel(LEVELS[this.selectedIndex]);
-    if (this.mode === 'Race') this.scores?.begin(this.level);
+    if (this.mode === 'Race') {
+      this.race = new RaceAttempt(this.level.id, this.bestRaces);
+      this.scores?.begin(this.level);
+    }
     this.selectionDirection = 0;
     this.screens.start(); this.screens.loaded();
     this.audio.startMusic(musicForLevel(this.level.id));
@@ -390,6 +404,7 @@ export class AdventureScene implements Scene {
     }
     this.screens.replay();
     if (action === 'Map') {
+      this.race = undefined;
       this.scores?.reset();
       this.audio.stop();
     } else {
@@ -423,6 +438,7 @@ export class AdventureScene implements Scene {
 
   private get mapTargets(): MenuTarget[] {
     const { modes, scores, stickers, settings, details } = OVERWORLD_LAYOUT;
+    const raceDetails = [timeBonusHint(LEVELS[this.selectedIndex]), this.bestTime].filter(Boolean).join(' · ');
     return [
       ...LEVELS.map((level, index) => {
         const selected = index === this.selectedIndex;
@@ -433,7 +449,7 @@ export class AdventureScene implements Scene {
       }),
       ...modes.map(choice => ({
         ...choice, nativeSpace: true, pressed: this.mode === choice.label,
-        description: `Start ${this.selectedLevelName} · ${choice.label === 'Race' ? timeBonusHint(LEVELS[this.selectedIndex]) : 'Explore at your own pace'}`,
+        description: `Start ${this.selectedLevelName} · ${choice.label === 'Race' ? raceDetails : 'Explore at your own pace'}`,
         action: () => this.startSelected(choice.label),
       })),
       ...modes.map(choice => ({
@@ -492,6 +508,7 @@ export class AdventureScene implements Scene {
     this.stickerBook.close();
     this.elapsed = 0;
     this.finalScore = undefined;
+    this.race = undefined;
     this.firstFinish = false;
     this.finishCamera = undefined;
     this.scores?.reset();
@@ -516,6 +533,7 @@ export class AdventureScene implements Scene {
     drawResults(ctx, {
       level: this.level, gems: this.world.gems, gemCount: this.gemTotal, gemTotal: this.trailGemTotal,
       starCount: this.specialTotal, starTotal: this.trailStarTotal, score: this.finalScore, status: this.scores?.status,
+      race: this.race?.result,
       showAwardMessage: this.firstFinish && this.celebration.seconds < 1.8,
       ui: this.ui, stickers: this.stickers, source: this.inputSource, actions: this.finishTargets,
     });

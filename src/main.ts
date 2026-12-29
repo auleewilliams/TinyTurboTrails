@@ -28,7 +28,7 @@ import { DEFAULT_LEVEL, LEVELS } from './world/levels';
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const main = document.querySelector<HTMLElement>('main')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
-const stickerAward = document.querySelector<HTMLParagraphElement>('#sticker-award')!;
+const finishAward = document.querySelector<HTMLParagraphElement>('#finish-award')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry')!;
 const touchRail = document.querySelector<HTMLElement>('#touch-rail')!;
@@ -103,6 +103,7 @@ if (!context) {
       details.push(`Slimes ${score.slimes}`, `Time ${time}`, `Time bonus ${score.timeBonus}`);
     }
     if (points) details.push(points);
+    if (!book && (scene.screenState === 'map' || scene.screenState === 'finish') && scene.bestTime) details.push(scene.bestTime);
     if (score?.finished && scene.screenState === 'finish' && scores.status) details.push(scores.status);
     if (debugAdventure) details.push(`X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}`);
     return ` · ${details.join(' · ')}`;
@@ -283,9 +284,9 @@ if (!context) {
     context.imageSmoothingEnabled = false;
     scenes.render(context, !focused || userPaused);
     const scene = simulation.adventure;
-    // Score lookups, initials and focus changes must not repeat a first-finish announcement.
-    const award = scene?.stickerAnnouncement ?? '';
-    if (stickerAward.textContent !== award) stickerAward.textContent = award;
+    // Score lookups, initials and focus changes must not repeat a sticker or record announcement.
+    const award = scene?.finishAnnouncement ?? '';
+    if (finishAward.textContent !== award) finishAward.textContent = award;
     syncTouchControls();
     syncShortcut();
     if (!pauseButton.hidden) drawShortcut(context, scene?.screenState, ui);

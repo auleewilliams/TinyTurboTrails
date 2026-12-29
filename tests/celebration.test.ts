@@ -57,7 +57,7 @@ it('shows each matching sticker, cheers on replay and fills one book without dup
     const first = finishRecording(scene);
     expect(first.images.some(draw => draw.image === stickers[level.id])).toBe(true);
     expect(first.text).toContain('Sticker earned!');
-    expect(scene.stickerAnnouncement).toContain('Sticker earned!');
+    expect(scene.finishAnnouncement).toContain('Sticker earned!');
     const simulationTime = live.run.seconds;
     scene.update(0.6, { ...neutral, jumpHeld: true, horizontal: 1 });
     expect(live.celebration.seconds).toBe(0.6);
@@ -67,13 +67,13 @@ it('shows each matching sticker, cheers on replay and fills one book without dup
     expect(finishRecording(scene).text).not.toContain('Sticker earned!');
 
     scene.activateFinish('Again');
-    expect(scene.stickerAnnouncement).toBe('');
+    expect(scene.finishAnnouncement).toBe('');
     finish(scene, index);
     expect(live.celebration.seconds).toBe(0);
     const replay = finishRecording(scene);
     expect(replay.images.some(draw => draw.image === stickers[level.id])).toBe(true);
     expect(replay.text).not.toContain('Sticker earned!');
-    expect(scene.stickerAnnouncement).toBe('');
+    expect(scene.finishAnnouncement).toBe('');
     expect(scene.session.results.size).toBe(index + 1);
     scene.confirmSelection();
   });

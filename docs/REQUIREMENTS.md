@@ -209,6 +209,14 @@ Start again, Again, Next trail and fresh starts from the map or sticker book
 reset scoring and timing.
 The [initial values](plains-adventure.md#race-mode) are for playtesting.
 
+Keep each trail's fastest completed Race in page memory (#307, #308). Use the
+first locked finish time in displayed tenths. Show **Best time** on that
+trail's Race card and results. Keep the earlier run on a tie. Only beating
+a previous time earns **New record!**, the time saved, one announcement and
+a short finish accent. Keep the callout readable with reduced motion and mute.
+The sticker, initials and controls stay available. Times survive mode changes,
+replays and map visits until reload, independent of points and network access.
+
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
 begin Monday at 00:00 UTC. Rank the best score per set of initials separately
 for each period, highest first, with earlier submissions winning ties.
