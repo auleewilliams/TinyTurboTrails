@@ -1,12 +1,18 @@
-import { BASES, BLOCKS, HOIST_SECONDS, type YardCrane } from '../game/yard-crane';
+import { BASES, BLOCKS, HOIST_SECONDS, type Placement, type YardCrane } from '../game/yard-crane';
 import type { WorldAssets } from './assets';
 import { drawDropGuide, drawStationBackground } from './station';
 import { YARD_CRANE } from './sunset-site';
 
 export function drawYardEntrance(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement,
-  camera: { x: number; y: number }): void {
+  camera: { x: number; y: number }, placed: readonly Placement[]): void {
   const x = Math.round(YARD_CRANE.x - camera.x), y = Math.round(YARD_CRANE.y - camera.y);
   ctx.drawImage(sheet, 20, 26, 40, 40, x - 17, y - 34, 34, 34);
+  // Keep both miniature stacks between the two gems, in placement order.
+  const heights = [y, y];
+  for (const { block, base } of placed) {
+    heights[base] -= 8;
+    ctx.drawImage(sheet, 48 * block, 0, 48, BLOCK_HEIGHT, x + (base ? 1 : -15), heights[base], 14, 8);
+  }
 }
 
 const BLOCK_HEIGHT = 26;
