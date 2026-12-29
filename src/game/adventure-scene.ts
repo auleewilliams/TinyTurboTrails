@@ -31,7 +31,7 @@ import { drawBuildPrompt, drawScoop, sandcastleTarget, SCOOP_SECONDS } from '../
 import { drawPorch, drawTreehouse } from '../world/treehouse';
 import { enteringTreehouse, PORCH, TreehouseVisit } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
-import { drawGameplayHud, HudPresentation } from './hud';
+import { CHECKPOINT_NOTICE, drawGameplayHud, HudPresentation } from './hud';
 import { Feedback } from './feedback';
 import { CompletionCelebration, drawCelebration } from './celebration';
 
@@ -95,6 +95,13 @@ export class AdventureScene implements Scene {
   get bestTime(): string {
     const best = this.mode === 'Race' && this.bestRaces.get(LEVELS[this.selectedIndex].id);
     return best ? bestTimeLabel(best.elapsedTenths) : '';
+  }
+  get checkpointNotice(): string {
+    const remaining = this.feedback.checkpointSeconds;
+    if (this.screenState !== 'playing' || !remaining || this.treehouse) return '';
+    // Keep the confirmation during the flag burst, then reuse its space for the split.
+    if (remaining <= 1.2 && this.race?.comparison) return this.race.comparison;
+    return CHECKPOINT_NOTICE;
   }
   get finishAnnouncement(): string {
     if (this.screenState !== 'finish') return '';
@@ -183,6 +190,9 @@ export class AdventureScene implements Scene {
       this.audio.play('landing');
     }
     if (this.player.y > this.level.height + 80) recoverFromFall(this.run, this.player, this.events, this.level);
+    for (const event of this.events) {
+      if (event.type === 'checkpoint') this.race?.checkpoint(event.entityId, this.run.seconds);
+    }
     this.feedback.consume(this.events, this.level, this.mode === 'Race' ? this.run : undefined);
     if (!wasGrounded || this.events.some(event => event.type === 'recover' || event.type === 'damage' || event.type === 'spring')) this.footsteps.reset();
     else if (this.footsteps.step(step, this.player, previousPosition.x)) this.audio.play('footstep');
@@ -291,11 +301,10 @@ export class AdventureScene implements Scene {
     const progress = this.hud.progress(this.level, this.player.x, this.player.y + DEFAULT_MOVEMENT.height);
     const camera = this.camera.position;
     const showHints = !paused && !this.treehouse;
-    const notice = this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!'
-      : this.hud.locationSeconds > 0 ? this.hud.location : '';
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
-      hint: showHints ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
+      hint: showHints ? this.hud.hint : '', hintY: this.hud.hintY,
+      checkpoint: showHints ? this.checkpointNotice : '', notice: showHints && this.hud.locationSeconds > 0 ? this.hud.location : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
   }
 

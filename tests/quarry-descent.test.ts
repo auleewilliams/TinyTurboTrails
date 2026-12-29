@@ -2,8 +2,10 @@ import { QUARRY_B_DETOUR, QUARRY_DESCENT, QUARRY_RETURN, QUARRY_STARS, type Quar
 import { expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { SilentAudio } from '../src/core/audio';
-import { type Player } from '../src/game/movement';
-import { type RunState } from '../src/game/interactions';
+import { createPlayer, DEFAULT_MOVEMENT, type Player } from '../src/game/movement';
+import type { PlayMode } from '../src/game/overworld';
+import { textContext } from './text-context';
+import { recoverFromFall, type RunState } from '../src/game/interactions';
 import { LEVELS, QUARRY_RUN } from '../src/world/levels';
 import { hasFixedSupport, validateLevel } from '../src/world/level';
 import { platformBodiesAt, platformSpeed } from '../src/game/platforms';
@@ -27,9 +29,9 @@ it('authors four fixed Quarry levels, a continuous floor, three alternating vert
 });
 
 const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePressed: false, mutePressed: false };
-function createScene() {
+function createScene(mode: PlayMode = 'Explore') {
   const scene = new AdventureScene({} as never, {} as never, Object.fromEntries(LEVELS.map(l => [l.atlas, {} as never])), new SilentAudio(), QUARRY_RUN);
-  scene.startSelected();
+  scene.startSelected(mode);
   return { scene, live: scene as unknown as { player: Player; run: RunState; events: { type: string }[] } };
 }
 function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
@@ -55,6 +57,58 @@ function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
   }
   return supports;
 }
+
+it('compares first visits against one whole Race while returns still move the recovery flag', () => {
+  const { scene, live } = createScene('Race');
+  const [upper, mine, floor] = QUARRY_RUN.checkpoints;
+  const arrive = ({ x, y }: { x: number; y: number }, seconds: number) => {
+    Object.assign(live.player, createPlayer(x, QUARRY_RUN, y));
+    live.run.seconds = seconds - 1 / 60;
+    scene.update(1 / 60, neutral);
+  };
+  const flag = (point: typeof upper, seconds: number, notice = 'Checkpoint reached!') => {
+    arrive(point, seconds);
+    expect(live.run.checkpointId).toBe(point.id);
+    expect(scene.checkpointNotice).toBe('Checkpoint reached!');
+    for (let frame = 0; frame < 54; frame++) scene.update(1 / 60, neutral);
+    const text: string[] = [];
+    scene.drawHud(textContext(value => text.push(value)));
+    expect(text).toContain(notice);
+  };
+  const replay = (seconds: number) => {
+    arrive(QUARRY_RUN.finish, seconds);
+    expect(scene.screenState).toBe('finish');
+    scene.activateFinish('Again');
+    expect(scene.checkpointNotice).toBe('');
+  };
+
+  flag(upper, 5);
+  flag(mine, 10);
+  flag(upper, 15);
+  replay(30);
+
+  flag(upper, 4.2, '0.8s ahead');
+  flag(mine, 10.5, '0.5s behind');
+  flag(upper, 13);
+  recoverFromFall(live.run, live.player, [], QUARRY_RUN);
+  expect(live.player).toMatchObject({ x: upper.x, y: upper.y - DEFAULT_MOVEMENT.height });
+  flag(floor, 20);
+  replay(31);
+
+  // The slower finish's quicker upper split and extra floor visit do not carry over.
+  flag(upper, 5.08, 'Same time');
+  flag(floor, 17);
+  replay(25);
+
+  // This faster reference skipped the mine, but reached the floor.
+  flag(mine, 10);
+  flag(floor, 16.9, '0.1s ahead');
+  scene.restartTrail();
+  expect(scene.checkpointNotice).toBe('');
+  scene.returnToTrails();
+  scene.startSelected('Explore');
+  flag(floor, 12);
+});
 
 it('takes two deep drops through the miner shelf between the upper and mine flags', () => {
   const { scene, live } = createScene();

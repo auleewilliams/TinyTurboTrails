@@ -5,7 +5,7 @@ import type { Effect } from './feedback';
 import type { LevelData } from '../world/level';
 import { drawGem } from '../world/renderer';
 import { drawKitFrame, PLAQUE_TEXT_SLICE, type InterfaceKit } from '../art/interface-kit';
-import { drawKey, UI_FONT } from '../art/interface-text';
+import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
 import type { Rect } from './adventure-scene';
 
 export const HUD_COLORS = { panel: '#10252cee', ink: '#e9f2df', full: '#ff5d5d', empty: '#31434a', hit: '#ffda75' } as const;
@@ -18,6 +18,7 @@ export const HUD_PLAQUES = {
   stars: { x: 101, y: 5, width: 54, height: 22 },
 } as const;
 export const TRAIL_RIBBON = { x: 159, y: 5, width: 232, height: 22, startX: 168, finishX: 381, railY: 16 } as const;
+export const CHECKPOINT_NOTICE = 'Checkpoint reached!';
 export const HUD_NOTICE_Y = TRAIL_RIBBON.y + TRAIL_RIBBON.height + 2;
 
 function plaque(ctx: CanvasRenderingContext2D, ui: InterfaceKit | undefined, { x, y, width, height }: Rect): void {
@@ -212,6 +213,7 @@ interface HudOptions {
   source?: InputSource;
   player?: { x: number; y: number };
   notice?: string;
+  checkpoint?: string;
 }
 
 export function noticeRect(width: number, player?: HudOptions['player'], score?: Rect): Rect {
@@ -248,7 +250,8 @@ function drawHint(ctx: CanvasRenderingContext2D, { hint, hintY, source, player, 
 }
 
 export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, options: HudOptions = {}): void {
-  const { ui, gems, atlas, progress, score, notice, player } = options;
+  const { ui, gems, atlas, progress, score, checkpoint, player } = options;
+  const notice = checkpoint || options.notice;
   ctx.save();
   plaque(ctx, ui, HUD_PLAQUES.health);
   for (let index = 0; index < MAX_HEALTH; index++) {
@@ -270,12 +273,19 @@ export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, op
   let hintTop = timer ? timer.y + timer.height + 2 : HUD_NOTICE_Y;
   if (notice) {
     ctx.font = UI_FONT; ctx.textAlign = 'left';
-    const width = Math.ceil(ctx.measureText(notice).width) + 14;
+    // Keep the plaque on the same side when a shorter comparison replaces the confirmation.
+    const split = checkpoint && checkpoint !== CHECKPOINT_NOTICE;
+    const content = ctx.measureText(notice).width;
+    const width = Math.ceil(split ? Math.max(ctx.measureText(CHECKPOINT_NOTICE).width, content + 16) : content) + 14;
     const rect = noticeRect(width, player, timer);
     hintTop = rect.y + rect.height + 2;
     plaque(ctx, ui, rect);
     ctx.fillStyle = HUD_COLORS.hit;
-    ctx.fillText(notice, rect.x + 7, rect.y + 16);
+    if (split) {
+      drawIcon(ctx, 'flag', rect.x + 14, rect.y + 11);
+      ctx.fillStyle = '#9df1d6';
+      drawCenteredText(ctx, notice, rect.x + width / 2 + 7, rect.y + 16);
+    } else ctx.fillText(notice, rect.x + 7, rect.y + 16);
   }
   drawHint(ctx, options, hintTop);
   ctx.restore();

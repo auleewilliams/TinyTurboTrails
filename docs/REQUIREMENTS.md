@@ -217,6 +217,14 @@ a short finish accent. Keep the callout readable with reduced motion and mute.
 The sticker, initials and controls stay available. Times survive mode changes,
 replays and map visits until reload, independent of points and network access.
 
+For each Race, compare first checkpoint activations with that same trail's
+fastest completed run at the start (#309). Use the displayed clock tenths
+and match flags by ID. After the confirmation, briefly show the time ahead
+or behind, or **Same time**, in the same space. Missing and revisited flags
+get the normal confirmation alone. Returns still move the recovery point.
+Keep the first visits together with their finish, including when a faster
+run skips flags. Pause freezes the notice. A new run clears it.
+
 Each trail has two independent top 10s, **This week** and **All time**. Weeks
 begin Monday at 00:00 UTC. Rank the best score per set of initials separately
 for each period, highest first, with earlier submissions winning ties.

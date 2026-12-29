@@ -77,6 +77,12 @@ results. Beat it by at least a tenth to see **New record!** and the time
 you saved. A tie keeps your earlier run. You can set a record with fewer
 points, offline or after skipping initials. Reloading clears your times.
 
+On a replay, the first visit to a checkpoint can show **0.8s ahead**,
+**0.5s behind** or **Same time** just after **Checkpoint reached!**.
+The comparison is with that flag on your fastest finish. If either run
+skips a flag, there's no comparison. You can still go back to change your
+recovery point without changing the first time you reached it.
+
 Each gem earns **100 points**, each squashed slime **200** and each gold star
 **1,000**. Each one counts once, even after returning to a checkpoint.
 Stickers add no points. Reaching the finish adds one bonus point for each

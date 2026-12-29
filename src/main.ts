@@ -103,6 +103,7 @@ if (!context) {
       details.push(`Slimes ${score.slimes}`, `Time ${time}`, `Time bonus ${score.timeBonus}`);
     }
     if (points) details.push(points);
+    if (scene.checkpointNotice) details.push(scene.checkpointNotice);
     if (!book && (scene.screenState === 'map' || scene.screenState === 'finish') && scene.bestTime) details.push(scene.bestTime);
     if (score?.finished && scene.screenState === 'finish' && scores.status) details.push(scores.status);
     if (debugAdventure) details.push(`X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}`);
