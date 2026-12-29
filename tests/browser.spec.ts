@@ -241,7 +241,8 @@ test.describe('tablet touch prototype', () => {
       });
       await expect(page.locator('#touch-controls')).toBeHidden();
       const canvas = page.locator('#game');
-      await expect(canvas).toHaveAccessibleName(/Aim the turret/);
+      await expect(build).toHaveCount(0);
+      await expect(canvas).toHaveAccessibleName(/Aim the turret.*Plain wall/);
       await page.getByRole('button', { name: 'Fan shell' }).tap();
       const box = (await canvas.boundingBox())!;
       await page.touchscreen.tap(box.x + box.width * 0.36, box.y + box.height * 0.6);
@@ -637,11 +638,13 @@ test('a station accepts a drag, pauses the drop and releases controls on exit', 
   await page.getByRole('button', { name: 'QUARRY RUN', exact: true }).click();
   await page.getByRole('button', { name: 'Race', exact: true }).click();
   const cart = page.getByRole('button', { name: 'Minecart' });
+  const game = page.locator('#game');
+  await expect(game).toHaveAccessibleName(/hopper above the minecart lever/);
+  await expect(cart).toHaveCount(0);
   await page.keyboard.down('ArrowRight');
   await expect(cart).toBeVisible();
   await page.keyboard.up('ArrowRight');
   await cart.click();
-  const game = page.locator('#game');
   await expect(game).toHaveAccessibleName(/Choose a hopper/);
   await expect(page.locator('#touch-controls')).toBeHidden();
   const score = await game.getAttribute('aria-description');

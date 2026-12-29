@@ -27,6 +27,7 @@ and whether they repeat the crossing once the stars are gone.
 
 ## Stack blocks in the lower yard
 
+Look for a striped block under a hook as you drop into the yard.
 Walk right past the third flag to the yellow crane between two gems.
 Use **Crane** with E, D-pad Up or a tap and release the controls. The high
 ferry and the Race clock wait while you play.
@@ -38,7 +39,8 @@ ferry and the Race clock wait while you play.
    base until the shadow lands on it and choose **Place**. Each block needs
    its own trip. Use Down or **Undo** to return the load or remove the last
    placement. A stack of three sparkles and offers **New tower**.
-3. Exit while carrying a block. Walk away, return and try the other base.
+3. Exit while carrying a block. Check the tiny stacks under the crane
+   show only the blocks you placed. Walk away, return and try the other base.
    Confirmed work survives a checkpoint retry. A new outing clears it.
    Run through the toy on the way to the final climb without stopping.
 
