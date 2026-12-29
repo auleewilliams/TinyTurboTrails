@@ -6,6 +6,7 @@ const repository = 'auleewilliams/tiny-turbo-trails';
 const image = `ghcr.io/${repository}`;
 const digestPattern = /^sha256:[a-f0-9]{64}$/;
 const shaPattern = /^[a-f0-9]{40}$/;
+const versionPattern = /^v\d+\.\d+\.\d+$/;
 
 // Only a registry-confirmed missing manifest permits creating a SHA tag.
 // Authentication failures, transport failures and unexpected responses fail closed.
@@ -47,8 +48,49 @@ export async function promoteLatest({ sha, digest, scoresDigest, readMain, promo
   return true;
 }
 
+// Tag the images main already built and checked; a release never rebuilds them.
+// Rerunning an older release must not move production back to it.
+export async function promoteRelease({ version, sha, findDigest, readLatestRelease, promote }) {
+  if (!versionPattern.test(version ?? '')) throw new Error(`Release tag must look like v1.2.3, not ${version}`);
+  const digest = await findDigest(sha, false);
+  const scoresDigest = await findDigest(sha, true);
+  if (!digest || !scoresDigest) {
+    throw new Error(`No published images for ${sha}. Wait for its main checks to pass, then rerun this workflow.`);
+  }
+  if (await readLatestRelease() !== version) return false;
+  for (const tag of [version, 'stable']) {
+    await promote(`${image}-scores@${scoresDigest}`, `${image}-scores:${tag}`);
+    await promote(`${image}@${digest}`, `${image}:${tag}`);
+  }
+  return true;
+}
+
+const promoteTag = (source, tag) => execFileSync('docker', ['buildx', 'imagetools', 'create', '--tag', tag, source], { stdio: 'inherit' });
+
+async function release({ sha, actor, token }) {
+  if (process.env.GITHUB_EVENT_NAME !== 'release') throw new Error('Releasing requires a GitHub release');
+  const version = process.env.GITHUB_REF_NAME;
+  const promoted = await promoteRelease({
+    version, sha, promote: promoteTag,
+    findDigest: (commit, scores) => existingDigest(commit, actor, token, fetch, scores),
+    readLatestRelease: async () => {
+      const response = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/releases/latest`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' },
+      });
+      if (!response.ok) throw new Error(`Latest release lookup failed: ${response.status}`);
+      return (await response.json()).tag_name;
+    },
+  });
+  console.log(promoted ? `Promoted ${version} to stable` : `Skipped stable: ${version} is not the latest release`);
+}
+
 async function main() {
   const { GITHUB_SHA: sha, GITHUB_ACTOR: actor, GH_TOKEN: token } = process.env;
+  if (process.argv[2] === 'release') {
+    if (!token) throw new Error('Missing GitHub token');
+    await release({ sha, actor, token });
+    return;
+  }
   if (process.env.GITHUB_EVENT_NAME !== 'push' || process.env.GITHUB_REF !== 'refs/heads/main') {
     throw new Error('Publishing requires a main push');
   }
@@ -67,10 +109,10 @@ async function main() {
         if (!response.ok) throw new Error(`Main ref lookup failed: ${response.status}`);
         return (await response.json()).object?.sha;
       },
-      promote: (source, tag) => execFileSync('docker', ['buildx', 'imagetools', 'create', '--tag', tag, source], { stdio: 'inherit' }),
+      promote: promoteTag,
     });
     console.log(promoted ? `Promoted ${sha} to latest` : `Skipped latest: ${sha} is no longer main`);
-  } else throw new Error('Expected existing or promote');
+  } else throw new Error('Expected existing, promote or release');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
