@@ -107,7 +107,9 @@ visible bases and checkpoint posts to their collision positions.
 
 The [Sandy Cove sandcastle sheet](../../assets/source/cove/sandcastle/PROVENANCE.md)
 contains the mound, spade, castle and pennant for the optional beach interaction.
-The trail sticker uses separate artwork.
+The [castle pieces](../../assets/source/discoveries/README.md) share one
+sheet between the station and the finished design on the beach. The trail
+sticker uses separate artwork.
 
 Gameplay clarity (#89–#91) reuses each shipped atlas's `dust` cell for meaningful
 landings and its existing spring sprite for event-driven compression/release.

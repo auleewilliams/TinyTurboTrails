@@ -77,10 +77,13 @@ if (!context) {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
     const book = scene.stickerBook.description;
-    const sandcastle = scene.sandcastleDescription;
-    const description = scene.inTreehouse
-      ? 'Treehouse. Bounce on the cushion to ring the bell. Walk right to leave.'
-      : book || sandcastle;
+    const discovery = scene.discoveryDescription;
+    const treehouse = scene.treehouseRoom && {
+      bell: 'Treehouse bell room. Bounce on the cushion to ring the bell. Walk left to the lookout or right to leave.',
+      lookout: 'Treehouse lookout. Walk left to slide outside or right to return to the bell room.',
+      slide: 'Treehouse slide. Returning to the porch.',
+    }[scene.treehouseRoom];
+    const description = [treehouse, book, discovery].filter(Boolean).join(' · ');
     const score = scene.stickerBook.open ? undefined : scene.competitiveScore;
     const time = score ? formatRunTime(score.elapsedTenths) : '';
     const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
@@ -92,10 +95,10 @@ if (!context) {
     const details = [state];
     if (!scene.stickerBook.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
     else if (!scene.stickerBook.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
-    if (scene.inTreehouse) details.push('Treehouse');
+    if (treehouse) details.push(treehouse);
     if (book) details.push(book);
-    if (sandcastle) details.push(sandcastle);
-    if (scene.screenState === 'finish') {
+    if (discovery) details.push(discovery);
+    if (scene.screenState === 'finish' && !scene.stickerBook.open) {
       details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
       if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
     }
@@ -124,6 +127,7 @@ if (!context) {
       const hint = inputSource === 'touch' ? 'Tap Back' : `${pauseControl()} to go back`;
       return `${scene} preview${adventureStatus()} · ${hint}`;
     }
+    if (simulation.adventure?.inStation) return `${scene} preview${adventureStatus()}${muted ? ' · Muted' : ''}`;
     const action = inRun() ? 'pause' : 'open Settings';
     const sound = inputSource === 'touch' ? 'Sound in Settings' : muted ? 'Muted · M to unmute' : 'M to mute';
     const hint = inputSource === 'touch' ? inRun() ? 'Tap Pause' : 'Tap Settings' : `${pauseControl()} to ${action}`;
@@ -132,13 +136,35 @@ if (!context) {
 
   const syncTouchControls = (): void => {
     const scene = simulation.adventure;
-    const playing = scene?.screenState === 'playing' && !scene.stickerBook.open;
+    const playing = scene?.screenState === 'playing' && !scene.stickerBook.open
+      && !scene.inStation && scene.treehouseRoom !== 'slide';
     touch.update(touchMode && focused && !userPaused && assetState === 'ready' && playing);
+  };
+
+  let aimPointer: number | undefined;
+  const cancelAim = (): void => {
+    if (aimPointer !== undefined && canvas.hasPointerCapture(aimPointer)) canvas.releasePointerCapture(aimPointer);
+    aimPointer = undefined;
+  };
+  const aim = (event: PointerEvent): void => {
+    if (aimPointer !== event.pointerId) return;
+    const box = canvas.getBoundingClientRect();
+    simulation.adventure?.aimStation(426 * (event.clientX - box.left) / box.width, 240 * (event.clientY - box.top) / box.height);
+  };
+  const startAim = (event: PointerEvent): void => {
+    if (!simulation.adventure?.inStation || !focused || userPaused || event.button !== 0 || aimPointer !== undefined) return;
+    aimPointer = event.pointerId;
+    canvas.setPointerCapture(aimPointer);
+    aim(event);
+  };
+  const endAim = (event: PointerEvent): void => {
+    if (aimPointer === event.pointerId) cancelAim();
   };
 
   const refreshPause = (): void => {
     input.setFocused(focused);
     const paused = !focused || userPaused || scoreDialog.open || (simulation.adventure?.stickerBook.open ?? false);
+    if (paused || !simulation.adventure?.inStation) cancelAim();
     simulation.setPaused(paused);
     audio.setSuspended(paused);
     rumble.setSuspended(paused);
@@ -156,6 +182,7 @@ if (!context) {
 
   const syncOverlays = (): boolean => {
     if (!simulation.syncOverlays(scoreDialog.open)) return false;
+    if (inRun() && !scoreDialog.open) canvas.focus({ preventScroll: true });
     refreshPause();
     return true;
   };
@@ -190,6 +217,7 @@ if (!context) {
   };
 
   const resize = (): void => {
+    cancelAim();
     touch.cancelGestures();
     simulation.cancelJump();
     const padding = getComputedStyle(main);
@@ -260,7 +288,7 @@ if (!context) {
 
   const frame = (now: number): void => {
     syncTouchControls();
-    let controls: InputFrame = input.poll();
+    let controls: InputFrame = input.poll(simulation.adventure?.inStation && !userPaused);
     if (inputSource !== (controls.source ?? 'keyboard')) { inputSource = controls.source ?? 'keyboard'; refreshPause(); }
     const hadScores = scoreDialog.open;
     if (focused && hadScores) scoreDialog.update(controls);
@@ -268,6 +296,7 @@ if (!context) {
       if (controls.pausePressed) {
         if (simulation.adventure?.stickerBook.open) simulation.adventure.stickerBook.close();
         else if (userPaused) pauseMenu.back();
+        else if (simulation.adventure?.inStation) simulation.adventure.exitStation();
         else openPause();
         controls = input.poll();
       }
@@ -319,6 +348,11 @@ if (!context) {
   window.addEventListener('focus', focus);
   document.addEventListener('visibilitychange', visibility);
   canvas.addEventListener('pointerdown', unlockAudio);
+  canvas.addEventListener('pointerdown', startAim);
+  canvas.addEventListener('pointermove', aim);
+  canvas.addEventListener('pointerup', endAim);
+  canvas.addEventListener('lostpointercapture', endAim);
+  canvas.addEventListener('pointercancel', endAim);
   pauseButton.addEventListener('click', openPause);
   pauseButton.addEventListener('keydown', pauseKeyDown);
   retryButton.addEventListener('click', retryLoading);
@@ -378,6 +412,11 @@ if (!context) {
     menu.dispose();
     scoreDialog.dispose();
     canvas.removeEventListener('pointerdown', unlockAudio);
+    canvas.removeEventListener('pointerdown', startAim);
+    canvas.removeEventListener('pointermove', aim);
+    canvas.removeEventListener('pointerup', endAim);
+    canvas.removeEventListener('lostpointercapture', endAim);
+    canvas.removeEventListener('pointercancel', endAim);
     pauseButton.removeEventListener('click', openPause);
     pauseButton.removeEventListener('keydown', pauseKeyDown);
     retryButton.removeEventListener('click', retryLoading);

@@ -29,6 +29,14 @@ daisies collects three gems. Holding Jump at the daisies on the final climb
 collects four and lands Henry on grass. Both arcs have continuous grass
 underneath for walking through or turning back.
 
+A perched butterfly marks each of those two takeoffs. A jump from or
+through the patch in either direction lifts three butterflies. They follow
+briefly behind Henry, drift away and settle. Keep the landing, gem shapes
+and pickup cues clear. Walking through or staying put never repeats the
+effect. Leave and return to try again, even with the gems gone. Reduced
+motion changes the perched poses. Use ordinary trail time, award nothing
+and clear flights on recovery and new outings.
+
 The **3–5 minute target for human exploration remains unverified**. The owner
 still needs to time a playthrough, assess fun and clarity, and decide whether
 to change the length or the target. Avoid padding the route with repeated
@@ -43,8 +51,12 @@ from roots to a lookout through two optional forks and a shared middle bough.
 Permanent timber branches provide the descent and local catches. The main climb
 uses ordinary jumps. A spring at the middle flag skips two hops to the star
 balcony, with a catch one branch below for another try. An optional treehouse
-above the star lets Henry bounce, ring a bell and return to the same branch
-with all trail progress intact. Each forest slime has
+above the star lets Henry bounce, ring a bell and walk left into a second
+room. Walk right to go back or take the red slide to the same branch as the
+ordinary exit. Each doorway waits for a fresh direction. The outside world
+and Race clock wait through both rooms and the pausable ride. Both exits
+preserve progress and give no reward or shortcut. Reduced motion goes
+straight to a still arrival cue. Each forest slime has
 room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck
@@ -77,6 +89,14 @@ Henry can [jump onto a snow shelf](frost-ridge-222.md#jump-out-of-the-ice-bowl)
 for two of the trail's 39 gems. Sliding underneath stays safe and leaves
 both gems available on the way back.
 
+On snow beyond the first patrol, [push a snowball](frost-ridge-222.md#roll-a-snowman)
+with E, D-pad Up or a tap. It grows on the existing ice slope and becomes
+a smiling snowman beyond the shelf. Both are harmless scenery. The usual
+trail clock, controls, camera, points and grip continue unchanged. The
+reveal works off screen and survives recovery. A fresh push at the top
+starts a single new roll. A fresh outing restores the little ball. With
+reduced motion, show successive still sizes and the finished snowman.
+
 Sandy Cove uses soft sand and harmless shallow water to slow running.
 Henry can walk under the snorkelling slimes on their rocks. In
 [Sheltered bay](sandy-cove-223.md#jump-across-sheltered-bay), a short hop and
@@ -93,7 +113,8 @@ slime patrols. Moving platforms are drawn from the level's own theme colors.
 Stable support remains desktop/laptop, as agreed in
 [the owner decision for #215](https://github.com/auleewilliams/TinyTurboTrails/issues/215#issuecomment-6402075594).
 Gameplay uses the existing keyboard or standard-controller move/jump bindings.
-Pointer input operates menus, Pause/settings, the sticker book and the Sandy Cove spade.
+Pointer input operates menus, Pause/settings, the sticker book, the Quarry lever,
+the Sunset yard crane, the Sandy Cove spade and the Frost Ridge snowball.
 The experimental touch controls below add tablet movement and jumping; pointer
 menus alone do not establish phone/tablet gameplay support.
 
@@ -275,6 +296,8 @@ Three hearts share a panel with the gem total and the trail's own gem icon.
 Empty hearts keep their outlines and a lost heart flashes briefly. Show the
 star panel only on trails with stars, then extend the progress ribbon to
 the Pause button. Race time and points sit immediately below the ribbon.
+In the bell room, align the clock with the right edge of the ribbon to
+keep the bell visible.
 Keep location and checkpoint notices clear of the bar, clock and Henry.
 Show friendly area names on approach and give checkpoint feedback priority.
 Brief movement and jump hints follow the current device and disappear once
@@ -451,13 +474,63 @@ spade and require no weapon or special mode. Exact bounce/edge tuning and child-
 remain owner playtest decisions; implementation values are documented in
 `gameplay-interactions.md` rather than treated as approved requirements.
 
+## Discoveries on the trail
+
+In Explore and Race, show [one local invitation](gameplay-interactions.md#discovery-cues)
+at a time. A picture suggests a result before Henry can use a station.
+An arrow can suggest a jump, a walk through the door or a downhill roll.
+Only show an action button within reach and follow the current input device.
+Keep pictures out of the hit targets. Give Henry, gems, landings, checkpoint
+feedback and touch controls priority. All cues must work silently, stay
+still with reduced motion and work independently of the HUD layout.
+
+Leave every discovery optional. Passing by never opens a station, chooses
+a target, places a piece or pushes the ball. Keep the existing jump and
+walk-in gestures. None of these activities grants points, time, speed,
+transport, pickups or required progress.
+
+## Optional trail stations
+
+In Explore and Race, open a nearby station from safe ground with E, D-pad Up
+or a tap. Release the controls, steer with arrows, D-pad or stick and confirm
+with Space, Enter or a face button. A tap or drag aims without confirming.
+Use the gold action button to confirm. Exit, Escape or Start leaves the
+activity at any time. Pause with the on-screen button. Focus loss and Pause
+freeze the activity too.
+
+The outside trail, platform phases and Race clock wait together. Return to
+the same support with held controls released, progress intact and no extra
+points, time bonus, pickups, speed or transport. No countdown, penalty or
+required progression. Each new outing resets these toys.
+
+- [Quarry Run](QUARRY-PLAYTEST.md#try-the-minecart) has a toy minecart on
+  the starting rim. Steer above a star or heart hopper and tip the load.
+  A miss keeps the rocks. Show the last filled hopper on the rim for this
+  outing. Offer another load after each delivery. This
+  exception allows the toy without adding vehicles to the route or mining.
+- [Sunset Site](SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) has
+  a separate toy crane on the lower yard deck. Pick up a patterned block,
+  choose either base and place it. A miss keeps the load. Undo a placement
+  or start again after stacking three. Confirmed blocks survive leaving and
+  recovery, loose loads return to the pile. This exception adds no inventory
+  or general building system and leaves the ferry above the girders alone.
+
 ## Optional construction in Sandy Cove (#186)
 
-At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), Henry can
-use the supplied spade with E, standard D-pad Up or a tap to dig and build a
-sandcastle. Both states are walk-through scenery. Building changes no score,
-collectible, enemy or route. The castle survives recovery and backtracking. Each new run starts with the pile. The finished castle on the
-headland is a separate landmark and has no Build prompt.
+At one [marked sand pile](sandy-cove-223.md#build-a-sandcastle-186), a glint on
+the spade is visible from either direction before Henry can build. A small
+castle picture above it shows what he can make. Keep the picture still and
+the glint steady with reduced motion. Replace the picture with **Build**
+within grounded reach. Only a fresh action there opens the station. Leave
+without building to see the picture again. Build shows the scoop and rising
+wall and retires both the picture and glint.
+Choose and place turrets, two kinds of shells and three distinct flags on
+the wall or towers. Preview supported positions, confirm each piece and
+allow undo. Decorate reopens the confirmed design. Repeated confirmation
+in place changes nothing. The walk-through beach castle survives recovery
+and backtracking, with no score, collectible, enemy or route change.
+Each new run starts with the pile. The finished castle on the headland is a
+separate landmark and has no Build prompt.
 
 ## Sticker book (#286, #296, #297)
 

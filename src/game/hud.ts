@@ -71,7 +71,7 @@ function clearOfHenry(rect: Rect, player?: HudOptions['player']): boolean {
 
 /** Return the occupied score panel so a location notice can choose a clear side. */
 export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailProgress,
-  { ui, score, player, hasStars = true }: Pick<HudOptions, 'ui' | 'score' | 'player'> & { hasStars?: boolean } = {}): Rect | undefined {
+  { ui, score, player, alignScoreRight, hasStars = true }: Pick<HudOptions, 'ui' | 'score' | 'player' | 'alignScoreRight'> & { hasStars?: boolean } = {}): Rect | undefined {
   const { y, finishX, railY } = TRAIL_RIBBON;
   const extra = hasStars ? 0 : TRAIL_RIBBON.x - HUD_PLAQUES.stars.x;
   const startX = TRAIL_RIBBON.startX - extra;
@@ -103,9 +103,11 @@ export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailPr
     const time = formatRunTime(score.elapsedTenths);
     const points = score.total.toLocaleString('en-US');
     const width = Math.max(100, Math.ceil(ctx.measureText(time).width + ctx.measureText(points).width) + 22);
-    panel = { x: Math.round(ribbon.x + (ribbon.width - width) / 2), y: HUD_NOTICE_Y, width, height: 20 };
+    const x = alignScoreRight ? ribbon.x + ribbon.width - width : Math.round(ribbon.x + (ribbon.width - width) / 2);
+    panel = { x, y: HUD_NOTICE_Y, width, height: 20 };
     if (player && !clearOfHenry(panel, player)) {
-      panel.x = player.x < panel.x + width / 2 ? Math.ceil(player.x + 24) : Math.floor(player.x - 24 - width);
+      panel.x = !alignScoreRight && player.x < panel.x + width / 2
+        ? Math.ceil(player.x + 24) : Math.floor(player.x - 24 - width);
     }
     plaque(ctx, ui, panel);
     ctx.fillStyle = HUD_COLORS.ink; ctx.textAlign = 'left';
@@ -208,6 +210,7 @@ interface HudOptions {
   atlas?: string;
   progress?: TrailProgress;
   score?: CompetitiveScore;
+  alignScoreRight?: boolean;
   hint?: HudPresentation['hint'];
   hintY?: number;
   source?: InputSource;
@@ -269,7 +272,9 @@ export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, op
     plaque(ctx, ui, HUD_PLAQUES.stars);
     drawStarPips(ctx, run.collectedSpecials.size, run.specialTotal, HUD_PLAQUES.stars.x + 6, 12);
   }
-  const timer = progress && drawTrailRibbon(ctx, progress, { ui, score, player, hasStars: run.specialTotal > 0 });
+  const timer = progress && drawTrailRibbon(ctx, progress, {
+    ui, score, player, alignScoreRight: options.alignScoreRight, hasStars: run.specialTotal > 0,
+  });
   let hintTop = timer ? timer.y + timer.height + 2 : HUD_NOTICE_Y;
   if (notice) {
     ctx.font = UI_FONT; ctx.textAlign = 'left';

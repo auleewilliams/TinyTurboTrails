@@ -138,6 +138,30 @@ and Touch buttons. Open it from Pause or the gear on the map or results. Pause a
 offers Start again and Map, each with a confirmation. Render calls alone cannot
 advance any effect, teaching timer or location label.
 
+## Discovery cues
+
+The scenery shows an idea, the live controls show what works here and the
+result shows what Henry did. The [canvas cue](../src/world/discovery.ts)
+and accessible description use the same choice in
+[AdventureScene](../src/game/adventure-scene.ts). Pictures have no input
+handlers. The actual entrance, aiming and confirmation rules stay separate.
+
+| Trail | Before reaching it | Gesture and result |
+| --- | --- | --- |
+| [Quarry Run](QUARRY-PLAYTEST.md#try-the-minecart) | A full hopper over the lever | Open Minecart, steer and tip. The rim shows the last bin filled. |
+| [Sunset Site](SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) | A striped block under a hook | Open Crane, pick up and place. The yard shows both stacks as built. |
+| [Sandy Cove](sandy-cove-223.md#build-a-sandcastle-186) | A castle above the shining spade | Build, aim and place. Decorate returns to the confirmed design. |
+| [Plains](PLAINS-PLAYTEST.md#butterflies-at-the-daisies) | A perched butterfly and a jump cue | Jump through the flowers. Leave the patch before another flock can lift. |
+| [Frost Ridge](frost-ridge-222.md#roll-a-snowman) | A glint and downhill arrow at the ball | Push once to start the roll. Look for the snowman on the runout. |
+| [Treetop Timbers](TIMBERS-ASCENT.md#a-treehouse-above-the-star) | A lit door, with an arrow only on its bough | Walk in. Both exits return to the porch and clear the arrow. |
+
+At the levers, spade and snowball, the real action takes over from the
+picture or arrow. Use E, D-pad Up or a tap. Walking away before trying
+restores the invitation. Leave room for the first Plains Jump lesson and
+keep all markers below notices and clear of the corner controls. Cues leave
+the trail clock, rewards and collisions alone.
+Reduced motion freezes reflections. Restart restores the initial scenery.
+
 ## Crumbling ledges
 
 The crumbling-ledge runtime remains available; Quarry's current descent uses

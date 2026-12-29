@@ -75,31 +75,70 @@ it('requires a fresh spade action on the beach and lets Henry jump through the f
   const { scene, run, runState, player, tick } = covePilot([.01, .022, .016]);
   const useSpade = () => scene.handleMenuInput({ ...neutral, activityPressed: true });
   const prompt = () => scene.menuTargets.find(target => target.label === 'Build a sandcastle');
+  run([walk(sandPile.x - 120)]);
+  expect(scene.discoveryDescription).toContain('picture of a sandcastle');
+  expect(prompt()).toBeUndefined();
   useSpade();
   run([walk(sandPile.x - 32)]);
+  expect(scene.discoveryDescription).toContain('Build a sandcastle');
   const previousTap = prompt()!.action;
   tick(0, true);
   expect(prompt()).toBeUndefined();
   useSpade();
   run([walk(sandPile.x + 80)]);
   previousTap();
+  expect(scene.discoveryDescription).toContain('picture of a sandcastle');
+  expect(prompt()).toBeUndefined();
   run([walk(sandPile.x + 32)]);
   expect(prompt()).toBeDefined();
 
   const score = scoreRun(SANDY_COVE.id, runState, false);
+  const { x, y } = player;
   useSpade();
-  expect(scene.sandcastleDescription).toContain('Sandcastle built');
+  expect(scene.inStation).toBe(true);
   expect(prompt()).toBeUndefined();
+  expect(scene.sandcastleDescription).toBe('');
+  for (let i = 0; i < 42; i++) tick();
+  const castle = entityPosition(runState, sandPile).castle!;
+  scene.handleMenuInput({ ...neutral, activityHeld: true, horizontal: 1, jumpPressed: true });
+  scene.handleMenuInput(neutral);
+  scene.handleMenuInput({ ...neutral, jumpPressed: true });
+  expect(scene.stationDescription).toContain('Aim for a gold mark');
+  expect(castle.parts).toEqual([]);
+  const press = (horizontal = 0, vertical = 0) => {
+    scene.handleMenuInput({ ...neutral, horizontal, vertical, jumpPressed: !horizontal && !vertical });
+    scene.handleMenuInput(neutral);
+  };
+  press(1); press(); press(); // Repeated confirm leaves one turret.
+  press(0, -1); press(1); press();
+  press(0, -1); press(0, -1); press(-1); press();
+  expect(scene.stationDescription).toContain('Left Turret, Middle Fan shell, Left Forked flag');
+  expect(castle.parts).toHaveLength(3);
+  press(0, 1); press(1); press(1); press();
+  expect(scene.stationDescription).toContain('Right Forked flag');
+  press(0, -1); // Only a preview.
+  scene.exitStation();
+  expect(player).toMatchObject({ x, y, vx: 0, jumpBufferSeconds: 0 });
   expect(scoreRun(SANDY_COVE.id, runState, false)).toEqual(score);
-  tick();
-  useSpade();
-  previousTap();
-  expect(entityPosition(runState, sandPile).buildAge).toBeGreaterThan(0);
+  scene.menuTargets.find(target => target.label === 'Decorate')!.action();
+  expect(scene.stationDescription).toContain('Left Turret, Middle Fan shell, Right Forked flag');
+  scene.handleMenuInput(neutral);
+  scene.menuTargets.find(target => target.label === 'Star flag')!.action();
+  scene.aimStation(212, 90);
+  scene.menuTargets.find(target => target.label === 'Place')!.action();
+  expect(scene.stationDescription).toContain('Right Star flag');
+  scene.menuTargets.find(target => target.label === 'Undo')!.action();
+  expect(scene.stationDescription).toContain('Right Forked flag');
+  scene.exitStation();
   run([jump(sandPile.x, sandPile.y), walk(sandPile.x - 32)]);
   expect(player.platformId).toBeNull();
   expect(scene.sandcastleDescription).toContain('Sandcastle built');
+  run([walk(sandPile.x + 80)]);
+  expect(scene.discoveryDescription).toBe('');
   run(COVE_LOWER);
   scene.activateFinish('Again');
+  run([walk(sandPile.x - 120)]);
+  expect(scene.discoveryDescription).toContain('picture of a sandcastle');
   run([walk(sandPile.x)]);
   expect(prompt()).toBeDefined();
 });
@@ -171,7 +210,14 @@ it.each(rewardPlatforms.map((platform,index)=>({platform,index})))('misses the a
 it('keeps the castle and gems through backtracking and checkpoint recovery before the finish',()=>{
   const route = covePilot();
   route.run([walk(sandPile.x)]);
-  route.scene.menuTargets.find(target => target.label === 'Build a sandcastle')!.action();
+  const action = (label: string) => route.scene.menuTargets.find(target => target.label === label)!.action();
+  action('Build a sandcastle');
+  route.scene.handleMenuInput(neutral);
+  for (let i = 0; i < 40; i++) route.tick();
+  action('Spiral shell');
+  route.scene.aimStation(101, 132);
+  action('Place');
+  action('Exit');
   route.run(COVE_LOWER.slice(0, -1));
   const gems=new Set(route.runState.collectedGems);
   for(const cp of [...SANDY_COVE.checkpoints].reverse()) {
@@ -186,6 +232,9 @@ it('keeps the castle and gems through backtracking and checkpoint recovery befor
     }
   }
   route.run([walk(sandPile.x)]);
+  action('Decorate');
+  expect(route.scene.stationDescription).toContain('Left Spiral shell');
+  action('Exit');
   expect(route.scene.sandcastleDescription).toContain('Sandcastle built');
   route.run(COVE_LOWER);
   expect(route.scene.session.results.has('cove')).toBe(true);

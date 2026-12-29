@@ -8,8 +8,11 @@ Choose a landmark on the overworld, collect gems and reach the finish.
 Plains, Quarry Run, Treetop Timbers and Sunset Site each have three optional
 gold stars. On Plains, tap Jump at the daisies on the first hill, then hold
 Jump for the [longer arc](docs/PLAINS-PLAYTEST.md#two-running-jumps) on the final climb.
+Look for a butterfly perched on each patch. Jump back through the flowers
+after the gems are gone to see the flock again.
 Try riding the Sunset crane and jumping between the high beams.
-On Frost Ridge, jump as the long ice slide flattens to grab two gems on
+On Frost Ridge, [push the snowball](docs/frost-ridge-222.md#roll-a-snowman)
+after the first flag and follow it downhill. Jump as the long ice slide flattens to grab two gems on
 the [snow shelf](docs/frost-ridge-222.md#jump-out-of-the-ice-bowl).
 On Sandy Cove, [hop across the bay](docs/sandy-cove-223.md#jump-across-sheltered-bay)
 and ride the spring through three gems to the sandcastle, or wade there along the beach.
@@ -73,7 +76,8 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 ## Controls
 
 Play on a desktop or laptop with a keyboard or standard controller. Click or
-tap menus and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+tap menus, the sticker book, the [Quarry minecart](docs/QUARRY-PLAYTEST.md#try-the-minecart)
+and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
 The game fits the full 426×240 picture inside the window or fullscreen safe area.
 The **Pause** button sits at the right end of the in-game bar.
 
@@ -111,7 +115,13 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
 | Jump | Space | Any face button | Hold Jump on tablet |
-| Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
+| Open the Quarry minecart or [Sunset yard crane](docs/SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) | E | D-pad Up | Tap the prompt or toy |
+| Aim, then tip, pick up or place | Left/Right, Space or Enter | Stick or D-pad, then a face button | Tap or drag, then the gold action |
+| Return a loose block or undo the last placement | Down | D-pad Down | Undo |
+| Leave a station | Escape | Start | Exit |
+| Roll the Frost Ridge snowball | E | D-pad Up | Tap Push, the ball or Roll again |
+| Build or decorate a [Sandy Cove castle](docs/sandy-cove-223.md#build-a-sandcastle-186) | E | D-pad Up | Tap Build, Decorate or the pile |
+| Choose a turret, shell or flag, then aim and place as above | Up | Stick or D-pad Up | Tap a picture |
 | Pause / resume a trail | Escape | Start | Pause / Resume |
 | Open Settings on the map or results | Escape | Start | Gear |
 | Choose a pause or settings action | Arrows or Tab, then Space or Enter | D-pad or stick, then a face button | Click or tap the action |
@@ -119,6 +129,9 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Toggle sound | M or Settings → Sound | Settings → Sound | Settings → Sound |
 | Toggle rumble or touch | Settings | Settings | Settings |
 | Return to the map during a trail | T while paused, then T again to leave | Pause → Map → Leave | Pause → Map → Leave |
+
+At a station, release the opening controls before aiming. The trail and Race
+clock wait until you leave. The on-screen **Pause** button also pauses the toy.
 
 **Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
 **Start again** asks first. Confirm to start at the beginning with full health,

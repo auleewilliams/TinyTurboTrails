@@ -2,6 +2,9 @@ import { surfaceY, type Surface, type Terrain } from '../game/movement';
 import type { LevelData, WorldEntity } from './level';
 import { withSlimePatrols, SLIME_SPEED } from './slimes';
 
+// Scenery on snow beyond the first patrol and beyond the bowl's lowest return ledge.
+export const ICE_BOWL = { push: 1538, runout: 2524 } as const;
+
 const width = 5600;
 // Ice carries movement; the connected snow shelves hold every decision.
 const contour: readonly (readonly [number, number])[] = [

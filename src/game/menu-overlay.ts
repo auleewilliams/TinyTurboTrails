@@ -99,7 +99,11 @@ export class MenuOverlay {
         target.action();
         this.afterAction();
       };
-      button.onclick = activate;
+      button.onclick = event => {
+        activate();
+        // A tap can pick a piece. The next Space should place it, even with mixed input.
+        if (event.detail && scene?.inStation) this.canvas.focus({ preventScroll: true });
+      };
       // Handle focused Space before BrowserInput consumes it as a menu confirmation, and
       // suppress native Enter repeats so one held key cannot confirm two screens.
       button.onkeydown = (event) => {

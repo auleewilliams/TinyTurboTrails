@@ -55,35 +55,45 @@ after a miss?
 
 ## Build a sandcastle (#186)
 
-On the way down from **S**, look for a turquoise spade and red bucket in
-the soft sand before the first snorkelling slime. Stand beside the mound
-and press **E** or **D-pad Up**, or tap **Build** or the pile. Henry scoops
-the sand into a little castle with a blue pennant.
+Run down the first dune and look for the glint on the spade beside the
+red bucket, before the first snorkelling slime. The handle catches the
+light from either direction and holds it steady with reduced motion.
+Look for the castle with a pink shell and blue flag in a thought bubble.
+Tapping that picture has no effect. Stand beside the mound and the picture
+gives way to **Build**. Walk away and it returns until the first wall goes up.
 
-The [first tool](https://github.com/auleewilliams/TinyTurboTrails/issues/186)
-is optional in both modes. The mound supplies the spade and all the sand.
-There's nothing to collect, equip or aim. The prompt appears within 46 world
-pixels of the centre from either side while Henry is on the beach. One fresh
-press builds the castle. Walking past, jumping onto it or holding a button
-on approach leaves it alone. Henry can keep moving throughout the 0.32-second
-scoop. The walls rise over 0.24 seconds, then the flag appears with a sparkle.
-A short [sound cue](AUDIO.md) accompanies the build. Reduced motion shows the
-completed castle immediately.
+Press **E** or **D-pad Up**, or tap **Build** or the pile. Let go while
+Henry scoops up the sand. The wall rises with a [sound cue](AUDIO.md).
+Reduced motion shows the wall right away.
 
-Both the mound and castle are scenery. The whole beach stays walkable in
-both directions. The spade only works here and has no effect on slimes.
-Building earns no points, gems or sticker and never stops the clock.
-Keep the castle through pause, focus loss, health or fall recovery and
-backtracking. Replay, starting again from the map, switching trails
-and reloading give Henry a fresh mound.
+- Aim the turret with **Left/Right** or the stick. The gold marks show
+  where it fits. **Space**, **Enter** or a face button puts it there.
+- Use **Up** to choose the next picture. Try a fan or spiral shell, then
+  a forked, triangular or star flag. Each can sit on a wall or turret.
+- On a tablet, tap a picture, tap or drag over the wall, then tap **Place**.
+- **Down** or **Undo** takes back the last change. Pick a different spot
+  and place again. A different flag or shell replaces the one at that spot.
+- Leave with **Exit**, **Escape** or **Start**, even with just the wall.
+  The beach shows your confirmed pieces. Use **Decorate** to continue.
+
+The [spade](https://github.com/auleewilliams/TinyTurboTrails/issues/186)
+and [decorations](https://github.com/auleewilliams/TinyTurboTrails/issues/293)
+are optional in both modes. The prompt appears on the beach within 46
+world pixels of the centre. Walking past, jumping through or holding the
+opener on approach leaves it alone. The trail, moving platforms and Race
+clock wait while you build. Pause or focus loss also stops the activity.
+No points, pickups or shortcut. Keep the castle through recovery and
+backtracking. A new outing or reload restores the mound.
 
 ### Playtest
 
-Walk past, turn around and build from the other side. Try a jump as the
-castle appears. Check that the prompt stays clear of Henry and the touch
-controls. Repeat muted and with reduced motion. Recover at a flag, return
-to the spade and replay to check which visits keep the castle. On a
-controller and on the iPad, let Henry play without directions first.
+Run down the dune. Tap the picture before you reach the spade, then walk
+past, turn around and build from the other side. Try a miss. Put a
+turret and flag on the left and a shell in the middle. Leave with another
+piece floating, then reopen and move the flag to the right. Check the
+actual beach from both sides. Repeat with reduced motion and sound off.
+Recover at a flag, return to the spade and replay to check what survives.
+On a controller and on the iPad, let Henry play without directions first.
 Does he spot the spade, work out how to use it and recognise what he made?
 
 ## Coverage purpose ledger at the time of #223

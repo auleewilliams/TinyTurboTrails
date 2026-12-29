@@ -166,3 +166,46 @@ it('rides lifts C, B and A before the arch, then descends for three stars and a 
   expect(scene.playerY + 34).toBe(140);
   expect(scene.specialTotal).toBe(0);
 });
+
+it('lets Henry choose both hoppers on the rim while the Race and return lifts wait', () => {
+  const { scene, live } = createScene('Race');
+  expect(scene.discoveryDescription).toContain('full hopper');
+  expect(scene.menuTargets).toHaveLength(0);
+  scene.handleMenuInput({ ...neutral, activityPressed: true });
+  expect(scene.inStation).toBe(false);
+  for (let i = 0; i < 20; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
+  expect(scene.discoveryDescription).toContain('Minecart with');
+  const before = { x: scene.playerX, time: live.run.seconds, score: scene.competitiveScore, health: live.run.health };
+  const advance = (frames: number) => {
+    for (let i = 0; i < frames; i++) scene.update(1 / 60, neutral);
+  };
+  const press = (label: string) => scene.menuTargets.find(target => target.label === label)!.action();
+  press('Minecart');
+  advance(40);
+  scene.handleMenuInput({ ...neutral, activityHeld: true, horizontal: 1, jumpPressed: true });
+  expect(scene.stationDescription).toContain('Choose a hopper');
+  scene.handleMenuInput(neutral);
+  press('Tip');
+  expect(scene.stationDescription).toContain('A little more');
+  scene.handleMenuInput({ ...neutral, horizontal: -1 });
+  advance(30);
+  scene.handleMenuInput({ ...neutral, jumpPressed: true });
+  advance(54);
+  expect(scene.stationDescription).toContain('Star hopper filled');
+  press('Another load');
+  advance(40);
+  scene.aimStation(310, 160);
+  press('Tip');
+  advance(54);
+  expect(scene.stationDescription).toContain('Heart hopper filled');
+  press('Exit');
+  expect({ x: scene.playerX, time: live.run.seconds, score: scene.competitiveScore, health: live.run.health }).toEqual(before);
+  expect(scene.playerVelocityX).toBe(0);
+  scene.update(1 / 60, { ...neutral, jumpPressed: true });
+  expect(scene.menuTargets).toHaveLength(0);
+  expect(live.run.seconds).toBeGreaterThan(before.time);
+  for (let i = 0; i < 42; i++) scene.update(1 / 60, { ...neutral, horizontal: -1 });
+  expect(scene.discoveryDescription).toBe('');
+  scene.restartTrail();
+  expect(scene.discoveryDescription).toContain('full hopper');
+});
