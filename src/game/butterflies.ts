@@ -16,6 +16,8 @@ export class DaisyPatch {
   private jumping = false;
   flight?: ButterflyFlight;
 
+  get inviting(): boolean { return this.armed && !this.flight; }
+
   step(seconds: number, terrain: Terrain, flower: { x: number; y: number }, player: Readonly<Player>): void {
     // Running downhill can briefly lose ground contact. Only a rising jump
     // qualifies, including its descent if Henry reaches the flowers later.

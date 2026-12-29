@@ -11,11 +11,12 @@ export const UNDO = { label: 'Undo', x: 6, y: 4, width: 82, height: 28 };
 export const EXIT = { label: 'Exit', x: 6, y: 201, width: 68, height: 33 };
 export const CONFIRM = { x: 274, y: 201, width: 146, height: 33 };
 
-export function entranceRect(entrance: StationEntrance, camera: { x: number; y: number }, source: InputSource): Rect {
+export function entranceRect(entrance: StationEntrance, camera: { x: number; y: number }, source: InputSource, height = 88): Rect {
   const width = 30 + 8 * entrance.label.length + (source === 'touch' ? 0 : source === 'controller' ? 43 : 21);
   const x = Math.max(4, Math.min(422 - width, Math.round(entrance.x - camera.x - width / 2)));
   const feet = Math.round(entrance.y - camera.y);
-  const y = Math.max(55, feet - 84);
+  // Leave room below the clock and above the next girder, even with the D-pad label.
+  const y = Math.max(52, feet - height);
   return { x, y, width, height: feet - y };
 }
 
@@ -23,13 +24,13 @@ export function drawEntrance(ctx: CanvasRenderingContext2D, ui: InterfaceKit | u
   label: string, rect: Rect, source: InputSource): void {
   const { x, y, width } = rect;
   ctx.save();
-  drawKitButton(ctx, ui, { ...rect, height: 28 });
+  drawKitButton(ctx, ui, { ...rect, height: 26 });
   const key = source === 'controller' ? 38 : source === 'keyboard' ? 16 : 0;
-  if (key) drawKey(ctx, source === 'controller' ? 'D-UP' : 'E', x + 9, y + 14, key);
+  if (key) drawKey(ctx, source === 'controller' ? 'D-UP' : 'E', x + 9, y + 13, key);
   ctx.fillStyle = '#fff9bb';
   ctx.font = UI_FONT;
-  drawCenteredText(ctx, label, x + (width + key) / 2, y + 19);
-  drawIcon(ctx, 'down', x + width / 2, y + 30);
+  drawCenteredText(ctx, label, x + (width + key) / 2, y + 18);
+  drawIcon(ctx, 'down', x + width / 2, y + 28);
   ctx.restore();
 }
 

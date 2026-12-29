@@ -126,7 +126,12 @@ it('retraces from the actual finish action through C, B, A, all missed ROCK lett
 
 it('lets Henry choose both hoppers on the rim while the Race and return lifts wait', () => {
   const { scene, live } = createScene('Race');
+  expect(scene.discoveryDescription).toContain('full hopper');
+  expect(scene.menuTargets).toHaveLength(0);
+  scene.handleMenuInput({ ...neutral, activityPressed: true });
+  expect(scene.inStation).toBe(false);
   for (let i = 0; i < 20; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
+  expect(scene.discoveryDescription).toContain('Minecart with');
   const before = { x: scene.playerX, time: live.run.seconds, score: scene.competitiveScore, health: live.run.health };
   const advance = (frames: number) => {
     for (let i = 0; i < frames; i++) scene.update(1 / 60, neutral);
@@ -156,4 +161,8 @@ it('lets Henry choose both hoppers on the rim while the Race and return lifts wa
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
   expect(scene.menuTargets).toHaveLength(0);
   expect(live.run.seconds).toBeGreaterThan(before.time);
+  for (let i = 0; i < 42; i++) scene.update(1 / 60, { ...neutral, horizontal: -1 });
+  expect(scene.discoveryDescription).toBe('');
+  scene.restartTrail();
+  expect(scene.discoveryDescription).toContain('full hopper');
 });

@@ -14,6 +14,8 @@ backdrop and the little timber houses on the trail map guided the palette.
 Run `node assets/source/timbers/treehouse/prepare.mjs` from the repo root
 with the project's Playwright Chromium installed. The [packing script](prepare.mjs)
 downsamples the room to 426 × 240 and crops the sprites below it, keeping
-the birds' beaks aligned in 32 × 28 cells. The game loads only the
+the birds' beaks aligned in 32 × 28 cells. These pieces share the
 [426 × 336 WebP sheet](../../../../public/assets/timbers/treehouse/atlas.webp).
-Henry, the wooden branch and the interface use their existing game art.
+See the [discovery artwork](../../discoveries/README.md) for the second
+room and slide. Henry, the wooden branch and the interface use their
+existing game art.
