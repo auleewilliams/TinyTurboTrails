@@ -55,7 +55,7 @@ export function drawKey(ctx: CanvasRenderingContext2D, label: string, x: number,
   ctx.fillStyle = '#fffdef'; ctx.fillRect(x + 1, y - 5, width - 2, 10);
   ctx.fillStyle = '#10252c';
   const center = Math.round(x + width / 2);
-  if (label === 'left' || label === 'right' || label === 'face' || label === 'pause') drawIcon(ctx, label, center, y);
+  if (label === 'left' || label === 'right' || label === 'up' || label === 'face' || label === 'pause') drawIcon(ctx, label, center, y);
   else {
     ctx.font = KEY_FONT;
     drawCenteredText(ctx, label, center, y + 3);

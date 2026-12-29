@@ -20,7 +20,10 @@ export abstract class Station {
   abstract readonly title: string;
   abstract readonly message: string;
   abstract readonly action: string;
-  private ready = false;
+  get busy(): boolean { return false; }
+  get details(): string { return ''; }
+  protected ready = false;
+  protected readonly repeatInterval: number = 0.085;
   private horizontal = 0;
   private vertical = 0;
   private repeat = 0;
@@ -45,19 +48,20 @@ export abstract class Station {
       this.ready = !frame.activityHeld && !frame.activityPressed && !frame.jumpHeld && !frame.jumpPressed && !x && !y;
       return;
     }
-    if (x !== this.horizontal || y !== this.vertical) {
-      this.horizontal = x;
-      this.vertical = y;
+    if (x && x !== this.horizontal) {
+      this.move(x, 0);
       this.repeat = 0.19;
-      if (x || y) this.move(x, y);
-    }
+    } else if (!x && y && y !== this.vertical) this.move(0, y);
+    this.horizontal = x;
+    this.vertical = y;
     if (frame.jumpPressed) this.confirm();
   }
 
   step(seconds: number): SoundEffect | void {
-    if ((this.horizontal || this.vertical) && (this.repeat -= seconds) <= 0) {
-      this.repeat += 0.085;
-      this.move(this.horizontal, this.vertical);
+    // Vertical actions such as Undo require a fresh press.
+    if (this.horizontal && (this.repeat -= seconds) <= 0) {
+      this.repeat += this.repeatInterval;
+      this.move(this.horizontal, 0);
     }
     return this.tick(seconds);
   }

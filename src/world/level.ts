@@ -27,6 +27,8 @@ export interface WorldEntity {
   bounce?: { amplitude: number; seconds: number };
   /** Step onto the spring for its full height, even with Jump released. */
   stepSpring?: boolean;
+  /** A resting butterfly marks a daisy takeoff. */
+  butterflyPatch?: boolean;
   width?: number;
 }
 /** A low sun drawn behind the parallax; it drifts at a fraction of the camera so it feels far away. */
@@ -182,11 +184,11 @@ export const PLAINS_LEVEL: LevelData = withSlimePatrols({
       patrol: { minX: 1720, maxX: 1780, speed: SLIME_SPEED } }),
     groundedEntity({ id: 'spring-001', kind: 'spring', x: 2760, asset: 'spring', layer: 'world' }),
     ...([
-      [242, 'flowers'], [772, 'bush'], [800, 'stone'],
+      [242, 'flowers', true], [772, 'bush'], [800, 'stone'],
       [1550, 'tree'], [1670, 'tree'], [2100, 'tree'], [2310, 'bush'],
-      [2342, 'flowers'], [3350, 'stone'], [3500, 'bush'], [3585, 'flowers'], [3980, 'flowers'],
-    ] as const).map(([x, asset], index) => groundedEntity({ id: `deco-${String(index + 1).padStart(3, '0')}`,
-      kind: 'decoration', x, asset, layer: 'back' })),
+      [2342, 'flowers'], [3350, 'stone'], [3500, 'bush'], [3585, 'flowers', true], [3980, 'flowers'],
+    ] as const).map(([x, asset, butterflyPatch], index) => groundedEntity({ id: `deco-${String(index + 1).padStart(3, '0')}`,
+      kind: 'decoration', x, asset, layer: 'back', butterflyPatch })),
     ...plainsCheckpoints.map(({ id, x }) => groundedEntity({ id, kind: 'checkpoint', x, asset: 'checkpoint', layer: 'world' })),
   ],
 });

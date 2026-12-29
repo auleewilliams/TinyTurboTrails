@@ -14,15 +14,17 @@ draws over the rock and carries Henry up from their shared top.
 
 ## Try the minecart
 
-1. Walk a few steps right from the start to the red lever between the first
-   two gems. Choose **Minecart** with E, D-pad Up or a tap. Release the
+1. Look for the full hopper over the red lever between the first two gems.
+   Walk a few steps right. The picture changes to **Minecart**.
+   Use E, D-pad Up or a tap. Release the
    controls while the cart rolls onto the rail.
 2. Try **Tip** in the middle. The rocks stay in the cart. Steer left with
    arrows, D-pad or stick until the blue star bin lights up. Press Space,
    Enter or a face button. Use **Pause** during the drop and resume.
 3. Choose **Another load**, drag or tap over the red heart and tap **Tip**.
    Check the rocks fill the other bin with the sound off and reduced motion.
-4. Leave with **Exit**, Escape or Start. Reopen, exit while aiming and
+4. Leave with **Exit**, Escape or Start. Look for the full heart hopper
+   where the cart stood on the rim. Reopen, exit while aiming and
    check Henry is still on the rim. In Race the clock and lifts should wait
    together. Walk right past the lever and continue to the upper flag.
 
