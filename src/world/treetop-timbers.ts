@@ -98,6 +98,7 @@ const entities: WorldEntity[] = [
 
 export const TREETOP_TIMBERS: LevelData = {
   id: 'timbers', name: 'TREETOP TIMBERS', atlas: 'timbers',
+  gemArcs: [['timber-gem-023', 'timber-gem-024']],
   theme: {
     slimeAccessory: 'leaf', material: 'wood',
     weather: { kind: 'leaves', count: 14, color: '#b5a05b80', drift: 6, fall: 8, sway: 10 },

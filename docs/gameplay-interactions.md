@@ -117,8 +117,10 @@ pre-movement to post-movement position against ±28px horizontally and from 192p
 above to 28px below the planted flag. The 192px allowance covers the 128px spring
 apex plus nearby terrain rises. Segment clipping rejects diagonal near misses;
 recovery teleports are never swept. The active flag gains a checked gold pennant,
-a short burst and a two-second message only when the checkpoint changes. Health
-is not refilled on activation. All six registered levels use this rule.
+a short burst and a two-second message only when the checkpoint changes.
+In Race, the first visit to a flag can use the end of that message to compare
+against the same flag in the fastest completed run, including with Ghost off.
+Health is not refilled on activation. All six registered levels use this rule.
 
 `Feedback` owns at most 24 effects. Pickup and point labels last 0.65s,
 checkpoint bursts 0.8s, spring compression/release and dust 0.3s. Dust only
@@ -127,14 +129,15 @@ The shipped level dust cell is reused. Damage uses the existing health flash and
 one-second invulnerability timers; brightness is clipped to sprite alpha and the
 protection pulse never fully hides Henry. Reduced motion removes dust expansion,
 sparkle travel and spring deformation and uses steady translucent protection.
-No new illustrated assets, audio triggers or collision behavior are introduced.
+The [movement effects](gameplay-movement.md) leave collisions unchanged.
 
 `HudPresentation` tracks area approach labels separately from checkpoint activation.
 Movement teaching lasts at most three seconds; jump teaching lasts at most four
 seconds after moving, ending immediately on a jump. Device labels follow standard
 controller actions or keyboard presses, with a keyboard fallback on disconnect.
 Settings shows the controls and separate switches for Sound, Controller rumble
-and Touch buttons. Open it from Pause or the gear on the map or results. Pause also
+and Touch buttons. In Race, Ghost starts off until the player opts in. Open
+Settings from Pause or the gear on the map or results. Pause also
 offers Start again and Map, each with a confirmation. Render calls alone cannot
 advance any effect, teaching timer or location label.
 
@@ -162,6 +165,11 @@ keep all markers below notices and clear of the corner controls. Cues leave
 the trail clock, rewards and collisions alone.
 Reduced motion freezes reflections. Restart restores the initial scenery.
 
+When a station or the treehouse opens, the trail clock, moving platforms
+and replay wait outside. The player can aim and play inside without spending
+Race time. Returning from the treehouse starts a fresh replay segment on
+the porch. Butterflies and the snowball run on the outdoor clock.
+
 ## Crumbling ledges
 
 The crumbling-ledge runtime remains available; Quarry's current descent uses
@@ -179,8 +187,9 @@ Rendering reads run-owned phases and never advances timers.
 
 [Signature challenges](signature-challenges.md) documents the original three trails,
 approaches, safe returns, separate once-only star counter, checkpoint retention
-and fresh-run resets. The `special` pickup event plays the existing sound.
-Its 0.65s sparkle shows `+1 STAR` in Explore and the points earned during scoring.
+and fresh-run resets. The `special` pickup event plays a distinct
+[star chime](AUDIO.md). Its 0.65s sparkle shows `+1 STAR` in Explore and
+the points earned during scoring. A nearby gem sweep yields to the star.
 Stars never gate the finish.
 
 ## Trail progress and stickers

@@ -49,6 +49,7 @@ const returns = [
 
 export const FROST_RIDGE: LevelData = withSlimePatrols({
   id: 'frost', name: 'FROST RIDGE', atlas: 'frost',
+  gemArcs: [['frost-bonus-1', 'frost-bonus-2', 'frost-bonus-3']],
   width, height: 680, ...terrain,
   start: { x: 60, y: 500 },
   finish: { x: 5520, y: 240, asset: 'finish-arch', supportOnly: true },

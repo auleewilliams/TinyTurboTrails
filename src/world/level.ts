@@ -90,6 +90,8 @@ export interface LevelData {
   surfaces: readonly Surface[];
   checkpoints: readonly { id: string; x: number; y: number }[];
   entities: readonly WorldEntity[];
+  /** Optional one-flight sparkles, in order along each existing arc. */
+  gemArcs?: readonly (readonly string[])[];
   /** Slabs that move on a fixed path. Omitted by levels built from terrain alone. */
   platforms?: readonly MovingPlatform[];
 }
@@ -168,6 +170,7 @@ export const PLAINS_LEVEL: LevelData = withSlimePatrols({
   finish: { x: 4230, y: 128, asset: 'finish-arch' },
   surfaces: plainsTerrain.surfaces,
   landingBands: [{ x: 1320, width: 180 }],
+  gemArcs: [['gem-004', 'gem-005', 'gem-006'], ['gem-029', 'gem-030', 'gem-031', 'gem-032']],
   checkpoints: plainsCheckpoints,
   entities: [
     ...[[1150, 78], [1930, 150], [2800, 135]].map(([x, y], index): WorldEntity => ({

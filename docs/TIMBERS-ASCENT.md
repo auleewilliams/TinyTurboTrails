@@ -48,6 +48,11 @@ From the middle flag, check both ways to the canopy.
   bough and take the spring again. Neither the drop nor the retry costs a
   heart.
 
+Watch Henry tuck and raise his arms once near the top of the spring flight.
+His boots come down before the balcony. Retry with Sound off and reduced
+motion on. The usual airborne pose should follow the same path, land on the
+same branch and leave the two gems and star collected just once.
+
 The camera shows the spring and balcony together from the flag, leaves
 room at the bottom corners for touch controls and looks down again on
 the way out to the return branches.

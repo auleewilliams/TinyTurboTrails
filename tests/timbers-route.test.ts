@@ -1,4 +1,11 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import manifest from '../public/assets/henry/manifest.json';
+import type { Feedback } from '../src/game/feedback';
+import type { RaceAttempt } from '../src/game/race-timing';
+import { ghostAt } from '../src/game/race-ghost';
+import { drawGhost } from '../src/art/ghost';
+import { textContext } from './text-context';
+import type { Camera } from '../src/world/camera';
 import { AdventureScene } from '../src/game/adventure-scene';
 import type { GameAudio } from '../src/core/audio';
 import { TREETOP_TIMBERS } from '../src/world/levels';
@@ -242,6 +249,53 @@ it('climbs the left fork and visits the low and upper side stars with local catc
   walk(400); jump(240, 400); jump(180, 400);
   for (let i = 0; i < 80 && scene.screenState === 'playing'; i++) tick(1);
   expect(scene.screenState).toBe('finish');
+});
+
+it('cheers once over the balcony and puts the boots down before the same landing with motion reduced', () => {
+  function shortcut(reducedMotion: boolean) {
+    vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
+    const cues: string[] = [];
+    const route = pilot(effect => cues.push(effect), 'Race');
+    const { scene, player, run, tick } = route;
+    const { feedback, camera, race } = scene as unknown as { feedback: Feedback; camera: Camera; race: RaceAttempt };
+    toMiddle(route);
+    cues.length = 0;
+    let posing = false, sequences = 0, bootsReady = false;
+    const poses = new Set<number>();
+    for (let frame = 0; frame < 120 && player.platformId !== 'timber-spring-reward'; frame++) {
+      tick(-1);
+      const pose = feedback.springFrame(manifest, player, camera.position.y, reducedMotion);
+      if (pose !== undefined) {
+        if (!posing) sequences++;
+        poses.add(pose);
+      } else if (posing && !player.onGround && player.vy > 0) bootsReady = true;
+      posing = pose !== undefined;
+    }
+    expect(player.platformId).toBe('timber-spring-reward');
+    expect(sequences).toBe(reducedMotion ? 0 : 1);
+    if (!reducedMotion) {
+      expect(poses.size).toBeGreaterThan(1);
+      expect(manifest.animations.celebrate.frames.some(id => poses.has(id))).toBe(true);
+      expect(bootsReady).toBe(true);
+      // Between samples the ghost holds the cheer, unless motion is now reduced.
+      const trace = race.recorder.trace!;
+      const apex = trace.find(sample => sample.springPose === 'cheer')!;
+      const replay = ghostAt(trace, apex.seconds + 1 / 60)!;
+      const ctx = textContext();
+      const draw = vi.fn();
+      ctx.drawImage = draw;
+      const art = { manifest, atlas: {} as HTMLImageElement };
+      drawGhost(ctx, art, replay, camera.position);
+      drawGhost(ctx, art, replay, camera.position, true);
+      const cheers = manifest.animations.celebrate.frames.map(id => manifest.frames[id]);
+      const drawn = draw.mock.calls.map(([, x, y]) => cheers.some(frame => frame.x === x && frame.y === y));
+      expect(drawn).toEqual([true, false]);
+    }
+    expect(cues.filter(cue => ['spring', 'sweep', 'star'].includes(cue))).toEqual(['spring', 'sweep', 'star']);
+    return { player, camera: camera.position, time: run.seconds, gems: run.collectedGems, stars: run.collectedSpecials };
+  }
+  try { expect(shortcut(true)).toEqual(shortcut(false)); }
+  finally { vi.unstubAllGlobals(); }
 });
 
 it('retries the shortcut without Jump after running off the balcony and after missing it', () => {

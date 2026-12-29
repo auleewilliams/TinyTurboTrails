@@ -253,8 +253,10 @@ translucent Henry behind the live player only when the same fastest finish
 used for comparisons has a replay. Use world coordinates, the live camera
 and the Race clock. Respect pause, focus loss and time spent in side rooms
 or activities. Interpolate ordinary movement and skip gaps, room transitions
-and recoveries. Hide the replay outside the camera, inside the treehouse and
-at the end of either run. It has no gameplay, camera, sound or rumble effects.
+and recoveries. Replay big spring poses with the same HUD clearance and
+current reduced-motion setting as Henry. Hide the replay outside the camera,
+inside the treehouse or an activity, and at the end of either run. It has
+no gameplay, camera, sound or rumble effects.
 
 Keep one bounded replay per trail plus the current attempt, only in memory.
 Discard abandoned attempts. A run longer than ten minutes can set a time
@@ -307,12 +309,30 @@ controller disconnect.
 
 Gem pickups sparkle with “+1” in Explore and show earned points during scoring.
 Draw the bursts behind Henry so his face stays visible through a row of gems.
+When one jump or spring flight collects every new gem in a
+[marked arc](gameplay-movement.md#one-jump-gem-sweeps), trace the arc once
+with a sparkle and one rising chirp. Count takeoff and landing contacts in
+either direction. Walking, separate launches, a slime bounce, damage and
+recovery cannot join partial sweeps. Each gem keeps its usual value.
+
+Give each new gold star a short chime and a fan of gold stars behind Henry.
+Keep its HUD pip, rumble and Explore or Race value. If a flag or gem coincides,
+play the star cue once and preserve the checkpoint notice and all awards.
+With reduced motion, hold the highlights still. Both cues respect Sound,
+pause and focus. Neither adds a bonus or delays play.
+
 Meaningful landings use the shipped dust art. Springs compress and release on
-their existing launch event. Damage brightens Henry's
-sprite and fades it during protection, preserving his silhouette. Presentation
-has bounded counts and lifetimes, freezes on pause, clears on replay/level changes,
-and reduces nonessential motion with the system preference. Effects never change
-simulation, pickup counts, health rules or sound timing. No progress is persisted.
+their existing launch event. With at least 100 pixels of rise and room below
+the HUD, Henry tucks and cheers once near the top of a spring flight. Show
+his boots again before landing. Ordinary jumps, short bounces, slime stomps,
+the treehouse cushion and reduced motion keep their usual airborne poses.
+Damage, recovery or landing ends the trick immediately.
+
+Damage brightens Henry's sprite and fades it during protection, preserving
+his silhouette. Limit the count and lifetime of effects, freeze them on
+pause, clear them on replay or level changes and reduce nonessential motion
+with the system preference. Effects never change simulation, pickup counts,
+health rules or sound timing. No progress is persisted.
 
 
 ### Per-level soundtrack (#108)
@@ -380,6 +400,19 @@ primary position and **Again** remains below it.
   Tab, Space, Enter, D-pad, stick, face buttons, click and tap. A held input
   must never confirm an action on a new screen. Check results and the
   sticker book at 426 × 240, 320 px wide and desktop sizes.
+
+## Running and sliding (#298, #299)
+
+At a brisk downhill run, show short tapered streaks behind Henry in either
+direction. On Frost Ridge ice, use a small fan of snow at his boots instead.
+Braking or turning kicks up a stronger puff in the direction of the skid.
+Use actual travel and terrain contact. Stop emitting when he leaves the
+surface, stands still or rides a platform. Let existing marks fade quickly.
+
+Keep Henry, landings, pickups and the Race display clear. Pause freezes the
+effects. Recovery, room changes, camera jumps and new runs clear them.
+Reduced motion disables both. These cues change no movement, controls,
+collision, camera, timing or rewards in either mode.
 
 ## Trail scenery
 
