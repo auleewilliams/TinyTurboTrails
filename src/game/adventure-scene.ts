@@ -355,7 +355,9 @@ export class AdventureScene implements Scene {
       && this.screens.state === 'playing'
       && (!this.level.finish.supportOnly || (this.player.onGround
         && Math.abs(this.player.y + DEFAULT_MOVEMENT.height - this.level.finish.y) < 2));
-    this.race?.recorder.capture(this.run.seconds, this.player, this.elapsed, this.run.invulnerableSeconds > 0, finished);
+    this.race?.recorder.capture(this.run.seconds, this.player, this.elapsed, {
+      hurt: this.run.invulnerableSeconds > 0, finish: finished, springPose: this.feedback.springPose(this.player),
+    });
     if (finished) {
       // Completion owns the sticker, even if score qualification is slow or offline.
       this.screens.complete(this.run.collectedGems.size);
@@ -441,7 +443,7 @@ export class AdventureScene implements Scene {
     const trail = backgroundOnly || finish ? undefined : this.feedback.trail;
     drawWorld(ctx, this.world, this.level, {
       position: camera.position, trail, snowball: this.snowball,
-      drawGhost: ghost && (() => drawGhost(ctx, this.henry, ghost, camera.position)),
+      drawGhost: ghost && (() => drawGhost(ctx, this.henry, ghost, camera.position, this.reducedMotion)),
     },
       (entity) => finish ? entity.kind === 'decoration' : isEntityActive(this.run, entity.id), (entity) => ({ ...entityPosition(this.run, entity),
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,

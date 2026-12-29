@@ -1,3 +1,4 @@
+import type { SpringPose } from '../art/henry';
 import { animationFor, MAX_STEP_SECONDS, type Facing, type MovementAnimation, type Player } from './movement';
 
 const SAMPLE_SECONDS = 1 / 30;
@@ -10,6 +11,7 @@ export interface GhostPose {
   readonly y: number;
   readonly facing: Facing;
   readonly animation: MovementAnimation;
+  readonly springPose?: SpringPose;
   readonly animationSeconds: number;
 }
 
@@ -26,7 +28,8 @@ export class GhostRecorder {
 
   interrupt(): void { this.interrupted = true; }
 
-  capture(seconds: number, player: Player, animationSeconds: number, hurt = false, finish = false): void {
+  capture(seconds: number, player: Player, animationSeconds: number,
+    { hurt, finish, springPose }: { hurt?: boolean; finish?: boolean; springPose?: SpringPose } = {}): void {
     if (!this.samples) return;
     const last = this.samples.at(-1);
     if (last && seconds <= last.seconds) return;
@@ -39,7 +42,7 @@ export class GhostRecorder {
       || Math.abs(player.x - last.x) > 48 || Math.abs(player.y - last.y) > 240);
     const cut = this.interrupted || !!gap;
     this.samples.push({ seconds, x: player.x, y: player.y, facing: player.facing,
-      animation: hurt ? 'fall' : animationFor(player), animationSeconds, cut });
+      animation: hurt ? 'fall' : animationFor(player), springPose: hurt ? undefined : springPose, animationSeconds, cut });
     this.interrupted = false;
   }
 
@@ -64,6 +67,6 @@ export function ghostAt(trace: GhostTrace | undefined, seconds: number): GhostPo
   return {
     x: a.x + (b.x - a.x) * fraction,
     y: a.y + (b.y - a.y) * fraction,
-    facing: a.facing, animation: a.animation, animationSeconds: a.animationSeconds + seconds - a.seconds,
+    facing: a.facing, animation: a.animation, springPose: a.springPose, animationSeconds: a.animationSeconds + seconds - a.seconds,
   };
 }

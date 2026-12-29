@@ -74,7 +74,7 @@ it('interpolates a run but never bridges a recovery, camera gap or finish', () =
   recorder.capture(0.1, player, 0.1);
   recorder.interrupt();
   player.x += 20;
-  recorder.capture(0.2, player, 0.2, true);
+  recorder.capture(0.2, player, 0.2, { hurt: true });
   player.x += 600;
   recorder.capture(0.3, player, 0.3);
   recorder.capture(0.4, player, 0.4);

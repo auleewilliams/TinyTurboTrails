@@ -32,7 +32,9 @@ const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePress
 function createScene(mode: PlayMode = 'Explore') {
   const scene = new AdventureScene({} as never, {} as never, Object.fromEntries(LEVELS.map(l => [l.atlas, {} as never])), new SilentAudio(), QUARRY_RUN);
   scene.startSelected(mode);
-  return { scene, live: scene as unknown as { player: Player; run: RunState; events: { type: string }[] } };
+  return { scene, live: scene as unknown as {
+    player: Player; run: RunState; events: { type: string }[]; platforms: ReturnType<typeof platformBodiesAt>;
+  } };
 }
 function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
   const live = scene as unknown as { player: Player; run: RunState; events: { type: string }[] };
@@ -167,20 +169,31 @@ it('rides lifts C, B and A before the arch, then descends for three stars and a 
   expect(scene.specialTotal).toBe(0);
 });
 
-it('lets Henry choose both hoppers on the rim while the Race and return lifts wait', () => {
+it('lets Henry choose both hoppers on the rim while the Race, replay and return lifts wait', () => {
   const { scene, live } = createScene('Race');
+  drive(scene, QUARRY_DESCENT);
+  for (let i = 0; i < 120 && scene.screenState === 'playing'; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
+  expect(scene.screenState).toBe('finish');
+  scene.activateFinish('Again');
+  scene.ghostEnabled = true;
   expect(scene.discoveryDescription).toContain('full hopper');
   expect(scene.menuTargets).toHaveLength(0);
   scene.handleMenuInput({ ...neutral, activityPressed: true });
   expect(scene.inStation).toBe(false);
   for (let i = 0; i < 20; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
   expect(scene.discoveryDescription).toContain('Minecart with');
-  const before = { x: scene.playerX, time: live.run.seconds, score: scene.competitiveScore, health: live.run.health };
+  const snapshot = () => ({
+    x: scene.playerX, time: live.run.seconds, score: scene.competitiveScore, health: live.run.health,
+    ghost: scene.ghostPose, lifts: live.platforms.filter(body => body.id.startsWith('quarry-lift-')).map(body => body.y),
+  });
+  const before = snapshot();
+  expect(before.ghost?.x).toBeCloseTo(before.x);
   const advance = (frames: number) => {
     for (let i = 0; i < frames; i++) scene.update(1 / 60, neutral);
   };
   const press = (label: string) => scene.menuTargets.find(target => target.label === label)!.action();
   press('Minecart');
+  expect(scene.ghostPose).toBeUndefined();
   advance(40);
   scene.handleMenuInput({ ...neutral, activityHeld: true, horizontal: 1, jumpPressed: true });
   expect(scene.stationDescription).toContain('Choose a hopper');
@@ -199,9 +212,10 @@ it('lets Henry choose both hoppers on the rim while the Race and return lifts wa
   advance(54);
   expect(scene.stationDescription).toContain('Heart hopper filled');
   press('Exit');
-  expect({ x: scene.playerX, time: live.run.seconds, score: scene.competitiveScore, health: live.run.health }).toEqual(before);
+  expect(snapshot()).toEqual(before);
   expect(scene.playerVelocityX).toBe(0);
   scene.update(1 / 60, { ...neutral, jumpPressed: true });
+  expect(scene.ghostPose!.x).toBeGreaterThan(before.x);
   expect(scene.menuTargets).toHaveLength(0);
   expect(live.run.seconds).toBeGreaterThan(before.time);
   for (let i = 0; i < 42; i++) scene.update(1 / 60, { ...neutral, horizontal: -1 });

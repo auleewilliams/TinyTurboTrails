@@ -1,5 +1,5 @@
 import { drawCenteredText, UI_FONT } from '../art/interface-text';
-import type { HenryManifest } from '../art/henry';
+import { springFrame, type HenryManifest, type SpringPose } from '../art/henry';
 import { DEFAULT_MOVEMENT, surfaceAt, surfaceY, type Player } from './movement';
 import { entityState, type RunEvent, type RunState } from './interactions';
 import { POINTS } from './scoring';
@@ -96,14 +96,16 @@ export class Feedback {
   }
   /** A tuck and a two-frame cheer, timed by the existing flight. Velocity crosses
    * this window once, then hands back to the ordinary boots-down fall. */
-  springFrame(manifest: HenryManifest, player: Readonly<Player>, cameraY: number, reducedMotion: boolean): number | undefined {
+  springPose(player: Readonly<Player>): SpringPose | undefined {
     const launchY = this.flight?.springY;
-    if (reducedMotion || player.onGround || launchY === undefined) return;
-    // A released, low bounce rises about 82px. Leave room for the hat below the HUD.
-    if (launchY - player.y < 100 || player.y - cameraY < 34 || player.vy < -255 || player.vy > 35) return;
-    const { jump, celebrate } = manifest.animations;
-    if (player.vy < -155) return jump.frames[0];
-    return celebrate.frames[player.vy < -80 ? 3 : 4];
+    if (player.onGround || launchY === undefined) return;
+    // A released, low bounce rises about 82px.
+    if (launchY - player.y < 100 || player.vy < -255 || player.vy > 35) return;
+    if (player.vy < -155) return 'tuck';
+    return player.vy < -80 ? 'reach' : 'cheer';
+  }
+  springFrame(manifest: HenryManifest, player: Readonly<Player>, cameraY: number, reducedMotion: boolean): number | undefined {
+    return springFrame(manifest, this.springPose(player), player.y - cameraY, reducedMotion);
   }
   springScale(entityId: string, reducedMotion: boolean): number {
     const effect = this.effects.find((candidate) => candidate.kind === 'spring' && candidate.entityId === entityId);

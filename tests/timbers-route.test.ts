@@ -1,6 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import manifest from '../public/assets/henry/manifest.json';
 import type { Feedback } from '../src/game/feedback';
+import type { RaceAttempt } from '../src/game/race-timing';
+import { ghostAt } from '../src/game/race-ghost';
+import { drawGhost } from '../src/art/ghost';
+import { textContext } from './text-context';
 import type { Camera } from '../src/world/camera';
 import { AdventureScene } from '../src/game/adventure-scene';
 import type { GameAudio } from '../src/core/audio';
@@ -251,9 +255,9 @@ it('cheers once over the balcony and puts the boots down before the same landing
   function shortcut(reducedMotion: boolean) {
     vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
     const cues: string[] = [];
-    const route = pilot(effect => cues.push(effect));
+    const route = pilot(effect => cues.push(effect), 'Race');
     const { scene, player, run, tick } = route;
-    const { feedback, camera } = scene as unknown as { feedback: Feedback; camera: Camera };
+    const { feedback, camera, race } = scene as unknown as { feedback: Feedback; camera: Camera; race: RaceAttempt };
     toMiddle(route);
     cues.length = 0;
     let posing = false, sequences = 0, bootsReady = false;
@@ -273,6 +277,19 @@ it('cheers once over the balcony and puts the boots down before the same landing
       expect(poses.size).toBeGreaterThan(1);
       expect(manifest.animations.celebrate.frames.some(id => poses.has(id))).toBe(true);
       expect(bootsReady).toBe(true);
+      // Between samples the ghost holds the cheer, unless motion is now reduced.
+      const trace = race.recorder.trace!;
+      const apex = trace.find(sample => sample.springPose === 'cheer')!;
+      const replay = ghostAt(trace, apex.seconds + 1 / 60)!;
+      const ctx = textContext();
+      const draw = vi.fn();
+      ctx.drawImage = draw;
+      const art = { manifest, atlas: {} as HTMLImageElement };
+      drawGhost(ctx, art, replay, camera.position);
+      drawGhost(ctx, art, replay, camera.position, true);
+      const cheers = manifest.animations.celebrate.frames.map(id => manifest.frames[id]);
+      const drawn = draw.mock.calls.map(([, x, y]) => cheers.some(frame => frame.x === x && frame.y === y));
+      expect(drawn).toEqual([true, false]);
     }
     expect(cues.filter(cue => ['spring', 'sweep', 'star'].includes(cue))).toEqual(['spring', 'sweep', 'star']);
     return { player, camera: camera.position, time: run.seconds, gems: run.collectedGems, stars: run.collectedSpecials };

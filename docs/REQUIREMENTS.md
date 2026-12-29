@@ -253,8 +253,10 @@ translucent Henry behind the live player only when the same fastest finish
 used for comparisons has a replay. Use world coordinates, the live camera
 and the Race clock. Respect pause, focus loss and time spent in side rooms
 or activities. Interpolate ordinary movement and skip gaps, room transitions
-and recoveries. Hide the replay outside the camera, inside the treehouse and
-at the end of either run. It has no gameplay, camera, sound or rumble effects.
+and recoveries. Replay big spring poses with the same HUD clearance and
+current reduced-motion setting as Henry. Hide the replay outside the camera,
+inside the treehouse or an activity, and at the end of either run. It has
+no gameplay, camera, sound or rumble effects.
 
 Keep one bounded replay per trail plus the current attempt, only in memory.
 Discard abandoned attempts. A run longer than ten minutes can set a time

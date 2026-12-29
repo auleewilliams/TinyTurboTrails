@@ -16,6 +16,15 @@ export interface HenryAssets {
 }
 export interface HenryPreviewAssets extends HenryAssets { reference: HTMLImageElement }
 
+export type SpringPose = 'tuck' | 'reach' | 'cheer';
+
+/** Live and replayed launches share the current camera clearance and motion preference. */
+export function springFrame(manifest: HenryManifest, pose: SpringPose | undefined, screenY: number, reducedMotion: boolean): number | undefined {
+  if (!pose || reducedMotion || screenY < 34) return;
+  const { jump, celebrate } = manifest.animations;
+  return pose === 'tuck' ? jump.frames[0] : celebrate.frames[pose === 'reach' ? 3 : 4];
+}
+
 export function validateManifest(value: unknown, width: number, height: number): asserts value is HenryManifest {
   const data = value as HenryManifest;
   if (!data || !data.logicalSize || !data.anchor ||
