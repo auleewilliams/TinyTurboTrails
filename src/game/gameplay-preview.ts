@@ -73,8 +73,9 @@ export class GameplayPreviewScene implements Scene {
     const hurt = this.run.invulnerableSeconds > 0;
     const name = hurt ? 'fall' : animationFor(this.player);
     const clip = this.henry.manifest.animations[name];
-    const frame = this.henry.manifest.frames[animationFrame(clip, this.elapsed)];
     const offset = this.camera.position;
+    const trick = hurt ? undefined : this.feedback.springFrame(this.henry.manifest, this.player, offset.y, this.reducedMotion);
+    const frame = this.henry.manifest.frames[trick ?? animationFrame(clip, this.elapsed)];
     this.feedback.draw(ctx, this.world, offset, this.reducedMotion);
     ctx.save();
     // Fade only opaque sprite pixels: Henry's silhouette never becomes a rectangle.

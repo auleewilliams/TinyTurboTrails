@@ -261,11 +261,17 @@ With reduced motion, hold the highlights still. Both cues respect Sound,
 pause and focus. Neither adds a bonus or delays play.
 
 Meaningful landings use the shipped dust art. Springs compress and release on
-their existing launch event. Damage brightens Henry's
-sprite and fades it during protection, preserving his silhouette. Presentation
-has bounded counts and lifetimes, freezes on pause, clears on replay/level changes,
-and reduces nonessential motion with the system preference. Effects never change
-simulation, pickup counts, health rules or sound timing. No progress is persisted.
+their existing launch event. With at least 100 pixels of rise and room below
+the HUD, Henry tucks and cheers once near the top of a spring flight. Show
+his boots again before landing. Ordinary jumps, short bounces, slime stomps,
+the treehouse cushion and reduced motion keep their usual airborne poses.
+Damage, recovery or landing ends the trick immediately.
+
+Damage brightens Henry's sprite and fades it during protection, preserving
+his silhouette. Limit the count and lifetime of effects, freeze them on
+pause, clear them on replay or level changes and reduce nonessential motion
+with the system preference. Effects never change simulation, pickup counts,
+health rules or sound timing. No progress is persisted.
 
 
 ### Per-level soundtrack (#108)
