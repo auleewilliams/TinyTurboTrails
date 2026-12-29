@@ -1,4 +1,16 @@
 import { MAX_STEP_SECONDS, type Player } from './movement';
+import type { GameAudio } from '../core/audio';
+import type { RunEvent } from './interactions';
+
+/** A star or completed arc takes the place of coincident gem and flag sounds. */
+export function playRunSounds(audio: GameAudio, events: readonly RunEvent[], cue?: 'star' | 'sweep'): void {
+  if (events.some(event => event.type === 'squash')) audio.play('squash');
+  if (cue) audio.play(cue);
+  for (const event of events) {
+    if (event.type === 'spring' || event.type === 'damage') audio.play(event.type);
+    else if (!cue && (event.type === 'gem' || event.type === 'checkpoint')) audio.play(event.type);
+  }
+}
 
 /** Shared with the dust puff: only an airborne-to-grounded impact above 180px/s. */
 export function isMeaningfulLanding(wasGrounded: boolean, previousVelocityY: number, player: Readonly<Player>): boolean {

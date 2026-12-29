@@ -114,3 +114,25 @@ contact can only age existing marks. One set of lines or up to three small
 fans last at most 0.2 seconds on the run clock. Pause stops that clock,
 and reduced motion omits the marks. Landing dust and sounds still use
 their usual impact threshold.
+
+## One-jump gem sweeps
+
+Run right past the three low Plains gems and tap Jump at the first daisies.
+Catch all three gems over the crest to see white and blue glints trace the
+arc. To compare, restart and hold Jump a little later, just past the first
+high gem. Turn around and jump back for the leftovers. Collecting all six
+opening gems is worth 600 Race points either way.
+
+| Trail | Eligible jump | Gem IDs in route order |
+| --- | --- | --- |
+| Plains | Tap at the meadow daisies | `gem-004` to `gem-006` |
+| Plains | Hold Jump at the final daisies, before the second L | `gem-029` to `gem-032` |
+| Treetop Timbers | Run left onto the middle spring toward the balcony star | `timber-gem-023`, `timber-gem-024` |
+| Frost Ridge | Hold Jump on the High Ledges spring, ease off Right briefly on the way up, then steer right | `frost-bonus-1` to `frost-bonus-3` |
+| Sandy Cove | Hold Jump just as Henry reaches the gem on the middle bay ledge | `cove-bonus-4`, `cove-gem-30`, `cove-gem-31` |
+| Sandy Cove | Keep running right onto the spring toward the castle | `cove-bonus-3`, `cove-bonus-5`, `cove-bonus-6` |
+
+Only fresh pickups between launch and touchdown count, in either direction.
+On the middle bay ledge, walking into the takeoff gem before jumping still
+earns that gem. It leaves the jump short of a sweep. Reduced motion holds
+the glints in place and muting keeps the visual cue.

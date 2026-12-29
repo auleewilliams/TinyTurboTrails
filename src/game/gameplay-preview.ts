@@ -1,5 +1,5 @@
 import type { GameAudio } from '../core/audio';
-import { FootstepCadence, isMeaningfulLanding } from './movement-audio';
+import { FootstepCadence, isMeaningfulLanding, playRunSounds } from './movement-audio';
 import type { InputFrame } from '../core/input';
 import type { Scene } from '../core/scene';
 import { animationFrame } from '../art/animation';
@@ -55,15 +55,9 @@ export class GameplayPreviewScene implements Scene {
     if (this.player.y > this.level.height + 80) recoverFromFall(this.run, this.player, this.events, this.level);
     if (!wasGrounded || this.events.some(event => event.type === 'recover' || event.type === 'damage' || event.type === 'spring')) this.footsteps.reset();
     else if (this.footsteps.step(step, this.player, previousPosition.x)) this.audio.play('footstep');
-    this.feedback.consume(this.events, this.level);
+    const cue = this.feedback.consume(this.events, this.level, undefined, { player: this.player, previousVelocityY });
     this.hud.consume(this.events);
-    if (this.events.some(event => event.type === 'squash')) this.audio.play('squash');
-    for (const event of this.events) {
-      if (event.type === 'gem') this.audio.play('gem');
-      else if (event.type === 'checkpoint') this.audio.play('checkpoint');
-      else if (event.type === 'spring') this.audio.play('spring');
-      else if (event.type === 'damage') this.audio.play('damage');
-    }
+    playRunSounds(this.audio, this.events, cue);
     this.hud.update(step, input, this.level, this.player.x, this.feedback.checkpointSeconds > 0
       || this.run.invulnerableSeconds > 0, this.player.y + DEFAULT_MOVEMENT.height, this.feedback.effects);
     this.camera.update(this.player.x, this.player.y);
