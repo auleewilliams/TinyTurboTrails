@@ -375,11 +375,35 @@ const silentAudio: GameAudio = {
   play: () => {}, stop: () => {}, dispose: () => {},
 };
 
-it('uses the run clock for weather, freezes it on pause and resets it on replay', () => {
+function quarryScene(): AdventureScene {
   const rollout = JSON.parse(readFileSync(new URL('../public/assets/quarry/rollout-v1/manifest.json', import.meta.url), 'utf8'));
-  const quarryAssets = { ...worldAssets, quarryRollout: { manifest: rollout, images: Object.fromEntries(Object.keys(rollout.platforms).map(id => [id, {} as HTMLImageElement])) } };
+  const quarryAssets = { ...worldAssets, minecart: {} as HTMLImageElement,
+    quarryRollout: { manifest: rollout, images: Object.fromEntries(Object.keys(rollout.platforms).map(id => [id, {} as HTMLImageElement])) } };
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(quarryAssets), silentAudio, QUARRY_RUN);
   scene.startSelected();
+  return scene;
+}
+
+it('shows the current control at the lever and keeps the picture non-interactive', () => {
+  const scene = quarryScene();
+  const labels = (source: 'controller' | 'keyboard' | 'touch') => {
+    scene.update(1 / 60, { ...start, jumpPressed: false, source });
+    const { ctx, texts } = recordingContext();
+    scene.render(ctx);
+    return texts.map(label => label.text);
+  };
+  expect(labels('keyboard')).not.toContain('Minecart');
+  for (let i = 0; i < 20; i++) scene.update(1 / 60, { ...start, jumpPressed: false, horizontal: 1 });
+  expect(labels('keyboard')).toEqual(expect.arrayContaining(['E', 'Minecart']));
+  expect(labels('controller')).toEqual(expect.arrayContaining(['D-UP', 'Minecart']));
+  const touch = labels('touch');
+  expect(touch).toContain('Minecart');
+  expect(touch).not.toContain('D-UP');
+  expect(scene.inStation).toBe(false);
+});
+
+it('uses the run clock for weather, freezes it on pause and resets it on replay', () => {
+  const scene = quarryScene();
   const run = (scene as unknown as { run: RunState }).run;
   run.seconds = 37.5;
   const sample = () => {

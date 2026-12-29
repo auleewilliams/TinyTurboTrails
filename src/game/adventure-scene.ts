@@ -21,7 +21,7 @@ import { hitFlashAtlas } from '../art/hit-flash';
 import { drawFacingSprite } from '../art/sprite';
 import { animationFor, createPlayer, simulatePlayer, surfaceY, DEFAULT_MOVEMENT, type Facing, type PlatformBody, type Player } from './movement';
 import { platformBodiesAt } from './platforms';
-import { activeLedgePlatforms, createRun, entityPosition, isEntityActive, nearbySandPile, recoverFromFall, stepEntities, tickRun, type EntityState, type RunEvent, type RunState } from './interactions';
+import { activeLedgePlatforms, createRun, entityPosition, entityState, isEntityActive, nearbySandPile, recoverFromFall, stepEntities, tickRun, type EntityState, type RunEvent, type RunState } from './interactions';
 import { canPushSnowball, snowballAt, type Snowball } from './snowball';
 import { drawPushPrompt, pushTarget } from '../world/snowman';
 import { CastleBuilder, Sandcastle } from './castle-builder';
@@ -38,7 +38,8 @@ import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
 import { Camera } from '../world/camera';
 import { drawWorld, drawWorldForeground } from '../world/renderer';
-import { drawCastlePicture, drawCastleBuilder, PALETTE, sandcastleTarget } from '../world/sandcastle';
+import { CUE_DESCRIPTION, drawDiscovery, pictureCue, type DiscoveryCue } from '../world/discovery';
+import { drawCastleBuilder, PALETTE, sandcastleTarget } from '../world/sandcastle';
 import { drawPorch, drawTreehouse } from '../world/treehouse';
 import { enteringTreehouse, PORCH, TreehouseVisit, type TreehouseRoom } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
@@ -66,6 +67,8 @@ export class AdventureScene implements Scene {
   private arrivalAge = Infinity;
   private station?: Minecart | YardCrane | CastleBuilder;
   private readonly yardBlocks: Placement[] = [];
+  private filledHopper?: Minecart['hopper'];
+  private visitedTreehouse = false;
   stationRevision = 0;
   private flockAge = Infinity;
   private elapsed = 0;
@@ -127,14 +130,16 @@ export class AdventureScene implements Scene {
   get snowball(): Snowball | undefined {
     if (this.level.id === 'frost') return snowballAt(this.run.seconds, this.run.snowballPushedAt);
   }
+  private get onTrail(): boolean {
+    return this.screenState === 'playing' && !this.educationOverlay.open && !this.station && !this.treehouse;
+  }
   private get pushLabel(): string {
-    if (this.level.id !== 'frost' || this.screenState !== 'playing' || this.educationOverlay.open
-      || !canPushSnowball(this.player, this.level)) return '';
+    if (!this.onTrail || this.level.id !== 'frost' || !canPushSnowball(this.player, this.level)) return '';
     const phase = this.snowball?.phase;
     return phase === 'ready' ? 'Push' : phase === 'snowman' ? 'Roll again' : '';
   }
   get snowballDescription(): string {
-    if (this.screenState !== 'playing' || this.educationOverlay.open) return '';
+    if (!this.onTrail) return '';
     const ball = this.snowball;
     if (!ball) return '';
     if (this.pushLabel) return this.pushLabel + ' with E, D-pad Up or a tap.';
@@ -149,7 +154,7 @@ export class AdventureScene implements Scene {
   }
   get inStation(): boolean { return !!this.station; }
   private get entrance(): StationEntrance | undefined {
-    if (this.screenState !== 'playing' || this.station || this.educationOverlay.open) return;
+    if (!this.onTrail) return;
     if (this.level.id === 'quarry' && withinReach(this.player, MINECART_LEVER)) return MINECART_LEVER;
     if (this.level.id === 'sunset' && withinReach(this.player, YARD_CRANE)) return YARD_CRANE;
   }
@@ -182,23 +187,59 @@ export class AdventureScene implements Scene {
   aimStation(x: number, y: number): void { this.station?.aim(x, y); }
 
   private get sandPile(): EntityState | undefined {
-    if (this.screenState !== 'playing' || this.station || this.educationOverlay.open) return;
+    if (!this.onTrail || this.level.id !== 'cove') return;
     return nearbySandPile(this.run, this.level, this.player);
   }
 
-  private get castlePicture(): { x: number; y: number } | undefined {
-    if (this.level.id !== 'cove' || this.screenState !== 'playing' || this.educationOverlay.open || this.station || this.sandPile) return;
-    const pile = this.level.entities.find(entity => entity.kind === 'sand-pile');
-    if (!pile || entityPosition(this.run, pile).castle) return;
-    const camera = this.camera.position;
-    const x = Math.round(pile.x - camera.x), y = Math.round(pile.y - camera.y) - 76;
-    // Wait for the whole thought to fit. Let Henry jump through the space above the pile.
-    if (x < 28 || x > 398 || y < 76 || (Math.abs(this.player.x - pile.x) < 44 && !this.player.onGround)) return;
-    return { x, y };
+  /** One suggestion, behind Henry. Actual controls still come only from the reach checks. */
+  private get invitation(): DiscoveryCue | undefined {
+    if (!this.onTrail) return;
+    const camera = this.camera.position, player = this.player;
+    switch (this.level.id) {
+      case 'cove': {
+        const pile = this.level.entities.find(entity => entity.kind === 'sand-pile');
+        if (!pile || this.sandPile || entityState(this.run, pile.id)?.castle) return;
+        return pictureCue('castle', pile, camera, player.x);
+      }
+      case 'quarry':
+        if (!this.entrance && !this.filledHopper) return pictureCue('hopper', MINECART_LEVER, camera, player.x);
+        return;
+      case 'sunset':
+        if (!this.entrance && !this.yardBlocks.length) return pictureCue('block', YARD_CRANE, camera, player.x);
+        return;
+      case 'plains': {
+        // The first keyboard or pad lesson already calls for a jump above this arc.
+        if (this.inputSource !== 'touch' && this.hud.hint === 'Jump' && this.hud.hintY !== undefined) return;
+        const patch = this.level.entities.find(e => e.butterflyPatch && Math.abs(e.x - player.x) < 135);
+        if (!patch || entityState(this.run, patch.id)?.butterflies?.inviting === false) return;
+        const x = Math.round(patch.x - camera.x) - 12;
+        if (x >= 10 && x <= 416) return { kind: 'jump', x, y: Math.round(patch.y - camera.y) - 46 };
+        return;
+      }
+      case 'frost': {
+        const ball = this.snowball;
+        if (ball?.phase !== 'ready' || this.pushLabel || player.platformId !== null) return;
+        const x = Math.round(ball.x - camera.x), y = Math.round(surfaceY(this.level, ball.x) - camera.y);
+        const bottom = x < 140 || x > 295 ? 164 : 232;
+        if (x >= 12 && x <= 386 && y > 82 && y <= bottom) return { kind: 'push', x: x + 25, y: y - 11 };
+        return;
+      }
+      case 'timbers': {
+        const x = Math.round(PORCH.x - camera.x), y = Math.round(PORCH.y - camera.y);
+        if (this.visitedTreehouse || x < 20 || y < 100 || y > 168) return;
+        const onPorch = player.onGround && player.platformId === PORCH.support;
+        const direction = player.x < PORCH.x ? 'right' : 'left';
+        return { kind: onPorch ? direction : 'door', x, y: y - 23 };
+      }
+    }
+  }
+
+  get discoveryDescription(): string {
+    const cue = this.invitation;
+    return cue ? CUE_DESCRIPTION[cue.kind] : this.stationDescription || this.sandcastleDescription || this.snowballDescription;
   }
 
   get sandcastleDescription(): string {
-    if (this.castlePicture) return 'A picture of a sandcastle above the spade.';
     const pile = this.sandPile;
     if (!pile) return '';
     return (pile.castle ? 'Sandcastle built! Decorate' : 'Build a sandcastle') + ' with E, D-pad Up or a tap.';
@@ -241,6 +282,7 @@ export class AdventureScene implements Scene {
     this.events = [];
     if (this.station) {
       const sound = this.station.step(seconds);
+      if (this.station instanceof Minecart && this.station.phase === 'filled') this.filledHopper = this.station.hopper;
       if (sound) this.audio.play(sound);
       return;
     }
@@ -342,6 +384,7 @@ export class AdventureScene implements Scene {
       this.hud.locationSeconds = 0;
       this.flockAge = this.arrivalAge = Infinity;
       this.doorwayDirection = direction;
+      this.visitedTreehouse = true;
       this.treehouse = new TreehouseVisit();
     }
   }
@@ -385,11 +428,11 @@ export class AdventureScene implements Scene {
         checkpointActive: entity.kind === 'checkpoint' && this.run.checkpointId === entity.id,
         springScale: entity.kind === 'spring' ? this.feedback.springScale(entity.id, this.reducedMotion) : undefined }), this.platforms,
       this.run.seconds, this.reducedMotion, this.snowball);
-    if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position);
-    if (this.world.crane) drawYardEntrance(ctx, this.world.crane, camera.position);
+    if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position, this.filledHopper);
+    if (this.world.crane) drawYardEntrance(ctx, this.world.crane, camera.position, this.yardBlocks);
     if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.arrivalAge, this.reducedMotion);
-    const picture = !backgroundOnly && this.castlePicture;
-    if (picture && this.world.sandcastle) drawCastlePicture(ctx, this.world.sandcastle, picture.x, picture.y);
+    const cue = !backgroundOnly && this.invitation;
+    if (cue) drawDiscovery(ctx, this.world, cue, this.reducedMotion ? 0 : this.run.seconds);
     const pile = this.sandPile;
     if (this.screens.state === 'playing') {
       this.drawLetters(ctx);
@@ -422,12 +465,13 @@ export class AdventureScene implements Scene {
     const progress = this.hud.progress(this.level, this.player.x, this.player.y + DEFAULT_MOVEMENT.height);
     const camera = this.camera.position;
     const showHints = !paused && !this.treehouse;
+    const showLesson = showHints && !this.entrance && !this.sandPile && !this.pushLabel && !this.invitation;
     const notice = this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!'
       : this.hud.locationSeconds > 0 ? this.hud.location : '';
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
       scoreUnderBag: this.treehouse?.room === 'bell',
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
-      hint: showHints && !this.entrance && !this.sandPile && !this.castlePicture && !this.pushLabel ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
+      hint: showLesson ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
     if (this.hasWordActivity) drawCollectionBag(ctx, this.education, this.spelling?.pouch, this.ui);
     if (showHints && this.letterFlights.length) drawLetterFlights(ctx, this.letterFlights, this.reducedMotion, this.spelling?.tile);
@@ -679,6 +723,8 @@ export class AdventureScene implements Scene {
     this.treehouse = undefined;
     this.exitStation();
     this.yardBlocks.length = 0;
+    this.filledHopper = undefined;
+    this.visitedTreehouse = false;
     this.doorwayDirection = 0;
     this.flockAge = this.arrivalAge = Infinity;
     this.educationOverlay.close();
