@@ -3,7 +3,10 @@ import { drawTitle, TITLE_BUTTONS } from './title-screen';
 import { StickerBook } from './sticker-book';
 import type { StickerAssets } from '../art/stickers';
 import type { InterfaceKit } from '../art/interface-kit';
-import { advanceMapMarker, drawOverworld, OVERWORLD_LAYOUT, placeBounds, timeBonusHint, trailName, TrailSession, type MenuTarget, type PlayMode } from './overworld';
+import { MapBus } from './bus-route';
+import { drawBusRide, RIDE_SECONDS, SKIP_RIDE } from './bus-ride';
+import type { TrailBusAssets } from '../art/trail-bus';
+import { drawOverworld, OVERWORLD_LAYOUT, placeBounds, timeBonusHint, trailName, TrailSession, type MenuTarget, type PlayMode } from './overworld';
 import { scoreRun, type CompetitiveScore } from './scoring';
 import type { ScoreSession } from './score-session';
 import { bestTimeLabel, RaceAttempt, type RaceRecord, type RaceResult } from './race-timing';
@@ -92,9 +95,24 @@ export class AdventureScene implements Scene {
   readonly stickerBook: StickerBook;
   private finishIndex = 0;
   private menuArmed = true;
-  private marker: number;
+  private readonly marker: MapBus;
+  private departure = 0;
   private inputSource: InputSource = 'keyboard';
-  constructor(private readonly titleArtwork: HTMLImageElement, private readonly henry: HenryAssets, private readonly worlds: WorldAssetMap, private readonly audio: GameAudio, level: LevelData, private readonly mapBackground?: HTMLImageElement, private readonly rumble?: GameRumble, private readonly stickers?: StickerAssets, private readonly ui?: InterfaceKit, private readonly scores?: ScoreSession, private readonly openSettings?: () => void) {
+
+  constructor(
+    private readonly titleArtwork: HTMLImageElement,
+    private readonly henry: HenryAssets,
+    private readonly worlds: WorldAssetMap,
+    private readonly audio: GameAudio,
+    level: LevelData,
+    private readonly mapBackground?: HTMLImageElement,
+    private readonly rumble?: GameRumble,
+    private readonly stickers?: StickerAssets,
+    private readonly ui?: InterfaceKit,
+    private readonly scores?: ScoreSession,
+    private readonly openSettings?: () => void,
+    private readonly bus?: TrailBusAssets,
+  ) {
     this.stickerBook = new StickerBook(this.session, worlds, stickers, ui);
     const missing = [...new Set(LEVELS.map((candidate) => candidate.atlas))]
       .filter((atlas) => !worlds[atlas]);
@@ -102,7 +120,7 @@ export class AdventureScene implements Scene {
     this.level = level;
     const levelIndex = LEVELS.indexOf(level);
     this.selectedIndex = levelIndex >= 0 ? levelIndex : 0;
-    this.marker = this.selectedIndex;
+    this.marker = new MapBus(this.selectedIndex);
     this.player = createPlayer(level.start.x, level, level.start.y);
     this.run = createRun(level);
     this.camera = Camera.forLevel(level);
@@ -275,7 +293,12 @@ export class AdventureScene implements Scene {
     if (this.screens.state === 'finish') this.celebration.update(seconds);
     if (!this.station) this.elapsed += seconds;
     const screen = this.screenState;
-    if (screen === 'map') this.marker = advanceMapMarker(this.marker, this.selectedIndex, seconds, this.reducedMotion);
+    if (screen === 'travelling') {
+      if (input.jumpPressed || this.reducedMotion || this.elapsed + 1e-8 >= RIDE_SECONDS) this.beginRun();
+      else this.audio.syncBusRide?.(this.elapsed);
+      return;
+    }
+    if (screen === 'map') this.marker.advance(this.selectedIndex, seconds, this.reducedMotion);
     if (screen === 'title' || screen === 'map' || screen === 'finish') {
       if (!this.menuArmed) {
         if (!input.jumpHeld && !input.jumpPressed && !input.horizontal && !input.vertical) this.menuArmed = true;
@@ -406,6 +429,13 @@ export class AdventureScene implements Scene {
   }
 
   render(ctx: CanvasRenderingContext2D, backgroundOnly = false): void {
+    if (this.screenState === 'travelling' && this.bus) {
+      drawBusRide(ctx, {
+        from: this.departure, to: this.selectedIndex, seconds: this.elapsed, worlds: this.worlds,
+        art: this.bus, henry: this.henry, sticker: this.stickers?.[this.level.id], ui: this.ui,
+      }, backgroundOnly);
+      return;
+    }
     if (this.screenState === 'title' || this.screenState === 'map') {
       const backdrop = backgroundOnly || this.stickerBook.open;
       if (this.screenState === 'title') {
@@ -413,9 +443,9 @@ export class AdventureScene implements Scene {
           this.inputSource, this.elapsed, this.reducedMotion, backdrop);
       } else {
         drawOverworld(ctx, {
-          selected: this.selectedIndex, marker: this.marker, seconds: this.elapsed, reducedMotion: this.reducedMotion,
+          selected: this.selectedIndex, marker: this.marker, bus: this.bus?.bus,
           mode: this.mode, source: this.inputSource, results: this.session.results, bestTime: this.bestTime,
-          gems: this.worlds[LEVELS[this.selectedIndex].atlas].gems, henry: this.henry,
+          gems: this.worlds[LEVELS[this.selectedIndex].atlas].gems,
           background: this.mapBackground, artwork: this.stickers, ui: this.ui,
         }, backdrop);
       }
@@ -538,6 +568,7 @@ export class AdventureScene implements Scene {
     if (this.stickerBook.open) return this.stickerBook.confirmSelection();
     if (this.screenState === 'title') this.menuTargets[this.titleIndex].action();
     else if (this.screenState === 'map') this.startSelected();
+    else if (this.screenState === 'travelling') this.beginRun();
     else if (this.screenState === 'finish') this.activateFinish(this.finishActions[this.finishIndex].label);
   }
 
@@ -550,15 +581,28 @@ export class AdventureScene implements Scene {
     this.screens.openMap();
     if (this.screenState !== 'map') return;
     this.mode = mode;
-    this.marker = this.selectedIndex;
+    this.prepareTrail(true);
+  }
+
+  private prepareTrail(travel: boolean): void {
+    this.departure = Math.max(0, LEVELS.indexOf(this.level));
+    this.marker.advance(this.selectedIndex, 0, true);
     this.loadLevel(LEVELS[this.selectedIndex]);
+    this.selectionDirection = 0;
+    this.screens.start(travel && !!this.bus && !this.reducedMotion);
+    if (this.screenState === 'loading') this.beginRun();
+  }
+
+  private beginRun(): void {
+    if (this.screenState !== 'travelling' && this.screenState !== 'loading') return;
+    if (this.screenState === 'travelling') this.audio.stop();
+    this.elapsed = 0;
+    this.screens.loaded();
     if (this.mode === 'Race') {
       this.race = new RaceAttempt(this.level.id, this.bestRaces);
       this.race.recorder.capture(0, this.player, 0);
       this.scores?.begin(this.level);
     }
-    this.selectionDirection = 0;
-    this.screens.start(); this.screens.loaded();
     this.audio.startMusic(musicForLevel(this.level.id));
   }
 
@@ -566,7 +610,7 @@ export class AdventureScene implements Scene {
     if (this.screenState !== 'playing') return;
     // Re-enter the normal start path, including a fresh Race score session.
     this.screens.leave();
-    this.startSelected();
+    this.prepareTrail(false);
   }
 
   private get finishActions(): ReturnType<typeof finishChoices> {
@@ -598,12 +642,16 @@ export class AdventureScene implements Scene {
       this.audio.stop();
     } else {
       if (action === 'Next trail') this.selectedIndex++;
-      this.startSelected();
+      this.prepareTrail(action === 'Next trail');
     }
   }
 
   get menuTargets(): MenuTarget[] {
     if (this.stickerBook.open) return this.stickerBook.targets;
+    if (this.screenState === 'travelling') return [{
+      ...SKIP_RIDE, nativeSpace: true, selected: true, action: () => this.beginRun(),
+      description: `Skip the bus ride to ${this.selectedLevelName}. Press Space, Enter or a face button.`,
+    }];
     const station = this.station;
     if (station) return [
       { ...CONFIRM, label: station.action, nativeSpace: true, action: () => station.confirm() },

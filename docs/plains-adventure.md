@@ -6,8 +6,8 @@ open the map, or use **Stickers** or **Settings** and return to the title.
 
 Plains, Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove
 are open from the start. Press Left/Right or A/D, use the D-pad or left stick,
-or tap a place to select it. The path stops at each end. Henry follows your
-selection, and you can start immediately. The map uses short place names.
+or tap a stop to select it. The bus follows the dotted road in either direction.
+You can confirm before it reaches the stop. The map uses short place names.
 The card and native buttons use full trail names.
 
 Up selects **Explore**, Down selects **Race**. Space, Enter or a controller
@@ -19,7 +19,21 @@ after disconnect. See the [control table](../README.md#controls).
 
 The [illustrated map](../assets/source/overworld/PROVENANCE.md) replaces the
 grid and cached scenes. Local fonts, world, map and title assets load before
-play. Failures offer **Retry loading**.
+play. A missing required file offers **Retry loading**.
+
+## Riding the bus
+
+Choosing a mode on the map, **Play this trail** in the book or **Next trail**
+at the finish starts a five-second ride. The first trip leaves from Plains.
+Later trips leave from the last trail Henry played. Each trail has a
+[different shelter](../assets/source/trail-bus/PROVENANCE.md). The bus
+slows down, Henry hops onto the kerb and the bus pulls away behind him.
+
+Click or tap **Skip**, or press Space, Enter or any controller face button
+again to arrive early. Holding the first press keeps Henry on the bus.
+The game clears held controls on arrival. Losing focus freezes the ride
+and silences its effects. Reduced motion or unavailable bus art takes Henry
+straight to the trail. A missing audio file leaves the ride silent.
 
 ## Runs and completion
 
@@ -40,8 +54,8 @@ available. Race shows how each pickup, slime and time bonus contributed to
 your score. Leaderboard messages appear below the sticker. You can choose
 an action while Henry is still cheering.
 
-**Next trail** is selected first. It immediately starts the next trail in
-the same mode. **Again** restarts this trail. **Map** returns to its flag.
+**Next trail** is selected first. It takes Henry to the next stop in the
+same mode. **Again** restarts this trail instantly. **Map** returns to its flag.
 On Sandy Cove, the last trail, Map becomes the large first choice.
 
 Move between actions with arrows, Tab, the D-pad or stick. Press Space,
@@ -67,7 +81,8 @@ Posted Race scores stay on the server.
 ## Race mode
 
 Choose **Race** on the map or press Down and confirm. Every trail starts with
-zero points and a fresh clock. The panel beneath the progress ribbon shows
+zero points and a fresh clock. Both the clock and the request to start a
+leaderboard run wait for control to pass to the player. The panel beneath the progress ribbon shows
 elapsed minutes, seconds and tenths beside your points. Pause or
 switch away from the game to stop the clock. Returning to the map keeps the
 mode for this page session. Reloading selects Explore again.
@@ -161,9 +176,9 @@ return. Each trail has its own local synthesized score. Music stops at the
 finish and resets on Again or Next trail. See [audio](AUDIO.md) for unlock
 and silent fallback.
 
-Reduced motion removes nonessential map travel and the celebration jump and sparkle travel, alongside
-the existing gameplay effect reductions. Selection remains obvious through an
-outline, Henry's position, accessible button state and the named preview.
+Reduced motion sets the bus directly on the chosen stop and skips the ride,
+the celebration jump and moving sparkles. The gold pointer and label, bus,
+accessible button state and named preview identify the current selection.
 
 The parent-led [Henry usability worksheet](evidence/trail-milestone/HENRY-CHECK.md)
 is separate from automated acceptance and remains pending until reported.

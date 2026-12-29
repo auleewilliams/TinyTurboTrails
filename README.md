@@ -42,12 +42,19 @@ not open. Stop the local server with Ctrl+C. An adult sets this up for local pla
 
 Both `/` and `/?scene=adventure` open on the title screen. Choose **Play** to
 visit Patchwork Vale. Plains is selected first and all six trails are open.
-Move left or right along the path, or tap a place. Returning from a trail takes
-you straight back to that place on the map.
+Move left or right along the dotted road, or tap a stop. The little green bus
+follows your choice. Leaving a trail takes you straight back to its map stop.
 
 **Explore** is the default. Press Up for Explore or Down for **Race**, then
 Space, Enter or a face button to start. You can also click or tap the arrows to
-see each mode's details, or choose **Explore** or **Race** to start immediately.
+see each mode's details, or choose **Explore** or **Race** to set off.
+
+Henry rides the bus for five seconds, then hops out at his trail's shelter.
+Choose **Skip** to get there straight away. The sticker book and **Next trail**
+use the same ride. **Again**, **Start again** and checkpoint recovery are
+instant. If your device requests reduced motion, you go straight to the trail.
+The Race clock starts when you can move Henry.
+
 In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
 Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
 The timer counts up and you can always finish. The Race map and results show
@@ -105,6 +112,7 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Open Stickers on the title or map | E | Left bumper | Stickers |
 | View Explore / Race details | Up / Down | D-pad or stick up / down | Up / down arrows beside the modes |
 | Start the selected trail | Space or Enter | Any face button | Explore or Race |
+| Skip the bus ride | Space or Enter | Any face button | Skip |
 | Race Top 10 | L | Right bumper | Top 10 |
 | Initials | Type A–Z, or arrows, then Enter | Left/right for slot, up/down for letter, face button to post | Arrows and Post score |
 | Skip initials / close Top 10 | Escape | Start | Skip / Back |

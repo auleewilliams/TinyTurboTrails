@@ -1,4 +1,4 @@
-import manifest from '../public/assets/henry/manifest.json';
+import { MapBus } from '../src/game/bus-route';
 import { expect, it } from 'vitest';
 import { INTERFACE_PIECES, type InterfaceKit, type InterfacePiece } from '../src/art/interface-kit';
 import { drawResults, finishChoices } from '../src/game/reward-result';
@@ -164,8 +164,8 @@ it('draws Explore as the default and keeps map shortcuts separate from the trail
   const { ctx, draws, text } = recordingContext();
   const session = new TrailSession();
   session.mark(LEVELS[0], 2, 1);
-  drawOverworld(ctx, { selected: 0, marker: 0, seconds: 0, reducedMotion: false, mode: 'Explore', source: 'keyboard',
-    results: session.results, gems: {} as HTMLImageElement, henry: { manifest, atlas: {} as HTMLImageElement }, ui: kit });
+  drawOverworld(ctx, { selected: 0, marker: new MapBus(0), mode: 'Explore', source: 'keyboard',
+    results: session.results, gems: {} as HTMLImageElement, bus: {} as HTMLImageElement, ui: kit });
   const { panel, modes, settings, stickers } = OVERWORLD_LAYOUT;
   expect(bounds(draws, 'plaque', panel)).toEqual(panel);
   expect(bounds(draws, 'button-selected')).toEqual(rect(modes[0]));

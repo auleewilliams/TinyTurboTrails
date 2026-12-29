@@ -1,4 +1,4 @@
-export type ScreenState = 'title' | 'map' | 'loading' | 'playing' | 'paused' | 'finish' | 'error';
+export type ScreenState = 'title' | 'map' | 'loading' | 'travelling' | 'playing' | 'paused' | 'finish' | 'error';
 
 export class ScreenController {
   state: ScreenState = 'title';
@@ -6,8 +6,10 @@ export class ScreenController {
   error = '';
 
   openMap(): void { if (this.state === 'title') this.state = 'map'; }
-  start(): void { if (this.state === 'map' || this.state === 'error') this.state = 'loading'; }
-  loaded(): void { if (this.state === 'loading') this.state = 'playing'; }
+  start(travel = false): void {
+    if (this.state === 'map' || this.state === 'error') this.state = travel ? 'travelling' : 'loading';
+  }
+  loaded(): void { if (this.state === 'loading' || this.state === 'travelling') this.state = 'playing'; }
   fail(message: string): void { this.error = message; this.state = 'error'; }
   retry(): void { if (this.state === 'error') { this.error = ''; this.state = 'loading'; } }
   pause(): void { if (this.state === 'playing') this.state = 'paused'; }

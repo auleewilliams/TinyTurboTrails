@@ -44,7 +44,7 @@ export class MenuOverlay {
     const paused = unfocused || !!pause;
     const bookOpen = Boolean(scene?.stickerBook.open && !paused);
     this.menuScene = !paused && (bookOpen || scene?.screenState === 'title' || scene?.screenState === 'map'
-      || scene?.screenState === 'finish') ? scene : undefined;
+      || scene?.screenState === 'travelling' || scene?.screenState === 'finish') ? scene : undefined;
     // Restore the opener's selection when the focused overlay is removed.
     const finishFocus = !paused && scene?.screenState === 'finish' && !bookOpen;
     const pauseOpen = !!pause;
@@ -128,12 +128,19 @@ export class MenuOverlay {
         if (pause && pause.title !== title) return;
         target.focus?.();
       };
-      Object.assign(button.style, { left: `${target.x / 426 * 100}%`, top: `${target.y / 240 * 100}%`,
-        width: `${target.width / 426 * 100}%`, height: `${target.height / 240 * 100}%` });
+      // Skip is alone in the lower corner. Grow its hit area into the picture on small screens.
+      const skip = this.menuScene?.screenState === 'travelling';
+      Object.assign(button.style, {
+        inset: skip
+          ? `auto ${(426 - target.x - target.width) / 426 * 100}% ${(240 - target.y - target.height) / 240 * 100}% auto`
+          : `${target.y / 240 * 100}% auto auto ${target.x / 426 * 100}%`,
+        width: `${target.width / 426 * 100}%`, height: `${target.height / 240 * 100}%`,
+        minWidth: skip ? '44px' : '', minHeight: skip ? '44px' : '',
+      });
       if (!button.isConnected) this.element.append(button);
     });
     // Resume to gameplay so the next Space still jumps beside an optional action.
-    if (restoreFocus && (!targets.length || scene?.screenState === 'playing')) {
+    if ((restoreFocus || rebuildWithFocus) && (!targets.length || scene?.screenState === 'playing')) {
       this.canvas.focus({ preventScroll: true });
     } else if (pauseOpen || bookOpen || finishFocus || restoreFocus || rebuildWithFocus || (this.menuScene && source === 'controller')) {
       this.element.querySelectorAll('button')[Math.max(0, targets.findIndex(target => target.selected))]?.focus({ preventScroll: true });
