@@ -65,13 +65,44 @@ ls -l score-backups
 
 ## Deploying an update
 
-After a checked main build has published both images, run these commands from
-the same Compose directory.
+Production follows the `stable` images, which move only when a GitHub Release
+is published. A merge to `main` publishes images but does not deploy them.
+
+1. Wait for the main checks on the commit to pass, so its images exist.
+2. Publish a release with a `v1.2.3` style tag:
+
+```sh
+gh release create v0.3.0 --repo auleewilliams/TinyTurboTrails --target main --generate-notes
+```
+
+The [release workflow](../.github/workflows/release.yml) tags that commit's
+images as `v0.3.0` and `stable`. If it reports no published images, let the main
+checks finish and rerun it. Drafts and prereleases do not deploy. Within about
+five minutes the server's timer pulls the new images and restarts the changed
+containers.
+
+The timer updates images only. Copy changes to `docker-compose.yml` to the
+server by hand. To deploy without waiting, run these from the Compose directory:
 
 ```sh
 docker compose pull
-docker compose up -d
+docker compose up -d --wait
 docker compose ps
+```
+
+### Install the update timer
+
+Complete the first setup above, then copy both files from
+[deploy](../deploy/) to `/etc/systemd/system/` on the server. The service
+expects the Compose directory at `/opt/tiny-turbo-trails`; edit
+`WorkingDirectory` if yours differs. The server only makes outbound requests, so
+GitHub needs no access to it.
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now ttt-deploy.timer
+sudo systemctl start ttt-deploy.service
+journalctl -u ttt-deploy.service -n 50
 ```
 
 The `scores` named volume holds `/data/scores.sqlite` across image updates,
@@ -168,7 +199,12 @@ registry errors stop publication. After both SHA images are available, the job
 reads `refs/heads/main` under the same lock. Only a matching checked revision
 promotes the service and then the game to `latest`. The two registry writes
 are separate. If one fails, rerun the checked workflow and check both tags
-before deploying.
+before releasing. Production does not follow `latest`.
+
+The release workflow shares the lock. It never rebuilds. It finds both images
+for the release commit and tags them with the version and `stable`. It skips
+any release that is no longer the latest, so rerunning an old one cannot
+downgrade production.
 
 A newer push between the freshness read and the writes can leave `latest`
 temporarily behind main. The lock prevents an older publisher from overtaking
@@ -177,10 +213,11 @@ for all publishers. A cancelled pending publisher might have no SHA image.
 Rerun the successful checked main workflow to create it. Avoid rerunning older
 workflows that predate these guards. See [CI reliability](CI-RELIABILITY.md).
 
-To roll back, replace `latest` on **both** services with the same known-good
-full commit SHA and repeat the pull and update commands. If returning to a
+To roll back, replace `stable` on **both** services with the same known-good
+version or full commit SHA and repeat the pull and update commands. The timer
+keeps the pinned version. If returning to a
 revision before score support, use that revision's static service definition
-and leave the score volume intact. Switch back to matching current tags when
+and leave the score volume intact. Switch both back to `stable` when
 ready. Check `docker compose logs -f tiny-turbo-trails scores` for failures.
 
 ## Deployment regression checks

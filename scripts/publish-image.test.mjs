@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existingDigest, promoteLatest } from './publish-image.mjs';
+import { existingDigest, promoteLatest, promoteRelease } from './publish-image.mjs';
 
 const a = 'a'.repeat(40);
 const b = 'b'.repeat(40);
@@ -84,4 +84,22 @@ test('registry denial, outages, ambiguous 404s, and invalid digest fail closed',
   }
   await assert.rejects(existingDigest(a, 'actor', 'test-token', async () => new Response('', { status: 403 })));
   await assert.rejects(existingDigest(a, 'actor', 'test-token', async () => { throw new Error('Network failure'); }));
+});
+
+test('only the latest release with both checked images reaches stable', async () => {
+  const run = async (overrides = {}) => {
+    const tags = [];
+    const promoted = await promoteRelease({ version: 'v0.3.0', sha: a,
+      findDigest: async (_, scores) => (scores ? scoresDigest : digestA),
+      readLatestRelease: async () => 'v0.3.0',
+      promote: async (source, tag) => { tags.push(`${tag} ${source.split('@')[1]}`); }, ...overrides });
+    return { promoted, tags };
+  };
+  const image = 'ghcr.io/auleewilliams/tiny-turbo-trails';
+  assert.deepEqual(await run(), { promoted: true, tags: ['v0.3.0', 'stable'].flatMap((tag) => [
+    `${image}-scores:${tag} ${scoresDigest}`, `${image}:${tag} ${digestA}`]) });
+  assert.deepEqual(await run({ readLatestRelease: async () => 'v0.4.0' }), { promoted: false, tags: [] });
+  const promote = () => assert.fail('Must not promote');
+  await assert.rejects(run({ findDigest: async (_, scores) => (scores ? '' : digestA), promote }), /No published images/);
+  await assert.rejects(run({ version: 'latest', promote }), /Release tag/);
 });
