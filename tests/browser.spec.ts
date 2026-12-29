@@ -1,9 +1,8 @@
-import { installTimberKeyboardPilot, runTimberStages, TIMBER_ONLY_E2_ASCENT } from './timbers-browser-pilot';
 import { expect, test, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { PLAINS_LEVEL } from '../src/world/level';
 import { LEVELS } from '../src/world/levels';
-import { calculateScore } from '../src/game/scoring';
+import { calculateScore, formatRunTime } from '../src/game/scoring';
 
 const VIEWPORT_CASES = [
   { width: 1280, height: 720 }, { width: 426, height: 240 }, { width: 320, height: 240 },
@@ -111,6 +110,7 @@ test.describe('tablet touch prototype', () => {
     await clearCamera(page);
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    await page.getByRole('button', { name: 'Skip', exact: true }).click();
     await expect(page.locator('#touch-controls')).toBeVisible();
     await clearCamera(page);
     const start = await position(page);
@@ -120,6 +120,11 @@ test.describe('tablet touch prototype', () => {
     await page.mouse.move(500, 900);
     await expect(page.locator('[data-touch="right"]')).toHaveAttribute('data-held', 'true');
     await clearCamera(page);
+    await page.mouse.up();
+    // The held-button layout check can take Henry onto the first slope.
+    // Walk back to the flat start before comparing jump and landing heights.
+    await hold(page, 'Move left');
+    await expect.poll(async () => (await position(page)).x).toBeLessThanOrEqual(start.x);
     await page.mouse.up();
     await page.waitForTimeout(300);
     const standing = await position(page);
@@ -210,6 +215,9 @@ test.describe('tablet touch prototype', () => {
       await page.getByRole('button', { name: 'Stickers', exact: true }).tap();
       await page.getByRole('button', { name: 'Sandy Cove', exact: true }).tap();
       await page.getByRole('button', { name: 'Play this trail', exact: true }).tap();
+      await expect(page.locator('#game')).toHaveAccessibleName(/Bus ride to SANDY COVE/);
+      await expect(page.locator('#touch-controls')).toBeHidden();
+      await page.getByRole('button', { name: 'Skip', exact: true }).tap();
       await expect(page.locator('#touch-controls')).toBeVisible();
       await expect(page.locator('#game')).toHaveAttribute('aria-description', /Score 0 · Time /);
       const pile = LEVELS.find(level => level.id === 'cove')!.entities.find(entity => entity.kind === 'sand-pile')!;
@@ -231,8 +239,22 @@ test.describe('tablet touch prototype', () => {
       await expect(page.locator('#touch-controls')).toBeVisible();
       await expect(page.locator('#game')).toBeFocused();
       await build.tap();
+      await page.evaluate(() => {
+        Object.assign((window as unknown as { trailPilot: object }).trailPilot, { active: false, frozen: false });
+      });
+      await expect(page.locator('#touch-controls')).toBeHidden();
+      const canvas = page.locator('#game');
       await expect(build).toHaveCount(0);
-      await expect(page.locator('#game')).toHaveAccessibleName(/Sandcastle built/);
+      await expect(canvas).toHaveAccessibleName(/Aim the turret.*Plain wall/);
+      await page.getByRole('button', { name: 'Fan shell' }).tap();
+      const box = (await canvas.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width * 0.36, box.y + box.height * 0.6);
+      await expect(canvas).toHaveAccessibleName(/Middle · Fan shell.*Plain wall/);
+      await page.getByRole('button', { name: 'Place', exact: true }).tap();
+      await expect(canvas).toHaveAccessibleName(/Fan shell placed/);
+      await page.getByRole('button', { name: 'Exit', exact: true }).tap();
+      await expect(page.getByRole('button', { name: 'Decorate' })).toBeVisible();
+      await expect(canvas).toHaveAccessibleName(/Sandcastle built/);
     } finally { await context.close(); }
   });
 
@@ -243,6 +265,7 @@ test.describe('tablet touch prototype', () => {
     try {
       await openAdventure(page, '/?debug=1');
       await page.getByRole('button', { name: 'Explore', exact: true }).tap();
+      await page.getByRole('button', { name: 'Skip', exact: true }).tap();
       await expect(page.locator('#touch-controls')).toBeVisible();
       const start = await position(page);
       const right = (await page.locator('[data-touch="right"]').boundingBox())!;
@@ -272,7 +295,8 @@ async function expectClearViewport(page: Page): Promise<void> {
     const main = document.querySelector('main')!;
     const targets = Array.from(document.querySelectorAll<HTMLButtonElement>('.trail-menu button, #pause:not([hidden])')).map(button => {
       const bounds = button.getBoundingClientRect();
-      return { largeEnough: button.id !== 'pause' || (bounds.width >= 44 && bounds.height >= 44),
+      const cornerControl = button.id === 'pause' || button.getAttribute('aria-label') === 'Skip';
+      return { largeEnough: !cornerControl || (bounds.width >= 44 && bounds.height >= 44),
         inside: bounds.left >= game.left - 0.1 && bounds.top >= game.top - 0.1
         && bounds.right <= game.right + 0.1 && bounds.bottom <= game.bottom + 0.1,
       clickable: document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2) === button };
@@ -338,9 +362,14 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.getByRole('button', { name: 'PLAINS', exact: true }).click();
   await expect(race).toHaveAttribute('aria-description', /Time bonus until 2:00\.0/);
   await race.click();
+  await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeInViewport();
+  await expect(page.locator('#game')).not.toHaveAttribute('aria-description', /Score|Time/);
+  expect(tokens).toBe(0);
+  await page.keyboard.press('Space');
   await expect(page.locator('#status')).toContainText('Playing');
   await checkViewports();
   await expect(page.locator('#game')).toHaveAttribute('aria-description', /^Score 0 · Time (?!0:00\.0$)\d+:\d\d\.\d$/);
+  const ghost = page.getByRole('button', { name: 'Ghost', exact: true });
   // Focused settings must not send Space through to jump or menu confirmation.
   const standingY = (await page.locator('#status').innerText()).match(/Y \d+/)![0];
   await page.locator('#pause').click();
@@ -349,6 +378,8 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: 'Controller rumble', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
+  await expectClearViewport(page);
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
@@ -384,6 +415,12 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await expect(page.locator('#status')).toContainText(/Time \d+:\d\d\.\d · Time bonus [1-9]\d* · Final score [1-9]\d*/);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Enter your initials');
+  // Updated leaderboard messages must not repeat the award.
+  const best = 'Best time ' + formatRunTime(elapsedTenths);
+  await expect(page.locator('#status')).toContainText(best);
+  const award = page.locator('#finish-award');
+  await expect(award).toHaveText('Sticker earned! Plains.');
+  await expect(page.locator('#status')).not.toContainText('Sticker earned');
   await expect(dialog.getByRole('button', { name: 'Skip' })).toBeInViewport();
   await page.keyboard.type('ace');
   await page.keyboard.press('ArrowLeft');
@@ -397,13 +434,18 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await expectResultsFirst(page, 'Word');
+  await expectRaceResults(page);
+  await expect(page.locator('#status')).toContainText(best);
   await checkViewports();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
+  await ghost.click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Done' }).click();
-  await expectResultsFirst(page, 'Word');
-  // Navigate the two Race rewards by D-pad. Holding confirm must stop at the word screen.
+  await expectRaceResults(page);
+  await expect(award).toHaveText('Sticker earned! Plains.');
+  // The D-pad reaches Top 10 directly. Held confirm must leave it open.
   const press = async (index: number) => {
     await acknowledgeTrailNeutral(page);
     await page.evaluate(index => {
@@ -412,15 +454,13 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   };
   await press(12);
   await expect(page.getByRole('button', { name: 'Top 10' })).toBeFocused();
-  await press(15);
-  await expect(page.getByRole('button', { name: 'Word', exact: true })).toBeFocused();
   await press(0);
-  await expect(page.getByRole('dialog', { name: 'Build HILL' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'This week' })).toBeVisible();
   await releasedFrames(page);
-  await expect(page.locator('#status')).toContainText('Build HILL · _ _ _ _');
   await acknowledgeTrailNeutral(page);
-  await page.getByRole('button', { name: 'Later' }).click();
-  await expectResultsFirst(page, 'Word');
+  await dialog.getByRole('button', { name: 'Back' }).click();
+  await page.keyboard.press('ArrowDown');
+  await expectRaceResults(page);
   await page.keyboard.press('l');
   await expect(dialog.getByRole('button', { name: 'This week' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Back' }).click();
@@ -429,11 +469,34 @@ test('uniform viewport fit keeps map, gameplay, pause and finish clear after res
   await page.keyboard.press('Space');
   await expect(page.locator('#status')).toContainText('Playing · Race');
   await expect(page.locator('#status')).toContainText('X 60');
+  await expect(award).toBeEmpty();
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'true');
+  await ghost.focus();
+  await page.keyboard.press('Space');
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.getByRole('button', { name: 'Leave', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Explore', exact: true })).toBeVisible();
   await expect(race).toHaveAttribute('aria-pressed', 'true');
+  expect(await race.getAttribute('aria-description')).toContain(best);
+  await page.getByRole('button', { name: 'Stickers', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Sticker book' })).toHaveAttribute('aria-description', /1\/6 stickers.*Plains/);
+  await expect(page.getByRole('button', { name: 'Plains', exact: true })).toHaveAttribute('aria-description', /Sticker in book/);
+  await expectClearViewport(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'PLAINS', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await ghost.click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Show Race details' }).click();
+  await expect(race).not.toHaveAttribute('aria-description', /Best time/);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(ghost).toHaveAttribute('aria-pressed', 'false');
   expect(errors).toEqual([]);
 });
 
@@ -518,6 +581,11 @@ test('both adventure routes open on Play and reloading resets the selection with
   await page.keyboard.press('Enter');
   await expect(status).toContainText('Map · PLAINS · Explore');
   await page.keyboard.press('l');
+  await page.keyboard.down('Enter');
+  await expect(status).toContainText('Travelling · PLAINS · Explore');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(button('Skip')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(status).toContainText('Adventure preview · Playing');
   await expect(page.locator('#game')).not.toHaveAttribute('aria-description', /Score|Time/);
@@ -553,7 +621,10 @@ test('adventure exposes retry when a required font fails to load', async ({ page
 test('adventure pause freezes progress and reload starts a fresh in-memory run', async ({ page }) => {
   await openAdventure(page, '/?scene=adventure&debug=1');
   await page.keyboard.press('Space');
+  await expect(page.locator('#status')).toContainText('Travelling');
+  await page.getByRole('button', { name: 'Skip', exact: true }).focus();
   await expect(page.locator('#status')).toContainText('Adventure preview · Playing', { timeout: 15000 });
+  await expect(page.locator('#game')).toBeFocused();
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(220);
   await page.keyboard.up('ArrowRight');
@@ -574,6 +645,7 @@ test('adventure pause freezes progress and reload starts a fresh in-memory run',
 
 test('both pause checks start on the safe action and losing focus cancels a pending leave', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openAdventure(page, '/?scene=adventure');
   await button('Explore').click();
   await page.keyboard.press('Escape');
@@ -612,6 +684,41 @@ test('both pause checks start on the safe action and losing focus cancels a pend
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
   await expect(page.locator('#status')).toContainText('Map · PLAINS · Explore');
+});
+
+test('a station accepts a drag, pauses the drop and releases controls on exit', async ({ page }) => {
+  await openAdventure(page, '/?touch=1&debug=1');
+  await page.getByRole('button', { name: 'QUARRY RUN', exact: true }).click();
+  await page.getByRole('button', { name: 'Race', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  const cart = page.getByRole('button', { name: 'Minecart' });
+  const game = page.locator('#game');
+  await expect(game).toHaveAccessibleName(/hopper above the minecart lever/);
+  await expect(cart).toHaveCount(0);
+  await page.keyboard.down('ArrowRight');
+  await expect(cart).toBeVisible();
+  await page.keyboard.up('ArrowRight');
+  await cart.click();
+  await expect(game).toHaveAccessibleName(/Choose a hopper/);
+  await expect(page.locator('#touch-controls')).toBeHidden();
+  const score = await game.getAttribute('aria-description');
+  const box = (await game.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.7);
+  await page.mouse.up();
+  await expect(game).toHaveAccessibleName(/Heart hopper/);
+  await page.getByRole('button', { name: 'Tip' }).click();
+  await page.locator('#pause').click();
+  await expect(page.getByRole('button', { name: 'Exit' })).toBeHidden();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(game).toHaveAccessibleName(/Heart hopper filled/);
+  expect(await game.getAttribute('aria-description')).toBe(score);
+  await page.keyboard.down('Space');
+  await page.keyboard.press('Escape');
+  await expect(cart).toBeVisible();
+  await expect(page.locator('#touch-controls')).toBeVisible();
+  await page.keyboard.up('Space');
 });
 
 test('controller navigates Settings, restarts and leaves without carrying held controls into play', async ({ page }) => {
@@ -653,6 +760,8 @@ test('controller navigates Settings, restarts and leaves without carrying held c
   await expect(button('QUARRY RUN')).toHaveAttribute('aria-pressed', 'true');
   await expect(button('QUARRY RUN')).toBeFocused();
   await press(0);
+  await expect(button('Skip')).toBeFocused();
+  await press(1);
   await expect(button('Pause')).toBeVisible();
   const standing = (await page.locator('#status').innerText()).match(/X -?\d+ Y -?\d+/)![0];
   await press(9);
@@ -751,10 +860,8 @@ async function acknowledgeTrailNeutral(page: Page): Promise<void> {
   }, afterClear);
 }
 
-
-
-async function expectResultsFirst(page: Page, reward: 'Build' | 'Word'): Promise<void> {
-  await expect(page.getByRole('button', { name: reward, exact: true })).toBeVisible({ timeout: 25_000 });
+async function expectRaceResults(page: Page): Promise<void> {
+  await expect(page.getByRole('button', { name: 'Top 10', exact: true })).toBeVisible({ timeout: 25_000 });
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Next trail', exact: true })).toHaveAttribute('data-selected', 'true');
 }
@@ -775,7 +882,7 @@ async function openAdventure(page: Page, url: string): Promise<void> {
   await expect(page.locator('#status')).toContainText('Map · PLAINS · Explore');
 }
 
-test('trail map supports keyboard, pointer and controller without timed screens or repeated starts', async ({ page }) => {
+test('trail map supports keyboard, pointer and controller without repeated starts or skips', async ({ page }) => {
   await installTrailPilot(page);
   const rows = [{ initials: 'FOX', score: 3450, elapsedTenths: 301 }];
   await page.route('**/api/boards/plains', route => route.fulfill({ json: { weekly: rows, allTime: rows } }));
@@ -830,10 +937,15 @@ test('trail map supports keyboard, pointer and controller without timed screens 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await acknowledgeTrailNeutral(page);
   await press(0);
+  await expect(status).toContainText('Travelling · PLAINS · Race');
+  await releasedFrames(page);
+  await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeVisible();
+  await acknowledgeTrailNeutral(page);
+  await press(0);
   await expect(status).toContainText('Playing · Race');
   await expect(status).toContainText('X 60');
   await acknowledgeTrailNeutral(page);
-  await expect(canvas).toHaveAttribute('aria-label', /Letter bag|Tiny Turbo Trails game/);
+  await expect(canvas).toHaveAttribute('aria-label', 'Tiny Turbo Trails game');
   await expect(canvas).toHaveAttribute('aria-description', /Score 0 · Time /);
 
   // Focus recovery must preserve the last displayed time even after a long interruption.
@@ -849,73 +961,6 @@ test('trail map supports keyboard, pointer and controller without timed screens 
   await expect(canvas).not.toHaveAttribute('aria-description', before!);
 });
 
-
-test.describe('Word reward', () => {
-  test.use({ hasTouch: true });
-
-  test('one tap or key places a letter, Later saves it and a held key stops at Done', async ({ page }) => {
-    test.setTimeout(120_000);
-    await installTimberKeyboardPilot(page);
-    await openAdventure(page, '/?debug=1');
-    const button = (name: string) => page.getByRole('button', { name, exact: true });
-    const status = page.locator('#status');
-    await button('TREETOP TIMBERS').tap();
-    await button('Explore').tap();
-    expect(await runTimberStages(page, TIMBER_ONLY_E2_ASCENT)).toMatchObject({ done: true, error: '' });
-    await expectResultsFirst(page, 'Build');
-    await button('Build').tap();
-    await button('Letter T').tap();
-    await expect(status).toContainText('T _ _ _ · Bag 3/4');
-    await button('Later').tap();
-    await expectResultsFirst(page, 'Build');
-    await button('Build').click();
-    await expect(status).toContainText('T _ _ _');
-    await button('Find more letters').click();
-    expect(await runTimberStages(page, [{ kind: 'walk', x: 350 }, { kind: 'walk', x: 290 }, { kind: 'finish' }])).toMatchObject({ done: true, error: '' });
-    await expectResultsFirst(page, 'Build');
-    await page.setViewportSize({ width: 320, height: 240 });
-    await page.keyboard.press('ArrowUp');
-    await expect(button('Build')).toBeFocused();
-    await page.keyboard.down('Space');
-    await expect(button('Letter E 2')).toBeFocused();
-    await page.keyboard.down('Space');
-    await expect(status).toContainText('Build TREE · T _ _ _ · Bag 4/4');
-    await page.keyboard.up('Space');
-    await expectClearViewport(page);
-    await page.keyboard.press('Enter');
-    await expect(status).toContainText('T _ E _');
-    await expect(button('Letter R')).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(button('Letter E 1')).toBeFocused();
-    await page.keyboard.press('Space');
-    await expect(status).toContainText('T _ E E');
-    await expect(status).not.toContainText('sticker earned');
-    await page.keyboard.down('Space');
-    await expect(status).toContainText('T R E E');
-    await expect(status).toContainText('TREE sticker earned!');
-    await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(1);
-    await page.keyboard.down('Space');
-    await releasedFrames(page);
-    await expect(button('Done')).toBeFocused();
-    await page.keyboard.up('Space');
-    await expectClearViewport(page);
-    await page.keyboard.down('Space');
-    await expect(button('Next trail')).toBeFocused();
-    await page.keyboard.down('Space');
-    await releasedFrames(page);
-    await page.keyboard.up('Space');
-    await expect(button('Next trail')).toBeFocused();
-    await expect(button('Build')).toHaveCount(0);
-    await button('Map').tap();
-    await expect(button('TREETOP TIMBERS')).toHaveAttribute('aria-description', /Sticker earned/);
-    await button('Stickers').tap();
-    await expect(status).toContainText('1/6 stickers');
-    await expect(button('Treetop Timbers')).toHaveAttribute('aria-description', /TREE sticker earned/);
-    await expectClearViewport(page);
-    await button('Play this trail').tap();
-    await expect(status).toContainText('Playing · Letter bag: 4/4');
-  });
-});
 
 test('keyboard and pointer settings, focus and held input at a small window size', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 240 });
@@ -938,6 +983,8 @@ test('keyboard and pointer settings, focus and held input at a small window size
   await expect(rumble).toHaveAttribute('aria-pressed', 'false');
   await button('Done').click();
   await button('Explore').click();
+  await expectClearViewport(page);
+  await button('Skip').click();
   const pause = button('Pause');
   await expect(pause).toBeVisible();
   await expectClearViewport(page);

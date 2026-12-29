@@ -1,5 +1,6 @@
 import { MUSIC, type MusicId } from './core/music';
 import type { GameAudio, SoundEffect } from './core/audio';
+import { EFFECTS } from './core/audio-effects';
 
 /** Explicit opt-in preview until gameplay events and the title screen are integrated. */
 export function mountAudioPreview(audio: GameAudio): () => void {
@@ -37,7 +38,7 @@ export function mountAudioPreview(audio: GameAudio): () => void {
   select.onchange = () => { revision++; void audio.unlock(); start(); };
   button('Start music', start);
   button('Stop audio', () => audio.stop());
-  const effects: SoundEffect[] = ['footstep', 'landing', 'jump', 'gem', 'spring', 'cushion', 'bell', 'sandcastle', 'squash', 'damage', 'checkpoint', 'complete'];
+  const effects = Object.keys(EFFECTS) as SoundEffect[];
   for (const effect of effects) button(effect, () => audio.play(effect), true);
   document.body.append(panel);
   return () => { revision++; panel.remove(); };

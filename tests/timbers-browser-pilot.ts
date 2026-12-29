@@ -1,5 +1,3 @@
-import type { Page } from '@playwright/test';
-
 export interface TimberPilotStage {
   kind: 'travel' | 'run' | 'walk' | 'jump' | 'drop' | 'fall' | 'finish';
   x?: number;
@@ -11,10 +9,9 @@ export interface TimberPilotStage {
   frostAvoidance?: boolean;
 }
 
-/** Actual walk-off route, including the combined y840 right-fork end at x470. */
-export const TIMBER_DESCENT_ALL: readonly TimberPilotStage[] = [
-  { kind: 'walk', x: 350 }, { kind: 'walk', x: 560 },
-  { kind: 'drop', edge: 590, direction: 1, y: 240, x: 650 },
+// Jump from the lookout over the arch onto the outside bough before descending.
+export const TIMBER_DESCENT: readonly TimberPilotStage[] = [
+  { kind: 'walk', x: 510 }, { kind: 'jump', x: 650, y: 240 },
   { kind: 'drop', edge: 570, direction: -1, y: 300, x: 580 },
   { kind: 'drop', edge: 660, direction: 1, y: 360, x: 620 },
   { kind: 'drop', edge: 580, direction: -1, y: 420, x: 540 },
@@ -32,32 +29,6 @@ export const TIMBER_DESCENT_ALL: readonly TimberPilotStage[] = [
   { kind: 'drop', edge: 620, direction: 1, y: 960, x: 650 },
   { kind: 'drop', edge: 620, direction: -1, y: 1020, x: 580 },
   { kind: 'fall', direction: -1, y: 1080 }, { kind: 'walk', x: 220 },
-];
-
-export const TIMBER_REASCENT: readonly TimberPilotStage[] = [
-  { kind: 'walk', x: 270 }, { kind: 'jump', x: 270, y: 1020 },
-  { kind: 'walk', x: 385 }, { kind: 'jump', x: 385, y: 960 }, { kind: 'jump', x: 385, y: 900 },
-  { kind: 'walk', x: 500 }, { kind: 'jump', x: 500, y: 840 }, { kind: 'jump', x: 500, y: 780 },
-  { kind: 'jump', x: 500, y: 720 }, { kind: 'jump', x: 500, y: 660 },
-  { kind: 'walk', x: 425 }, { kind: 'walk', x: 400 },
-  { kind: 'jump', x: 400, y: 600 }, { kind: 'jump', x: 400, y: 540 },
-  { kind: 'jump', x: 400, y: 480 }, { kind: 'jump', x: 400, y: 420 },
-  { kind: 'walk', x: 500 }, { kind: 'walk', x: 400 },
-  { kind: 'jump', x: 400, y: 360 }, { kind: 'jump', x: 400, y: 300 },
-  { kind: 'jump', x: 400, y: 240 }, { kind: 'jump', x: 400, y: 180 }, { kind: 'finish' },
-];
-
-export const TIMBER_ONLY_E2_ASCENT: readonly TimberPilotStage[] = [
-  { kind: 'walk', x: 220 }, { kind: 'walk', x: 270 }, { kind: 'jump', x: 270, y: 1020 },
-  { kind: 'walk', x: 385 }, { kind: 'jump', x: 385, y: 960 }, { kind: 'jump', x: 385, y: 900 },
-  { kind: 'walk', x: 270 }, { kind: 'walk', x: 500 },
-  { kind: 'jump', x: 500, y: 840 }, { kind: 'jump', x: 500, y: 780 },
-  { kind: 'jump', x: 500, y: 720 }, { kind: 'jump', x: 500, y: 660 },
-  { kind: 'walk', x: 400 }, { kind: 'jump', x: 400, y: 600 }, { kind: 'jump', x: 400, y: 540 },
-  { kind: 'jump', x: 400, y: 480 }, { kind: 'jump', x: 400, y: 420 },
-  { kind: 'walk', x: 300 }, { kind: 'walk', x: 400 },
-  { kind: 'jump', x: 400, y: 360 }, { kind: 'jump', x: 400, y: 300 },
-  { kind: 'jump', x: 400, y: 240 }, { kind: 'jump', x: 400, y: 180 }, { kind: 'finish' },
 ];
 
 /** Left fork, with both outer stars reached and rejoined by ordinary input. */
@@ -84,28 +55,6 @@ export const TIMBER_SPRING_RETRY: readonly TimberPilotStage[] = [
   { kind: 'fall', direction: -1, y: 540 },
   { kind: 'walk', x: 205 }, { kind: 'jump', x: 205, y: 480 }, { kind: 'jump', x: 205, y: 420 },
 ];
-
-export async function runTimberStages(page: Page, stages: readonly TimberPilotStage[], timeout = 45_000): Promise<object> {
-  await page.evaluate(stages => {
-    const pilot = (window as unknown as { timberKeyboardPilot: {
-      stages: TimberPilotStage[]; active: boolean; paused: boolean; pauseAt: number; stage: number;
-      frames: number; stable: number; previousY: number; phase: number; error: string; done: boolean; seenPlaying: boolean; history: object[];
-    } }).timberKeyboardPilot;
-    Object.assign(pilot, { stages, frostAvoidance: stages.some(stage => stage.frostAvoidance),
-      frostJumpY: NaN, frostJumpReleased: false, active: true, paused: false, pauseAt: -1, stage: 0,
-      frames: 0, stable: 0, previousY: NaN, phase: 0, error: '', done: false, seenPlaying: false, observedX: NaN, observedY: NaN, history: [] });
-  }, stages);
-  await page.waitForFunction(() => {
-    const pilot = (window as unknown as { timberKeyboardPilot: { done: boolean; error: string } }).timberKeyboardPilot;
-    return pilot.done || Boolean(pilot.error);
-  }, undefined, { timeout });
-  const result = await page.evaluate(() => {
-    const pilot = (window as unknown as { timberKeyboardPilot: { active: boolean } }).timberKeyboardPilot;
-    pilot.active = false;
-    return pilot;
-  });
-  return result;
-}
 
 export const TIMBER_ASCENT_RIGHT: readonly TimberPilotStage[] = [
       { kind: 'run', x: 150, y: 1080, frames: 60 }, { kind: 'jump', x: 260, y: 1020 },
@@ -266,8 +215,4 @@ export function timberKeyboardPilotInit(stages: TimberPilotStage[]): void {
       pilot.advanceMs = 0; previousTime = now;
       callback(gameTime);
     });
-}
-
-export async function installTimberKeyboardPilot(page: Page): Promise<void> {
-  await page.addInitScript(timberKeyboardPilotInit, [...TIMBER_ASCENT_RIGHT]);
 }

@@ -1,12 +1,11 @@
 import { MAX_HEALTH, type RunEvent, type RunState } from './interactions';
 import { formatRunTime, type CompetitiveScore } from './scoring';
 import type { InputFrame, InputSource } from '../core/input';
-import type { EducationSession } from './education';
+import type { Effect } from './feedback';
 import type { LevelData } from '../world/level';
 import { drawGem } from '../world/renderer';
 import { drawKitFrame, PLAQUE_TEXT_SLICE, type InterfaceKit } from '../art/interface-kit';
-import { drawCenteredText, drawKey, UI_FONT } from '../art/interface-text';
-import { drawLetterTile } from '../art/spelling';
+import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
 import type { Rect } from './adventure-scene';
 
 export const HUD_COLORS = { panel: '#10252cee', ink: '#e9f2df', full: '#ff5d5d', empty: '#31434a', hit: '#ffda75' } as const;
@@ -18,59 +17,12 @@ export const HUD_PLAQUES = {
   health: { x: 5, y: 5, width: 92, height: 22 },
   stars: { x: 101, y: 5, width: 54, height: 22 },
 } as const;
-export const TRAIL_RIBBON = { x: 159, y: 5, width: 132, height: 22, startX: 168, finishX: 281, railY: 16 } as const;
-export const BAG_PLAQUE = { x: 295, y: 5, width: 96, height: 22 } as const;
-const BAG_PICKUP = { x: BAG_PLAQUE.x + 15, y: BAG_PLAQUE.y + BAG_PLAQUE.height / 2 };
-export const LETTER_FLIGHT_SECONDS = 0.65;
-export interface LetterFlight { letter: string; x: number; y: number; age: number }
-
-export function drawLetterFlights(ctx: CanvasRenderingContext2D, flights: readonly LetterFlight[],
-  reducedMotion: boolean, tile?: HTMLImageElement): void {
-  ctx.save();
-  for (const flight of flights) {
-    const t = flight.age / LETTER_FLIGHT_SECONDS;
-    // In reduced motion the tile fades where it was caught, clear of the pouch art.
-    const travel = reducedMotion ? 0 : t;
-    const x = flight.x + (BAG_PICKUP.x - flight.x) * travel;
-    const y = flight.y + (BAG_PICKUP.y - flight.y) * travel - Math.sin(travel * Math.PI) * 25;
-    ctx.globalAlpha = reducedMotion ? 1 - t : 1 - t * 0.5;
-    drawLetterTile(ctx, tile, flight.letter, Math.round(x) - 11, Math.max(0, Math.round(y) - 12), 22, 24);
-  }
-  ctx.restore();
-}
-
-export const HUD_NOTICE_Y = BAG_PLAQUE.y + BAG_PLAQUE.height + 2;
+export const TRAIL_RIBBON = { x: 159, y: 5, width: 232, height: 22, startX: 168, finishX: 381, railY: 16 } as const;
+export const CHECKPOINT_NOTICE = 'Checkpoint reached!';
+export const HUD_NOTICE_Y = TRAIL_RIBBON.y + TRAIL_RIBBON.height + 2;
 
 function plaque(ctx: CanvasRenderingContext2D, ui: InterfaceKit | undefined, { x, y, width, height }: Rect): void {
   drawKitFrame(ctx, ui, 'plaque', x, y, width, height, { fill: HUD_COLORS.panel }, PLAQUE_TEXT_SLICE);
-}
-
-/** The authored pickup order is the word order, including the separate Ls and Es. */
-export function drawCollectionBag(ctx: CanvasRenderingContext2D, collection: Pick<EducationSession, 'pickups' | 'hasLetter'>,
-  pouch?: HTMLImageElement, ui?: InterfaceKit): void {
-  ctx.save();
-  plaque(ctx, ui, BAG_PLAQUE);
-  const { x, y } = BAG_PLAQUE;
-  if (pouch) ctx.drawImage(pouch, x + 3, y - 1, 24, 24);
-  drawLetterSlots(ctx, collection, x + 32, y + 4);
-  ctx.restore();
-}
-
-export function drawLetterSlots(ctx: CanvasRenderingContext2D, collection: Pick<EducationSession, 'pickups' | 'hasLetter'>,
-  x: number, y: number, size = 14): void {
-  ctx.save();
-  ctx.font = UI_FONT;
-  collection.pickups.forEach((pickup, index) => {
-    const left = x + index * (size + 1);
-    const found = collection.hasLetter(pickup.id);
-    ctx.fillStyle = found ? '#8d633f' : '#58727b'; ctx.fillRect(left, y, size, size);
-    ctx.fillStyle = found ? '#ffd38c' : '#1e353e'; ctx.fillRect(left + 1, y + 1, size - 2, size - 2);
-    if (found) {
-      ctx.fillStyle = '#10252c';
-      drawCenteredText(ctx, pickup.letter, left + size / 2, y + size / 2 + 5);
-    }
-  });
-  ctx.restore();
 }
 
 export function drawStarPips(ctx: CanvasRenderingContext2D, count: number, total: number, x: number, y: number, spacing = 16): void {
@@ -119,7 +71,7 @@ function clearOfHenry(rect: Rect, player?: HudOptions['player']): boolean {
 
 /** Return the occupied score panel so a location notice can choose a clear side. */
 export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailProgress,
-  { ui, score, player, hasStars = true }: Pick<HudOptions, 'ui' | 'score' | 'player'> & { hasStars?: boolean } = {}): Rect | undefined {
+  { ui, score, player, alignScoreRight, hasStars = true }: Pick<HudOptions, 'ui' | 'score' | 'player' | 'alignScoreRight'> & { hasStars?: boolean } = {}): Rect | undefined {
   const { y, finishX, railY } = TRAIL_RIBBON;
   const extra = hasStars ? 0 : TRAIL_RIBBON.x - HUD_PLAQUES.stars.x;
   const startX = TRAIL_RIBBON.startX - extra;
@@ -149,11 +101,13 @@ export function drawTrailRibbon(ctx: CanvasRenderingContext2D, progress: TrailPr
   if (score) {
     ctx.font = UI_FONT;
     const time = formatRunTime(score.elapsedTenths);
-    const points = (score.finished ? 'Final ' : '') + score.total.toLocaleString('en-US');
+    const points = score.total.toLocaleString('en-US');
     const width = Math.max(100, Math.ceil(ctx.measureText(time).width + ctx.measureText(points).width) + 22);
-    panel = { x: Math.round(ribbon.x + (ribbon.width - width) / 2), y: HUD_NOTICE_Y, width, height: 20 };
+    const x = alignScoreRight ? ribbon.x + ribbon.width - width : Math.round(ribbon.x + (ribbon.width - width) / 2);
+    panel = { x, y: HUD_NOTICE_Y, width, height: 20 };
     if (player && !clearOfHenry(panel, player)) {
-      panel.x = player.x < panel.x + width / 2 ? Math.ceil(player.x + 24) : Math.floor(player.x - 24 - width);
+      panel.x = !alignScoreRight && player.x < panel.x + width / 2
+        ? Math.ceil(player.x + 24) : Math.floor(player.x - 24 - width);
     }
     plaque(ctx, ui, panel);
     ctx.fillStyle = HUD_COLORS.ink; ctx.textAlign = 'left';
@@ -185,6 +139,7 @@ export class HudPresentation {
   location = '';
   locationSeconds = 0;
   hint: 'Move' | 'Jump' | '' = '';
+  hintY?: number;
   private area = -2;
   private moveSeconds = 3;
   private jumpSeconds = 4;
@@ -205,7 +160,8 @@ export class HudPresentation {
       })),
     };
   }
-  update(seconds: number, input: InputFrame, level: LevelData, x: number, importantFeedback = false, supportY = level.start.y): void {
+  update(seconds: number, input: InputFrame, level: LevelData, x: number, importantFeedback = false,
+    supportY = level.start.y, effects: readonly Effect[] = []): void {
     this.source = input.source ?? 'keyboard';
     this.locationSeconds = Math.max(0, this.locationSeconds - seconds);
     // Announce the approach to an area, ahead of its checkpoint celebration.
@@ -229,7 +185,12 @@ export class HudPresentation {
     }
     this.moved ||= Math.abs(input.horizontal) > 0;
     this.jumped ||= input.jumpPressed;
-    if (importantFeedback) this.hint = '';
+    // Teach Jump in the open sky above the meadow arc. The ground gems
+    // sparkle all the way to takeoff, well below this cue.
+    const meadow = level.id === 'plains' && index < 0;
+    const busy = effects.some(effect => effect.kind !== 'landing' && effect.kind !== 'splash'
+      && !(meadow && effect.kind === 'gem'));
+    if (importantFeedback || busy) this.hint = '';
     else if (!this.moved && this.moveSeconds > 0) {
       this.moveSeconds -= seconds;
       this.hint = 'Move';
@@ -239,6 +200,7 @@ export class HudPresentation {
     } else {
       this.hint = '';
     }
+    this.hintY = meadow && this.hint === 'Jump' ? 58 : undefined;
   }
 }
 
@@ -248,10 +210,13 @@ interface HudOptions {
   atlas?: string;
   progress?: TrailProgress;
   score?: CompetitiveScore;
+  alignScoreRight?: boolean;
   hint?: HudPresentation['hint'];
+  hintY?: number;
   source?: InputSource;
   player?: { x: number; y: number };
   notice?: string;
+  checkpoint?: string;
 }
 
 export function noticeRect(width: number, player?: HudOptions['player'], score?: Rect): Rect {
@@ -267,12 +232,12 @@ export function noticeRect(width: number, player?: HudOptions['player'], score?:
   return right;
 }
 
-function drawHint(ctx: CanvasRenderingContext2D, { hint, source, player, ui }: HudOptions, top: number): void {
+function drawHint(ctx: CanvasRenderingContext2D, { hint, hintY, source, player, ui }: HudOptions, top: number): void {
   if (!hint || !player || source === 'touch') return;
   const controller = source === 'controller';
   const width = hint === 'Move' ? 82 : controller ? 70 : 88;
   const x = Math.max(5, Math.min(421 - width, Math.round(player.x - width / 2)));
-  const y = Math.round(player.y) - 40;
+  const y = hintY ?? Math.round(player.y) - 40;
   if (y < top || y + 22 > 235) return;
   plaque(ctx, ui, { x, y, width, height: 22 });
   if (hint === 'Move') {
@@ -288,7 +253,8 @@ function drawHint(ctx: CanvasRenderingContext2D, { hint, source, player, ui }: H
 }
 
 export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, options: HudOptions = {}): void {
-  const { ui, gems, atlas, progress, score, notice, player } = options;
+  const { ui, gems, atlas, progress, score, checkpoint, player } = options;
+  const notice = checkpoint || options.notice;
   ctx.save();
   plaque(ctx, ui, HUD_PLAQUES.health);
   for (let index = 0; index < MAX_HEALTH; index++) {
@@ -306,16 +272,25 @@ export function drawGameplayHud(ctx: CanvasRenderingContext2D, run: RunState, op
     plaque(ctx, ui, HUD_PLAQUES.stars);
     drawStarPips(ctx, run.collectedSpecials.size, run.specialTotal, HUD_PLAQUES.stars.x + 6, 12);
   }
-  const timer = progress && drawTrailRibbon(ctx, progress, { ui, score, player, hasStars: run.specialTotal > 0 });
+  const timer = progress && drawTrailRibbon(ctx, progress, {
+    ui, score, player, alignScoreRight: options.alignScoreRight, hasStars: run.specialTotal > 0,
+  });
   let hintTop = timer ? timer.y + timer.height + 2 : HUD_NOTICE_Y;
   if (notice) {
     ctx.font = UI_FONT; ctx.textAlign = 'left';
-    const width = Math.ceil(ctx.measureText(notice).width) + 14;
+    // Keep the plaque on the same side when a shorter comparison replaces the confirmation.
+    const split = checkpoint && checkpoint !== CHECKPOINT_NOTICE;
+    const content = ctx.measureText(notice).width;
+    const width = Math.ceil(split ? Math.max(ctx.measureText(CHECKPOINT_NOTICE).width, content + 16) : content) + 14;
     const rect = noticeRect(width, player, timer);
     hintTop = rect.y + rect.height + 2;
     plaque(ctx, ui, rect);
     ctx.fillStyle = HUD_COLORS.hit;
-    ctx.fillText(notice, rect.x + 7, rect.y + 16);
+    if (split) {
+      drawIcon(ctx, 'flag', rect.x + 14, rect.y + 11);
+      ctx.fillStyle = '#9df1d6';
+      drawCenteredText(ctx, notice, rect.x + width / 2 + 7, rect.y + 16);
+    } else ctx.fillText(notice, rect.x + 7, rect.y + 16);
   }
   drawHint(ctx, options, hintTop);
   ctx.restore();

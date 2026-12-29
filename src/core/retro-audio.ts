@@ -13,7 +13,7 @@ function browserContext(): AudioContext {
   return new Constructor();
 }
 
-/** Locally synthesized audio. Call unlock directly inside a user interaction. */
+/** Call unlock directly inside a user interaction. */
 export class RetroAudio implements GameAudio {
   private context?: AudioContext;
   private master?: GainNode;
@@ -28,6 +28,9 @@ export class RetroAudio implements GameAudio {
   private step = 0;
   private nextNote = 0;
   private pendingUnlock?: Promise<void>;
+  private busLoading?: Promise<void>;
+  private busMix?: AudioBuffer;
+  private busSource?: AudioBufferSourceNode;
 
   constructor(private readonly createContext: () => AudioContext = browserContext) {}
 
@@ -92,6 +95,39 @@ export class RetroAudio implements GameAudio {
 
   private get audible(): boolean {
     return !this.disposed && this.unlocked && !this.muted && !this.suspended && this.context?.state === 'running';
+  }
+
+  /** Begin once the first gesture creates a context. Travel never waits for audio. */
+  preloadBus(): Promise<void> | undefined {
+    const context = this.context;
+    if (!context || this.disposed) return;
+    return this.busLoading ??= fetch(`${import.meta.env.BASE_URL}assets/trail-bus/ride.wav`)
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load bus effects');
+        return response.arrayBuffer();
+      })
+      .then(data => context.decodeAudioData(data))
+      .then(mix => { if (!this.disposed) this.busMix = mix; })
+      .catch(() => { /* A missing mix or an unsupported decoder leaves the ride silent. */ });
+  }
+
+  syncBusRide(seconds: number): void {
+    const context = this.context;
+    if (!this.audible || !context || this.busSource) return;
+    if (!this.busMix) { void this.preloadBus(); return; }
+    if (seconds >= this.busMix.duration) return;
+    try {
+      const source = context.createBufferSource();
+      this.busSource = source;
+      source.buffer = this.busMix;
+      // This is a finished stereo mix. The oscillator master attenuates raw voices only.
+      source.connect(context.destination);
+      source.start(0, seconds);
+    } catch {
+      this.busSource?.disconnect();
+      this.busSource = undefined;
+      this.busMix = undefined;
+    }
   }
 
   startMusic(track: MusicId = 'plains'): void {
@@ -173,6 +209,11 @@ export class RetroAudio implements GameAudio {
   }
 
   private clearPlayback(): void {
+    if (this.busSource) {
+      this.busSource.stop();
+      this.busSource.disconnect();
+      this.busSource = undefined;
+    }
     if (this.timer !== undefined) clearInterval(this.timer);
     this.timer = undefined;
     for (const oscillator of this.voices.keys()) this.release(oscillator);
@@ -188,6 +229,7 @@ export class RetroAudio implements GameAudio {
     if (this.disposed) return;
     this.disposed = true;
     this.stop();
+    this.busMix = undefined;
     this.master?.disconnect();
     try { void this.context?.close().catch(() => {}); } catch { /* Already closed. */ }
   }

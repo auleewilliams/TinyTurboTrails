@@ -5,8 +5,6 @@ import { GameSimulation } from '../src/game/game-simulation';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { SilentAudio } from '../src/core/audio';
 import { LEVELS, TREETOP_TIMBERS } from '../src/world/levels';
-import type { Player } from '../src/game/movement';
-import type { RunState } from '../src/game/interactions';
 
 function setup() {
   const scene = new AdventureScene({} as never, {} as never,
@@ -19,7 +17,7 @@ function setup() {
   const simulation = new GameSimulation(host, input);
   const key = (code: string, type = 'keydown') => device.dispatchEvent(Object.assign(new Event(type), { code, repeat: false }));
   const frame = (now: number) => {
-    if (simulation.syncOverlays(false)) simulation.setPaused(scene.educationOverlay.open);
+    if (simulation.syncOverlays(false)) simulation.setPaused(scene.stickerBook.open);
     simulation.advance(now, input.poll(), () => {});
   };
   return { scene, frame, key, simulation };
@@ -60,22 +58,14 @@ it('keeps a new movement press made after clicking Explore but before the next f
   expect(scene.playerVelocityX).toBeGreaterThan(0);
 });
 
-it('discards clock debt when a finish activity opens and closes between rendered frames', () => {
-  const { scene, frame } = setup();
-  scene.startSelected();
-  const live = scene as unknown as { player: Player; run: RunState };
-  live.player.x = TREETOP_TIMBERS.finish.x; live.player.y = TREETOP_TIMBERS.finish.y - 34;
-  frame(0); frame(17);
-  expect(scene.screenState).toBe('finish');
-  const run = live.run, before = run.seconds;
-  scene.menuTargets.find(target => target.label === 'Build')!.action();
-  expect(scene.educationOverlay.open).toBe(true);
-  scene.menuTargets.find(target => target.label === 'Find more letters')!.action();
-  frame(60_017);
-  expect(live.run).toBe(run);
-  expect(run.seconds).toBe(before);
-  frame(60_027);
-  expect(run.seconds).toBe(before);
-  frame(60_037);
-  expect(run.seconds - before).toBeCloseTo(1 / 60);
+it('discards elapsed time and a pending confirm when the book opens and closes between frames', () => {
+  const { scene, frame, key } = setup();
+  frame(0);
+  key('Space'); frame(1);
+  scene.menuTargets.find(target => target.label === 'Stickers')!.action();
+  scene.menuTargets.find(target => target.label === 'Back')!.action();
+  frame(60_017); frame(60_034);
+  expect(scene.screenState).toBe('map');
+  key('Space', 'keyup'); key('Space'); frame(60_051);
+  expect(scene.screenState).toBe('playing');
 });

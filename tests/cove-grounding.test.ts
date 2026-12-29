@@ -7,35 +7,36 @@ const { decodePng } = createRequire(import.meta.url)('../scripts/spelling-sticke
 import { SANDY_COVE } from '../src/world/sandy-cove';
 import { surfaceAt, surfaceY } from '../src/game/movement';
 import { drawAsset } from '../src/world/renderer';
+import { drawSandcastle } from '../src/world/sandcastle';
 import type { WorldAssets, WorldAsset } from '../src/world/assets';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
 const manifest = JSON.parse(read('public/assets/cove/manifest.json').toString());
 const atlas = decodePng(read('public/assets/cove/environment.png'));
-const baseline = JSON.parse(read('assets/source/cove/terrain-kit/geometry-pin.json').toString());
+const castle = decodePng(read('public/assets/cove/sandcastle.png'));
 
 /** Broad opaque base, not the lowest stray pixel. Restrict to the bottom six rows,
  * then take the lowest row with >=12 opaque columns and >=half the widest base row. */
-function base(asset: string) {
-  const index = manifest.assets[asset], sx = index % 4 * 48, sy = Math.floor(index / 4) * 48;
-  const rows = Array.from({ length: 48 }, (_, y) => ({ y, xs: Array.from({ length: 48 }, (_, x) => x)
-    .filter(x => atlas.data[((sy + y) * atlas.width + sx + x) * 4 + 3] >= 128) }));
+function base(sheet: typeof atlas, sx: number, sy: number, sw: number, sh: number) {
+  const rows = Array.from({ length: sh }, (_, y) => ({ y, xs: Array.from({ length: sw }, (_, x) => x)
+    .filter(x => sheet.data[((sy + y) * sheet.width + sx + x) * 4 + 3] >= 128) }));
   const bottom = [...rows].reverse().find(r => r.xs.length)!.y, band = rows.slice(Math.max(0, bottom - 5), bottom + 1);
   const width = Math.max(...band.map(r => r.xs.length));
   return [...band].reverse().find(r => r.xs.length >= 12 && r.xs.length >= width / 2)!;
 }
 function renderedBase(asset: string, x: number, y: number, scale = 1) {
   const calls: number[][] = [];
-  drawAsset({ drawImage(_image: unknown, ...args: number[]) { calls.push(args); } } as unknown as CanvasRenderingContext2D,
-    { atlas, manifest } as unknown as WorldAssets, asset as WorldAsset, x, y, scale);
-  const [, , , , dx, dy, dw, dh] = calls[0], row = base(asset);
-  return { row, edge: dy + (row.y + 1) * dh / 48, xs: row.xs.map(column => dx + (column + .5) * dw / 48) };
+  const ctx = { drawImage(_image: unknown, ...args: number[]) { calls.push(args); } } as unknown as CanvasRenderingContext2D;
+  const sheet = asset === 'sandcastle' ? castle : atlas;
+  if (asset === 'sandcastle') drawSandcastle(ctx, sheet as unknown as HTMLImageElement, 0, y, 'headland');
+  else drawAsset(ctx, { atlas, manifest } as unknown as WorldAssets, asset as WorldAsset, 0, y, scale);
+  const [sx, sy, sw, sh, dx, dy, dw, dh] = calls[0];
+  const row = base(sheet, sx, sy, sw, sh);
+  return { row, edge: dy + (row.y + 1) * dh / sh, xs: row.xs.map(column => x + dx + (column + .5) * dw / sw) };
 }
 
-it('grounds all nine flat-based decorations over their full substantive footprint on dry flat banks', () => {
+it('grounds palms, stones and the headland castle on dry flat banks', () => {
   const decorations = SANDY_COVE.entities.filter(e => e.kind === 'decoration');
-  expect(decorations.map(e => [e.id, e.asset])).toEqual(baseline.entities.filter((e: { kind: string }) => e.kind === 'decoration').map((e: { id: string; asset: string }) => [e.id, e.asset]));
-  expect(decorations).toHaveLength(9);
   for (const e of decorations) {
     const contact = renderedBase(e.asset, e.x, e.y), surface = surfaceAt(SANDY_COVE, e.x);
     expect(contact.row.xs.length, e.id).toBeGreaterThanOrEqual(12);

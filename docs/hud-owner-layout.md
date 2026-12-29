@@ -1,8 +1,8 @@
 # Previous HUD layout
 
-The notes below record the earlier layout. See the [current HUD requirements](REQUIREMENTS.md)
-and [interface update](https://github.com/auleewilliams/TinyTurboTrails/issues/284)
-for the single row, letter positions and pickup motion.
+See the [current HUD requirements](REQUIREMENTS.md) for the single row of
+hearts, gem total, optional stars, progress and Pause. These earlier
+notes predate the [HUD changes](https://github.com/auleewilliams/TinyTurboTrails/issues/296).
 
 The shared gameplay HUD places the96×28bag at(325,5), the unchanged24×24pouch
 at(330,7), and all four letter marks at y14 (outlines y13). The notice plaque

@@ -1,6 +1,7 @@
 import type { MusicId } from './music';
 
-export type SoundEffect = 'footstep' | 'landing' | 'jump' | 'gem' | 'spring' | 'cushion' | 'bell' | 'sandcastle' | 'squash' | 'damage' | 'checkpoint' | 'complete';
+export type SoundEffect = 'footstep' | 'landing' | 'jump' | 'gem' | 'sweep' | 'star' |
+  'spring' | 'cushion' | 'bell' | 'sandcastle' | 'rattle' | 'squash' | 'damage' | 'checkpoint' | 'complete' | 'record';
 
 /** All methods remain safe if audio is unavailable. */
 export interface GameAudio {
@@ -9,6 +10,8 @@ export interface GameAudio {
   setSuspended(suspended: boolean): void;
   startMusic(track?: MusicId): void;
   play(effect: SoundEffect, semitones?: number): void;
+  /** Join the optional effects mix at the current on-screen time. */
+  syncBusRide?(seconds: number): void;
   stop(): void;
   dispose(): void;
 }

@@ -6,7 +6,16 @@ A forgiving, illustrated platform game for Henry. Explore six open trails:
 Plains, Quarry Run, Treetop Timbers, Sunset Site, Frost Ridge and Sandy Cove.
 Choose a landmark on the overworld, collect gems and reach the finish.
 Plains, Quarry Run, Treetop Timbers and Sunset Site each have three optional
-gold stars. Try riding the Sunset crane and jumping between the high beams.
+gold stars. On Plains, tap Jump at the daisies on the first hill, then hold
+Jump for the [longer arc](docs/PLAINS-PLAYTEST.md#two-running-jumps) on the final climb.
+Look for a butterfly perched on each patch. Jump back through the flowers
+after the gems are gone to see the flock again.
+Try riding the Sunset crane and jumping between the high beams.
+On Frost Ridge, [push the snowball](docs/frost-ridge-222.md#roll-a-snowman)
+after the first flag and follow it downhill. Jump as the long ice slide flattens to grab two gems on
+the [snow shelf](docs/frost-ridge-222.md#jump-out-of-the-ice-bowl).
+On Sandy Cove, [hop across the bay](docs/sandy-cove-223.md#jump-across-sheltered-bay)
+and ride the spring through three gems to the sandcastle, or wade there along the beach.
 
 ## Published release
 
@@ -33,15 +42,26 @@ not open. Stop the local server with Ctrl+C. An adult sets this up for local pla
 
 Both `/` and `/?scene=adventure` open on the title screen. Choose **Play** to
 visit Patchwork Vale. Plains is selected first and all six trails are open.
-Move left or right along the path, or tap a place. Returning from a trail takes
-you straight back to that place on the map.
+Move left or right along the dotted road, or tap a stop. The little green bus
+follows your choice. Leaving a trail takes you straight back to its map stop.
 
 **Explore** is the default. Press Up for Explore or Down for **Race**, then
 Space, Enter or a face button to start. You can also click or tap the arrows to
-see each mode's details, or choose **Explore** or **Race** to start immediately.
+see each mode's details, or choose **Explore** or **Race** to set off.
+
+Henry rides the bus for five seconds, then hops out at his trail's shelter.
+Choose **Skip** to get there straight away. The sticker book and **Next trail**
+use the same ride. **Again**, **Start again** and checkpoint recovery are
+instant. If your device requests reduced motion, you go straight to the trail.
+The Race clock starts when you can move Henry.
+
 In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
 Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
-The timer counts up and you can always finish. Reloading returns you to Explore.
+The timer counts up and you can always finish. The Race map and results show
+your **Best time** for each trail, even offline. Checkpoint flags compare
+first visits with that run. In Race, turn on **Ghost** in Settings to race
+a translucent replay. Reloading clears your times, turns Ghost off and
+returns you to Explore.
 
 Each trail has **This week** and **All time** top 10s. Choose **Top 10** on
 the Race map or results screen. The week starts on Monday at 00:00 UTC.
@@ -63,7 +83,8 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 ## Controls
 
 Play on a desktop or laptop with a keyboard or standard controller. Click or
-tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+tap menus, the sticker book, the [Quarry minecart](docs/QUARRY-PLAYTEST.md#try-the-minecart)
+and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
 The game fits the full 426×240 picture inside the window or fullscreen safe area.
 The **Pause** button sits at the right end of the in-game bar.
 
@@ -91,17 +112,24 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Open Stickers on the title or map | E | Left bumper | Stickers |
 | View Explore / Race details | Up / Down | D-pad or stick up / down | Up / down arrows beside the modes |
 | Start the selected trail | Space or Enter | Any face button | Explore or Race |
+| Skip the bus ride | Space or Enter | Any face button | Skip |
 | Race Top 10 | L | Right bumper | Top 10 |
 | Initials | Type A–Z, or arrows, then Enter | Left/right for slot, up/down for letter, face button to post | Arrows and Post score |
 | Skip initials / close Top 10 | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
 | Choose a trail on the map or in the sticker book | Left/Right or A/D | D-pad / stick left or right | Click or tap a place or sticker |
-| Choose a finish action or letter | Arrows or Tab | D-pad / stick | Click or tap the button or letter |
+| Choose a finish action | Arrows or Tab | D-pad / stick | Click or tap the button |
 | Choose Play this trail or Back in the book | Up/Down | D-pad / stick up or down | Click or tap the button |
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
 | Jump | Space | Any face button | Hold Jump on tablet |
-| Build a sandcastle beside the spade in Sandy Cove | E | D-pad Up | Tap Build or the pile |
+| Open the Quarry minecart or [Sunset yard crane](docs/SUNSET-SCAFFOLDS.md#stack-blocks-in-the-lower-yard) | E | D-pad Up | Tap the prompt or toy |
+| Aim, then tip, pick up or place | Left/Right, Space or Enter | Stick or D-pad, then a face button | Tap or drag, then the gold action |
+| Return a loose block or undo the last placement | Down | D-pad Down | Undo |
+| Leave a station | Escape | Start | Exit |
+| Roll the Frost Ridge snowball | E | D-pad Up | Tap Push, the ball or Roll again |
+| Build or decorate a [Sandy Cove castle](docs/sandy-cove-223.md#build-a-sandcastle-186) | E | D-pad Up | Tap Build, Decorate or the pile |
+| Choose a turret, shell or flag, then aim and place as above | Up | Stick or D-pad Up | Tap a picture |
 | Pause / resume a trail | Escape | Start | Pause / Resume |
 | Open Settings on the map or results | Escape | Start | Gear |
 | Choose a pause or settings action | Arrows or Tab, then Space or Enter | D-pad or stick, then a face button | Click or tap the action |
@@ -110,37 +138,37 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Toggle rumble or touch | Settings | Settings | Settings |
 | Return to the map during a trail | T while paused, then T again to leave | Pause → Map → Leave | Pause → Map → Leave |
 
+At a station, release the opening controls before aiming. The trail and Race
+clock wait until you leave. The on-screen **Pause** button also pauses the toy.
+
 **Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
 **Start again** asks first. Confirm to start at the beginning with full health,
 no gems, stars or checkpoints, and a fresh clock and score in Race.
-Collected letters stay in their word positions in the pouch. **Map** asks
+Stickers and best totals stay with you. **Map** asks
 before leaving. **Cancel** and **Stay** return to Pause with the run intact.
 Gold marks the current choice. The switch labels show which settings are on.
 
 ### Finishing a trail
 
-Henry cheers beside the finish arch. With reduced motion he holds a victory
-pose. **Next trail** starts the next outing in the same mode. **Again** starts
+Finishing in Explore or Race earns the trail's sticker immediately, even
+with no pickups or an offline leaderboard. Each trail counts once per page.
+Look for **Sticker earned!** as Henry cheers beside the arch. With reduced
+motion he holds a victory pose. On replays you'll see the sticker and trail
+name. **Next trail** starts the next outing in the same mode. **Again** starts
 this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
 trail, Map is the large first choice.
 
-### Words and stickers
+### Sticker book
 
-Choose **Build** on the Explore prize card or **Word** beside Top 10 in Race.
-Pick any letter you found to put it straight into its matching space. Either
-copy of a repeated letter works. **Later** keeps your partial word.
-**Find more letters** takes you back to the same run near the finish. Your
-first Race result stays locked. Finish the word to reveal your sticker in
-colour, then choose **Done** to return to results.
-
-Open **Stickers** on the title screen or map. Choose any sticker or silhouette
-to see its trail, letters and best gem and star counts. **Play this trail**
+Open **Stickers** on the title screen or map. Each trail starts as a
+silhouette. Finish it to see the sticker in colour on the map and in the book.
+Choose any picture to see its trail and best gem and star counts. **Play this trail**
 uses the last mode you chose on the map, initially Explore. **Back** returns
 to the screen where you opened the book.
 
 Checkpoint recovery keeps gems and stars. Starting a new run clears them.
-The Explore card shows your best gem and star totals from completed runs,
-collected letters and the trail sticker. A replay with fewer pickups keeps
+The Explore card shows the trail sticker and your best gem and star totals
+from completed runs. A replay with fewer pickups keeps
 your earlier best for each kind. Reloading clears progress, settings and the
 last initials you used. The game never saves to browser storage. See the
 [adventure guide](docs/plains-adventure.md).

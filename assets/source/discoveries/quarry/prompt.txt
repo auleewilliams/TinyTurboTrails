@@ -1,0 +1,9 @@
+Use case: stylized-concept
+Asset type: one professional game sprite atlas, 3 columns by 2 rows, transparent background, 3:2 landscape. Six completely separate small objects for a cheerful 16-bit side-scrolling quarry platformer. Each object centred within an equal square grid cell. Leave generous transparent padding, no contact, no labels, no scenery, no floor, no cast shadows. Strict flat side-on elevation, almost no perspective. Crisp large pixel art clusters like high quality 1990s console sprites, clean deep ink blue outlines all around, big highlights, richly shaded enamel and steel, strong chunky silhouettes that stay readable at just 48 pixels.
+Top row left: a single EMPTY tipping minecart side view, warm golden yellow bucket with dark rivets, wide open top with a flat rim, slightly narrower base, two steel train wheels below. No ore, no rails.
+Top row centre: a single low wide open-top teal blue ore collection bin, dark open interior, thick silver rim at top, vivid blue front with one large bold white five-point star emblem, wider at top, small feet. No wheels.
+Top row right: an identical open-top ore bin with a vermilion red front instead of blue, and a big white heart emblem instead of a star.
+Bottom row left: a short mechanical railway switch lever with shiny red ball handle tilted to right, thick silver stem, bolted yellow and charcoal striped base, no platform.
+Bottom row centre: one compact cluster of rough angular uncut turquoise, violet and coral ore rocks in a low wide heap with a flat bottom. No diamonds, no tray.
+Bottom row right: a single short horizontal industrial metal rail segment with shiny steel top and dark riveted lower strip, seen squarely from the side, flat straight continuous rail. No wheels.
+Keep everything within each tile. All edges complete. No text or border or grid lines.

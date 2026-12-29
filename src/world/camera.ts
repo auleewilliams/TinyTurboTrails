@@ -4,7 +4,7 @@ import type { LevelData } from './level';
 export interface CameraBounds {
   width: number; height: number; worldWidth: number; worldHeight: number;
   vertical?: boolean; lead?: number; dropView?: LevelData['dropView']; crossingView?: LevelData['crossingView'];
-  forkView?: LevelData['forkView'];
+  forkView?: LevelData['forkView']; springView?: LevelData['springView'];
 }
 
 export class Camera {
@@ -15,7 +15,7 @@ export class Camera {
     return new Camera({
       width: 426, height: 240, worldWidth: level.width, worldHeight: level.height,
       vertical: level.verticalCamera || level.progressAxis === 'y', lead: level.cameraLead,
-      dropView: level.dropView, crossingView: level.crossingView, forkView: level.forkView,
+      dropView: level.dropView, crossingView: level.crossingView, forkView: level.forkView, springView: level.springView,
     });
   }
   /** Static views can frame the scenery independently of the player's follow camera. */
@@ -89,6 +89,24 @@ export class Camera {
       const framed = Math.max(48, targetY - crossing.deckY + 136);
       top += (framed - top) * weight;
       bottom += (framed - bottom) * weight;
+    }
+    const spring = this.bounds.springView;
+    if (spring) {
+      // Pan up with the stones, then hold the bank in frame for the whole
+      // spring flight. Leave room below Henry if he takes the beach instead.
+      const { startX, springX, landingX, landingY } = spring;
+      const blend = Math.max(0, Math.min(1, (targetX - startX) / 180, (landingX + 150 - targetX) / 150));
+      const bank = landingY - this.bounds.height + 14;
+      const viewY = bank + Math.max(0, springX - targetX) * 0.11;
+      const framed = Math.max(42, Math.min(this.bounds.height - DEFAULT_MOVEMENT.height - 16, targetY - viewY));
+      top += (framed - top) * blend;
+      bottom += (framed - bottom) * blend;
+      // Show the whole castle beside the touch button by first contact.
+      // Keep the view steady across the coil, then ease back on landing.
+      const span = Math.max(1, landingX - springX);
+      const distance = Math.max(0, Math.abs(targetX - springX) - DEFAULT_MOVEMENT.width);
+      const peek = Math.max(0, 1 - distance / span);
+      right += (left - right) * peek;
     }
     if (screenX < left) this.x = targetX - left;
     if (screenX > right) this.x = targetX - right;

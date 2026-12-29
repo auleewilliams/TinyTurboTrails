@@ -1,4 +1,8 @@
 import { expect, it } from 'vitest';
+import { YardCrane, BASES, BLOCKS } from '../src/game/yard-crane';
+import { YARD_CRANE } from '../src/world/sunset-site';
+import { recoverFromFall } from '../src/game/interactions';
+import { sunsetPilot, FIRST_CLIMB, CROSS_DESCENT, walk, neutral } from './sunset-pilot';
 import { createPlayer, simulatePlayer } from '../src/game/movement';
 import { platformBodiesAt } from '../src/game/platforms';
 import { SUNSET_SITE } from '../src/world/levels';
@@ -82,3 +86,66 @@ it.each(([-1, 1] as const).flatMap(direction => [[0.016], [0.032], [0.016, 0.032
     expect(player.platformId).toBe(destination);
     expect(player.y + 34).toBe(320); expect(player.vx).toBe(0); expect(player.vy).toBe(0);
   });
+
+it('aims each load, keeps both tower choices and undoes one block at a time', () => {
+  const crane = new YardCrane([]);
+  crane.input(neutral);
+  const confirmAt = (x: number) => {
+    crane.aim(x, 166);
+    crane.confirm();
+    for (let i = 0; i < 36; i++) crane.step(1 / 60);
+  };
+  for (const base of BASES) {
+    for (const block of BLOCKS) {
+      confirmAt(block.x);
+      crane.confirm(); // Drop straight back at the pile.
+      expect(crane.phase).toBe('carry');
+      confirmAt(base);
+    }
+    expect(crane.complete).toBe(true);
+    expect(crane.placed.every(item => BASES[item.base] === base)).toBe(true);
+    crane.confirm();
+    expect(crane.placed).toHaveLength(0);
+  }
+  confirmAt(BLOCKS[2].x);
+  confirmAt(BASES[0]);
+  confirmAt(BLOCKS[1].x);
+  confirmAt(BASES[1]);
+  crane.input({ ...neutral, vertical: 1 });
+  for (let i = 0; i < 40; i++) crane.step(1 / 60);
+  expect(crane.placed).toEqual([{ block: 2, base: 0 }]);
+});
+
+it('returns an unplaced load on exit and keeps the yard tower through recovery', () => {
+  const route = sunsetPilot();
+  const { scene, player, runState } = route;
+  route.run([...FIRST_CLIMB, ...CROSS_DESCENT, walk(YARD_CRANE.x)]);
+  const enter = () => {
+    scene.handleMenuInput({ ...neutral, activityPressed: true });
+    scene.handleMenuInput(neutral);
+    expect(scene.inStation).toBe(true);
+  };
+  const choose = (x: number) => {
+    scene.aimStation(x, 160);
+    scene.handleMenuInput({ ...neutral, jumpPressed: true });
+    for (let i = 0; i < 38; i++) route.tick();
+  };
+  const before = { x: player.x, time: runState.seconds, health: runState.health, gems: runState.collectedGems.size };
+  enter();
+  choose(BLOCKS[0].x);
+  choose(BASES[1]);
+  choose(BLOCKS[1].x);
+  scene.exitStation();
+  expect({ x: player.x, time: runState.seconds, health: runState.health, gems: runState.collectedGems.size }).toEqual(before);
+  recoverFromFall(runState, player, [], SUNSET_SITE);
+  route.run([walk(YARD_CRANE.x)]);
+  enter();
+  expect(scene.stationDescription).toContain('Right base Dot');
+  for (const block of BLOCKS.slice(1)) { choose(block.x); choose(BASES[1]); }
+  expect(scene.stationDescription).toContain('Tower complete');
+  scene.restartTrail();
+  expect(scene.inStation).toBe(false);
+  route.run([...FIRST_CLIMB, ...CROSS_DESCENT, walk(YARD_CRANE.x)]);
+  enter();
+  expect(scene.stationDescription).toContain('Right base empty');
+});

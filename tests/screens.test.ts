@@ -223,8 +223,6 @@ it.each(['keyboard', 'controller'])('%s replay immediately restores the initial 
   scene.update(1 / 60, input);
   expect(scene.screenState).toBe('finish');
   expect(state.camera.position.x).toBeGreaterThan(0);
-  // Results come first: no word activity covers them.
-  expect(scene.educationOverlay.open).toBe(false);
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
   const pad = { connected: true, mapping: 'standard', axes: [0], buttons };
   const target = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [pad] } });
@@ -326,7 +324,6 @@ it('emits dust only on meaningful landings and clears presentation on replay and
   state.feedback.checkpointSeconds = 2;
   state.player.x = PLAINS_LEVEL.finish.x;
   scene.update(1 / 60, neutral);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
   // Again is below the default action.
   scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
@@ -366,7 +363,6 @@ it('selects every level track only on start, preserves recovery, and silences th
     state.player.y = level.finish.y - 34;
     scene.update(1 / 60, neutral);
     expect(calls.slice(calls.indexOf('complete') - 1, calls.indexOf('complete') + 1)).toEqual(['stop', 'complete']);
-    expect(scene.educationOverlay.open).toBe(false);
     scene.activateFinish('Map');
     expect(scene.screenState).toBe('map');
     expect(calls.at(-1)).toBe('stop');

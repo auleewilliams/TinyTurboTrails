@@ -65,7 +65,7 @@ it('authors exactly three spaced miner patrols on fixed roomy terraces', () => {
   expect(() => validateLevel(QUARRY_RUN)).not.toThrow();
   for (const e of slimes()) {
     expect(e.bounce).toBeUndefined(); expect(e.patrol!.speed).toBe(36);
-    for (const point of [QUARRY_RUN.start, ...QUARRY_RUN.checkpoints, QUARRY_RUN.finish, QUARRY_RUN.retrace!]) {
+    for (const point of [QUARRY_RUN.start, ...QUARRY_RUN.checkpoints, QUARRY_RUN.finish]) {
       expect(Math.abs(e.y - point.y)).toBeGreaterThan(100);
     }
     // Both lift shafts and the star docks lie wholly outside these body envelopes.

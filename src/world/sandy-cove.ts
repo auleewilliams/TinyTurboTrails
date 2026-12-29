@@ -26,16 +26,22 @@ const terrain: Terrain = {
     };
   }),
 };
-const checkpoints = [1320, 2070, 3660].map((x, index) => ({
+const checkpoints = [1320, 2070, 3706].map((x, index) => ({
   id: `cove-checkpoint-${index + 1}`, x, y: surfaceY(terrain, x),
 }));
 function grounded(kind: WorldEntity['kind'], asset: string, x: number, index: number): WorldEntity {
   return { id: `cove-${kind}-${index + 1}`, kind, asset, x, y: surfaceY(terrain, x),
     layer: kind === 'decoration' ? 'back' : 'world' };
 }
-const gems = [100, 180, 260, 330, 450, 550, 680, 780, 900, 1140, 1260, 1360,
-  1480, 1590, 1660, 1750, 1850, 1950, 2050, 2150, 2260, 2420, 2530, 2640,
-  2760, 2870, 2940, 3060, 3160, 3300, 3540, 3640, 3750, 3850, 3990, 4090];
+// Single coordinates follow the beach. Pairs trace the optional route above it.
+const gems: readonly (number | readonly [number, number])[] = [
+  100, 180, 260, 330, 450, 550, 680, 780, 900, 1140, 1260, 1360,
+  1480, 1590, 1660, [1750, 265], 1850, 1950, 2050, 2150, [2260, 267], [2420, 266], 2530, 2640,
+  2760, 2870, [3040, 254], [3100, 212], 3160, [3310, 196], [3375, 224], 3576,
+  3750, 3895, 3990, 4090,
+];
+const springX = 3450;
+const castleX = 3646;
 
 // Each rock sits above a beach gem. Leave a clear walk underneath and room
 // on either end to climb up, turn around and take another jump.
@@ -50,21 +56,26 @@ const platforms: readonly MovingPlatform[] = [
   ['cove-pool-stone-1', 1700, 283, 100],
   ['cove-pool-stone-2', 2230, 285, 90],
   ['cove-pool-stone-3', 2380, 284, 90],
-  ['cove-bay-ledge-1', 2960, 272, 140],
-  ['cove-bay-ledge-2', 3140, 260, 160],
-  ['cove-bay-ledge-3', 3340, 272, 180],
+  // A short hop over the water, then a longer jump to the spring ledge.
+  ['cove-bay-ledge-1', 2935, 272, 140],
+  ['cove-bay-ledge-2', 3120, 260, 160],
+  ['cove-bay-ledge-3', 3378, 272, 180],
 ].map(([id, x, y, width]) => ({ id: id as string, from: { x: x as number, y: y as number },
   to: { x: x as number, y: y as number }, width: width as number, seconds: 1 }));
 
 export const SANDY_COVE: LevelData = {
   id: 'cove', name: 'SANDY COVE', atlas: 'cove',
+  gemArcs: [
+    ['cove-bonus-4', 'cove-gem-30', 'cove-gem-31'],
+    ['cove-bonus-3', 'cove-bonus-5', 'cove-bonus-6'],
+  ],
   width, height: 480, ...terrain,
   start: { x: 60, y: 360 },
-  finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true,
-    rearmBelowY: 250, rearmLeftX: 3960 },
-  retrace: { x: 4030, y: 200 }, verticalCamera: true, cameraLead: 45,
+  finish: { x: 4140, y: 200, asset: 'finish-arch', supportOnly: true },
+  verticalCamera: true, cameraLead: 45,
   // Frame the rocks below the HUD and give a returning player the same run-up.
   crossingView: { left: 360, right: 3180, descentX: 3050, deckY: 292, catchY: 420 },
+  springView: { startX: 2800, springX, landingX: castleX, landingY: surfaceY(terrain, castleX) },
   checkpointActivation: 'grounded',
   sections: [
     { x: 0, name: 'Beach dunes' }, { x: 900, name: 'Palm hollow' },
@@ -81,17 +92,24 @@ export const SANDY_COVE: LevelData = {
   entities: [
     // Leave both sides of the mound walkable and every pickup in front of it.
     { ...grounded('sand-pile', 'sandcastle', 590, 0), layer: 'back' },
-    { id: 'cove-spring-1', kind: 'spring', asset: 'spring', x: 3420, y: 272, layer: 'world' },
+    { id: 'cove-spring-1', kind: 'spring', asset: 'spring', x: springX, y: 272, layer: 'world', stepSpring: true },
     ...snorkelRocks.map((rock, index): WorldEntity => {
       const x = rock.from.x + rock.width / 2;
       return { id: `cove-slime-${index + 1}`, kind: 'slime', asset: 'slime', layer: 'world', x, y: rock.from.y,
         patrol: { supportId: rock.id, jumpThrough: true, minX: x - 14, maxX: x + 14, speed: SLIME_SPEED } };
     }),
-    ...gems.map((x, index) => ({ ...grounded('gem', 'gem', x, index), y: ({ 1750: 283, 2260: 285, 2420: 284 }[x] ?? surfaceY(terrain, x)) - 18 })),
-    ...[[1065, 279], [950, 318], [3380, 172], [3240, 242], [3420, 160], [3460, 172]]
+    ...gems.map((position, index): WorldEntity => {
+      const [x, y] = typeof position === 'number' ? [position, surfaceY(terrain, position) - 18] : position;
+      return { id: `cove-gem-${index + 1}`, kind: 'gem', asset: 'gem', x, y, layer: 'world' };
+    }),
+    // The middle ledge's gem marks takeoff. The other three bay bonuses
+    // follow one forward bounce all the way to the headland.
+    ...[[1065, 279], [950, 318], [3465, 220], [3240, 242], [3556, 196], [3592, 230]]
       .map(([x, y], index): WorldEntity => ({ id: `cove-bonus-${index + 1}`, kind: 'gem', asset: 'gem', x, y, layer: 'world' })),
-    ...[295, 820, 1295, 1510, 1990, 2685, 2830, 3700, 4050]
-      .map((x, index) => grounded('decoration', index % 4 === 0 ? 'stone' : 'tree', x, index)),
+    ...([
+      [295, 'stone'], [820, 'tree'], [1295, 'tree'], [1510, 'tree'], [1990, 'stone'],
+      [2685, 'tree'], [2830, 'tree'], [castleX, 'sandcastle'], [4050, 'stone'],
+    ] as const).map(([x, asset], index) => grounded('decoration', asset, x, index)),
     ...checkpoints.map((checkpoint): WorldEntity => ({ ...checkpoint, kind: 'checkpoint', asset: 'checkpoint', layer: 'world' })),
   ],
 };

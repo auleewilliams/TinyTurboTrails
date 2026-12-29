@@ -1,0 +1,12 @@
+{
+  "output": "public/assets/plains/butterflies.png",
+  "size": [60,32],
+  "sprites": {
+    "orangeOpen": [69,158,417,268,0,0,18,13],
+    "orangeHalf": [618,140,382,275,20,0,15,13],
+    "orangePerched": [1170,114,259,291,40,0,11,13],
+    "pinkOpen": [68,643,420,270,0,16,18,13],
+    "pinkHalf": [617,622,385,279,20,16,15,13],
+    "pinkPerched": [1170,598,259,290,40,16,11,13]
+  }
+}

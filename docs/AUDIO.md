@@ -1,8 +1,8 @@
 # Retro audio
 
-All music and effects are original project-local Web Audio oscillator synthesis.
-No recordings, borrowed melodies, external services, credentials or persistence
-are used. Music scores live in `src/core/music.ts`, effect scores and their mix
+Web Audio synthesizes the music and gameplay effects locally. The bus uses a
+pre-mixed stereo file made from the owner's original Brickwork Trails effects.
+Music scores live in `src/core/music.ts`, effect scores and their mix
 levels in `src/core/audio-effects.ts`, and scheduling in `retro-audio.ts`.
 
 | Level ID | Composition | BPM | Character |
@@ -34,6 +34,20 @@ The regular foundation preview also starts music after a supported keyboard,
 controller or canvas pointer interaction. Browser policy may require a keyboard
 or pointer interaction even when playing with a controller.
 
+## Bus ride
+
+The first game interaction can preload the [five-second mix](../public/assets/trail-bus/ride.wav).
+It contains the moving engine, one automatic double toot, air brakes, doors,
+idle and departure. See the [source and cue notes](../assets/source/trail-bus/PROVENANCE.md).
+The mix plays at its authored level directly into the existing audio context.
+The oscillator gain below applies to synthesized voices only.
+
+Only an active ride can start the buffer. If decoding or unlocking finishes
+late, the buffer joins at the current picture. Mute and pause disconnect it.
+On return the sound resumes at the active ride time. Skipping or arriving
+stops it before the trail music starts. A silent browser still plays the
+animation and never has to wait for audio.
+
 ## Gameplay integration
 
 `RetroAudio` implements `GameAudio` in `src/core/audio.ts`. `unlock()` must be
@@ -42,7 +56,7 @@ AudioContext. `startMusic(trackId)` records intent and can precede unlocking. Ca
 `play(effect)` only when the corresponding gameplay event is accepted.
 
 The foundation already owns focus/pause/mute and calls `stop()` before scene
-changes. The title and map are silent. Starting a trail, choosing Again or
+changes. The title and map are silent. Arriving at a trail, choosing Again or
 confirming Start again starts the selected trail's track from the beginning.
 Checkpoint recovery keeps the current track playing. Unknown custom level IDs
 fall back to Plains. Unit tests
@@ -57,6 +71,13 @@ both oscillator and gain nodes.
 The `/?scene=gameplay` and `/?scene=adventure` previews now wire accepted jump,
 gem, checkpoint, spring and damage events to these effects. Title screens have no composition. Finish stops music before its one-shot cue. Reaching the finish plays the `complete` effect once;
 the effect also remains available through the preview and interface.
+
+In `/?audio`, compare **gem**, **sweep** and **star** over the Plains track.
+Ordinary gems keep their two sine tones. The last new gem in a one-jump arc
+plays a 305 ms rising chirp instead. A new gold star plays a 520 ms chime
+with alternating triangle and sine tones. When pickups coincide, a star
+takes priority, followed by a sweep. A simultaneous flag still shows the
+checkpoint notice. The same unlock, mute, pause and voice limits apply.
 
 Footsteps and landing thumps are also wired in both gameplay scenes. A footstep
 is a 35ms triangle sweep from 180 to 70Hz at voice gain 0.045; a landing is a
@@ -74,6 +95,10 @@ airborne, is now grounded, and his previous downward velocity exceeded 180px/s.
 Small contacts and standing still emit neither. Recovery from a pit does not
 create a landing cue. Both new effects use the normal unlock, mute, focus-loss
 suspension, voice cap and node cleanup paths. Surface timbres remain uniform.
+
+The Quarry cart plays a single soft `rattle` as the load reaches a hopper.
+Four short falling impacts use the existing effect mixer and mute switch.
+A missed tip is silent. Try the sound on `/?audio`.
 
 The Sandy Cove spade plays `sandcastle` once when Henry starts digging. Two
 short triangle sweeps lead into a rising pair of sine notes at gain 0.22.

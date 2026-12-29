@@ -27,6 +27,8 @@ export interface WorldEntity {
   bounce?: { amplitude: number; seconds: number };
   /** Step onto the spring for its full height, even with Jump released. */
   stepSpring?: boolean;
+  /** A resting butterfly marks a daisy takeoff. */
+  butterflyPatch?: boolean;
   width?: number;
 }
 /** A low sun drawn behind the parallax; it drifts at a fraction of the camera so it feels far away. */
@@ -67,7 +69,7 @@ export interface LevelData {
   /** Rightmost position of Henry's centre. The ground can extend past it to the edge of the view. */
   maxX: number;
   start: { x: number; y: number };
-  finish: { x: number; y: number; asset: string; supportOnly?: boolean; boundedWidth?: number; rearmBelowY?: number; rearmLeftX?: number };
+  finish: { x: number; y: number; asset: string; supportOnly?: boolean; boundedWidth?: number };
   /** Vertical trails measure progress by feet height; horizontal trails keep their defaults. */
   progressAxis?: 'y';
   /** Follow stacked supports independently of the ribbon's progress axis. */
@@ -76,6 +78,8 @@ export interface LevelData {
   cameraLead?: number;
   /** Frame both decks, then follow the descent while keeping both directions visible. */
   crossingView?: { left: number; right: number; descentX: number; deckY: number; catchY: number };
+  /** Follow a rising route to a spring and keep the destination in view through its bounce. */
+  springView?: { startX: number; springX: number; landingX: number; landingY: number };
   /** Frame a climbing fork and its upper landing together. */
   forkView?: { centerX: number; baseY: number; balconyY: number; exitX: number };
   /** Look farther down between these support heights, blending over the adjacent slopes or steps. */
@@ -83,11 +87,11 @@ export interface LevelData {
   checkpointActivation?: 'grounded';
   /** Current mixed-route section, independent of checkpoint history. */
   sections?: readonly { x: number; name: string; minY?: number; maxY?: number }[];
-  /** Safe fixed support used by the existing Find more letters action. */
-  retrace?: { x: number; y: number };
   surfaces: readonly Surface[];
   checkpoints: readonly { id: string; x: number; y: number }[];
   entities: readonly WorldEntity[];
+  /** Optional one-flight sparkles, in order along each existing arc. */
+  gemArcs?: readonly (readonly string[])[];
   /** Slabs that move on a fixed path. Omitted by levels built from terrain alone. */
   platforms?: readonly MovingPlatform[];
 }
@@ -129,13 +133,17 @@ const plainsCheckpoints = [
   { id: 'checkpoint-summit', x: 3260, y: 204 },
 ];
 const plainsGemPositions: readonly (readonly [number, number])[] = [
-  [95, 188], [140, 188], [180, 188], [330, 120], [370, 96],
-  [410, 118], [550, 153], [610, 167], [900, 163], [980, 130],
+  [95, 188], [140, 188], [180, 188],
+  // A running tap at the daisies clears the first roller.
+  [260, 136], [300, 114], [340, 136],
+  [550, 153], [610, 167], [900, 163], [980, 130],
   [1120, 85], [1190, 90], [1300, 200], [1345, 200], [1390, 200],
   [1535, 187], [1620, 168], [1730, 177], [1830, 203], [1990, 199],
   [2080, 158], [2250, 194], [2470, 195], [2560, 177], [2770, 160],
-  [2840, 151], [2945, 176], [3060, 178], [3410, 176], [3500, 160],
-  [3650, 142], [3860, 122], [4050, 110],
+  [2840, 151], [2945, 176], [3060, 178],
+  // Hold Jump at the daisies on the final climb to catch the full arc.
+  [3600, 130], [3636, 100], [3672, 94], [3708, 108],
+  [4050, 110],
 ];
 
 export const PLAINS_LEVEL: LevelData = withSlimePatrols({
@@ -162,6 +170,7 @@ export const PLAINS_LEVEL: LevelData = withSlimePatrols({
   finish: { x: 4230, y: 128, asset: 'finish-arch' },
   surfaces: plainsTerrain.surfaces,
   landingBands: [{ x: 1320, width: 180 }],
+  gemArcs: [['gem-004', 'gem-005', 'gem-006'], ['gem-029', 'gem-030', 'gem-031', 'gem-032']],
   checkpoints: plainsCheckpoints,
   entities: [
     ...[[1150, 78], [1930, 150], [2800, 135]].map(([x, y], index): WorldEntity => ({
@@ -171,16 +180,16 @@ export const PLAINS_LEVEL: LevelData = withSlimePatrols({
       id: `gem-${String(index + 1).padStart(3, '0')}`, kind: 'gem', x, y, asset: 'gem', layer: 'world',
     })),
     // One short orchard encounter. Whole bodies stay within x1704–1796,
-    // outside the star's x1840–2030 approach/return and every letter/checkpoint.
+    // outside the star's x1840–2030 approach/return and every checkpoint.
     groundedEntity({ id: 'slime-003', kind: 'slime', x: 1750, asset: 'slime', layer: 'world',
       patrol: { minX: 1720, maxX: 1780, speed: SLIME_SPEED } }),
     groundedEntity({ id: 'spring-001', kind: 'spring', x: 2760, asset: 'spring', layer: 'world' }),
-    ...[
-      [150, 'flowers'], [772, 'bush'], [800, 'stone'],
+    ...([
+      [242, 'flowers', true], [772, 'bush'], [800, 'stone'],
       [1550, 'tree'], [1670, 'tree'], [2100, 'tree'], [2310, 'bush'],
-      [2342, 'flowers'], [3350, 'stone'], [3550, 'bush'], [3980, 'flowers'],
-    ].map(([x, asset], index) => groundedEntity({ id: `deco-${String(index + 1).padStart(3, '0')}`,
-      kind: 'decoration', x: x as number, asset: asset as string, layer: 'back' })),
+      [2342, 'flowers'], [3350, 'stone'], [3500, 'bush'], [3585, 'flowers', true], [3980, 'flowers'],
+    ] as const).map(([x, asset, butterflyPatch], index) => groundedEntity({ id: `deco-${String(index + 1).padStart(3, '0')}`,
+      kind: 'decoration', x, asset, layer: 'back', butterflyPatch })),
     ...plainsCheckpoints.map(({ id, x }) => groundedEntity({ id, kind: 'checkpoint', x, asset: 'checkpoint', layer: 'world' })),
   ],
 });
@@ -312,17 +321,6 @@ export function validateLevel(level: LevelData): void {
   if (level.finish.boundedWidth !== undefined && (!Number.isFinite(level.finish.boundedWidth)
     || level.finish.boundedWidth <= 0 || level.finish.x + level.finish.boundedWidth > level.maxX)) {
     throw new Error('finish bounds are invalid');
-  }
-  if (level.finish.rearmBelowY !== undefined && (!level.finish.supportOnly
-    || level.finish.rearmBelowY <= level.finish.y + DEFAULT_MOVEMENT.height)) {
-    throw new Error('finish rearm height is invalid');
-  }
-  if (level.finish.rearmLeftX !== undefined && (!level.finish.supportOnly || !level.retrace
-    || level.finish.rearmLeftX >= level.retrace.x || level.finish.rearmLeftX < level.minX)) {
-    throw new Error('finish left rearm point is invalid');
-  }
-  if (level.retrace && (!hasFixedSupport(level, level.retrace) || level.retrace.x >= level.finish.x - 28)) {
-    throw new Error('retrace requires safe fixed support outside the finish');
   }
   if (level.finish.x <= level.start.x || level.finish.x > level.maxX) throw new Error('finish must follow start and be reachable');
   validatePlatforms(level, ids);

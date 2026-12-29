@@ -1,5 +1,7 @@
 import { DEFAULT_MOVEMENT, MAX_STEP_SECONDS, detachFromGround, launchSpring, type CollisionPlatform, type MovementSegment, type Player } from './movement';
 import type { LevelData, WorldEntity } from '../world/level';
+import { DaisyPatch, type ButterflyFlight } from './butterflies';
+import type { Sandcastle } from './castle-builder';
 import { slimeGroundY } from '../world/slimes';
 
 export type RunEvent =
@@ -34,13 +36,15 @@ export interface EntityState {
   fromBelow?: boolean;
   ledgePhase?: CrumblingLedgePhase;
   ledgeSeconds?: number;
-  /** Run time of the one spade action. The pile stays visible as a castle. */
-  builtAt?: number;
+  /** Only the confirmed design leaves the spade activity. */
+  castle?: Sandcastle;
+  butterflies?: DaisyPatch;
 }
 
 export interface RunState {
   /** Run clock in seconds; moving platforms are a pure function of it. */
   seconds: number;
+  snowballPushedAt?: number;
   collectedGems: Set<string>;
   collectedSpecials: Set<string>;
   gemTotal: number;
@@ -78,6 +82,7 @@ export function createRun(level: LevelData): RunState {
 
 export function startNewRun(run: RunState, level: LevelData): void {
   run.seconds = 0;
+  run.snowballPushedAt = undefined;
   run.collectedGems.clear();
   run.collectedSpecials.clear();
   run.gemTotal = countEntities(level, 'gem');
@@ -119,10 +124,11 @@ export function ledgeWarningProgress(run: RunState, entityId: string): number {
 }
 
 /** Where the entity is right now, plus deterministic presentation state for drawing. */
-export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; buildAge?: number } {
+export function entityPosition(run: RunState, entity: WorldEntity): { x: number; y: number; warningProgress?: number; squashProgress?: number; castle?: Sandcastle; flock?: ButterflyFlight } {
   const state = entityState(run, entity.id);
   const position = state ? { x: state.x, y: state.y } : { x: entity.x, y: entity.y };
-  if (state?.builtAt !== undefined) return { ...position, buildAge: run.seconds - state.builtAt };
+  if (state?.butterflies) return { ...position, flock: state.butterflies.flight };
+  if (state?.castle) return { ...position, castle: state.castle };
   if (state?.squashed) return { ...position, squashProgress: 1 - (state.squashSeconds ?? 0) / SQUASH_SECONDS };
   return entity.kind === 'crumbling-ledge'
     ? { ...position, warningProgress: ledgeWarningProgress(run, entity.id) }
@@ -252,6 +258,14 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
   for (const entity of level.entities) {
     const state = entityState(run, entity.id);
     const { x, y } = state ?? entity;
+    if (entity.butterflyPatch && state) {
+      // An idle patch needs no state until the first jump. Contact alone is inert.
+      if (seconds > 0 && (state.butterflies || player.vy < 0 && !player.automaticBounce)) {
+        state.butterflies ??= new DaisyPatch();
+        state.butterflies.step(Math.min(MAX_STEP_SECONDS, seconds), level, entity, player);
+      }
+      continue;
+    }
     const touching = touchesPlayer(player, x, y);
     if (entity.kind === 'crumbling-ledge') {
       const halfWidth = (entity.width ?? 0) / 2;
@@ -265,7 +279,7 @@ export function stepEntities(run: RunState, level: LevelData, player: Player, se
       continue;
     }
     if (entity.kind === 'spring') {
-      // A step spring sits on a one-way bough. Cross it freely from below
+      // A step spring sits on a one-way platform. Cross it freely from below
       // and leave from the same height on a walk-on or a landing.
       const contact = touching && (!entity.stepSpring || (player.onGround && feet === y));
       applySpring(run, player, entity.id, events, contact, entity.stepSpring);
@@ -373,6 +387,7 @@ export function applySpring(run: RunState, player: Player, entityId: string, eve
 export function recoverFromFall(run: RunState, player: Player, events: RunEvent[], level: LevelData): void {
   run.springContacts.clear();
   for (const state of run.entities) {
+    if (state.butterflies) state.butterflies = undefined;
     if (state.fromBelow !== undefined) state.fromBelow = undefined;
     if (state.ledgePhase === undefined) continue;
     state.active = true;

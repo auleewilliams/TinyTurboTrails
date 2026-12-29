@@ -95,3 +95,44 @@ Unmarked ground uses the original movement defaults. Authored friction must
 be finite in [0.25, 2] and speed in [0.5, 1]. Friction outside the generic grip
 range and any reduced speed require an explicit material. All non-default friction uses
 automatic visual cues above the decorative material, including ice. Ice preserves normal top speed; sand and water must reduce it.
+
+## Running downhill and sliding on ice
+
+Run right past the first flag on Plains. Once Henry crests the hill at
+three quarters of top speed or faster, three tapered lines follow the slope
+behind him. Walk, turn uphill or jump to see them fade. Run left down the
+other side to see them change direction.
+
+On [Frost Ridge](frost-ridge-222.md#jump-out-of-the-ice-bowl), keep running
+down the long blue slide. At the flat bottom, release Right or steer left.
+The spray fans higher as the boots brake, then switches sides when Henry
+starts moving left. Try the jump onto the shelf and a slide underneath it.
+The shelf and the ordinary snow beyond the ice produce no spray.
+
+Both effects sample resolved movement on terrain. A step with no foot
+contact can only age existing marks. One set of lines or up to three small
+fans last at most 0.2 seconds on the run clock. Pause stops that clock,
+and reduced motion omits the marks. Landing dust and sounds still use
+their usual impact threshold.
+
+## One-jump gem sweeps
+
+Run right past the three low Plains gems and tap Jump at the first daisies.
+Catch all three gems over the crest to see white and blue glints trace the
+arc. To compare, restart and hold Jump a little later, just past the first
+high gem. Turn around and jump back for the leftovers. Collecting all six
+opening gems is worth 600 Race points either way.
+
+| Trail | Eligible jump | Gem IDs in route order |
+| --- | --- | --- |
+| Plains | Tap at the meadow daisies | `gem-004` to `gem-006` |
+| Plains | Hold Jump at the final daisies on the climb | `gem-029` to `gem-032` |
+| Treetop Timbers | Run left onto the middle spring toward the balcony star | `timber-gem-023`, `timber-gem-024` |
+| Frost Ridge | Hold Jump on the High Ledges spring, ease off Right briefly on the way up, then steer right | `frost-bonus-1` to `frost-bonus-3` |
+| Sandy Cove | Hold Jump just as Henry reaches the gem on the middle bay ledge | `cove-bonus-4`, `cove-gem-30`, `cove-gem-31` |
+| Sandy Cove | Keep running right onto the spring toward the castle | `cove-bonus-3`, `cove-bonus-5`, `cove-bonus-6` |
+
+Only fresh pickups between launch and touchdown count, in either direction.
+On the middle bay ledge, walking into the takeoff gem before jumping still
+earns that gem. It leaves the jump short of a sweep. Reduced motion holds
+the glints in place and muting keeps the visual cue.

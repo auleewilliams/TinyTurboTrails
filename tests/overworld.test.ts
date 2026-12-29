@@ -1,6 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
-import { advanceMapMarker, MAP_POINTS, TrailSession } from '../src/game/overworld';
+import { GameSimulation } from '../src/game/game-simulation';
+import { ScoreSession } from '../src/game/score-session';
+import { BrowserInput } from '../src/core/input';
+import { SceneHost } from '../src/core/scene';
+import { MapBus } from '../src/game/bus-route';
+import { MAP_POINTS, TrailSession } from '../src/game/overworld';
 import { LEVELS } from '../src/world/levels';
 import { createPlayer, type Player } from '../src/game/movement';
 import { createRun, type RunState } from '../src/game/interactions';
@@ -12,6 +17,16 @@ const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePress
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic() {}, play() {}, stop() {}, dispose() {} };
 const worlds = Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never]));
 const make = (index = 0) => new AdventureScene({} as HTMLImageElement, {} as never, worlds, audio, LEVELS[index]);
+function withBus() {
+  const scores = new ScoreSession();
+  const begin = vi.spyOn(scores, 'begin').mockImplementation(() => {});
+  const sound = { ...audio, startMusic: vi.fn(), syncBusRide: vi.fn() };
+  const art = { bus: {} as HTMLImageElement, roads: {} as HTMLImageElement };
+  const scene = new AdventureScene({} as HTMLImageElement, {} as never, worlds, sound, LEVELS[0],
+    undefined, undefined, undefined, undefined, scores, undefined, art);
+  const press = (label: string) => scene.menuTargets.find(target => target.label === label)!.action();
+  return { scene, press, begin, sound };
+}
 type Live = { player: Player; run: RunState; camera: Camera; platforms: ReturnType<typeof platformBodiesAt>; feedback: Feedback; elapsed: number };
 const startCamera = (id: string) => id === 'timbers' ? { x: 0, y: 940 }
   : id === 'quarry' ? { x: 50, y: 2 } : id === 'sunset' ? { x: 0, y: 422 } : id === 'frost' ? { x: 0, y: 362 } : id === 'cove' ? { x: 0, y: 222 } : { x: 0, y: 0 };
@@ -73,9 +88,7 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('returns to $level.nam
   scene.update(1 / 60, neutral);
   const live = scene as unknown as Live;
   const result = { gems: live.run.collectedGems.size, stars: live.run.collectedSpecials.size };
-  expect(scene.educationOverlay.open).toBe(false);
   expect(scene.menuTargets.some(target => target.label === 'Next trail')).toBe(index < LEVELS.length - 1);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.activateFinish('Map');
   expect(scene.screenState).toBe('map');
   expect(scene.selectedLevelName).toBe(level.name);
@@ -88,13 +101,10 @@ it.each(LEVELS.map((level, index) => ({ level, index })))('returns to $level.nam
   expect(make(index).session.results.size).toBe(0);
 });
 
-it('restarts the selected timed trail from the beginning while retaining letters and session bests', () => {
+it('restarts the selected timed trail from the beginning while retaining stickers and session bests', () => {
   const scene = make(), level = LEVELS[0];
   scene.startSelected('Race');
   const live = scene as unknown as Live;
-  const letter = scene.education.pickups[0];
-  scene.education.collect(letter.id);
-  scene.education.place(letter.id);
   scene.session.mark(level, 2, 1);
   live.run.health = 1; live.run.checkpointId = level.checkpoints[0].id;
   live.run.collectedGems.add(level.entities.find(item => item.kind === 'gem')!.id);
@@ -107,8 +117,6 @@ it('restarts the selected timed trail from the beginning while retaining letters
   expect(live.run).toEqual(createRun(level));
   expect(live.player).toEqual(createPlayer(level.start.x, level, level.start.y));
   expect(scene.competitiveScore).toMatchObject({ elapsedTenths: 0, total: 0, finished: false });
-  expect(scene.education.hasLetter(letter.id)).toBe(true);
-  expect(scene.education.wordProgress).toBe('H _ _ _');
   expect(scene.session.results.get(level.id)).toEqual({ gems: 2, stars: 1 });
 });
 
@@ -136,7 +144,6 @@ it('records a finished run and preserves it through a worse replay and a new tra
   expect(live.run).toEqual(createRun(LEVELS[0]));
   live.player.x = LEVELS[0].finish.x;
   scene.update(1 / 60, neutral);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.activateFinish('Map');
   expect(scene.session.results.get(LEVELS[0].id)).toEqual({ gems: 2, stars: 1 });
   expect(scene.menuTargets[0].description).toContain(`Session best: 2 of ${live.run.gemTotal} gems, 1 of 3 stars`);
@@ -159,7 +166,6 @@ it('requires neutral input after finishing and never advances gameplay on the ma
   scene.update(1 / 60, { ...neutral, jumpHeld: true, horizontal: 1 });
   for (let frame = 0; frame < 20; frame++) scene.update(1 / 60, { ...neutral, jumpHeld: true, horizontal: 1 });
   expect(scene.screenState).toBe('finish');
-  expect(scene.educationOverlay.open).toBe(false);
   const trail = scene.selectedLevelName;
   scene.update(1 / 60, neutral);
   // Again is below the default action.
@@ -243,14 +249,109 @@ it('keeps D-pad Up available for Explore and returns from Stickers to its opener
   expect(scene.playMode).toBe('Race');
   const up = { ...neutral, vertical: -1, activityPressed: true };
   scene.handleMenuInput(up); scene.update(1 / 60, up);
-  expect(scene.educationOverlay.open).toBe(false);
   expect(scene.playMode).toBe('Explore');
 });
 
 it('can turn around in transit and skips travel with reduced motion', () => {
-  const midway = advanceMapMarker(1, 4, 0.1, false);
+  const bus = new MapBus(1);
+  bus.advance(4, 0.1, false);
+  const midway = bus.position;
   expect(midway).toBeGreaterThan(1);
   expect(midway).toBeLessThan(4);
-  expect(advanceMapMarker(midway, 0, 0.1, false)).toBeLessThan(midway);
-  expect(advanceMapMarker(midway, 5, 0.01, true)).toBe(5);
+  bus.advance(0, 0.1, false);
+  expect(bus.position).toBeLessThan(midway);
+  expect(bus.facing).toBe(-1);
+  bus.advance(5, 0.01, true);
+  expect(bus.position).toBe(5);
+  expect(bus.facing).toBe(1);
+});
+
+it('counts five active seconds on the bus and only then starts the Race, including after a long frame', () => {
+  const { scene, press, begin, sound } = withBus();
+  const host = new SceneHost(() => {});
+  host.change(scene);
+  const device = Object.assign(new EventTarget(), { navigator: { getGamepads: () => [] } });
+  const input = new BrowserInput(device as unknown as Window, () => {});
+  const simulation = new GameSimulation(host, input);
+  const frame = (ms: number) => simulation.advance(ms, input.poll(), () => {});
+  press('Play');
+  press(LEVELS[1].name);
+  press('Race');
+  const start = [scene.playerX, scene.playerY];
+  frame(0);
+  device.dispatchEvent(Object.assign(new Event('keydown'), { code: 'ArrowRight' }));
+  frame(1500);
+  simulation.setPaused(true);
+  frame(8000);
+  simulation.setPaused(false);
+  frame(10_000);
+  frame(13_499);
+  expect(scene.menuTargets.map(target => target.label)).toEqual(['Skip']);
+  expect([scene.playerX, scene.playerY]).toEqual(start);
+  expect(scene.competitiveScore).toBeUndefined();
+  expect(begin).not.toHaveBeenCalled();
+  expect(sound.startMusic).not.toHaveBeenCalled();
+  expect(sound.syncBusRide.mock.lastCall?.[0]).toBeCloseTo(4.999, 6);
+  frame(13_500);
+  expect(scene.screenState).toBe('playing');
+  expect(scene.competitiveScore).toMatchObject({ elapsedTenths: 0, total: 0 });
+  expect(begin).toHaveBeenCalledExactlyOnceWith(LEVELS[1]);
+  expect(sound.startMusic).toHaveBeenCalledExactlyOnceWith('quarry');
+  frame(13_600);
+  expect(scene.playerVelocityX).toBe(0);
+  expect(scene.competitiveScore?.elapsedTenths).toBe(1);
+  input.dispose();
+});
+
+it('starts the previous Race ghost at the trail entrance after a return ride from the sticker book', () => {
+  const { scene, press, begin } = withBus();
+  press('Play');
+  press('Race');
+  scene.update(5, neutral);
+  const start = { x: scene.playerX, y: scene.playerY };
+  for (let i = 0; i < 12; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
+  const ahead = scene.playerX;
+  expect(ahead).toBeGreaterThan(start.x);
+  (scene as unknown as Live).player.x = LEVELS[0].finish.x;
+  scene.update(1 / 60, neutral);
+  press('Map');
+  scene.ghostEnabled = true;
+  press('Stickers');
+  press('Play this trail');
+  scene.update(3, neutral);
+  expect(scene.ghostPose).toBeUndefined();
+  expect(begin).toHaveBeenCalledOnce();
+  press('Skip');
+  expect(scene.ghostPose).toMatchObject({ ...start, animationSeconds: 0 });
+  expect(begin).toHaveBeenCalledTimes(2);
+  for (let i = 0; i < 12; i++) scene.update(1 / 60, neutral);
+  expect(scene.playerX).toBe(start.x);
+  expect(scene.ghostPose?.x).toBeCloseTo(ahead);
+});
+
+it('travels from the book and Next trail, with instant retries and no repeated start from a stale Skip', () => {
+  const { scene, press, begin, sound } = withBus();
+  press('Stickers');
+  press('Play this trail');
+  const skip = scene.menuTargets.find(target => target.label === 'Skip')!;
+  skip.action(); skip.action();
+  expect(scene.screenState).toBe('playing');
+  expect(sound.startMusic).toHaveBeenCalledOnce();
+  scene.restartTrail();
+  expect(scene.screenState).toBe('playing');
+  for (const action of ['Again', 'Next trail']) {
+    const { player } = scene as unknown as Live;
+    player.x = LEVELS[0].finish.x;
+    scene.update(1 / 60, neutral);
+    press(action);
+    expect(scene.screenState).toBe(action === 'Again' ? 'playing' : 'travelling');
+  }
+  expect(scene.selectedLevelName).toBe(LEVELS[1].name);
+  scene.update(1 / 60, { ...neutral, jumpHeld: true });
+  expect(scene.screenState).toBe('travelling');
+  scene.update(1 / 60, { ...neutral, jumpPressed: true });
+  expect(scene.screenState).toBe('playing');
+  expect(begin).not.toHaveBeenCalled();
+  scene.returnToTrails();
+  expect(scene.screenState).toBe('map');
 });

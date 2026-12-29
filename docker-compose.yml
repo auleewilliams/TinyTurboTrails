@@ -1,6 +1,8 @@
+# `stable` moves only when a GitHub Release is published. To roll back, pin both
+# images to the same earlier version, such as v0.3.0.
 services:
   tiny-turbo-trails:
-    image: ghcr.io/auleewilliams/tiny-turbo-trails:latest
+    image: ghcr.io/auleewilliams/tiny-turbo-trails:stable
     restart: unless-stopped
     ports:
       - "${HOST_PORT:-8080}:80"
@@ -13,7 +15,7 @@ services:
 
   # Only nginx is published. Cloudflare Tunnel reaches the same port as the LAN.
   scores:
-    image: ghcr.io/auleewilliams/tiny-turbo-trails-scores:latest
+    image: ghcr.io/auleewilliams/tiny-turbo-trails-scores:stable
     restart: unless-stopped
     volumes:
       - scores:/data

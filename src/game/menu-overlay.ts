@@ -31,7 +31,7 @@ export class MenuOverlay {
     }
   };
 
-  private activityWasOpen = false;
+  private bookWasOpen = false;
   private pauseWasOpen = false;
   constructor(private readonly canvas: HTMLCanvasElement, private readonly afterAction: () => void) {
     document.addEventListener('keydown', this.onMenuKey);
@@ -42,34 +42,34 @@ export class MenuOverlay {
   }
   update(scene: AdventureScene | undefined, unfocused: boolean, pause?: PauseMenu, source: InputSource = 'keyboard'): void {
     const paused = unfocused || !!pause;
-    const activityOpen = Boolean(scene?.educationOverlay.open && !paused);
-    this.menuScene = !paused && (activityOpen || scene?.screenState === 'title' || scene?.screenState === 'map'
-      || scene?.screenState === 'finish') ? scene : undefined;
+    const bookOpen = Boolean(scene?.stickerBook.open && !paused);
+    this.menuScene = !paused && (bookOpen || scene?.screenState === 'title' || scene?.screenState === 'map'
+      || scene?.screenState === 'travelling' || scene?.screenState === 'finish') ? scene : undefined;
     // Restore the opener's selection when the focused overlay is removed.
-    const finishFocus = !paused && scene?.screenState === 'finish' && !activityOpen;
+    const finishFocus = !paused && scene?.screenState === 'finish' && !bookOpen;
     const pauseOpen = !!pause;
     const leavingPause = !paused && this.pauseWasOpen;
-    const restoreFocus = (!paused && !activityOpen && this.activityWasOpen) || leavingPause;
+    const restoreFocus = (!paused && !bookOpen && this.bookWasOpen) || leavingPause;
     this.pauseWasOpen = pauseOpen;
-    this.activityWasOpen = activityOpen;
+    this.bookWasOpen = bookOpen;
     const targets = paused ? pause?.targets ?? [] : scene?.menuTargets ?? [];
-    const title = pause?.title ?? (activityOpen ? scene!.educationOverlay.title
+    const title = pause?.title ?? (bookOpen ? 'Sticker book'
       : this.menuScene?.screenState === 'title' ? 'Tiny Turbo Trails' : finishFocus ? 'Trail complete!' : 'Trail navigation');
     this.element.classList.toggle('has-selection-marker', Boolean(this.menuScene));
-    this.element.setAttribute('role', activityOpen || pauseOpen ? 'dialog' : 'navigation');
+    this.element.setAttribute('role', bookOpen || pauseOpen ? 'dialog' : 'navigation');
     this.element.setAttribute('aria-label', title);
-    if (pause || activityOpen) this.element.setAttribute('aria-modal', 'true');
+    if (pause || bookOpen) this.element.setAttribute('aria-modal', 'true');
     else this.element.removeAttribute('aria-modal');
     if (pause) {
       this.element.setAttribute('aria-description', source === 'touch' ? 'Tap a button to choose.'
         : source === 'controller' ? 'D-pad or stick to choose. Any face button to select. Start to go back.'
         : 'Arrows or Tab to choose. Space or Enter to select. Escape to go back. M for sound.');
-    } else if (activityOpen) this.element.setAttribute('aria-description', scene!.educationOverlay.description);
+    } else if (bookOpen) this.element.setAttribute('aria-description', scene!.stickerBook.description);
     else if (this.menuScene?.screenState === 'map') {
       this.element.setAttribute('aria-description', 'Left and right choose a trail. Up for Explore, down for Race. Space, Enter or a face button to start.');
     } else this.element.removeAttribute('aria-description');
     const signature = JSON.stringify([
-      title, activityOpen ? scene?.educationOverlay.revision : undefined,
+      title, bookOpen ? scene?.stickerBook.revision : undefined,
       targets.map(({ label, selected, pressed, description, x, y, width, height }) => [label, selected, pressed, description, x, y, width, height]),
     ]);
     const bounds = this.canvas.getBoundingClientRect();
@@ -99,13 +99,17 @@ export class MenuOverlay {
         target.action();
         this.afterAction();
       };
-      button.onclick = activate;
+      button.onclick = event => {
+        activate();
+        // A tap can pick a piece. The next Space should place it, even with mixed input.
+        if (event.detail && scene?.inStation) this.canvas.focus({ preventScroll: true });
+      };
       // Handle focused Space before BrowserInput consumes it as a menu confirmation, and
       // suppress native Enter repeats so one held key cannot confirm two screens.
       button.onkeydown = (event) => {
         // Move focus in key order, even when an arrow and Enter land between frames.
         const step = event.code === 'Tab' ? (event.shiftKey ? -1 : 1) : MENU_STEPS[event.code];
-        if ((activityOpen && event.code === 'Tab') || (pause && (step || event.code === 'Escape' || event.code === 'KeyT'))) {
+        if ((bookOpen && event.code === 'Tab') || (pause && (step || event.code === 'Escape' || event.code === 'KeyT'))) {
           event.preventDefault(); event.stopPropagation();
           if ((pause && pause.title !== title) || (event.repeat && event.code !== 'Tab')) return;
           if (event.code === 'Escape') pause?.back();
@@ -124,14 +128,21 @@ export class MenuOverlay {
         if (pause && pause.title !== title) return;
         target.focus?.();
       };
-      Object.assign(button.style, { left: `${target.x / 426 * 100}%`, top: `${target.y / 240 * 100}%`,
-        width: `${target.width / 426 * 100}%`, height: `${target.height / 240 * 100}%` });
+      // Skip is alone in the lower corner. Grow its hit area into the picture on small screens.
+      const skip = this.menuScene?.screenState === 'travelling';
+      Object.assign(button.style, {
+        inset: skip
+          ? `auto ${(426 - target.x - target.width) / 426 * 100}% ${(240 - target.y - target.height) / 240 * 100}% auto`
+          : `${target.y / 240 * 100}% auto auto ${target.x / 426 * 100}%`,
+        width: `${target.width / 426 * 100}%`, height: `${target.height / 240 * 100}%`,
+        minWidth: skip ? '44px' : '', minHeight: skip ? '44px' : '',
+      });
       if (!button.isConnected) this.element.append(button);
     });
     // Resume to gameplay so the next Space still jumps beside an optional action.
-    if (restoreFocus && (!targets.length || scene?.screenState === 'playing')) {
+    if ((restoreFocus || rebuildWithFocus) && (!targets.length || scene?.screenState === 'playing')) {
       this.canvas.focus({ preventScroll: true });
-    } else if (pauseOpen || activityOpen || finishFocus || restoreFocus || rebuildWithFocus || (this.menuScene && source === 'controller')) {
+    } else if (pauseOpen || bookOpen || finishFocus || restoreFocus || rebuildWithFocus || (this.menuScene && source === 'controller')) {
       this.element.querySelectorAll('button')[Math.max(0, targets.findIndex(target => target.selected))]?.focus({ preventScroll: true });
     }
   }

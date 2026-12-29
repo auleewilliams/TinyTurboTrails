@@ -1,6 +1,9 @@
 import type { MovingPlatform } from '../game/platforms';
 import type { LevelData, WorldEntity } from './level';
 
+// The toy stands between two yard gems, a separate stop from the high ferry.
+export const YARD_CRANE = { x: 2350, y: 620, support: 'site-yard', label: 'Crane' } as const;
+
 function girder(id: string, left: number, right: number, y: number): MovingPlatform {
   return { id: `site-${id}`, from: { x: left, y }, to: { x: left, y }, width: right - left, seconds: 1 };
 }
@@ -126,7 +129,7 @@ export const SUNSET_SITE: LevelData = {
   },
   width: 3120, height: 760, minX: 0, maxX: 3120,
   start: { x: 60, y: 560 },
-  finish: { x: 3050, y: 140, asset: 'finish-arch', supportOnly: true, boundedWidth: 46, rearmBelowY: 200, rearmLeftX: 2870 },
+  finish: { x: 3050, y: 140, asset: 'finish-arch', supportOnly: true, boundedWidth: 46 },
   sections: [
     { x: 170, name: 'High girders' },
     { x: 1660, name: 'Frame descent' },
@@ -134,7 +137,7 @@ export const SUNSET_SITE: LevelData = {
     { x: 2440, name: 'Final scaffold' },
     { x: 2800, maxY: 175, name: 'Rooftop' },
   ],
-  retrace: { x: 2930, y: 140 }, verticalCamera: true, cameraLead: 110, checkpointActivation: 'grounded',
+  verticalCamera: true, cameraLead: 110, checkpointActivation: 'grounded',
   crossingView: { left: 420, right: 2240, descentX: 1810, deckY: 320, catchY: 380 },
   surfaces: [
     { x1: 0, x2: 960, y1: 680, y2: 680 },

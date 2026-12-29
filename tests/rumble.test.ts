@@ -161,16 +161,17 @@ describe('adventure rumble triggers', () => {
     return { scene, live, sound, rumble };
   }
 
-  it.each([['slime', 'damage', 'damage'], ['spring', 'spring', 'spring'], ['special', 'star', 'gem']] as const)(
-    'pairs %s with its existing run-event sound', (kind, effect, soundEffect) => {
+  it.each([['slime', 'damage'], ['spring', 'spring'], ['special', 'star']] as const)(
+    'pairs %s with one matching sound and rumble', (kind, effect) => {
       const { scene, live, sound, rumble } = adventure();
       live.level = { ...live.level, checkpoints: [], entities: [{ id: 'contact', kind, x: live.player.x, y: live.player.y + 34, asset: kind, layer: 'world' }] };
       live.run.entities = [{ id: 'contact', active: true, x: live.player.x, y: live.player.y + 34, direction: 1 }];
       scene.update(1 / 60, neutral);
       expect(rumble.play).toHaveBeenCalledExactlyOnceWith(effect);
-      expect(sound).toHaveBeenCalledWith(soundEffect);
+      expect(sound).toHaveBeenCalledExactlyOnceWith(effect);
       scene.update(1 / 60, neutral);
       expect(rumble.play).toHaveBeenCalledTimes(1);
+      expect(sound).toHaveBeenCalledTimes(1);
     });
 
   it('static obstacle passage produces no damage sound or rumble', () => {

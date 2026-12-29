@@ -28,6 +28,13 @@ class Context {
   destination = new Node();
   oscillators: Node[] = [];
   gains: Node[] = [];
+  sources: (Node & { start: ReturnType<typeof vi.fn> })[] = [];
+  decodeAudioData = vi.fn(async () => ({ duration: 5 }));
+  createBufferSource() {
+    const node = Object.assign(new Node(), { start: vi.fn() });
+    this.sources.push(node);
+    return node;
+  }
   resume = vi.fn(async () => { this.state = 'running'; });
   suspend = vi.fn(async () => { this.state = 'suspended'; });
   close = vi.fn(async () => { this.state = 'closed'; });
@@ -40,8 +47,40 @@ function setup() {
   const audio = new RetroAudio(create);
   return { audio, context, create };
 }
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('RetroAudio lifecycle', () => {
+  it('joins the bus at the current picture and silences it on mute, pause and skip', async () => {
+    const { audio, context } = setup();
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new ArrayBuffer(8))));
+    await audio.unlock();
+    const loading = audio.preloadBus();
+    audio.syncBusRide(0);
+    audio.stop();
+    await loading;
+    // Finishing a fetch after Skip must never start a voice by itself.
+    expect(context.sources).toHaveLength(0);
+    audio.syncBusRide(0);
+    audio.syncBusRide(0.9);
+    expect(context.sources).toHaveLength(1);
+    audio.setMuted(true);
+    expect(context.sources[0].stopped).toBe(true);
+    audio.syncBusRide(1.2);
+    expect(context.sources).toHaveLength(1);
+    audio.setMuted(false);
+    audio.syncBusRide(2);
+    expect(context.sources[1].start).toHaveBeenCalledExactlyOnceWith(0, 2);
+    audio.setSuspended(true);
+    expect(context.sources[1].disconnected).toBe(true);
+    audio.setSuspended(false);
+    await audio.unlock();
+    audio.syncBusRide(3.5);
+    expect(context.sources[2].start).toHaveBeenCalledExactlyOnceWith(0, 3.5);
+    audio.stop();
+    expect(context.sources.every(node => node.disconnected && node.stopped)).toBe(true);
+    expect(context.decodeAudioData).toHaveBeenCalledOnce();
+    audio.dispose();
+  });
+
   it.each(['footstep', 'landing'] as const)('gates %s on unlock, mute and focus/pause suspension', async effect => {
     const { audio, context } = setup();
     audio.play(effect); expect(context.oscillators).toHaveLength(0);
