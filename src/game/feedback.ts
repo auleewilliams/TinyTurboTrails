@@ -1,4 +1,5 @@
 import { drawCenteredText, UI_FONT } from '../art/interface-text';
+import type { HenryManifest } from '../art/henry';
 import { DEFAULT_MOVEMENT, surfaceAt, surfaceY, type Player } from './movement';
 import { entityState, type RunEvent, type RunState } from './interactions';
 import { POINTS } from './scoring';
@@ -14,6 +15,7 @@ export interface Effect {
   entityId?: string; points?: number; labelX?: number; path?: readonly WorldEntity[];
 }
 interface Motion { player: Readonly<Player>; previousVelocityY: number }
+interface Flight { gems: Map<string, WorldEntity>; springY?: number }
 export const MAX_EFFECTS = 24;
 
 /** Presentation only: fixed-step lifetimes, no random numbers or simulation writes. */
@@ -21,7 +23,7 @@ export class Feedback {
   readonly trail = new GroundTrail();
   effects: Effect[] = [];
   checkpointSeconds = 0;
-  private flight?: Map<string, WorldEntity>;
+  private flight?: Flight;
 
   clear(): void { this.trail.clear(); this.flight = undefined; this.effects = []; this.checkpointSeconds = 0; }
   tick(seconds: number): void {
@@ -46,7 +48,7 @@ export class Feedback {
   }
   /** Only new pickup events enter the map. Recovery retains awards but ends this attempt. */
   private collectArcGem(gem: WorldEntity, level: LevelData, effect: Effect): boolean {
-    const gems = this.flight;
+    const gems = this.flight?.gems;
     if (!gems || gems.has(gem.id)) return false;
     const arc = level.gemArcs?.find(group => group.includes(gem.id));
     if (!arc) return false;
@@ -62,10 +64,11 @@ export class Feedback {
   }
   consume(events: readonly RunEvent[], level: LevelData, scoringRun?: RunState, motion?: Motion): 'star' | 'sweep' | undefined {
     // Only an accepted upward launch opens a flight. Walking off an edge never does.
+    const spring = events.some(event => event.type === 'spring');
     if (events.some(event => event.type === 'recover' || event.type === 'damage' || event.type === 'squash')) {
       this.flight = undefined;
-    } else if (events.some(event => event.type === 'spring') || (motion && motion.previousVelocityY >= 0 && motion.player.vy < 0)) {
-      this.flight = new Map();
+    } else if (spring || (motion && motion.previousVelocityY >= 0 && motion.player.vy < 0)) {
+      this.flight = { gems: new Map(), springY: spring ? motion?.player.y : undefined };
     }
     let cue: 'star' | 'sweep' | undefined;
     for (const event of events) {
@@ -90,6 +93,17 @@ export class Feedback {
     // Takeoff and touchdown both count, including a gem caught on the landing tick.
     if (motion?.player.onGround) this.flight = undefined;
     return cue;
+  }
+  /** A tuck and a two-frame cheer, timed by the existing flight. Velocity crosses
+   * this window once, then hands back to the ordinary boots-down fall. */
+  springFrame(manifest: HenryManifest, player: Readonly<Player>, cameraY: number, reducedMotion: boolean): number | undefined {
+    const launchY = this.flight?.springY;
+    if (reducedMotion || player.onGround || launchY === undefined) return;
+    // A released, low bounce rises about 82px. Leave room for the hat below the HUD.
+    if (launchY - player.y < 100 || player.y - cameraY < 34 || player.vy < -255 || player.vy > 35) return;
+    const { jump, celebrate } = manifest.animations;
+    if (player.vy < -155) return jump.frames[0];
+    return celebrate.frames[player.vy < -80 ? 3 : 4];
   }
   springScale(entityId: string, reducedMotion: boolean): number {
     const effect = this.effects.find((candidate) => candidate.kind === 'spring' && candidate.entityId === entityId);

@@ -527,7 +527,9 @@ export class AdventureScene implements Scene {
     const hurt = !this.treehouse && this.run.invulnerableSeconds > 0;
     const name = hurt ? 'fall' : animationFor(player);
     const clip = this.henry.manifest.animations[name];
-    const frame = this.henry.manifest.frames[animationFrame(clip, this.elapsed)];
+    const trick = hurt || this.treehouse ? undefined
+      : this.feedback.springFrame(this.henry.manifest, player, this.camera.position.y, this.reducedMotion);
+    const frame = this.henry.manifest.frames[trick ?? animationFrame(clip, this.elapsed)];
     const offset = this.treehouse ? { x: 0, y: 0 } : this.camera.position;
     const scoopAge = pile?.builtAt === undefined ? undefined : this.run.seconds - pile.builtAt;
     const digging = !this.reducedMotion && scoopAge !== undefined && scoopAge < SCOOP_SECONDS;
