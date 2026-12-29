@@ -221,9 +221,14 @@ if (!context) {
     soundEnabled: () => !muted,
     rumbleEnabled: () => rumbleEnabled,
     touchEnabled: () => touchMode,
+    ghostEnabled: () => simulation.adventure?.playMode === 'Race' ? simulation.adventure.ghostEnabled : undefined,
     toggleSound: () => toggleMute(),
     toggleRumble: () => { rumbleEnabled = !rumbleEnabled; rumble.setEnabled(rumbleEnabled); },
     toggleTouch: () => { touchPreference = !touchMode; applyTouchMode(); },
+    toggleGhost: () => {
+      const scene = simulation.adventure;
+      if (scene) scene.ghostEnabled = !scene.ghostEnabled;
+    },
   });
   const openPause = (): void => {
     if (assetState !== 'ready' || !focused || userPaused || scoreDialog.open || simulation.adventure?.stickerBook.open) return;
