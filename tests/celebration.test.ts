@@ -18,7 +18,6 @@ const finish = (scene: AdventureScene, index = 0) => {
   (scene as unknown as Live).player.x = LEVELS[index].finish.x;
   (scene as unknown as Live).player.y = LEVELS[index].finish.y - 34;
   scene.update(1 / 60, neutral);
-  expect(scene.educationOverlay.open).toBe(false);
 };
 afterEach(() => vi.unstubAllGlobals());
 
@@ -115,5 +114,5 @@ it('shows double-size Henry alongside the results and the prize card', () => {
   const [, , width, height] = cheer[0].rect;
   expect(width).toBe(2 * manifest.frames[0].width);
   expect(height).toBe(2 * manifest.frames[0].height);
-  expect(text).toEqual(expect.arrayContaining(['Trail complete!', 'Sticker earned!', 'Build']));
+  expect(text).toEqual(expect.arrayContaining(['Trail complete!', 'Sticker earned!', 'Next trail']));
 });

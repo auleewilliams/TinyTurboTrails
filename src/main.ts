@@ -21,7 +21,7 @@ import { MenuOverlay } from './game/menu-overlay';
 import { TouchControls } from './game/touch-controls';
 import { PauseMenu, drawFocusPause, drawShortcut, shortcutBounds } from './game/pause-menu';
 import { loadInterfaceFonts } from './art/interface-text';
-import { loadSpellingAssets } from './art/spelling';
+import { loadStickers } from './art/stickers';
 import { loadInterfaceKit, type InterfaceKit } from './art/interface-kit';
 import { DEFAULT_LEVEL, LEVELS } from './world/levels';
 
@@ -75,12 +75,12 @@ if (!context) {
   const adventureStatus = (): string => {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
-    const education = scene.educationDescription;
+    const book = scene.stickerBook.description;
     const sandcastle = scene.sandcastleDescription;
     const description = scene.inTreehouse
-      ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${education}`
-      : [education, sandcastle].filter(Boolean).join(' · ');
-    const score = scene.educationOverlay.open ? undefined : scene.competitiveScore;
+      ? 'Treehouse. Bounce on the cushion to ring the bell. Walk right to leave.'
+      : book || sandcastle;
+    const score = scene.stickerBook.open ? undefined : scene.competitiveScore;
     const time = score ? formatRunTime(score.elapsedTenths) : '';
     const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
     canvas.setAttribute('aria-label', description || 'Tiny Turbo Trails game');
@@ -89,12 +89,13 @@ if (!context) {
     else canvas.removeAttribute('aria-description');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
     const details = [state];
-    if (!scene.educationOverlay.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
-    else if (!scene.educationOverlay.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
+    if (!scene.stickerBook.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
+    else if (!scene.stickerBook.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
     if (scene.inTreehouse) details.push('Treehouse');
-    if (education) details.push(education);
+    if (book) details.push(book);
     if (sandcastle) details.push(sandcastle);
-    if (scene.screenState === 'finish' && !scene.educationOverlay.open) {
+    if (scene.screenState === 'finish') {
+      details.push('Sticker earned');
       details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
       if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
     }
@@ -116,9 +117,9 @@ if (!context) {
   const previewStatus = (): string => {
     const scene = artPreview ? 'Art' : movementPreview ? 'Movement' : worldPreview ? 'World'
       : gameplayPreview ? 'Gameplay' : adventure ? 'Adventure' : 'Foundation';
-    const overlay = simulation.adventure?.educationOverlay;
+    const overlay = simulation.adventure?.stickerBook;
     if (overlay?.open) {
-      const hint = inputSource === 'touch' ? `Tap ${overlay.exitLabel}` : `${pauseControl()} to go back`;
+      const hint = inputSource === 'touch' ? 'Tap Back' : `${pauseControl()} to go back`;
       return `${scene} preview${adventureStatus()} · ${hint}`;
     }
     const action = inRun() ? 'pause' : 'open Settings';
@@ -129,13 +130,13 @@ if (!context) {
 
   const syncTouchControls = (): void => {
     const scene = simulation.adventure;
-    const playing = scene?.screenState === 'playing' && !scene.educationOverlay.open;
+    const playing = scene?.screenState === 'playing' && !scene.stickerBook.open;
     touch.update(touchMode && focused && !userPaused && assetState === 'ready' && playing);
   };
 
   const refreshPause = (): void => {
     input.setFocused(focused);
-    const paused = !focused || userPaused || scoreDialog.open || (simulation.adventure?.educationOverlay.open ?? false);
+    const paused = !focused || userPaused || scoreDialog.open || (simulation.adventure?.stickerBook.open ?? false);
     simulation.setPaused(paused);
     audio.setSuspended(paused);
     rumble.setSuspended(paused);
@@ -168,7 +169,7 @@ if (!context) {
   let lastShortcut: ReturnType<typeof shortcutBounds> | undefined;
   const syncShortcut = (): void => {
     const scene = simulation.adventure;
-    const visible = focused && !userPaused && !scoreDialog.open && !scene?.educationOverlay.open
+    const visible = focused && !userPaused && !scoreDialog.open && !scene?.stickerBook.open
       && scene?.screenState !== 'title' && scene?.screenState !== 'map';
     pauseButton.hidden = !visible;
     const rect = shortcutBounds(scene?.screenState);
@@ -223,7 +224,7 @@ if (!context) {
     toggleTouch: () => { touchPreference = !touchMode; applyTouchMode(); },
   });
   const openPause = (): void => {
-    if (assetState !== 'ready' || !focused || userPaused || scoreDialog.open || simulation.adventure?.educationOverlay.open) return;
+    if (assetState !== 'ready' || !focused || userPaused || scoreDialog.open || simulation.adventure?.stickerBook.open) return;
     unlockAudio();
     simulation.clearInput();
     userPaused = true;
@@ -248,7 +249,7 @@ if (!context) {
     refreshPause();
     location.reload();
   };
-  const refreshRumble = (): void => rumble.setGameplay(simulation.adventure?.screenState === 'playing' && !simulation.adventure.educationOverlay.open);
+  const refreshRumble = (): void => rumble.setGameplay(simulation.adventure?.screenState === 'playing' && !simulation.adventure.stickerBook.open);
 
   const frame = (now: number): void => {
     syncTouchControls();
@@ -258,7 +259,7 @@ if (!context) {
     if (focused && hadScores) scoreDialog.update(controls);
     else if (focused && !scores.view) {
       if (controls.pausePressed) {
-        if (simulation.adventure?.educationOverlay.open) simulation.adventure.educationOverlay.close();
+        if (simulation.adventure?.stickerBook.open) simulation.adventure.stickerBook.close();
         else if (userPaused) pauseMenu.back();
         else openPause();
         controls = input.poll();
@@ -314,12 +315,12 @@ if (!context) {
   applyTouchMode();
   const loadScene = async (kit: Promise<InterfaceKit>): Promise<Scene> => {
     if (adventure) {
-      const [title, henry, worlds, background, spelling, art] = await Promise.all([
+      const [title, henry, worlds, background, stickers, art] = await Promise.all([
         loadTitleArtwork(), loadHenry(), loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
         loadImage(`${import.meta.env.BASE_URL}assets/overworld/adventure-map.png`),
-        loadSpellingAssets(), kit,
+        loadStickers(), kit,
       ]);
-      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, spelling, art, scores, openPause);
+      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, stickers, art, scores, openPause);
     }
     if (gameplayPreview) {
       const assets = await loadGameplayAssets();

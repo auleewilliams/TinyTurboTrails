@@ -116,7 +116,7 @@ export class PauseMenu {
   }
 
   private get message(): string {
-    return this.page === 'restart' ? 'You keep the letters you found.' : 'This trail will start again next time.';
+    return this.page === 'restart' ? 'You keep your stickers.' : 'This trail will start again next time.';
   }
 
   get targets(): MenuTarget[] {

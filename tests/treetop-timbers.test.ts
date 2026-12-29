@@ -32,7 +32,7 @@ it('replaces the former long contour with three resting checkpoints and permanen
 
 it('seats every checkpoint, spring and finish on a whole fixed footprint', () => {
   const level = TREETOP_TIMBERS;
-  for (const point of [...level.checkpoints, level.finish, level.retrace!, ...ofKind('spring')]) {
+  for (const point of [...level.checkpoints, level.finish, ...ofKind('spring')]) {
     expect(hasFixedSupport(level, point), JSON.stringify(point)).toBe(true);
   }
 });

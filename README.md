@@ -69,7 +69,7 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 ## Controls
 
 Play on a desktop or laptop with a keyboard or standard controller. Click or
-tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+tap menus and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
 The game fits the full 426×240 picture inside the window or fullscreen safe area.
 The **Pause** button sits at the right end of the in-game bar.
 
@@ -102,7 +102,7 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Skip initials / close Top 10 | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
 | Choose a trail on the map or in the sticker book | Left/Right or A/D | D-pad / stick left or right | Click or tap a place or sticker |
-| Choose a finish action or letter | Arrows or Tab | D-pad / stick | Click or tap the button or letter |
+| Choose a finish action | Arrows or Tab | D-pad / stick | Click or tap the button |
 | Choose Play this trail or Back in the book | Up/Down | D-pad / stick up or down | Click or tap the button |
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
@@ -119,7 +119,7 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 **Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
 **Start again** asks first. Confirm to start at the beginning with full health,
 no gems, stars or checkpoints, and a fresh clock and score in Race.
-Collected letters stay in their word positions in the pouch. **Map** asks
+Stickers and best totals stay with you. **Map** asks
 before leaving. **Cancel** and **Stay** return to Pause with the run intact.
 Gold marks the current choice. The switch labels show which settings are on.
 
@@ -132,23 +132,16 @@ pose. **Next trail** starts the next outing in the same mode. **Again** starts
 this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
 trail, Map is the large first choice.
 
-### Words and stickers
-
-Choose **Build** on the Explore prize card or **Word** beside Top 10 in Race.
-Pick any letter you found to put it straight into its matching space. Either
-copy of a repeated letter works. **Later** keeps your partial word.
-**Find more letters** takes you back to the same run near the finish. Your
-first Race result stays locked. Finish the word and choose **Done** to return
-to results.
+### Sticker book
 
 Open **Stickers** on the title screen or map. Choose any sticker or silhouette
-to see its trail, letters and best gem and star counts. **Play this trail**
+to see its trail and best gem and star counts. **Play this trail**
 uses the last mode you chose on the map, initially Explore. **Back** returns
 to the screen where you opened the book.
 
 Checkpoint recovery keeps gems and stars. Starting a new run clears them.
-The Explore card shows your best gem and star totals from completed runs,
-collected letters and the trail sticker. A replay with fewer pickups keeps
+The Explore card shows the trail sticker and your best gem and star totals
+from completed runs. A replay with fewer pickups keeps
 your earlier best for each kind. Reloading clears progress, settings and the
 last initials you used. The game never saves to browser storage. See the
 [adventure guide](docs/plains-adventure.md).

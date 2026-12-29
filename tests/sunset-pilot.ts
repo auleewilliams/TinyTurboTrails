@@ -29,13 +29,6 @@ export const BACK_FIRST: readonly SunsetStage[] = [drop(800, 1, 850, 380), walk(
 export const ALL_RETURN: readonly SunsetStage[] = [...DOWN_FINAL, ...UP_DESCENT, ...BACK_FIRST];
 export const REASCENT: readonly SunsetStage[] = [walk(275), jump(275, 380), jump(300, 320), walk(350), ...CROSS_DESCENT, ...FINAL_CLIMB, { kind: 'finish' }];
 
-/** Initial spelling cohort intentionally misses B, retaining strict missed-ID checks. */
-export const SUNSET_MISS_B: readonly SunsetStage[] = [
-  ...FIRST_CLIMB, CROSS_DESCENT[0], walk(680), jump(680, 320), walk(680), drop(800, 1, 850, 380),
-  ...CROSS_DESCENT.slice(1, 3), walk(1840), ...CROSS_DESCENT.slice(3),
-  ...FINAL_CLIMB.slice(0, -1), walk(2720), walk(2820), FINAL_CLIMB.at(-1)!, { kind: 'finish' },
-];
-
 /** Simulation-input driver: all movement starts at the authored entrance. */
 export function sunsetPilot(cadence: readonly number[] = [0.016], heldSeconds = 0.24) {
   return routePilot(SUNSET_SITE, cadence, heldSeconds);

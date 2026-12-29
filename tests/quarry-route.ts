@@ -8,18 +8,17 @@ export const QUARRY_DESCENT: QuarryWaypoint[] = [
 ];
 
 export const QUARRY_RETURN: QuarryWaypoint[] = [
-  { x: 330, y: 980, tag: 'K' },
   { x: 180, y: 980, waitFor: { id: 'quarry-lift-c', y: 980 }, tag: 'wait C floor' },
   { x: 112, y: 980, tag: 'board C floor' }, { x: 112, y: 700, tag: 'C up' },
-  { x: 220, y: 700, tag: 'C letter' }, { x: 450, y: 700, tag: 'mine checkpoint up' },
+  { x: 450, y: 700, tag: 'mine checkpoint up' },
   { x: 550, y: 700, tag: 'B approach' }, { x: 680, y: 700, jump: true, tag: 'B lower dock' },
   { x: 700, y: 700, waitFor: { id: 'quarry-lift-b', y: 700 }, tag: 'wait B mine' },
   { x: 772, y: 700, tag: 'board B mine' }, { x: 772, y: 420, tag: 'B up' },
   { x: 675, y: 420, tag: 'B upper exit' }, { x: 540, y: 420, jump: true, tag: 'return main upper' },
-  { x: 450, y: 420, tag: 'upper checkpoint up' }, { x: 370, y: 420, tag: 'O' },
+  { x: 450, y: 420, tag: 'upper checkpoint up' },
   { x: 180, y: 420, waitFor: { id: 'quarry-lift-a', y: 420 }, tag: 'wait A upper' },
   { x: 112, y: 420, tag: 'board A upper' }, { x: 112, y: 140, tag: 'A up' },
-  { x: 230, y: 140, tag: 'R' },
+  { x: 230, y: 140, tag: 'rim' },
 ];
 
 export const QUARRY_B_DETOUR: QuarryWaypoint[] = [

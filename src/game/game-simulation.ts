@@ -7,7 +7,7 @@ import { AdventureScene } from './adventure-scene';
 export class GameSimulation {
   private readonly clock = new SimulationClock();
   private pendingJump = false;
-  private educationRevision = 0;
+  private bookRevision = 0;
   private scoresOpen = false;
   private playing = false;
 
@@ -31,9 +31,9 @@ export class GameSimulation {
 
   /** An activity can open and close between frames. Discard its elapsed time in either case. */
   syncOverlays(scoresOpen: boolean): boolean {
-    const revision = this.adventure?.educationOverlay.revision ?? 0;
-    if (revision === this.educationRevision && scoresOpen === this.scoresOpen) return false;
-    this.educationRevision = revision;
+    const revision = this.adventure?.stickerBook.revision ?? 0;
+    if (revision === this.bookRevision && scoresOpen === this.scoresOpen) return false;
+    this.bookRevision = revision;
     this.scoresOpen = scoresOpen;
     this.setPaused(true);
     this.clearInput();

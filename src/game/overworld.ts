@@ -1,13 +1,12 @@
 import type { HenryAssets } from '../art/henry';
 import { drawKitButton, drawKitFrame, type InterfaceKit } from '../art/interface-kit';
 import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
-import type { SpellingAssets } from '../art/spelling';
+import type { StickerAssets } from '../art/stickers';
 import type { InputSource } from '../core/input';
 import type { LevelData } from '../world/level';
 import { LEVELS } from '../world/levels';
 import { drawGem } from '../world/renderer';
-import type { EducationSession } from './education';
-import { drawLetterSlots, drawStarPips } from './hud';
+import { drawStarPips } from './hud';
 import { bonusWindowTenths, formatRunTime } from './scoring';
 import { drawMenuHenry } from './title-screen';
 import { drawMenuChoice } from './menu-choice';
@@ -83,11 +82,10 @@ interface MapView {
   mode: PlayMode;
   source: InputSource;
   results: ReadonlyMap<string, TrailResult>;
-  education: EducationSession;
   gems: HTMLImageElement;
   henry: HenryAssets;
   background?: HTMLImageElement;
-  spelling?: SpellingAssets;
+  artwork?: StickerAssets;
   ui?: InterfaceKit;
 }
 
@@ -129,13 +127,13 @@ function drawPlaces(ctx: CanvasRenderingContext2D, view: MapView): void {
   });
 }
 
-function drawMapHeader(ctx: CanvasRenderingContext2D, { results, source, spelling, ui }: MapView): void {
+function drawMapHeader(ctx: CanvasRenderingContext2D, { results, source, artwork, ui }: MapView): void {
   const { stickers, settings } = OVERWORLD_LAYOUT;
   ctx.textAlign = 'left'; ctx.strokeStyle = '#10252c'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
   ctx.fillStyle = '#fff5d2'; ctx.strokeText('Patchwork Vale', 8, 21); ctx.fillText('Patchwork Vale', 8, 21);
   drawKitButton(ctx, ui, stickers);
   drawKitButton(ctx, ui, settings);
-  if (spelling) ctx.drawImage(spelling.stickers.plains, stickers.x + 4, stickers.y + 2, 20, 20);
+  if (artwork) ctx.drawImage(artwork.plains, stickers.x + 4, stickers.y + 2, 20, 20);
   ctx.fillStyle = '#e9f2df';
   drawCenteredText(ctx, `${results.size}/${LEVELS.length}`, stickers.x + 35, stickers.y + 17);
   drawIcon(ctx, 'settings', settings.x + 14, settings.y + 12);
@@ -146,16 +144,15 @@ function drawMapHeader(ctx: CanvasRenderingContext2D, { results, source, spellin
 }
 
 function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
-  const { selected, education, spelling, mode, source, results, gems, ui } = view;
+  const { selected, artwork, mode, source, results, gems, ui } = view;
   const { panel, modes, scores, details } = OVERWORLD_LAYOUT;
   const level = LEVELS[selected];
-  const progress = education.progressFor(level.id);
   drawKitFrame(ctx, ui, 'plaque', panel.x, panel.y, panel.width, panel.height, { fill: '#17333b' });
   ctx.fillStyle = '#0c1922'; ctx.fillRect(14, 188, 42, 41);
-  if (spelling) {
+  if (artwork) {
     ctx.save();
     if (!results.has(level.id)) ctx.globalAlpha = 0.24;
-    ctx.drawImage(spelling.stickers[level.id], 15, 188, 40, 40);
+    ctx.drawImage(artwork[level.id], 15, 188, 40, 40);
     ctx.restore();
   }
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffda75';
@@ -172,7 +169,6 @@ function drawCard(ctx: CanvasRenderingContext2D, view: MapView): void {
     drawGem(ctx, gems, 0, 0, level.atlas); ctx.restore();
     ctx.fillText(`${best?.gems ?? 0}/${gemCount}`, 83, 223);
     drawStarPips(ctx, best?.stars ?? 0, stars, 126, 214);
-    drawLetterSlots(ctx, progress, 178, 211);
   }
   // A pointer can inspect Race and its Top 10 before pressing a start button.
   modes.forEach((choice, index) => {

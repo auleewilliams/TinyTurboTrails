@@ -60,7 +60,6 @@ it.each([FROST_RIDGE, SANDY_COVE])('can finish $name with simple slime-avoidance
   expect([...live.run.collectedGems].some((id) => id.includes('-bonus-'))).toBe(false);
   expect(effects.filter((e) => e === 'checkpoint')).toHaveLength(3);
   expect(effects.filter((e) => e === 'spring')).toHaveLength(0);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
   // Again is below the default action.
   scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
@@ -105,7 +104,6 @@ it('pauses slimes with gameplay and restores their initial positions on replay',
   clock.setPaused(false);
   live.player.x = PLAINS_LEVEL.finish.x; live.player.y = PLAINS_LEVEL.finish.y - 34;
   scene.update(1 / 60, neutral);
-  expect(scene.educationOverlay.open).toBe(false);
   scene.update(1 / 60, neutral);
   scene.update(1 / 60, { ...neutral, vertical: 1 }); scene.update(1 / 60, neutral);
   scene.update(1 / 60, { ...neutral, jumpPressed: true });

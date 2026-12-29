@@ -3,9 +3,8 @@ import { expect, it } from 'vitest';
 import { INTERFACE_PIECES, type InterfaceKit, type InterfacePiece } from '../src/art/interface-kit';
 import { drawResults, finishChoices } from '../src/game/reward-result';
 import { PauseMenu, drawFocusPause, drawShortcut, shortcutBounds } from '../src/game/pause-menu';
-import { EducationOverlay } from '../src/game/education-overlay';
-import { EducationSession } from '../src/game/education';
-import { BAG_PLAQUE, HUD_PLAQUES, TRAIL_RIBBON, drawCollectionBag, drawGameplayHud, HudPresentation } from '../src/game/hud';
+import { StickerBook } from '../src/game/sticker-book';
+import { HUD_PLAQUES, TRAIL_RIBBON, drawGameplayHud, HudPresentation } from '../src/game/hud';
 import { OVERWORLD_LAYOUT, drawOverworld, TrailSession } from '../src/game/overworld';
 import { createRun } from '../src/game/interactions';
 import { LEVELS } from '../src/world/levels';
@@ -73,17 +72,14 @@ it('keeps focus loss separate from the interactive pause menu', () => {
   expect(text.map(line => line.text)).toEqual(['Paused', 'Return to the game to continue']);
 });
 
-it('puts Build on the paper prize and draws the selected primary action below it', () => {
+it('keeps the selected primary action below the paper prize', () => {
   const level = LEVELS[0];
-  const actions = finishChoices(false, false, true).map((target, i) => ({ ...target, selected: i === 0, action() {} }));
+  const actions = finishChoices(false, false).map((target, i) => ({ ...target, selected: i === 0, action() {} }));
   const { ctx, draws, text } = recordingContext();
-  const progress = new EducationSession().progressFor(level.id);
-  progress.collect(progress.pickups[0].id);
   const run = createRun(level);
   drawResults(ctx, { ui: kit, level, gems: {} as never, gemCount: 1, gemTotal: run.gemTotal,
-    starCount: 0, starTotal: run.specialTotal, actions, progress, source: 'keyboard' });
+    starCount: 0, starTotal: run.specialTotal, actions, source: 'keyboard' });
   const prize = bounds(draws, 'paper')!;
-  expect(inside(actions.find(target => target.label === 'Build')!, prize)).toBe(true);
   expect(actions[0].y).toBeGreaterThan(prize.y + prize.height);
   expect(text.map(({ text }) => text)).toEqual(expect.arrayContaining(['Sticker earned!', `1 of ${run.gemTotal} gems`]));
   for (const action of actions) {
@@ -93,8 +89,8 @@ it('puts Build on the paper prize and draws the selected primary action below it
 });
 
 it('puts the six sticker choices and both actions on opposite pages of the book', () => {
-  const overlay = new EducationOverlay(new EducationSession(), undefined, kit);
-  overlay.showStickers('title', 0, () => {});
+  const overlay = new StickerBook(new TrailSession(), Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never])), undefined, kit);
+  overlay.show('title', 0, () => {});
   const { ctx, draws } = recordingContext();
   overlay.draw(ctx);
   const [play, back, ...stickers] = overlay.targets;
@@ -108,27 +104,11 @@ it('puts the six sticker choices and both actions on opposite pages of the book'
   expect(bounds(draws, 'button', back)).toEqual(rect(back));
 });
 
-it('draws collected letter tiles and distinct Later and Find more letters buttons', () => {
-  const session = new EducationSession(); session.selectTrail(LEVELS[0].id);
-  session.pickups.slice(0, 3).forEach(pickup => session.collect(pickup.id));
-  const overlay = new EducationOverlay(session, undefined, kit); overlay.showAssembly(() => {});
-  const { ctx, draws, text } = recordingContext();
-  overlay.draw(ctx);
-  for (const target of overlay.targets) {
-    if (target.label.startsWith('Letter ')) { expect(bounds(draws, 'button', target)).toBeUndefined(); continue; }
-    expect(bounds(draws, target.selected ? 'button-selected' : 'button', target)).toEqual(rect(target));
-  }
-  expect(text.map(line => line.text)).toEqual(expect.arrayContaining(['Find more letters', 'Later', 'Pick a letter']));
-});
-
 it.each([false, true])('keeps a single HUD row with room for Pause, stars present %s', stars => {
   const level = LEVELS[0], run = createRun(level);
   if (!stars) run.specialTotal = 0;
   const { ctx, draws } = recordingContext();
-  const session = new EducationSession();
-  session.selectTrail(level.id);
   drawGameplayHud(ctx, run, { progress: new HudPresentation().progress(level, level.start.x), ui: kit });
-  drawCollectionBag(ctx, session, undefined, kit);
   drawShortcut(ctx, 'playing', kit);
   const pause = shortcutBounds('playing');
   const { health, stars: starPanel } = HUD_PLAQUES;
@@ -137,7 +117,7 @@ it.each([false, true])('keeps a single HUD row with room for Pause, stars presen
     ribbon.width += ribbon.x - starPanel.x;
     ribbon.x = starPanel.x;
   }
-  const row = [health, ...(stars ? [starPanel] : []), ribbon, BAG_PLAQUE, pause];
+  const row = [health, ...(stars ? [starPanel] : []), ribbon, pause];
   for (const [index, item] of row.entries()) {
     expect(item.y).toBe(health.y);
     expect(item.height).toBe(health.height);
@@ -157,13 +137,10 @@ it('restores caller text alignment, ink, font and alpha after HUD rendering', ()
 
 it('draws Explore as the default and keeps map shortcuts separate from the trail card', () => {
   const { ctx, draws, text } = recordingContext();
-  const education = new EducationSession();
   const session = new TrailSession();
   session.mark(LEVELS[0], 2, 1);
-  education.selectTrail(LEVELS[0].id);
-  education.collect(education.pickups[3].id);
   drawOverworld(ctx, { selected: 0, marker: 0, seconds: 0, reducedMotion: false, mode: 'Explore', source: 'keyboard',
-    results: session.results, education, gems: {} as HTMLImageElement, henry: { manifest, atlas: {} as HTMLImageElement }, ui: kit });
+    results: session.results, gems: {} as HTMLImageElement, henry: { manifest, atlas: {} as HTMLImageElement }, ui: kit });
   const { panel, modes, settings, stickers } = OVERWORLD_LAYOUT;
   expect(bounds(draws, 'plaque', panel)).toEqual(panel);
   expect(bounds(draws, 'button-selected')).toEqual(rect(modes[0]));
@@ -173,6 +150,5 @@ it('draws Explore as the default and keeps map shortcuts separate from the trail
   const copy = text.filter(line => line.y > panel.y).map(line => line.text);
   expect(copy).toContain(`2/${createRun(LEVELS[0]).gemTotal}`);
   expect(copy).toContain('Plains');
-  expect(copy.filter(letter => letter === 'L')).toHaveLength(1);
   expect(copy).not.toContain('Top 10');
 });

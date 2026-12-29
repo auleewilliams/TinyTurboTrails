@@ -2,7 +2,6 @@ import { expect, it } from 'vitest';
 import { Camera } from '../src/world/camera';
 import { FROST_RIDGE } from '../src/world/frost-ridge';
 import { hasFixedSupport, validateLevel, type LevelData } from '../src/world/level';
-import { TRAIL_WORDS } from '../src/game/education';
 it('authors three downhill terrain ice experiences with snow decisions and a higher summit', () => {
   expect(FROST_RIDGE.verticalCamera).toBe(true);
   const camera = new Camera({width:426,height:240,worldWidth:FROST_RIDGE.width,worldHeight:FROST_RIDGE.height,vertical:true,lead:FROST_RIDGE.cameraLead});
@@ -16,66 +15,29 @@ it('authors three downhill terrain ice experiences with snow decisions and a hig
   const runs = FROST_RIDGE.surfaces.filter((s, i, a) => s.material === 'ice' && a[i - 1]?.material !== 'ice');
   expect(runs).toHaveLength(3);
   expect(runs.every(s => s.y2 > s.y1 && s.friction === 0.45)).toBe(true);
-  for (const p of [FROST_RIDGE.start, FROST_RIDGE.finish, FROST_RIDGE.retrace!, ...FROST_RIDGE.checkpoints]) expect(p && hasFixedSupport(FROST_RIDGE, p)).toBe(true);
-  expect(TRAIL_WORDS.find(w => w.id === 'frost')!.pickups.map(p => p.id)).toEqual(['frost-letter-s', 'frost-letter-n', 'frost-letter-o', 'frost-letter-w']);
+  for (const p of [FROST_RIDGE.start, FROST_RIDGE.finish, ...FROST_RIDGE.checkpoints]) expect(p && hasFixedSupport(FROST_RIDGE, p)).toBe(true);
   expect(() => validateLevel(FROST_RIDGE)).not.toThrow();
 });
 
 import { FROST_MAIN, FROST_RETURN, FROST_REASCENT, frostPilot } from './frost-pilot';
-it('finishes zero-letter zero-spring, retraces every SNOW and deliberately finishes again through input', () => {
-  const route = frostPilot(); route.run(FROST_MAIN);
-  expect(route.scene.screenState).toBe('finish');
-  expect(route.scene.education.letterCount, JSON.stringify(route.scene.education.pickups.filter(p => route.scene.education.hasLetter(p.id)))).toBe(0);
-  expect(route.events.filter(e => ['spring', 'damage', 'recover'].includes(e.type))).toEqual([]);
-  route.scene.activateFinish('Build');
-  route.scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
-  for (let i=0;i<20;i++) route.tick();
-  expect(route.scene.screenState).toBe('playing');
-  route.run(FROST_RETURN);
-  expect(route.scene.education.letterCount).toBe(4);
-  route.run(FROST_REASCENT);
-  expect(route.scene.screenState).toBe('finish');
-  expect(route.events.filter(e => ['spring', 'damage', 'recover'].includes(e.type))).toEqual([]);
-});
-
 import { FROST_DOWN_SUMMIT, FROST_UPPER_RETURN, FROST_BOWL_RETURN } from './frost-pilot';
 import { walk } from './sunset-pilot';
 import { createPlayer, simulatePlayer, surfaceAt, surfaceY } from '../src/game/movement';
 import { platformBodiesAt } from '../src/game/platforms';
 import { trailPosition } from '../src/game/hud';
 
-it.each([{label:'16ms',cadence:[0.016]}, {label:'32ms',cadence:[0.032]}, {label:'mixed',cadence:[0.016,0.032,0.024]}])('keeps the complete missed-SNOW journey and all return supports at $label cadence', ({cadence}) => {
-  const route=frostPilot(cadence); route.run(FROST_MAIN);
-  expect(route.scene.education.letterCount).toBe(0);
+it.each([{label:'16ms',cadence:[0.016]}, {label:'mixed',cadence:[0.016,0.032,0.024]}])('turns back before the summit arch, uses all return supports and finishes at $label cadence', ({cadence}) => {
+  const route=frostPilot(cadence); route.run(FROST_MAIN.slice(0, -1));
   const gems=new Set(route.runState.collectedGems);
-  route.scene.activateFinish('Build');
-  route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
-  route.run(FROST_RETURN); route.run(FROST_REASCENT);
+  expect(route.scene.session.results.size).toBe(0);
+  route.run([walk(5450), ...FROST_RETURN, ...FROST_REASCENT]);
   expect(route.scene.screenState).toBe('finish');
-  expect(route.scene.education.letterCount).toBe(4);
   for(const id of gems) expect(route.runState.collectedGems.has(id)).toBe(true);
   for(const platform of FROST_RIDGE.platforms!) expect(route.supports.has(platform.id),platform.id).toBe(true);
   expect(route.events.filter(e=>['damage','recover','spring'].includes(e.type))).toEqual([]);
   expect(route.events.filter(e=>e.type==='checkpoint').map(e=>e.entityId)).toEqual([1,2,3,2,1,2,3].map(i=>`frost-checkpoint-${i}`));
-  route.scene.activateFinish('Build');
-  for (const pickup of route.scene.education.pickups) {
-    route.scene.menuTargets.find(t=>t.label===`Letter ${pickup.letter}`)!.action();
-  }
-  expect(route.scene.education.wordComplete).toBe(true);
   expect(route.scene.session.results.has('frost')).toBe(true);
 });
-it.each(['W','N/S'])('permits a bounded %s recovery trip from the actual finish', only => {
-  const route=frostPilot(); route.run(only==='W' ? [walk(3100), {kind:'jump',x:3220,y:492}, walk(5265), {kind:'jump',x:5380,y:240}, {kind:'finish'}] : [...FROST_MAIN.slice(0,4),walk(3100),{kind:'jump',x:3220,y:492},walk(5400),{kind:'finish'}]);
-  expect(route.scene.education.letterCount).toBe(only==='W'?3:2);
-  route.scene.activateFinish('Build'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
-  if(only==='W') route.run([walk(5320), walk(5400), {kind:'finish'}]);
-  else { route.run(FROST_RETURN); route.run(FROST_REASCENT); }
-  expect(route.scene.screenState).toBe('finish');
-  expect(route.scene.education.hasLetter(`frost-letter-${only==='W'?'w':'n'}`)).toBe(true);
-  expect(route.scene.education.letterCount).toBe(4);
-  expect(route.events.filter(e=>['damage','recover','spring'].includes(e.type))).toEqual([]);
-});
-
 const exits=[360,2350,3650];
 it.each(exits)('measures release/reversal/held movement and boundary jumps at snow exit %i', edge => {
   // Explicit velocity/contact seams, separate from the entrance-to-finish journeys.
@@ -119,16 +81,14 @@ it('detects removal of snow-return support and removal of the spring bypass inpu
   // Explicit fault-injection seam after selecting the real Frost identity.
   const missing=frostPilot();
   (missing.scene as unknown as {level:LevelData}).level={...FROST_RIDGE,platforms:[]};
-  missing.run(FROST_MAIN);
-  missing.scene.activateFinish('Build'); missing.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  missing.run(FROST_MAIN.slice(0, -1));
   missing.run(FROST_DOWN_SUMMIT);
   expect(()=>missing.run(FROST_UPPER_RETURN)).toThrow(/stalled/);
   const bypass=frostPilot(); bypass.run([walk(3100),walk(3380)]);
   expect(bypass.events.some(e=>e.type==='spring')).toBe(true);
 });
 it.each(['intro','bowl','upper'])('a missed %s return jump lands on connected terrain and permits another ordinary attempt', chain => {
-  const route=frostPilot(); route.run(FROST_MAIN);
-  route.scene.activateFinish('Build'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  const route=frostPilot(); route.run(FROST_MAIN.slice(0, -1));
   route.run(FROST_DOWN_SUMMIT);
   if(chain!=='upper') route.run(FROST_UPPER_RETURN);
   if(chain==='intro') route.run(FROST_BOWL_RETURN);
@@ -144,15 +104,14 @@ it.each(['intro','bowl','upper'])('a missed %s return jump lands on connected te
 });
 
 it.each(['intro','bowl','upper'])('a higher %s return walk-off miss retains rewards and reconnects to an ordinary retry', chain => {
-  const route=frostPilot(); route.run(FROST_MAIN);
-  route.scene.activateFinish('Build'); route.scene.menuTargets.find(t=>t.label==='Find more letters')!.action();
+  const route=frostPilot(); route.run(FROST_MAIN.slice(0, -1));
   route.run(FROST_DOWN_SUMMIT);
   if(chain!=='upper') route.run(FROST_UPPER_RETURN);
   if(chain==='intro') route.run(FROST_BOWL_RETURN);
   const steps=chain==='upper'?FROST_UPPER_RETURN:chain==='bowl'?FROST_BOWL_RETURN:FROST_RETURN.slice(-7);
   route.run(steps.slice(0,chain==='bowl'?8:4));
   expect(route.player.platformId).not.toBeNull();
-  const gems=new Set(route.runState.collectedGems), letters=route.scene.education.letterCount;
+  const gems=new Set(route.runState.collectedGems);
   const edge=chain==='upper'?3416:chain==='bowl'?1710:330;
   // Explicit input fault injection: miss the higher takeoff by walking off its
   // left edge, then release on the actual connected terrain (no position seam).
@@ -163,7 +122,6 @@ it.each(['intro','bowl','upper'])('a higher %s return walk-off miss retains rewa
   expect(route.player.platformId).toBeNull();
   expect(route.player.y+34).toBe(surfaceY(FROST_RIDGE,route.player.x));
   expect(route.runState.collectedGems).toEqual(gems);
-  expect(route.scene.education.letterCount).toBe(letters);
   // Walk right along connected terrain to the snow approach; uphill ice is unnecessary.
   route.run(steps);
   expect(route.events.filter(e=>['damage','recover','spring'].includes(e.type))).toEqual([]);

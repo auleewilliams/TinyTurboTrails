@@ -107,7 +107,7 @@ visible bases and checkpoint posts to their collision positions.
 
 The [Sandy Cove sandcastle sheet](../../assets/source/cove/sandcastle/PROVENANCE.md)
 contains the mound, spade, castle and pennant for the optional beach interaction.
-The spelling sticker uses separate artwork.
+The trail sticker uses separate artwork.
 
 Gameplay clarity (#89–#91) reuses each shipped atlas's `dust` cell for meaningful
 landings and its existing spring sprite for event-driven compression/release.
@@ -203,24 +203,18 @@ and bottom-center anchors. `node scripts/prepare-gems.mjs` reproduces the atlas.
 The original environment atlas cells remain as source history. See
 `assets/source/gems/PROVENANCE.md` for the generated source and prompt.
 
-## Approved builder-kit spelling artwork (#194)
+## Trail stickers and Race initials (#194)
 
-The owner-approved canvas pouch, blank timber tile and Sunset hard-hat/beam
-sticker, plus generated Plains hills, Quarry rock, Timbers tree, Frost mountain
-and Cove sandcastle stickers, live in `public/assets/spelling/`. Exact prompts,
-untouched generated sources, the approved concept and native-size copies are
-preserved under
-[`assets/source/spelling/`](../../assets/source/spelling/sprites/PROVENANCE.md).
-Run `node scripts/prepare-spelling-art.mjs` to verify and copy the eight RGBA
-files byte-for-byte. It also re-derives the five chroma-keyed stickers from their
-opaque generated sources and rejects any pixel difference. The eight images total
-35,115 bytes; high-resolution source art is not loaded by the game.
+Each trail uses one existing 56 × 56 sticker in `public/assets/spelling/`.
+The book uses the image's alpha mask for a silhouette until Henry finishes
+that trail. Race initials still use the approved blank timber backing at
+`public/assets/interface/initial.png`. Only the initials picker requests it.
 
-The shared tile is 42 × 32 with separately rendered glyphs. World pickups
-and flights use a 22 × 24 backing. The pouch is 28 × 28. Each 56 × 56 sticker
-appears at double size in the word activity. Before it is earned, its alpha
-mask gives the silhouette on the prize card, in the word activity and in
-the book. Earning the sticker reveals its original colours.
+Run `node scripts/prepare-spelling-art.mjs` to verify and copy these seven
+images. The script also re-derives the five chroma-keyed stickers from their
+originals. The [source archive](../../assets/source/spelling/sprites/PROVENANCE.md)
+keeps the prompts, generated originals, concept and native-size copies,
+including the retired pouch. The game loads only the prepared artwork.
 
 The [reward paper](../../assets/source/interface/PROVENANCE.md#reward-paper-for-286)
 uses the same nine-slice renderer as the buttons and panels. It keeps the

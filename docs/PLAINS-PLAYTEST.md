@@ -10,18 +10,17 @@ certify this route. This worksheet records no completed human test.
 | Person, date, browser/version, keyboard or physical controller | |
 | Exploratory time, including optional discoveries and retracing | |
 | First gem arc noticed, tap or hold tried, any missed gems | |
-| Longer jump tried after the last flag, voluntary retry from the L | |
+| Longer jump tried after the last flag, voluntary retry from the far side | |
 | Voluntary repeat of a roller or downhill jump | |
 | Orchard star noticed, coaching needed, frustrating misses | |
 | Spring understood, landing visible, bypass/retry understood | |
-| Missed letter found after actual Find more letters return | |
-| Both L identities understood and manually assembled once | |
+| Turned back for any missed pickups before reaching the arch | |
+| Recognised the sticker on the map and in the book | |
 | Summit arrival, celebration and results clear/enjoyable | |
 | Decision: retain compact route, adjust length, or revise duration target | |
 
 Walkthrough: Meadow rollers → Big downhill → Orchard bumps → Spring hill →
-Final climb. Check the opening H (650), orchard I (2180), landing L (3150),
-resting-shelf L (3750). Stars are optional and the summit has no precision gate.
+Final climb. Stars are optional and the summit has no precision gate.
 Observe without coaching first; record every prompt and miss. Any later route or
 requirement change needs an explicit owner decision, not repeated-flat padding.
 
@@ -33,12 +32,11 @@ where to jump? Does Henry try holding Jump when he sees the wider arc?
 * **Meadow rollers.** Run right past the three low gems. Tap Jump at the
   daisies on the first slope to collect the three gems over the crest.
 * **Final climb.** After the last flag, run past the rock and bush. Hold
-  Jump at the daisies to collect four gems and land beside the second L.
-  Try a short tap here too. Run a few steps past the L, turn left and
-  jump back from the letter's spot for any gems you missed.
+  Jump at the daisies to collect four gems and land on the next stretch of
+  grass. Try a short tap too. Run a few steps past the arc, turn left and
+  jump back for any gems you missed.
 
-Both hills can be walked in either direction. Skipping the jumps leaves
-all four HILL letters within reach. The seven gems count towards the usual
+Both hills can be walked in either direction. The seven gems count towards the usual
 33 and are worth 700 points altogether in Race.
 
 Automated simulation and bundled Chromium/Firefox/WebKit checks supplement this

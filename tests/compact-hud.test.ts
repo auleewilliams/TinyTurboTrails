@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
-import { drawCollectionBag, drawGameplayHud, HudPresentation, HUD_COLORS, areaName } from '../src/game/hud';
-import { EducationSession } from '../src/game/education';
+import { drawGameplayHud, HudPresentation, HUD_COLORS, areaName } from '../src/game/hud';
 import { createRun } from '../src/game/interactions';
 import { LEVELS } from '../src/world/levels';
 import { SimulationClock } from '../src/core/clock';
@@ -16,31 +15,7 @@ function drawing() {
   return { ctx, fills, texts };
 }
 
-it('shows the two Ls of HILL in their own positions even when collected out of order', () => {
-  const session = new EducationSession();
-  session.selectTrail('plains');
-  const letters = () => {
-    const { ctx } = drawing();
-    const glyphs: { text: string; x: number }[] = [];
-    ctx.fillText = (text, x) => { glyphs.push({ text, x }); };
-    drawCollectionBag(ctx, session);
-    return glyphs;
-  };
-  expect(letters()).toEqual([]);
-  const [h, i, firstL, lastL] = session.pickups;
-  session.collect(lastL.id);
-  const [last] = letters();
-  expect(last.text).toBe('L');
-  session.collect(firstL.id); session.collect(h.id); session.collect(i.id);
-  const all = letters();
-  expect(all.map(glyph => glyph.text).join('')).toBe('HILL');
-  expect(all[2].x).toBeLessThan(last.x);
-  expect(all[3]).toEqual(last);
-  session.place(h.id);
-  expect(letters()).toEqual(all);
-});
-
-it('freezes learned HUD state through pause, word activity and results; replay resets it', () => {
+it('freezes learned HUD state through pause and results until replay', () => {
   const level = LEVELS[0];
   const scene = new AdventureScene({} as never, {} as never, Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never])), new SilentAudio(), level);
   scene.startSelected();
@@ -57,10 +32,6 @@ it('freezes learned HUD state through pause, word activity and results; replay r
   const atFinish = JSON.stringify(live.hud);
   scene.update(50, neutral);
   expect(JSON.stringify(live.hud)).toBe(atFinish);
-  scene.menuTargets.find(target => target.label === 'Build')!.action();
-  scene.update(50, neutral);
-  expect(JSON.stringify(live.hud)).toBe(atFinish);
-  scene.menuTargets.find(target => target.label === 'Later')!.action();
   scene.activateFinish('Again');
   expect(live.hud).toEqual(new HudPresentation());
 });

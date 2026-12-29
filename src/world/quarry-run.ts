@@ -63,7 +63,7 @@ export const QUARRY_RUN: LevelData = {
   start: { x: 300, y: 140 },
   finish: { x: 680, y: 980, asset: 'finish-arch', supportOnly: true },
   dropView: { start: 420, end: 560, lead: 52, transition: 70 },
-  retrace: { x: 470, y: 980 }, progressAxis: 'y', checkpointActivation: 'grounded',
+  progressAxis: 'y', checkpointActivation: 'grounded',
   surfaces: [{ x1: 0, x2: 820, y1: 980, y2: 980 }],
   checkpoints, platforms, landingBands: [{ x: 450, width: 100 }],
   entities: [
