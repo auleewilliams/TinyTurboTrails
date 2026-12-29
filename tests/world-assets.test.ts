@@ -116,7 +116,7 @@ it('loads each requested world atlas once', async () => {
     '/assets/quarry/representative-v1/manifest.json', '/assets/quarry/representative-v1/dock-60.png', '/assets/quarry/representative-v1/carriage-96.png',
     '/assets/quarry/whole-ledges-v1/manifest.json', '/assets/quarry/whole-ledges-v1/shelf-400.png', '/assets/quarry/whole-ledges-v1/shelf-240.png',
     '/assets/timbers/tree-v1/manifest.json', '/assets/timbers/tree-v1/tree.png',
-    '/assets/timbers/treehouse/atlas.webp',
+    '/assets/timbers/treehouse/atlas.webp', '/assets/timbers/treehouse/lookout.webp',
     '/assets/timbers/terrain-kit-v1/manifest.json', '/assets/timbers/terrain-kit-v1/ground.png',
     ...[...new Set(Object.values(kit.platforms).map((piece) => (piece as { image: string }).image))].map(image => `/assets/timbers/terrain-kit-v1/${image}`),
   ].sort());

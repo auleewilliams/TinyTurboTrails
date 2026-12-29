@@ -40,7 +40,7 @@ import { Camera } from '../world/camera';
 import { drawWorld, drawWorldForeground } from '../world/renderer';
 import { drawBuildPrompt, drawCastleBuilder, PALETTE, sandcastleTarget } from '../world/sandcastle';
 import { drawPorch, drawTreehouse } from '../world/treehouse';
-import { enteringTreehouse, PORCH, TreehouseVisit } from './treehouse';
+import { enteringTreehouse, PORCH, TreehouseVisit, type TreehouseRoom } from './treehouse';
 import type { WorldAssetMap, WorldAssets } from '../world/assets';
 import { drawCollectionBag, drawGameplayHud, drawLetterFlights, HudPresentation, LETTER_FLIGHT_SECONDS, type LetterFlight } from './hud';
 import { Feedback } from './feedback';
@@ -62,6 +62,8 @@ export class AdventureScene implements Scene {
   private finishCamera?: Camera;
   private platforms: PlatformBody[];
   private treehouse?: TreehouseVisit;
+  private doorwayDirection = 0;
+  private arrivalAge = Infinity;
   private station?: Minecart | YardCrane | CastleBuilder;
   private readonly yardBlocks: Placement[] = [];
   stationRevision = 0;
@@ -121,6 +123,7 @@ export class AdventureScene implements Scene {
   get trailStarTotal(): number { return this.run.specialTotal; }
   get specialTotal(): number { return this.run.collectedSpecials.size; }
   get inTreehouse(): boolean { return !!this.treehouse; }
+  get treehouseRoom(): TreehouseRoom | undefined { return this.treehouse?.room; }
   get snowball(): Snowball | undefined {
     if (this.level.id === 'frost') return snowballAt(this.run.seconds, this.run.snowballPushedAt);
   }
@@ -228,9 +231,17 @@ export class AdventureScene implements Scene {
       if (sound) this.audio.play(sound);
       return;
     }
+    // A single held direction cannot carry Henry through two doors or off
+    // the porch. Turning round works immediately, even with an analogue stick.
+    const direction = Math.sign(input.horizontal);
+    if (direction !== this.doorwayDirection) this.doorwayDirection = 0;
+    if (this.doorwayDirection) input = { ...input, horizontal: 0 };
     if (this.treehouse) {
-      const event = this.treehouse.step(seconds, input);
+      const room = this.treehouse.room;
+      const event = this.treehouse.step(seconds, input, this.reducedMotion);
+      if (room !== this.treehouse.room || event === 'exit') this.doorwayDirection = direction;
       if (event === 'exit') {
+        if (this.treehouse.room === 'slide') this.arrivalAge = 0;
         if (this.treehouse.rings) this.flockAge = 0;
         this.treehouse = undefined;
         Object.assign(this.player, { x: PORCH.returnX, vx: 0, facing: 1, jumpBufferSeconds: 0 });
@@ -246,6 +257,7 @@ export class AdventureScene implements Scene {
     // Platforms advance first: movement then collides with where they are now, not where they were.
     const step = tickRun(this.run, seconds);
     this.flockAge += step;
+    this.arrivalAge += step;
     this.feedback.tick(step);
     this.letterFlights = this.letterFlights.filter(flight => (flight.age += step) < LETTER_FLIGHT_SECONDS);
     this.platforms = platformBodiesAt(this.level.platforms, this.run.seconds, step);
@@ -315,7 +327,8 @@ export class AdventureScene implements Scene {
       this.feedback.clear();
       this.letterFlights = [];
       this.hud.locationSeconds = 0;
-      this.flockAge = Infinity;
+      this.flockAge = this.arrivalAge = Infinity;
+      this.doorwayDirection = direction;
       this.treehouse = new TreehouseVisit();
     }
   }
@@ -347,8 +360,8 @@ export class AdventureScene implements Scene {
       return;
     }
     if (this.treehouse) {
-      drawTreehouse(ctx, this.world.treehouse!, this.treehouse, this.reducedMotion);
-      this.drawHenry(ctx);
+      drawTreehouse(ctx, this.world.treehouse!, this.world.lookout!, this.henry, this.treehouse, this.reducedMotion);
+      if (this.treehouse.room !== 'slide') this.drawHenry(ctx);
       if (!backgroundOnly) this.drawHud(ctx);
       return;
     }
@@ -361,7 +374,7 @@ export class AdventureScene implements Scene {
       this.run.seconds, this.reducedMotion, this.snowball);
     if (this.level.id === 'quarry' && this.world.minecart) drawMinecartLever(ctx, this.world.minecart, camera.position);
     if (this.world.crane) drawYardEntrance(ctx, this.world.crane, camera.position);
-    if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.reducedMotion);
+    if (this.world.treehouse) drawPorch(ctx, this.world.treehouse, camera.position, this.flockAge, this.arrivalAge, this.reducedMotion);
     const pile = this.sandPile;
     if (this.screens.state === 'playing') {
       this.drawLetters(ctx);
@@ -399,6 +412,7 @@ export class AdventureScene implements Scene {
     const notice = this.feedback.checkpointSeconds > 0 ? 'Checkpoint reached!'
       : this.hud.locationSeconds > 0 ? this.hud.location : '';
     drawGameplayHud(ctx, this.run, { progress, ui: this.ui, score: paused ? undefined : this.competitiveScore,
+      scoreUnderBag: this.treehouse?.room === 'bell',
       gems: this.world.gems, atlas: this.level.atlas, source: this.inputSource,
       hint: showHints && !this.entrance && !this.sandPile && !this.pushLabel ? this.hud.hint : '', hintY: this.hud.hintY, notice: showHints ? notice : '',
       player: this.treehouse?.player ?? { x: this.player.x - camera.x, y: this.player.y - camera.y } });
@@ -652,7 +666,8 @@ export class AdventureScene implements Scene {
     this.treehouse = undefined;
     this.exitStation();
     this.yardBlocks.length = 0;
-    this.flockAge = Infinity;
+    this.doorwayDirection = 0;
+    this.flockAge = this.arrivalAge = Infinity;
     this.educationOverlay.close();
     this.elapsed = 0;
     this.finishArmed = true;

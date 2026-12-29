@@ -51,8 +51,12 @@ from roots to a lookout through two optional forks and a shared middle bough.
 Permanent timber branches provide the descent and local catches. The main climb
 uses ordinary jumps. A spring at the middle flag skips two hops to the star
 balcony, with a catch one branch below for another try. An optional treehouse
-above the star lets Henry bounce, ring a bell and return to the same branch
-with all trail progress intact. Each forest slime has
+above the star lets Henry bounce, ring a bell and walk left into a second
+room. Walk right to go back or take the red slide to the same branch as the
+ordinary exit. Each doorway waits for a fresh direction. The outside world
+and Race clock wait through both rooms and the pausable ride. Both exits
+preserve progress and give no reward or shortcut. Reduced motion goes
+straight to a still arrival cue. Each forest slime has
 room for a short or held jump from its own branch. See the
 [Timbers worksheet](TIMBERS-ASCENT.md). Sunset Site climbs a scaffold, crosses high girders, descends through a frame into
 a lower yard, then climbs a taller tower to the highest rooftop. Four fixed-deck
@@ -256,6 +260,7 @@ Three hearts share a panel with the gem total and the trail's own gem icon.
 Empty hearts keep their outlines and a lost heart flashes briefly. Show the
 star panel only on trails with stars, then the progress ribbon, four-letter
 pouch and Pause. Race time and points sit immediately below the ribbon.
+In the bell room they sit under the pouch to leave the bell visible.
 Keep location and checkpoint notices clear of the bar, clock and Henry.
 Show friendly area names on approach and give checkpoint feedback priority.
 Brief movement and jump hints follow the current device and disappear once

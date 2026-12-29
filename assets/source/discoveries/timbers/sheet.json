@@ -1,0 +1,9 @@
+{
+  "output": "public/assets/timbers/treehouse/lookout.webp",
+  "size": [426, 480],
+  "sources": { "slide": "slide.png" },
+  "sprites": {
+    "lookout": [0, 0, 1672, 941, 0, 0, 426, 240],
+    "slide": [0, 0, 1672, 941, 0, 240, 426, 240]
+  }
+}

@@ -1,8 +1,9 @@
 # Trail discovery artwork
 
 Each folder keeps the original built-in ImageGen output, the full text prompt
-and the crop and packing recipe. These are new transparent sprite sheets
-generated without external reference images. Only the packed images ship.
+and the crop and packing recipe. The five transparent sprite sheets and two
+Timbers backgrounds were generated without external reference images. Only
+the packed images ship.
 
 Run `node assets/source/discoveries/prepare.mjs quarry` from the repository
 root with the project's Playwright Chromium installed. Replace `quarry` with
@@ -17,6 +18,7 @@ lists source x, y, width, height followed by destination x, y, width, height.
 | Sandy Cove | [Original](cove/original.png) | [Prompt](cove/prompt.txt) | [Crops](cove/sheet.json) | [Castle pieces](../../../public/assets/cove/castle-pieces.png) |
 | Plains | [Original](plains/original.png) | [Prompt](plains/prompt.txt) | [Crops](plains/sheet.json) | [Butterflies](../../../public/assets/plains/butterflies.png) |
 | Frost Ridge | [Original](frost/original.png) | [Prompt](frost/prompt.txt) | [Crops](frost/sheet.json) | [Snowman](../../../public/assets/frost/snowman.png) |
+| Treetop Timbers | [Room](timbers/original.png), [Slide](timbers/slide.png) | [Room](timbers/prompt.txt), [Slide](timbers/slide-prompt.txt) | [Crops](timbers/sheet.json) | [Lookout and slide](../../../public/assets/timbers/treehouse/lookout.webp) |
 
 The cart, ore, lever, rail and two different hoppers share one sheet.
 The activity reuses the trail backdrop, Henry and the illustrated interface.
@@ -29,3 +31,10 @@ Plains adds two butterfly colours with open, half-open and perched poses.
 They sit on the existing daisy art at the two running jumps.
 Frost Ridge rolls the small snowball along the existing ice and shows the
 snowman in its place on the snow runout. Both use the same sheet.
+
+Run `node assets/source/discoveries/prepare.mjs timbers` to pack the two
+full scenes at 426 × 240 each, one above the other, into a WebP at quality
+0.94. The second crop names its own source in the recipe. The original
+[treehouse sheet](../timbers/treehouse/README.md) supplies the mirror of the
+open door, the brass bell and the birds. A miniature of the outdoor slide
+marks the new door.
