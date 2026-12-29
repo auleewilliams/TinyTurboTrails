@@ -62,7 +62,8 @@ hint and whether he turns back for another go after a miss.
 ## Roll a snowman
 
 Just past the first checkpoint and the bobble-hat slime, stop on the last
-patch of flat snow before the long blue slope. Press **E** or **D-pad Up**
+patch of flat snow before the long blue slope. The glint and downhill
+arrow at the ball give way to **Push**. Press **E** or **D-pad Up**
 or tap **Push** or the little snowball. Run right to follow it as it grows.
 Try the shelf jump one time and the slide underneath another. Look for
 the red hat and striped scarf beyond the end of the shelf, before the O.

@@ -106,15 +106,22 @@ it('follows the daisies with a tap over the first roller and a held jump up to t
 it('walks either way through the flowers and lifts only one flock until Henry leaves', () => {
   const { scene, live } = adventure();
   walkTo(scene, live, meadowTakeoff + 85);
+  scene.update(1 / 60, { ...neutral, source: 'touch' });
+  expect(scene.discoveryDescription).toContain('Jump at the daisies');
+  expect(scene.menuTargets).toHaveLength(0);
   expect(flock(live, meadowTakeoff)).toBeUndefined();
   walkTo(scene, live, meadowTakeoff);
   for (let i = 0; i < 20; i++) step(scene, live);
   expect(flock(live, meadowTakeoff)).toBeUndefined();
   step(scene, live, 0, true, true);
   expect(flock(live, meadowTakeoff)).toBeDefined();
+  expect(scene.discoveryDescription).toBe('');
   for (let i = 0; i < 130; i++) step(scene, live);
+  expect(scene.discoveryDescription).toBe('');
   step(scene, live, 0, true, true);
   expect(flock(live, meadowTakeoff)).toBeUndefined();
+  walkTo(scene, live, meadowTakeoff + 85);
+  expect(scene.discoveryDescription).toContain('Jump at the daisies');
 });
 
 it('lifts butterflies again on a return jump through empty gems and settles them on recovery', () => {
