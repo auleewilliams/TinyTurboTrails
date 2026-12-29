@@ -60,8 +60,9 @@ leads inside. The [bell room](https://github.com/auleewilliams/TinyTurboTrails/i
 and [treetop lookout](https://github.com/auleewilliams/TinyTurboTrails/issues/305)
 give Henry a reason to come back even after he has the star.
 
-- From the star balcony, jump up and left. Walk left into the lantern-lit
-  doorway. Passing it in the air or running left off the balcony skips the
+- From the star balcony, jump up and left. The lantern-lit doorway gets a
+  direction arrow when you land on the porch. Walk into the doorway.
+  Passing it in the air or running left off the balcony skips the
   room. The ordinary climb and the catch below the star stay open.
 - Release the direction after each doorway. Walk left onto the red cushion
   in the first room. It launches Henry into a brass bell

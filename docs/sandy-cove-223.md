@@ -59,8 +59,11 @@ after a miss?
 Run down the first dune and look for the glint on the spade beside the
 red bucket, before the first snorkelling slime. The handle catches the
 light from either direction and holds it steady with reduced motion.
-Only the unbuilt mound has this glint. Stand beside the mound
-and press **E** or **D-pad Up**, or tap **Build** or the pile. Let go while
+Look for the castle with a pink shell and blue flag in a thought bubble.
+Tapping that picture has no effect. Stand beside the mound and the picture
+gives way to **Build**. Walk away and it returns until the first wall goes up.
+
+Press **E** or **D-pad Up**, or tap **Build** or the pile. Let go while
 Henry scoops up the sand. The wall rises with a [sound cue](AUDIO.md).
 Reduced motion shows the wall right away.
 
@@ -85,7 +88,8 @@ No points, pickups or shortcut. Keep the castle through recovery and
 
 ### Playtest
 
-Walk past, turn around and build from the other side. Try a miss. Put a
+Run down the dune. Tap the picture before you reach the spade, then walk
+past, turn around and build from the other side. Try a miss. Put a
 turret and flag on the left and a shell in the middle. Leave with another
 piece floating, then reopen and move the flag to the right. Check the
 actual beach from both sides. Repeat with reduced motion and sound off.

@@ -1,12 +1,13 @@
 import type { HenryAssets } from '../art/henry';
-import { drawCenteredText, drawIcon, drawKey, UI_FONT } from '../art/interface-text';
+import { drawIcon } from '../art/interface-text';
 import { drawKitButton, type InterfaceKit } from '../art/interface-kit';
 import type { InputSource } from '../core/input';
 import type { Rect } from '../game/adventure-scene';
 import { CASTLE_PIECES, RISE_SECONDS, SCOOP_SECONDS, WALL_SPOTS, type CastleBuilder, type Sandcastle } from '../game/castle-builder';
 import { drawMenuHenry } from '../game/title-screen';
 import type { WorldAssets } from './assets';
-import { drawStationBackground } from './station';
+import { drawGlint } from './discovery';
+import { drawStationBackground, entranceRect } from './station';
 
 export const PALETTE = CASTLE_PIECES.map(({ name }, i) => ({
   label: name, x: 296 + i % 2 * 63, y: 38 + Math.floor(i / 2) * 54, width: 60, height: 50,
@@ -18,24 +19,6 @@ function spade(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, x: number
   ctx.translate(Math.round(x), Math.round(y));
   ctx.rotate(angle);
   ctx.drawImage(sheet, 74, 0, 16, 32, -8, -12, 16, 32);
-  ctx.restore();
-}
-
-/** A reflection fixed to the grip. Even at its shortest the cross stays lit. */
-function glint(ctx: CanvasRenderingContext2D, x: number, y: number, seconds: number): void {
-  const ray = Math.round(6 + 2 * Math.cos(seconds * 7));
-  ctx.save();
-  ctx.fillStyle = '#a14413';
-  ctx.fillRect(x - ray, y - 1, ray * 2 + 1, 3);
-  ctx.fillRect(x - 1, y - ray, 3, ray * 2 + 1);
-  ctx.fillStyle = '#ffbf25';
-  ctx.fillRect(x - 3, y - 1, 7, 3);
-  ctx.fillRect(x - 1, y - 3, 3, 7);
-  ctx.fillRect(x - 2, y - 2, 5, 5);
-  ctx.fillStyle = '#ffffef';
-  ctx.fillRect(x - ray, y, ray * 2 + 1, 1);
-  ctx.fillRect(x, y - ray, 1, ray * 2 + 1);
-  ctx.fillRect(x - 1, y - 1, 3, 3);
   ctx.restore();
 }
 
@@ -113,7 +96,7 @@ export function drawSandcastle(ctx: CanvasRenderingContext2D, sheet: HTMLImageEl
   } else {
     spade(ctx, sheet, x - 8, y - 24, -0.32);
     ctx.drawImage(sheet, 0, 38, 64, 17, x - 32, y - 17, 64, 17);
-    glint(ctx, x - 7, y - 35, seconds);
+    drawGlint(ctx, x - 7, y - 35, seconds);
   }
 }
 
@@ -182,28 +165,7 @@ export function drawCastleBuilder(ctx: CanvasRenderingContext2D, world: WorldAss
   });
 }
 
-/** One tap target spans both the illustrated button above Henry and the pile below. */
+/** The actionable target spans the control and the pile or finished wall below. */
 export function sandcastleTarget(pile: { x: number; y: number; castle?: Sandcastle }, camera: { x: number; y: number }, source: InputSource): Rect {
-  const width = (source === 'controller' ? 136 : source === 'touch' ? 86 : 104) + (pile.castle ? 24 : 0);
-  const height = pile.castle ? 102 : 84;
-  return { x: Math.round(pile.x - camera.x) - width / 2, y: Math.round(pile.y - camera.y) - height, width, height };
-}
-
-export function drawBuildPrompt(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, ui: InterfaceKit | undefined,
-  target: Rect, source: InputSource, built: boolean): void {
-  const { x, y, width } = target;
-  ctx.save();
-  drawKitButton(ctx, ui, { ...target, height: 30 }, { fill: '#17333b', selectedFill: '#ffda75' });
-  ctx.drawImage(sheet, 0, 0, 72, 36, x + width - 36, y + 10, 28, 14);
-  ctx.drawImage(sheet, 92, 0, 20, 24, x + width - 15, y + 3, 7, 9);
-  if (source !== 'touch') {
-    if (source === 'controller') drawKey(ctx, 'D-UP', x + 10, y + 15, 38);
-    else drawKey(ctx, 'E', x + 8, y + 15, 16);
-  }
-  ctx.fillStyle = '#fff9bb';
-  ctx.font = UI_FONT;
-  drawCenteredText(ctx, built ? 'Decorate' : 'Build', x + width - (built ? 70 : 58), y + 19);
-  ctx.fillStyle = '#10252c';
-  for (let i = 0; i < 5; i++) ctx.fillRect(x + width / 2 - 5 + i, y + 30 + i, 10 - 2 * i, 1);
-  ctx.restore();
+  return entranceRect({ x: pile.x, y: pile.y, label: pile.castle ? 'Decorate' : 'Build' }, camera, source, pile.castle ? 102 : 84);
 }

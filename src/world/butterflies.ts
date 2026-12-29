@@ -16,7 +16,7 @@ export function drawButterflies(ctx: CanvasRenderingContext2D, sheet: HTMLImageE
   offset: { x: number; y: number }, flower: { x: number; y: number }, flight: ButterflyFlight | undefined,
   reduced: boolean, gems: readonly { x: number; y: number }[]): void {
   if (!flight || reduced) {
-    butterfly(ctx, sheet, flower.x - offset.x - 10, flower.y - offset.y - 22, 1, flight ? 0 : 2, 1);
+    butterfly(ctx, sheet, flower.x - offset.x - 10, flower.y - offset.y - 22, 1, 0, 1);
     if (flight) butterfly(ctx, sheet, flower.x - offset.x + 10, flower.y - offset.y - 26, 0, 1, -1);
     return;
   }
