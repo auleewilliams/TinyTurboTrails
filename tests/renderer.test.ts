@@ -6,6 +6,7 @@ import type { HenryAssets } from '../src/art/henry';
 import type { GameAudio } from '../src/core/audio';
 import { HUD_COLORS, HUD_PLAQUES } from '../src/game/hud';
 import { AdventureScene } from '../src/game/adventure-scene';
+import { Sandcastle } from '../src/game/castle-builder';
 import { MovementPreviewScene } from '../src/game/movement-preview';
 import { GameplayPreviewScene } from '../src/game/gameplay-preview';
 import { createPlayer, surfaceY } from '../src/game/movement';
@@ -67,7 +68,7 @@ function recordingContext(): { ctx: CanvasRenderingContext2D; images: unknown[][
     rect: noop, arc: noop, clip: noop, beginPath: noop, moveTo: (x: number, y: number) => { moves.push([x, y]); }, lineTo: noop, closePath: noop, fill: noop, stroke: noop,
     strokeRect: noop, strokeText: noop,
     measureText: (text: string) => ({ width: text.length * 6 }),
-    translate: noop, transform: noop, scale: noop, save: noop, restore: noop,
+    translate: noop, transform: noop, scale: noop, rotate: noop, save: noop, restore: noop,
     drawImage: (...args: unknown[]) => { images.push(args); },
     fillText: (text: string, x: number, y: number) => { texts.push({ text, x, y, textAlign: ctx.textAlign }); },
   };
@@ -82,6 +83,24 @@ function prepareFrostCanvas(): void {
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => recordingContext().ctx }) });
 }
 const worldAssets: WorldAssets = { frostGround: { manifest: frostGroundManifest, terrain: { src: '/assets/frost/ground-ice-v1/terrain.png', naturalWidth: 440, naturalHeight: 440 } as HTMLImageElement, ice: { src: '/assets/frost/ground-ice-v1/ice.png', naturalWidth: 8, naturalHeight: 8 } as HTMLImageElement }, quarryFloor: { manifest: floorManifest, image: floorImage }, atlas: {} as HTMLImageElement, gems: {} as HTMLImageElement, manifest, slimes: {} as HTMLImageElement };
+
+it('lights the planted spade before reach, holds the light still with reduced motion and retires it at the first wall', () => {
+  const level = { ...SANDY_COVE, theme: { ...SANDY_COVE.theme, weather: undefined } };
+  const pile = level.entities.find(e => e.kind === 'sand-pile')!;
+  const camera = Camera.forLevel(level);
+  camera.update(pile.x - 140, pile.y - 34);
+  const assets = { ...worldAssets, sandcastle: {} as HTMLImageElement, castlePieces: {} as HTMLImageElement };
+  const light = (seconds: number, reduced = false, castle?: Sandcastle) => {
+    const { ctx, rects } = recordingContext();
+    drawWorld(ctx, assets, level, camera, e => e === pile, e => ({ ...e, castle }), [], seconds, reduced);
+    return rects;
+  };
+  const wall = new Sandcastle();
+  expect(light(0)).not.toEqual(light(0.4));
+  expect(light(0, true)).toEqual(light(0.4, true));
+  expect(light(0, true)).not.toEqual(light(0, true, wall));
+  expect(light(0, false, wall)).toEqual(light(0.4, false, wall));
+});
 
 it('hides stationary Timbers path markers while preserving actual moving-platform cues', () => {
   const fixed = TREETOP_TIMBERS.platforms![0];
@@ -356,11 +375,35 @@ const silentAudio: GameAudio = {
   play: () => {}, stop: () => {}, dispose: () => {},
 };
 
-it('uses the run clock for weather, freezes it on pause and resets it on replay', () => {
+function quarryScene(): AdventureScene {
   const rollout = JSON.parse(readFileSync(new URL('../public/assets/quarry/rollout-v1/manifest.json', import.meta.url), 'utf8'));
-  const quarryAssets = { ...worldAssets, quarryRollout: { manifest: rollout, images: Object.fromEntries(Object.keys(rollout.platforms).map(id => [id, {} as HTMLImageElement])) } };
+  const quarryAssets = { ...worldAssets, minecart: {} as HTMLImageElement,
+    quarryRollout: { manifest: rollout, images: Object.fromEntries(Object.keys(rollout.platforms).map(id => [id, {} as HTMLImageElement])) } };
   const scene = new AdventureScene({} as HTMLImageElement, henryAssets, worldMap(quarryAssets), silentAudio, QUARRY_RUN);
   scene.startSelected();
+  return scene;
+}
+
+it('shows the current control at the lever and keeps the picture non-interactive', () => {
+  const scene = quarryScene();
+  const labels = (source: 'controller' | 'keyboard' | 'touch') => {
+    scene.update(1 / 60, { ...start, jumpPressed: false, source });
+    const { ctx, texts } = recordingContext();
+    scene.render(ctx);
+    return texts.map(label => label.text);
+  };
+  expect(labels('keyboard')).not.toContain('Minecart');
+  for (let i = 0; i < 20; i++) scene.update(1 / 60, { ...start, jumpPressed: false, horizontal: 1 });
+  expect(labels('keyboard')).toEqual(expect.arrayContaining(['E', 'Minecart']));
+  expect(labels('controller')).toEqual(expect.arrayContaining(['D-UP', 'Minecart']));
+  const touch = labels('touch');
+  expect(touch).toContain('Minecart');
+  expect(touch).not.toContain('D-UP');
+  expect(scene.inStation).toBe(false);
+});
+
+it('uses the run clock for weather, freezes it on pause and resets it on replay', () => {
+  const scene = quarryScene();
   const run = (scene as unknown as { run: RunState }).run;
   run.seconds = 37.5;
   const sample = () => {

@@ -19,14 +19,27 @@ function cart(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, loaded: bo
 
 /** These small props are part of the rim scenery and provide no support. */
 export function drawMinecartLever(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement,
-  camera: { x: number; y: number }): void {
+  camera: { x: number; y: number }, delivered?: Minecart['hopper']): void {
   const x = Math.round(MINECART_LEVER.x - camera.x), y = Math.round(MINECART_LEVER.y - camera.y);
   if (y < 0 || y > 280) return;
   ctx.drawImage(sheet, 0, 52, 32, 34, x - 14, y - 30, 28, 30);
+  if (delivered) drawSmallHopper(ctx, sheet, x - 107, y - 2, HOPPERS.indexOf(delivered));
+  else {
+    ctx.save();
+    ctx.translate(x - 107, y - 2);
+    ctx.scale(0.55, 0.55);
+    cart(ctx, sheet, true);
+    ctx.restore();
+  }
+}
+
+/** The picture and the delivered load both use the actual bin, scaled from the station floor. */
+export function drawSmallHopper(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, x: number, feet: number, index: number): void {
   ctx.save();
-  ctx.translate(x - 107, y - 2);
-  ctx.scale(0.55, 0.55);
-  cart(ctx, sheet, true);
+  ctx.translate(x, feet);
+  ctx.scale(0.42, 0.42);
+  ctx.translate(0, -195);
+  hopper(ctx, sheet, 0, index, false, true);
   ctx.restore();
 }
 

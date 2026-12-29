@@ -76,11 +76,13 @@ if (!context) {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
     const education = scene.educationDescription;
-    const sandcastle = scene.sandcastleDescription;
-    const station = scene.stationDescription;
-    const description = scene.inTreehouse
-      ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${education}`
-      : [station, education, sandcastle].filter(Boolean).join(' · ');
+    const discovery = scene.discoveryDescription;
+    const treehouse = scene.treehouseRoom && {
+      bell: 'Treehouse bell room. Bounce on the cushion to ring the bell. Walk left to the lookout or right to leave.',
+      lookout: 'Treehouse lookout. Walk left to slide outside or right to return to the bell room.',
+      slide: 'Treehouse slide. Returning to the porch.',
+    }[scene.treehouseRoom];
+    const description = [treehouse, education, discovery].filter(Boolean).join(' · ');
     const score = scene.educationOverlay.open ? undefined : scene.competitiveScore;
     const time = score ? formatRunTime(score.elapsedTenths) : '';
     const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
@@ -92,10 +94,9 @@ if (!context) {
     const details = [state];
     if (!scene.educationOverlay.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
     else if (!scene.educationOverlay.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
-    if (scene.inTreehouse) details.push('Treehouse');
+    if (treehouse) details.push(treehouse);
     if (education) details.push(education);
-    if (sandcastle) details.push(sandcastle);
-    if (station) details.push(station);
+    if (discovery) details.push(discovery);
     if (scene.screenState === 'finish' && !scene.educationOverlay.open) {
       details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
       if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
@@ -132,7 +133,8 @@ if (!context) {
 
   const syncTouchControls = (): void => {
     const scene = simulation.adventure;
-    const playing = scene?.screenState === 'playing' && !scene.educationOverlay.open && !scene.inStation;
+    const playing = scene?.screenState === 'playing' && !scene.educationOverlay.open
+      && !scene.inStation && scene.treehouseRoom !== 'slide';
     touch.update(touchMode && focused && !userPaused && assetState === 'ready' && playing);
   };
 
