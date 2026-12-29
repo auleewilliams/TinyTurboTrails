@@ -2,11 +2,12 @@ import { QUARRY_B_DETOUR, QUARRY_DESCENT, QUARRY_RETURN, QUARRY_STARS, type Quar
 import { expect, it } from 'vitest';
 import { AdventureScene } from '../src/game/adventure-scene';
 import { SilentAudio } from '../src/core/audio';
-import { type Player } from '../src/game/movement';
-import { type RunState } from '../src/game/interactions';
+import { createPlayer, DEFAULT_MOVEMENT, type Player } from '../src/game/movement';
+import type { PlayMode } from '../src/game/overworld';
+import { textContext } from './text-context';
+import { recoverFromFall, type RunState } from '../src/game/interactions';
 import { LEVELS, QUARRY_RUN } from '../src/world/levels';
 import { hasFixedSupport, validateLevel } from '../src/world/level';
-import { TRAIL_WORDS } from '../src/game/education';
 import { platformBodiesAt, platformSpeed } from '../src/game/platforms';
 
 it('authors four fixed Quarry levels, a continuous floor, three alternating vertical lifts and optional rewards', () => {
@@ -23,15 +24,14 @@ it('authors four fixed Quarry levels, a continuous floor, three alternating vert
   for (const lift of lifts) { expect(lift.width).toBe(96); expect(lift.pause).toBe(1.5); expect(lift.from.x).toBe(lift.to.x); }
   expect(lifts[1].from.x).toBeGreaterThan(lifts[0].from.x);
   expect(lifts[2].from.x).toBe(lifts[0].from.x);
-  expect(TRAIL_WORDS[1].pickups.map(p => [p.letter, p.supportY])).toEqual([['R',140], ['O',420], ['C',700], ['K',980]]);
-  for (const point of [QUARRY_RUN.start, ...QUARRY_RUN.checkpoints, QUARRY_RUN.retrace!]) expect(hasFixedSupport(QUARRY_RUN, point)).toBe(true);
+  for (const point of [QUARRY_RUN.start, ...QUARRY_RUN.checkpoints, QUARRY_RUN.finish]) expect(hasFixedSupport(QUARRY_RUN, point)).toBe(true);
   expect(() => validateLevel(QUARRY_RUN)).not.toThrow();
 });
 
 const neutral = { horizontal: 0, jumpPressed: false, jumpHeld: false, pausePressed: false, mutePressed: false };
-function createScene() {
+function createScene(mode: PlayMode = 'Explore') {
   const scene = new AdventureScene({} as never, {} as never, Object.fromEntries(LEVELS.map(l => [l.atlas, {} as never])), new SilentAudio(), QUARRY_RUN);
-  scene.startSelected();
+  scene.startSelected(mode);
   return { scene, live: scene as unknown as { player: Player; run: RunState; events: { type: string }[] } };
 }
 function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
@@ -57,6 +57,58 @@ function drive(scene: AdventureScene, route: QuarryWaypoint[]) {
   }
   return supports;
 }
+
+it('compares first visits against one whole Race while returns still move the recovery flag', () => {
+  const { scene, live } = createScene('Race');
+  const [upper, mine, floor] = QUARRY_RUN.checkpoints;
+  const arrive = ({ x, y }: { x: number; y: number }, seconds: number) => {
+    Object.assign(live.player, createPlayer(x, QUARRY_RUN, y));
+    live.run.seconds = seconds - 1 / 60;
+    scene.update(1 / 60, neutral);
+  };
+  const flag = (point: typeof upper, seconds: number, notice = 'Checkpoint reached!') => {
+    arrive(point, seconds);
+    expect(live.run.checkpointId).toBe(point.id);
+    expect(scene.checkpointNotice).toBe('Checkpoint reached!');
+    for (let frame = 0; frame < 54; frame++) scene.update(1 / 60, neutral);
+    const text: string[] = [];
+    scene.drawHud(textContext(value => text.push(value)));
+    expect(text).toContain(notice);
+  };
+  const replay = (seconds: number) => {
+    arrive(QUARRY_RUN.finish, seconds);
+    expect(scene.screenState).toBe('finish');
+    scene.activateFinish('Again');
+    expect(scene.checkpointNotice).toBe('');
+  };
+
+  flag(upper, 5);
+  flag(mine, 10);
+  flag(upper, 15);
+  replay(30);
+
+  flag(upper, 4.2, '0.8s ahead');
+  flag(mine, 10.5, '0.5s behind');
+  flag(upper, 13);
+  recoverFromFall(live.run, live.player, [], QUARRY_RUN);
+  expect(live.player).toMatchObject({ x: upper.x, y: upper.y - DEFAULT_MOVEMENT.height });
+  flag(floor, 20);
+  replay(31);
+
+  // The slower finish's quicker upper split and extra floor visit do not carry over.
+  flag(upper, 5.08, 'Same time');
+  flag(floor, 17);
+  replay(25);
+
+  // This faster reference skipped the mine, but reached the floor.
+  flag(mine, 10);
+  flag(floor, 16.9, '0.1s ahead');
+  scene.restartTrail();
+  expect(scene.checkpointNotice).toBe('');
+  scene.returnToTrails();
+  scene.startSelected('Explore');
+  flag(floor, 12);
+});
 
 it('takes two deep drops through the miner shelf between the upper and mine flags', () => {
   const { scene, live } = createScene();
@@ -85,41 +137,32 @@ it('can jump to the second star and back without a lift, with a safe landing for
   expect(scene.specialTotal).toBe(1);
 });
 
-it('descends through every broad terrace with actual inputs, without any letter, star or lift ride', () => {
+it('descends through every broad terrace with actual inputs, without a star or lift ride', () => {
   const { scene, live } = createScene();
   const supports = drive(scene, QUARRY_DESCENT);
   expect(supports.filter(id => id.startsWith('quarry-lift-'))).toEqual([]);
-  expect(scene.education.letterCount).toBe(0);
   expect(scene.specialTotal).toBe(0);
   expect(live.run.checkpointId).toBe(QUARRY_RUN.checkpoints[2].id);
   for (let i = 0; i < 120 && scene.screenState === 'playing'; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
   expect(scene.screenState).toBe('finish');
 });
 
-it('retraces from the actual finish action through C, B, A, all missed ROCK letters and stars, then finishes again', () => {
+it('rides lifts C, B and A before the arch, then descends for three stars and a sticker', () => {
   const { scene, live } = createScene();
-  drive(scene, QUARRY_DESCENT);
-  for (let i = 0; i < 120 && scene.screenState === 'playing'; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
-  expect(scene.screenState).toBe('finish');
-  expect(scene.education.letterCount).toBe(0);
   const run = live.run;
-  scene.activateFinish('Build');
-  scene.menuTargets.find(t => t.label === 'Find more letters')!.action();
-  expect(scene.playerX).toBe(470);
+  drive(scene, QUARRY_DESCENT);
   const supports = drive(scene, QUARRY_RETURN);
   expect(supports.filter(id => id.startsWith('quarry-lift-'))).toEqual(['quarry-lift-c', 'quarry-lift-b', 'quarry-lift-a']);
-  expect(scene.education.letterCount).toBe(4);
   expect(live.run.checkpointId).toBe(QUARRY_RUN.checkpoints[0].id);
-  expect(scene.session.results.has('quarry')).toBe(true);
+  expect(scene.session.results.has('quarry')).toBe(false);
   expect(live.run).toBe(run);
   drive(scene, QUARRY_STARS);
   expect(scene.specialTotal).toBe(3);
   for (let i = 0; i < 120 && scene.screenState === 'playing'; i++) scene.update(1 / 60, { ...neutral, horizontal: 1 });
   expect(scene.screenState).toBe('finish');
-  expect(scene.education.letterCount).toBe(4);
   expect(live.run).toBe(run);
+  expect(scene.session.results.get('quarry')?.stars).toBe(3);
   scene.activateFinish('Again');
   expect(scene.playerY + 34).toBe(140);
-  expect(scene.education.letterCount).toBe(4);
   expect(scene.specialTotal).toBe(0);
 });

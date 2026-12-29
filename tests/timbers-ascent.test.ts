@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
 import { DEFAULT_MOVEMENT } from '../src/game/movement';
-import { TRAIL_WORDS } from '../src/game/education';
 import { HudPresentation, trailPosition } from '../src/game/hud';
 import { Camera } from '../src/world/camera';
 import { hasFixedSupport, validateLevel } from '../src/world/level';
@@ -15,7 +14,7 @@ it('authors one permanent tree ascent, both forks, and a walk-off return', () =>
   expect(level.entities.filter(entity => entity.kind === 'spring')).toHaveLength(1);
   expect(level.entities.filter(entity => entity.kind === 'gem')).toHaveLength(33);
   expect(level.entities.filter(entity => entity.kind === 'special')).toHaveLength(3);
-  for (const point of [level.start, level.finish, level.retrace!, ...level.checkpoints]) {
+  for (const point of [level.start, level.finish, ...level.checkpoints]) {
     expect(hasFixedSupport(level, point)).toBe(true);
   }
   expect(() => validateLevel(level)).not.toThrow();
@@ -32,14 +31,6 @@ it('leaves a forgiving full-body gap between the distinct y960 low and return bo
   const outer = TREETOP_TIMBERS.platforms!.find(platform => platform.id === 'timber-return-960')!;
   expect(low.from.y).toBe(outer.from.y);
   expect(outer.from.x - (low.from.x + low.width)).toBeGreaterThanOrEqual(DEFAULT_MOVEMENT.width + 20);
-});
-
-it('keeps separate TREE identities at four branch heights', () => {
-  const pickups = TRAIL_WORDS.find(word => word.id === 'timbers')!.pickups;
-  expect(pickups.map(pickup => pickup.id)).toEqual([
-    'timbers-letter-t', 'timbers-letter-r', 'timbers-letter-e1', 'timbers-letter-e2',
-  ]);
-  expect(pickups.map(pickup => pickup.supportY)).toEqual([1080, 900, 420, 180]);
 });
 
 it('frames the first and next actual bough before upward or downward commitment', () => {

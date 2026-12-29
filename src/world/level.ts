@@ -67,7 +67,7 @@ export interface LevelData {
   /** Rightmost position of Henry's centre. The ground can extend past it to the edge of the view. */
   maxX: number;
   start: { x: number; y: number };
-  finish: { x: number; y: number; asset: string; supportOnly?: boolean; boundedWidth?: number; rearmBelowY?: number; rearmLeftX?: number };
+  finish: { x: number; y: number; asset: string; supportOnly?: boolean; boundedWidth?: number };
   /** Vertical trails measure progress by feet height; horizontal trails keep their defaults. */
   progressAxis?: 'y';
   /** Follow stacked supports independently of the ribbon's progress axis. */
@@ -85,8 +85,6 @@ export interface LevelData {
   checkpointActivation?: 'grounded';
   /** Current mixed-route section, independent of checkpoint history. */
   sections?: readonly { x: number; name: string; minY?: number; maxY?: number }[];
-  /** Safe fixed support used by the existing Find more letters action. */
-  retrace?: { x: number; y: number };
   surfaces: readonly Surface[];
   checkpoints: readonly { id: string; x: number; y: number }[];
   entities: readonly WorldEntity[];
@@ -139,7 +137,7 @@ const plainsGemPositions: readonly (readonly [number, number])[] = [
   [1535, 187], [1620, 168], [1730, 177], [1830, 203], [1990, 199],
   [2080, 158], [2250, 194], [2470, 195], [2560, 177], [2770, 160],
   [2840, 151], [2945, 176], [3060, 178],
-  // Hold Jump at the daisies on the final climb to land just before the last L.
+  // Hold Jump at the daisies on the final climb to catch the full arc.
   [3600, 130], [3636, 100], [3672, 94], [3708, 108],
   [4050, 110],
 ];
@@ -177,7 +175,7 @@ export const PLAINS_LEVEL: LevelData = withSlimePatrols({
       id: `gem-${String(index + 1).padStart(3, '0')}`, kind: 'gem', x, y, asset: 'gem', layer: 'world',
     })),
     // One short orchard encounter. Whole bodies stay within x1704–1796,
-    // outside the star's x1840–2030 approach/return and every letter/checkpoint.
+    // outside the star's x1840–2030 approach/return and every checkpoint.
     groundedEntity({ id: 'slime-003', kind: 'slime', x: 1750, asset: 'slime', layer: 'world',
       patrol: { minX: 1720, maxX: 1780, speed: SLIME_SPEED } }),
     groundedEntity({ id: 'spring-001', kind: 'spring', x: 2760, asset: 'spring', layer: 'world' }),
@@ -318,17 +316,6 @@ export function validateLevel(level: LevelData): void {
   if (level.finish.boundedWidth !== undefined && (!Number.isFinite(level.finish.boundedWidth)
     || level.finish.boundedWidth <= 0 || level.finish.x + level.finish.boundedWidth > level.maxX)) {
     throw new Error('finish bounds are invalid');
-  }
-  if (level.finish.rearmBelowY !== undefined && (!level.finish.supportOnly
-    || level.finish.rearmBelowY <= level.finish.y + DEFAULT_MOVEMENT.height)) {
-    throw new Error('finish rearm height is invalid');
-  }
-  if (level.finish.rearmLeftX !== undefined && (!level.finish.supportOnly || !level.retrace
-    || level.finish.rearmLeftX >= level.retrace.x || level.finish.rearmLeftX < level.minX)) {
-    throw new Error('finish left rearm point is invalid');
-  }
-  if (level.retrace && (!hasFixedSupport(level, level.retrace) || level.retrace.x >= level.finish.x - 28)) {
-    throw new Error('retrace requires safe fixed support outside the finish');
   }
   if (level.finish.x <= level.start.x || level.finish.x > level.maxX) throw new Error('finish must follow start and be reachable');
   validatePlatforms(level, ids);

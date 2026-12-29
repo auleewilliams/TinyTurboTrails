@@ -8,7 +8,9 @@ now has an optional pair of high jumps. Try the
 [Frost Ridge snow shelf](frost-ridge-222.md#jump-out-of-the-ice-bowl),
 [Plains running jumps](PLAINS-PLAYTEST.md#two-running-jumps) and
 [Sandy Cove spring](sandy-cove-223.md#jump-across-sheltered-bay) in the current
-build. The observations below describe the earlier routes.
+build. The observations below describe the earlier routes. The
+[finish sticker milestone](https://github.com/auleewilliams/TinyTurboTrails/milestone/13)
+supersedes the suggestions about collecting and assembling letters.
 
 **Keep the easy way through. Give Henry a reason to leave it.** He should see
 something he wants to try, make a move, see what he caused and have another
@@ -115,7 +117,7 @@ for returning to find letters. Check walking, jumping, landing and re-entry.
   landing visible. Compare this separately from changes to jump physics.
 - **Give rewards different jobs.** Gems sketch a route, stars invite a trick,
   letters reward looking around. Give stars a distinct chord and a full bag
-  a visible ready cue that also works muted. The [sticker collection](../src/game/education-overlay.ts)
+  a visible ready cue that also works muted. The [sticker collection](https://github.com/auleewilliams/TinyTurboTrails/blob/e486e32a6982ced460b366cff40e96d840d21cf7/src/game/education-overlay.ts)
   shows placed letters, so a full unassembled bag can look empty. Show the
   bag on results and the map, and let a ready bag open its word from there.
   Keep the celebration and the option to head straight to another trail.

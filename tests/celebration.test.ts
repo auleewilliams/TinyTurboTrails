@@ -12,13 +12,14 @@ const neutral = { horizontal: 0, jumpHeld: false, jumpPressed: false, pausePress
 const audio = { unlock: async () => {}, setMuted() {}, setSuspended() {}, startMusic: vi.fn(), play: vi.fn(), stop() {}, dispose() {} };
 const worlds = Object.fromEntries(LEVELS.map(level => [level.atlas, {} as never]));
 const rumble = { play: vi.fn(), stop: vi.fn(), setGameplay() {}, setSuspended() {}, setEnabled() {} };
-const make = (index = 0) => new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[index], {} as never, rumble as never);
+const stickers = Object.fromEntries(LEVELS.map(level => [level.id, {} as HTMLImageElement]));
+const make = () => new AdventureScene({} as never, { manifest, atlas: {} } as never, worlds, audio, LEVELS[0],
+  {} as never, rumble as never, stickers);
 type Live = { celebration: CompletionCelebration; player: Player; run: RunState };
 const finish = (scene: AdventureScene, index = 0) => {
   (scene as unknown as Live).player.x = LEVELS[index].finish.x;
   (scene as unknown as Live).player.y = LEVELS[index].finish.y - 34;
   scene.update(1 / 60, neutral);
-  expect(scene.educationOverlay.open).toBe(false);
 };
 afterEach(() => vi.unstubAllGlobals());
 
@@ -46,18 +47,40 @@ it('reduced motion immediately holds victory and fixed sparkles', () => {
   }
 });
 
-it.each(LEVELS.map((level, index) => ({ level, index })))('resets celebration on repeat completion of $level.name and advances while input waits for release', ({ index }) => {
-  const scene = make(index); scene.startSelected();
+it('shows each matching sticker, cheers on replay and fills one book without duplicate awards', () => {
+  const scene = make();
   const live = scene as unknown as Live;
-  scene.update(20, neutral); expect(live.celebration.seconds).toBe(0);
-  finish(scene, index); expect(live.celebration.seconds).toBe(0);
-  scene.update(0.6, { ...neutral, jumpHeld: true, horizontal: 1 });
-  expect(live.celebration.seconds).toBe(0.6); expect(scene.screenState).toBe('finish');
-  const simulationTime = live.run.seconds;
-  scene.update(0.2, neutral); expect(live.run.seconds).toBe(simulationTime);
-  scene.activateFinish('Again'); expect(live.celebration.seconds).toBe(0);
-  finish(scene, index); expect(live.celebration.seconds).toBe(0);
-  expect(scene.menuTargets.some(target => target.label === 'Next trail')).toBe(index < LEVELS.length - 1);
+  scene.startSelected();
+  LEVELS.forEach((level, index) => {
+    expect(live.celebration.seconds).toBe(0);
+    finish(scene, index);
+    const first = finishRecording(scene);
+    expect(first.images.some(draw => draw.image === stickers[level.id])).toBe(true);
+    expect(first.text).toContain('Sticker earned!');
+    expect(scene.finishAnnouncement).toContain('Sticker earned!');
+    const simulationTime = live.run.seconds;
+    scene.update(0.6, { ...neutral, jumpHeld: true, horizontal: 1 });
+    expect(live.celebration.seconds).toBe(0.6);
+    expect(scene.screenState).toBe('finish');
+    scene.update(2, neutral);
+    expect(live.run.seconds).toBe(simulationTime);
+    expect(finishRecording(scene).text).not.toContain('Sticker earned!');
+
+    scene.activateFinish('Again');
+    expect(scene.finishAnnouncement).toBe('');
+    finish(scene, index);
+    expect(live.celebration.seconds).toBe(0);
+    const replay = finishRecording(scene);
+    expect(replay.images.some(draw => draw.image === stickers[level.id])).toBe(true);
+    expect(replay.text).not.toContain('Sticker earned!');
+    expect(scene.finishAnnouncement).toBe('');
+    expect(scene.session.results.size).toBe(index + 1);
+    scene.confirmSelection();
+  });
+  expect(scene.screenState).toBe('map');
+  expect(scene.menuTargets.find(target => target.label === 'Stickers')?.description).toContain('6 of 6');
+  scene.handleMenuInput({ ...neutral, stickersPressed: true });
+  expect(scene.stickerBook.description).toContain('6/6 stickers');
 });
 
 it('pause/focus clock suspension freezes finish time without a catch-up jump', () => {
@@ -115,5 +138,5 @@ it('shows double-size Henry alongside the results and the prize card', () => {
   const [, , width, height] = cheer[0].rect;
   expect(width).toBe(2 * manifest.frames[0].width);
   expect(height).toBe(2 * manifest.frames[0].height);
-  expect(text).toEqual(expect.arrayContaining(['Trail complete!', 'Sticker earned!', 'Build']));
+  expect(text).toEqual(expect.arrayContaining(['Trail complete!', 'Sticker earned!', 'Next trail']));
 });

@@ -3,11 +3,6 @@ import { routePilot, walk, jump, drop } from './sunset-pilot';
 import type { TimberPilotStage } from './timbers-browser-pilot';
 export const covePilot = (cadence: readonly number[] = [0.016], held = 0.24) => routePilot(SANDY_COVE, cadence, held);
 export const COVE_LOWER: readonly TimberPilotStage[] = [walk(1320), walk(2070), walk(SANDY_COVE.checkpoints[2].x), walk(4030), {kind:'finish'}];
-// Jump over S, N and D; A is above the walkable hollow floor.
-export const COVE_MISS_ALL: readonly TimberPilotStage[] = [walk(235), jump(340,312), walk(1950), jump(2080,320), walk(3800), jump(3900,248), walk(4030), {kind:'finish'}];
-export const COVE_RETURN: readonly TimberPilotStage[] = [walk(3850),walk(2000),walk(1040),jump(1040,297),walk(280)];
-export const COVE_A: readonly TimberPilotStage[] = [walk(1040),jump(1040,297)];
-export const COVE_N: readonly TimberPilotStage[] = [walk(2000)];
 export const COVE_SUPPORT_APPROACH: readonly (readonly TimberPilotStage[])[] = [
   [walk(1040),jump(1040,297)],
   [walk(1690),jump(1750,283)],

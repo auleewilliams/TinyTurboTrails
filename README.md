@@ -47,7 +47,11 @@ Space, Enter or a face button to start. You can also click or tap the arrows to
 see each mode's details, or choose **Explore** or **Race** to start immediately.
 In Race, each gem earns 100 points, each squashed slime 200 and each star 1,000.
 Finish quickly for a [time bonus](docs/plains-adventure.md#race-mode).
-The timer counts up and you can always finish. Reloading returns you to Explore.
+The timer counts up and you can always finish. The Race map and results show
+your **Best time** for each trail, even offline. Checkpoint flags compare
+first visits with that run. In Race, turn on **Ghost** in Settings to race
+a translucent replay. Reloading clears your times, turns Ghost off and
+returns you to Explore.
 
 Each trail has **This week** and **All time** top 10s. Choose **Top 10** on
 the Race map or results screen. The week starts on Monday at 00:00 UTC.
@@ -69,7 +73,7 @@ for Docker, Cloudflare Tunnel, backups and moderation.
 ## Controls
 
 Play on a desktop or laptop with a keyboard or standard controller. Click or
-tap menus, letters and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
+tap menus and the optional [Sandy Cove sandcastle](docs/sandy-cove-223.md#build-a-sandcastle-186).
 The game fits the full 426×240 picture inside the window or fullscreen safe area.
 The **Pause** button sits at the right end of the in-game bar.
 
@@ -102,7 +106,7 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 | Skip initials / close Top 10 | Escape | Start | Skip / Back |
 | This week / All time | Left/right | D-pad / left stick | Board buttons |
 | Choose a trail on the map or in the sticker book | Left/Right or A/D | D-pad / stick left or right | Click or tap a place or sticker |
-| Choose a finish action or letter | Arrows or Tab | D-pad / stick | Click or tap the button or letter |
+| Choose a finish action | Arrows or Tab | D-pad / stick | Click or tap the button |
 | Choose Play this trail or Back in the book | Up/Down | D-pad / stick up or down | Click or tap the button |
 | Confirm a menu action | Space or Enter | Any face button | Action button |
 | Move | Left/Right or A/D | D-pad / left stick | Hold ◀ / ▶ on tablet |
@@ -119,7 +123,7 @@ browser policy](docs/REQUIREMENTS.md#supported-devices-and-input).
 **Pause** offers **Resume**, **Start again**, **Settings** and **Map**.
 **Start again** asks first. Confirm to start at the beginning with full health,
 no gems, stars or checkpoints, and a fresh clock and score in Race.
-Collected letters stay in their word positions in the pouch. **Map** asks
+Stickers and best totals stay with you. **Map** asks
 before leaving. **Cancel** and **Stay** return to Pause with the run intact.
 Gold marks the current choice. The switch labels show which settings are on.
 
@@ -127,28 +131,23 @@ Gold marks the current choice. The switch labels show which settings are on.
 
 Finishing in Explore or Race earns the trail's sticker immediately, even
 with no pickups or an offline leaderboard. Each trail counts once per page.
-Henry cheers beside the finish arch. With reduced motion he holds a victory
-pose. **Next trail** starts the next outing in the same mode. **Again** starts
+Look for **Sticker earned!** as Henry cheers beside the arch. With reduced
+motion he holds a victory pose. On replays you'll see the sticker and trail
+name. **Next trail** starts the next outing in the same mode. **Again** starts
 this trail over. **Map** takes you back to its flag. On Sandy Cove, the last
 trail, Map is the large first choice.
 
-### Words and stickers
+### Sticker book
 
-Choose **Build** on the Explore prize card or **Word** beside Top 10 in Race.
-Pick any letter you found to put it straight into its matching space. Either
-copy of a repeated letter works. **Later** keeps your partial word.
-**Find more letters** takes you back to the same run near the finish. Your
-first Race result stays locked. Finish the word and choose **Done** to return
-to results.
-
-Open **Stickers** on the title screen or map. Choose any sticker or silhouette
-to see its trail, letters and best gem and star counts. **Play this trail**
+Open **Stickers** on the title screen or map. Each trail starts as a
+silhouette. Finish it to see the sticker in colour on the map and in the book.
+Choose any picture to see its trail and best gem and star counts. **Play this trail**
 uses the last mode you chose on the map, initially Explore. **Back** returns
 to the screen where you opened the book.
 
 Checkpoint recovery keeps gems and stars. Starting a new run clears them.
-The Explore card shows your best gem and star totals from completed runs,
-collected letters and the trail sticker. A replay with fewer pickups keeps
+The Explore card shows the trail sticker and your best gem and star totals
+from completed runs. A replay with fewer pickups keeps
 your earlier best for each kind. Reloading clears progress, settings and the
 last initials you used. The game never saves to browser storage. See the
 [adventure guide](docs/plains-adventure.md).

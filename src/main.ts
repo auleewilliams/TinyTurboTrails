@@ -21,13 +21,14 @@ import { MenuOverlay } from './game/menu-overlay';
 import { TouchControls } from './game/touch-controls';
 import { PauseMenu, drawFocusPause, drawShortcut, shortcutBounds } from './game/pause-menu';
 import { loadInterfaceFonts } from './art/interface-text';
-import { loadSpellingAssets } from './art/spelling';
+import { loadStickers } from './art/stickers';
 import { loadInterfaceKit, type InterfaceKit } from './art/interface-kit';
 import { DEFAULT_LEVEL, LEVELS } from './world/levels';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const main = document.querySelector<HTMLElement>('main')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
+const finishAward = document.querySelector<HTMLParagraphElement>('#finish-award')!;
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry')!;
 const touchRail = document.querySelector<HTMLElement>('#touch-rail')!;
@@ -75,12 +76,12 @@ if (!context) {
   const adventureStatus = (): string => {
     const scene = scenes.activeScene;
     if (!(scene instanceof AdventureScene)) return '';
-    const education = scene.educationDescription;
+    const book = scene.stickerBook.description;
     const sandcastle = scene.sandcastleDescription;
     const description = scene.inTreehouse
-      ? `Treehouse. Bounce on the cushion to ring the bell. Walk right to leave. ${education}`
-      : [education, sandcastle].filter(Boolean).join(' · ');
-    const score = scene.educationOverlay.open ? undefined : scene.competitiveScore;
+      ? 'Treehouse. Bounce on the cushion to ring the bell. Walk right to leave.'
+      : book || sandcastle;
+    const score = scene.stickerBook.open ? undefined : scene.competitiveScore;
     const time = score ? formatRunTime(score.elapsedTenths) : '';
     const points = score ? `${score.finished ? 'Final score' : 'Score'} ${score.total}` : '';
     canvas.setAttribute('aria-label', description || 'Tiny Turbo Trails game');
@@ -89,12 +90,12 @@ if (!context) {
     else canvas.removeAttribute('aria-description');
     const state = scene.screenState[0].toUpperCase() + scene.screenState.slice(1);
     const details = [state];
-    if (!scene.educationOverlay.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
-    else if (!scene.educationOverlay.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
+    if (!scene.stickerBook.open && scene.screenState === 'map') details.push(scene.selectedLevelName, scene.playMode);
+    else if (!scene.stickerBook.open && scene.screenState !== 'title' && scene.playMode === 'Race') details.push(scene.playMode);
     if (scene.inTreehouse) details.push('Treehouse');
-    if (education) details.push(education);
+    if (book) details.push(book);
     if (sandcastle) details.push(sandcastle);
-    if (scene.screenState === 'finish' && !scene.educationOverlay.open) {
+    if (scene.screenState === 'finish') {
       details.push(`Gems ${score?.gems ?? scene.gemTotal}/${scene.trailGemTotal}`);
       if (scene.trailStarTotal) details.push(`Stars ${score?.stars ?? scene.specialTotal}/${scene.trailStarTotal}`);
     }
@@ -102,6 +103,8 @@ if (!context) {
       details.push(`Slimes ${score.slimes}`, `Time ${time}`, `Time bonus ${score.timeBonus}`);
     }
     if (points) details.push(points);
+    if (scene.checkpointNotice) details.push(scene.checkpointNotice);
+    if (!book && (scene.screenState === 'map' || scene.screenState === 'finish') && scene.bestTime) details.push(scene.bestTime);
     if (score?.finished && scene.screenState === 'finish' && scores.status) details.push(scores.status);
     if (debugAdventure) details.push(`X ${Math.round(scene.playerX)} Y ${Math.round(scene.playerY)} V ${Math.round(scene.playerVelocityX)} F ${scene.playerFacing}`);
     return ` · ${details.join(' · ')}`;
@@ -116,9 +119,9 @@ if (!context) {
   const previewStatus = (): string => {
     const scene = artPreview ? 'Art' : movementPreview ? 'Movement' : worldPreview ? 'World'
       : gameplayPreview ? 'Gameplay' : adventure ? 'Adventure' : 'Foundation';
-    const overlay = simulation.adventure?.educationOverlay;
+    const overlay = simulation.adventure?.stickerBook;
     if (overlay?.open) {
-      const hint = inputSource === 'touch' ? `Tap ${overlay.exitLabel}` : `${pauseControl()} to go back`;
+      const hint = inputSource === 'touch' ? 'Tap Back' : `${pauseControl()} to go back`;
       return `${scene} preview${adventureStatus()} · ${hint}`;
     }
     const action = inRun() ? 'pause' : 'open Settings';
@@ -129,13 +132,13 @@ if (!context) {
 
   const syncTouchControls = (): void => {
     const scene = simulation.adventure;
-    const playing = scene?.screenState === 'playing' && !scene.educationOverlay.open;
+    const playing = scene?.screenState === 'playing' && !scene.stickerBook.open;
     touch.update(touchMode && focused && !userPaused && assetState === 'ready' && playing);
   };
 
   const refreshPause = (): void => {
     input.setFocused(focused);
-    const paused = !focused || userPaused || scoreDialog.open || (simulation.adventure?.educationOverlay.open ?? false);
+    const paused = !focused || userPaused || scoreDialog.open || (simulation.adventure?.stickerBook.open ?? false);
     simulation.setPaused(paused);
     audio.setSuspended(paused);
     rumble.setSuspended(paused);
@@ -168,7 +171,7 @@ if (!context) {
   let lastShortcut: ReturnType<typeof shortcutBounds> | undefined;
   const syncShortcut = (): void => {
     const scene = simulation.adventure;
-    const visible = focused && !userPaused && !scoreDialog.open && !scene?.educationOverlay.open
+    const visible = focused && !userPaused && !scoreDialog.open && !scene?.stickerBook.open
       && scene?.screenState !== 'title' && scene?.screenState !== 'map';
     pauseButton.hidden = !visible;
     const rect = shortcutBounds(scene?.screenState);
@@ -218,12 +221,17 @@ if (!context) {
     soundEnabled: () => !muted,
     rumbleEnabled: () => rumbleEnabled,
     touchEnabled: () => touchMode,
+    ghostEnabled: () => simulation.adventure?.playMode === 'Race' ? simulation.adventure.ghostEnabled : undefined,
     toggleSound: () => toggleMute(),
     toggleRumble: () => { rumbleEnabled = !rumbleEnabled; rumble.setEnabled(rumbleEnabled); },
     toggleTouch: () => { touchPreference = !touchMode; applyTouchMode(); },
+    toggleGhost: () => {
+      const scene = simulation.adventure;
+      if (scene) scene.ghostEnabled = !scene.ghostEnabled;
+    },
   });
   const openPause = (): void => {
-    if (assetState !== 'ready' || !focused || userPaused || scoreDialog.open || simulation.adventure?.educationOverlay.open) return;
+    if (assetState !== 'ready' || !focused || userPaused || scoreDialog.open || simulation.adventure?.stickerBook.open) return;
     unlockAudio();
     simulation.clearInput();
     userPaused = true;
@@ -248,7 +256,7 @@ if (!context) {
     refreshPause();
     location.reload();
   };
-  const refreshRumble = (): void => rumble.setGameplay(simulation.adventure?.screenState === 'playing' && !simulation.adventure.educationOverlay.open);
+  const refreshRumble = (): void => rumble.setGameplay(simulation.adventure?.screenState === 'playing' && !simulation.adventure.stickerBook.open);
 
   const frame = (now: number): void => {
     syncTouchControls();
@@ -258,7 +266,7 @@ if (!context) {
     if (focused && hadScores) scoreDialog.update(controls);
     else if (focused && !scores.view) {
       if (controls.pausePressed) {
-        if (simulation.adventure?.educationOverlay.open) simulation.adventure.educationOverlay.close();
+        if (simulation.adventure?.stickerBook.open) simulation.adventure.stickerBook.close();
         else if (userPaused) pauseMenu.back();
         else openPause();
         controls = input.poll();
@@ -282,6 +290,9 @@ if (!context) {
     context.imageSmoothingEnabled = false;
     scenes.render(context, !focused || userPaused);
     const scene = simulation.adventure;
+    // Score lookups, initials and focus changes must not repeat a sticker or record announcement.
+    const award = scene?.finishAnnouncement ?? '';
+    if (finishAward.textContent !== award) finishAward.textContent = award;
     syncTouchControls();
     syncShortcut();
     if (!pauseButton.hidden) drawShortcut(context, scene?.screenState, ui);
@@ -314,12 +325,12 @@ if (!context) {
   applyTouchMode();
   const loadScene = async (kit: Promise<InterfaceKit>): Promise<Scene> => {
     if (adventure) {
-      const [title, henry, worlds, background, spelling, art] = await Promise.all([
+      const [title, henry, worlds, background, stickers, art] = await Promise.all([
         loadTitleArtwork(), loadHenry(), loadWorldAssetMap(LEVELS.map(({ atlas }) => atlas)),
         loadImage(`${import.meta.env.BASE_URL}assets/overworld/adventure-map.png`),
-        loadSpellingAssets(), kit,
+        loadStickers(), kit,
       ]);
-      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, spelling, art, scores, openPause);
+      return new AdventureScene(title, henry, worlds, audio, DEFAULT_LEVEL, background, rumble, stickers, art, scores, openPause);
     }
     if (gameplayPreview) {
       const assets = await loadGameplayAssets();
