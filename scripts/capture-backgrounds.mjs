@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 // Run against npm run dev -- --port 4175. The sweep audits rendering, not traversal.
 const stage = process.argv[2] ?? 'after';
 if (!['before', 'after'].includes(stage)) throw new Error('Use before or after');
-const directory = `docs/evidence/issue-139/${stage}`;
+const directory = `evidence-output/issue-139/${stage}`;
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch();
 try {

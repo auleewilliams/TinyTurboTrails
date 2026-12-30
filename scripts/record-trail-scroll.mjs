@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-const directory = 'docs/evidence/trail-milestone/scroll';
+const directory = 'evidence-output/trail-milestone/scroll';
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch();
 for (let index = 0; index < 6; index++) {

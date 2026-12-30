@@ -22,6 +22,8 @@ C-02 is 2172×724 RGB, decoded as entirely opaque RGBA. Whole-image uniform scal
 
 `scripts/timbers-art.mjs` performs integer-weight premultiplied box filtering and exact column copying. Downsampling retains the complete source region, not necessarily every individual input pixel. `scripts/prepare-timbers-art.mjs` records every output column's source index, source hashes, PNG hashes and full RGBA hashes in `preparation.json`. It produces one native bitmap per width and one ground bitmap, avoiding per-column drawing seams under fractional camera motion.
 
+`support-inventory.json` supplies the support widths and ground bounds that the preparation reads. It is an unchanged copy of the issue #241 planning inventory, `docs/evidence/issue-241/inventory.json`, kept here so the preparation does not depend on evidence files (#259).
+
 Reproduce from repository root:
 
 ```sh

@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 const stage = process.argv[2] ?? 'before';
-const root = process.argv[3] ?? 'docs/evidence/trail-milestone';
+const root = process.argv[3] ?? 'evidence-output/trail-milestone';
 const directory = `${root}/${stage}`;
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch();

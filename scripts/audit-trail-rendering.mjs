@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname } from 'node:path';
-const outputPath = process.argv[2] ?? 'docs/evidence/trail-milestone/render-performance.json';
+const outputPath = process.argv[2] ?? 'evidence-output/trail-milestone/render-performance.json';
 const directory = dirname(outputPath);
 await mkdir(directory, { recursive: true });
 const baselinePath = 'src/world/baseline-renderer.ts';
