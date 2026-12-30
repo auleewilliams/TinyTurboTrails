@@ -5,7 +5,7 @@ import { decodePng, encodePng, downsampleWhole, wholeImageAtHeight, alphaBounds,
 const source = 'assets/source/timbers/illustrated-v1/';
 const output = process.argv[2] ?? 'public/assets/timbers/terrain-kit-v1/';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const inventory = JSON.parse(readFileSync('docs/evidence/issue-241/inventory.json', 'utf8'));
+const inventory = JSON.parse(readFileSync(source + 'support-inventory.json', 'utf8'));
 const names = ['middle', 'spring', 'spring-reward', 'spring-catch', 'approach-1', 'approach-2', 'shared',
   'return-600', 'return-720', 'return-780', 'outer-catch-660', 'outer-catch-780'].map(name => `timber-${name}`);
 mkdirSync(output, { recursive: true });

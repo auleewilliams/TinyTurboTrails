@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { MUSIC, MUSIC_STEPS, musicNotes, type MusicId } from '../src/core/music.ts';
 
-const directory = 'docs/evidence/issue-108';
+const directory = 'evidence-output/issue-108';
 mkdirSync(directory, { recursive: true });
 const browser = await chromium.launch();
 try {

@@ -5,3 +5,6 @@ score-backups/
 *.sqlite*
 playwright-report/
 test-results/
+# Review evidence goes in the pull request, not the repository (docs/README.md).
+docs/evidence/
+evidence-output/
