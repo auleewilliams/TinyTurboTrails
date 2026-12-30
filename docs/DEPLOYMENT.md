@@ -175,9 +175,13 @@ older backup if needed.
   can be corrected without changing the score.
 * The SQLite database stores trail, initials, points, counts, elapsed time,
   submission date and rules version. No accounts or IPs are stored with scores.
-  nginx disables API access logging. The service rate-limits in memory at
-  60 requests per minute per address. It uses `CF-Connecting-IP` from the
-  tunnel, falling back to nginx's `X-Real-IP` or the socket address.
+  nginx disables API access logging. The service identifies visitors by
+  `CF-Connecting-IP` from the tunnel, falling back to nginx's `X-Real-IP` or
+  the socket address. IPv6 addresses in the same /64 count as one visitor.
+* Each visitor gets 60 requests per minute, 50 active runs, and five saved
+  scores per trail per UTC day. Starting a 51st run drops that visitor's oldest
+  one. Corrected initials and runs that miss the board do not use a save. These
+  limits are held in memory, so restarting the service resets them.
 * A direct LAN client can supply a false Cloudflare header. A determined
   player can report plausible counts and timings. Treat the boards as a
   friendly competition. Run one score service instance so temporary tokens

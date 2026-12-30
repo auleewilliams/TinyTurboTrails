@@ -280,7 +280,10 @@ allow another choice. Recheck the cutoff when the player posts.
 Use a single-use run token. Check counts against the current trail and elapsed
 time against plausible minimum and server wall time. Recompute points with
 the shared rules. Store only the trail, initials, total, counts, elapsed time,
-submission date and scoring version. Limit requests by IP in memory only.
+submission date and scoring version. Limit requests, active runs and daily
+saves by visitor address in memory only. A visitor can save five scores per
+trail per UTC day; after that, a qualifying run shows **5 scores saved today.
+Try again tomorrow** instead of asking for initials.
 When the API is unavailable, show **Leaderboard unavailable** and preserve
 normal play and results. The owner manages entries and backups on the server.
 See [deployment](DEPLOYMENT.md) for storage, restoration and moderation.
