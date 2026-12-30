@@ -180,7 +180,17 @@ until the owner removes them.
 docker compose run --rm --no-deps scores backup
 ```
 
-For recovery, choose a file already in `score-backups/`. Stop the writer first.
+For recovery, choose a file already in `score-backups/`. If the update timer is
+installed, stop it first. Otherwise it can restart `scores` during the restore,
+and newly submitted scores could be lost.
+
+```sh
+sudo systemctl stop ttt-deploy.timer
+systemctl is-active ttt-deploy.service
+```
+
+If the second command prints `activating`, an update is still running. Repeat it
+until it prints `inactive` or `failed`. Then stop the writer and restore.
 The restore command checks SQLite integrity and required columns, saves a
 manual copy of the current readable database and replaces the file atomically.
 The game stays up. Runs in progress lose their submission tokens during a
@@ -193,6 +203,9 @@ docker compose run --rm --no-deps scores restore scores-YYYY-MM-DD.sqlite
 docker compose up -d --wait scores
 curl -fsS http://127.0.0.1:8080/api/boards/plains
 ```
+
+Once the restored scores look right, turn updates back on with
+`sudo systemctl start ttt-deploy.timer`.
 
 Replace the sample name, port and trail with your own. Compare a known row
 with the backup's expected board. Check both periods because a restored score
