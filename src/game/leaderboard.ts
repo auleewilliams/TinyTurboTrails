@@ -16,11 +16,13 @@ export interface Qualification {
   boards: Boards;
   score: number;
   ticket?: string;
+  /** The run places, but this visitor has no saves left on this trail today. */
+  limited?: true;
 }
 
 export interface Submission {
   boards: Boards;
-  status: 'saved' | 'best' | 'missed';
+  status: 'saved' | 'best' | 'missed' | 'limited';
 }
 
 /** An earlier tie wins, including a tie for the last place. */

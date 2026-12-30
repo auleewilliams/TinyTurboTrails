@@ -67,8 +67,8 @@ async function service() {
       headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
       method: body ? 'POST' : 'GET', body: JSON.stringify(body),
     });
-  const start = async () => {
-    const response = await request('runs', { trail: 'plains', version: SCORE_RULES_VERSION });
+  const start = async (ip?: string, trail = 'plains') => {
+    const response = await request('runs', { trail, version: SCORE_RULES_VERSION }, ip);
     const { token } = await response.json();
     now += 25_000;
     return { token, elapsedTenths: 250, gems: 3, stars: 0, slimes: 0 };
@@ -179,6 +179,68 @@ it('limits requests per tunnel visitor, then allows requests again in the next m
   expect((await request('boards/plains', undefined, '192.0.2.2')).status).toBe(200);
   advance(60_000);
   expect((await request('boards/plains')).status).toBe(200);
+});
+
+it('counts an IPv6 /64 as one visitor however it is spelled, and IPv4-mapped addresses as IPv4', async () => {
+  const { request } = await service();
+  const read = async (ip: string) => (await request('boards/plains', undefined, ip)).status;
+  for (let i = 0; i < 30; i++) {
+    await read('2001:db8::' + i.toString(16));
+    await read('2001:0DB8:0:0:ffff::1');
+    await read('::ffff:192.0.2.1');
+    await read('::FFFF:c000:201');
+  }
+  expect(await read('2001:db8:0:0:1:2:3:4')).toBe(429);
+  expect(await read('2001:db8:0:1::1')).toBe(200);
+  expect(await read('192.0.2.1')).toBe(429);
+  expect(await read('192.0.2.2')).toBe(200);
+});
+
+it('drops only the oldest run of a visitor who keeps restarting', async () => {
+  const { request, start } = await service();
+  const other = await start('192.0.2.2');
+  const first = await start();
+  const second = await start();
+  for (let i = 0; i < 49; i++) await start();
+  expect((await request('finish', first)).status).toBe(409);
+  expect((await request('finish', second)).status).toBe(200);
+  expect((await request('finish', other, '192.0.2.2')).status).toBe(200);
+});
+
+it('saves five scores per visitor, trail and UTC day, then explains the limit', async () => {
+  const { request, start, store, url, advance } = await service();
+  const finish = async (ip?: string, trail?: string): Promise<Qualification> =>
+    (await request('finish', await start(ip, trail), ip)).json();
+  const save = async (ticket: string | undefined, initials: string, ip?: string) =>
+    (await (await request('scores', { ticket, initials }, ip)).json()).status;
+  // Two players at one address both qualify before either saves. The last place goes to the first.
+  const late = await finish();
+  for (const initials of ['AAA', 'BBB', 'CCC', 'DDD']) expect(await save((await finish()).ticket, initials)).toBe('saved');
+  const fifth = await finish();
+  // Finding a better score under these initials does not use a save.
+  expect(await save(fifth.ticket, 'AAA')).toBe('best');
+  expect(await save(fifth.ticket, 'EEE')).toBe('saved');
+  expect(await save(late.ticket, 'LAG')).toBe('limited');
+  expect(store.boards('plains', monday).weekly).toHaveLength(5);
+
+  const send = globalThis.fetch;
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+    const response = await send(url + path, { ...init, headers: { ...init?.headers, 'CF-Connecting-IP': '192.0.2.1' } });
+    if (path === '/api/runs') advance(25_000);
+    return response;
+  });
+  const session = new ScoreSession();
+  session.begin({ id: 'plains', name: 'PLAINS' });
+  await session.finish(run(3));
+  session.prompt();
+  expect(session.view).toBeUndefined();
+  expect(session.status).toBe('5 scores saved today. Try again tomorrow');
+  vi.restoreAllMocks();
+
+  expect(await save((await finish('192.0.2.2')).ticket, 'FFF', '192.0.2.2')).toBe('saved');
+  expect((await finish(undefined, 'quarry')).ticket).toBeDefined();
+  advance(86400_000);
+  expect(await save((await finish()).ticket, 'GGG')).toBe('saved');
 });
 
 it('restores a consistent daily backup after reopening and removing a score, and leaves bad backups alone', () => {
