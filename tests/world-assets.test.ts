@@ -215,7 +215,6 @@ it.each(['site', 'frost', 'cove'])('loads the %s panorama and can retry a failed
 
 it('requires declared Cove kit metadata and pixels, validates dimensions and retries failures', async () => {
   const world = JSON.parse(readFileSync(new URL('../public/assets/cove/manifest.json', import.meta.url), 'utf8'));
-  world.terrainKit = 'terrain-kit/manifest.json';
   const kit = JSON.parse(readFileSync(new URL('../public/assets/cove/terrain-kit/manifest.json', import.meta.url), 'utf8'));
   let failImage = true, failGround = false, failMetadata = false, wrongSize = false, failBay1 = false, wrongBay1 = false, failBay2 = false, wrongBay2 = false, remainingMode = "";
   vi.stubGlobal('fetch', vi.fn(async (url: string) => ({
