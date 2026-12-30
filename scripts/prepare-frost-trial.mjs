@@ -48,9 +48,7 @@ export function prepareFrostTrial() {
 }
 /** Additive owner-approved remaining placement preparation. Historical four-file output stays reproducible. */
 export function prepareFrostExtension() {
-  const baseline = JSON.parse(readFileSync(new URL('extension/presentation-delta.json', source)))['public/assets/frost/ledge-trial-v1/manifest.json'];
-  const manifest = JSON.parse(baseline.before);
-  assert.equal(hash(Buffer.from(baseline.before)), '82d36f58b4bdfaaadd1e24e33c2a2bfa26e866dd3feaa32c34c918407707c288');
+  const manifest = JSON.parse(prepareFrostTrial().get('manifest.json'));
   const files = new Map();
   for (const piece of Object.values(manifest.platforms)) {
     const png = readFileSync(new URL('../public/assets/frost/ledge-trial-v1/' + piece.image, import.meta.url));

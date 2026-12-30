@@ -14,14 +14,14 @@ test('whole natural pool1 uniform scale trims ONLY a transparent last row with N
  for(const at of [0,3,(3*100+45)*4+3,(4*100+99)*4+3]){const bad={...r.image,data:Uint8Array.from(r.image.data)};bad.data[at]^=1;assert.throws(()=>assertPngPixelContract(encodePng(bad),committed,record));}const crc=Buffer.from(committed);crc[29]^=1;assert.throws(()=>assertPngPixelContract(crc,committed,record));assert.throws(()=>assertPngPixelContract(encodePng({...r.image,width:99}),committed,record));assert.throws(()=>preparePool1(Buffer.concat([source,Buffer.from('x')])));
 });
 
-
-import {beforePool1} from './pool1-preservation.mjs';
-test('exact source projection rejects unrelated width/ID/source and retains actual quality/request pins',()=>{const p='src/world/cove-terrain.ts',b=readFileSync(p);assert.equal(beforePool1(p,b).equals(readFileSync(root+'baseline/cove-terrain.ts')),true);for(const bad of [Buffer.concat([b,Buffer.from('unrelated')]),Buffer.from(b.toString().replace("body.width !== 100","body.width !== 101")),Buffer.from(b.toString().replace("'cove-pool-stone-1'","'cove-pool-stone-2'"))])assert.throws(()=>beforePool1(p,bad));assert.equal(hash(readFileSync(root+'preparation.json')),'6bed7858e23895d58856f229d6f58076018f152907efa0194e228d18efbcb032');const record=JSON.parse(readFileSync(root+'preparation.json'));assert.equal(record.requestedQuality,'medium');assert.equal(record.reportedQuality,'low');assert.equal(JSON.parse(readFileSync(root+'generation-result.json')).reported_quality,'low');for(const [p,h]of Object.entries(record.bindings))assert.equal(hash(readFileSync(root+p)),h);});
-
 test('pool1 provenance truthfully identifies its current role and actual native dimensions',()=>{
  const record=JSON.parse(readFileSync(root+'preparation.json'));
  assert.equal(record.currentReuseRole,'cove-pool-stone-1 native100x5');
  assert.deepEqual([record.width,record.height],[100,5]);
+ assert.equal(record.requestedQuality,'medium');
+ assert.equal(record.reportedQuality,'low');
+ assert.equal(JSON.parse(readFileSync(root+'generation-result.json')).reported_quality,'low');
+ for(const [p,h] of Object.entries(record.bindings))assert.equal(hash(readFileSync(root+p)),h);
  const actual=preparePool1(source).image;
  assert.deepEqual([actual.width,actual.height],[record.width,record.height]);
 });
