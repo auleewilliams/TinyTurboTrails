@@ -16,6 +16,20 @@ Use the generated reference swatches for visual matching. Prefer restrained
 background contrast so Henry and hazards remain legible at speed. UI text is
 rendered separately from illustrated assets.
 
+## Illustrated trail conventions
+
+These apply to every art refresh, unless the owner decides otherwise for a trail:
+
+- **No path markers.** Illustrated platforms, fixed or moving, do not show the
+  white path dots or the small "T" marks at each end.
+- **Keep the slimes.** Keep each trail's slimes and how they behave: walking
+  patrols stay patrols, and the Timbers slimes keep hopping in place.
+- **Match the theme.** Decorations belong to the trail's setting, such as
+  construction props on Sunset Site and leafy bushes on Treetop Timbers. Do not
+  fill gaps with generic props from another setting.
+- **Check the other trails.** When the owner corrects one trail, check whether the
+  same fix applies to the others and say so in the pull request.
+
 ## Additional plains scenery
 
 The generated [plains scenery pack](../../assets/source/plains/scenery/PROVENANCE.md)

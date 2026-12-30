@@ -78,9 +78,9 @@ For a six-year-old, slow and predictable beats clever:
 - Every shipped platform parks at both ends, and the Quarry rides and the Sunset Site
   ferry all sit over walkable ground, so a mistimed boarding costs a landing rather than a life.
   The ferry travels 2.2 s and rests 0.8 s; the lift travels 2 s and rests 1 s.
-- The renderer draws the whole path — pips along the route plus a marker at each
-  end — before the slab itself, so the next move is visible before Henry commits
-  to it. Slabs use the level theme, so a new world needs no new art.
+- The Quarry lifts and Sunset ferry draw no path markers, following the
+  [illustrated trail conventions](art/README.md#illustrated-trail-conventions).
+  Without trail artwork, slabs fall back to the level theme's colours.
 - `validateLevel` also rejects platforms with duplicate IDs, non-finite or
   non-positive width or travel time, ends outside the level, or ends parked under
   the terrain.
