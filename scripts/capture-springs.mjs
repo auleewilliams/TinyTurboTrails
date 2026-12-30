@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 // Run against npm run dev -- --port 4175. Controlled native-size scene views
 // capture every spring with the same renderer, assets and feedback as gameplay.
-const directory = 'docs/evidence/spring-grounding';
+const directory = 'evidence-output/spring-grounding';
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch();
 try {

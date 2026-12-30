@@ -5,7 +5,7 @@ import { EFFECTS, type Tone } from '../src/core/audio-effects.ts';
 import { MUSIC, musicNotes, type MusicId } from '../src/core/music.ts';
 
 interface Voice { tone: Tone; when: number; volume: number }
-const directory = 'docs/evidence/issue-131';
+const directory = 'evidence-output/issue-131';
 mkdirSync(directory, { recursive: true });
 const browser = await chromium.launch();
 try {

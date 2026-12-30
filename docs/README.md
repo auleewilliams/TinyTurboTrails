@@ -57,6 +57,23 @@ Update the root README and adventure guide when routes, controls or registered
 levels change; update requirements when product behavior changes. Movement and
 interaction tuning belong in their respective guides. Asset changes update the
 art guide and project-local source provenance. Deployment changes update the LAN
-guide. Record each verification run under `docs/evidence/` with its revision,
-commands, outcomes, screenshots and unperformed checks. Link to detailed records
-instead of copying test counts into current-facing documentation.
+guide. Record verification as described in the evidence policy below. Link to
+detailed records instead of copying test counts into current-facing documentation.
+
+## Evidence policy
+
+New review evidence does not go in the repository:
+
+- Put screenshots and recordings in the pull request description, with the
+  revision, commands, results and any checks not performed.
+- Use CI artifacts for traces, reports and logs. The browser job uploads them on
+  failure and keeps them for 7 days, so copy anything that matters into the pull
+  request.
+- Where a result will be useful later, add one short Markdown summary per issue in
+  `docs/`: what was checked, the result, and a link to the pull request.
+- Data that a script or test needs is a source, not evidence. Keep it with its
+  assets under `assets/source/`. Scripts and tests must not read `docs/evidence/`.
+
+`docs/evidence/` holds records from before this policy. It is ignored for new
+files; the existing records stay so that dated documents can link to them. The
+capture and render scripts write to `evidence-output/`, which is also ignored.

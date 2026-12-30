@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const directory = 'docs/evidence/issue-135';
+const directory = 'evidence-output/issue-135';
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch();
 try {

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 // Run against npm run dev -- --port 4175. The board uses real scene rendering
 // at controlled positions; the separate play capture uses normal UI and input.
-const directory = 'docs/evidence/gem-consistency';
+const directory = 'evidence-output/gem-consistency';
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch();
 try {

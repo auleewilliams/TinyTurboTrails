@@ -8,7 +8,7 @@ import { decodePng } from './spelling-stickers.mjs';
 
 // Read-only production inventory. The output describes a proposal, not an
 // approved geometry change or a substitute for an input-driven gameplay pass.
-const output = resolve(process.argv[2] ?? 'docs/evidence/issue-242/inventory.json');
+const output = resolve(process.argv[2] ?? 'evidence-output/issue-242/inventory.json');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
