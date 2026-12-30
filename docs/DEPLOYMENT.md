@@ -37,7 +37,9 @@ only from the Docker host, set this in `.env` and run `docker compose up -d --wa
 BIND_ADDRESS=127.0.0.1
 ```
 
-This stops LAN devices from reaching the game directly. Use it only if the
+This stops LAN devices from reaching the game directly. It needs Docker Engine
+28.0.0 or newer: [older versions](https://docs.docker.com/engine/network/port-publishing/)
+can still let machines on the same network segment in. Use it only if the
 Cloudflare connector or a reverse proxy runs directly on the Docker host. A
 connector on another machine or in its own container needs a reachable address.
 
@@ -118,6 +120,14 @@ cp docker-compose.yml docker-compose.yml.old
 # Replace docker-compose.yml with the version from the release, then:
 docker compose config --quiet
 docker compose up -d --wait
+```
+
+To go back, restore the old file. `--remove-orphans` also stops the `scores`
+container if the old file predates it. The score volume is kept.
+
+```sh
+cp docker-compose.yml.old docker-compose.yml
+docker compose up -d --wait --remove-orphans
 ```
 
 To deploy without waiting, run these from the Compose directory:

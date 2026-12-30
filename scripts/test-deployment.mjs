@@ -181,8 +181,12 @@ try {
   try { console.error(compose('logs', '--no-color')); } catch { /* keep the original failure */ }
   throw error;
 } finally {
-  await browser?.close();
-  try { compose('down', '-v'); } catch { /* the project may not have been created */ }
+  for (const cleanUp of [() => browser?.close(), () => compose('down', '-v')]) {
+    try { await cleanUp(); } catch (error) {
+      console.error('Cleanup failed', error);
+      process.exitCode = 1;
+    }
+  }
   try { docker('image', 'rm', updatedImage); } catch { /* build may not have completed */ }
   await rm(fixture, { recursive: true, force: true });
 }
