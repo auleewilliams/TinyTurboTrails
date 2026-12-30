@@ -31,13 +31,21 @@ container images do not receive separate fixes.
 In scope:
 
 - The game and its static production build.
-- The container image and the deployment files in this repository.
+- The score API in `src/server/`.
+- The container images and the deployment files in this repository.
 - The GitHub Actions workflows and the project's dependencies, where the problem
   affects this project.
 
-Tiny Turbo Trails runs entirely in the browser. It has no backend, accounts or
-saved player data. Deployment is intended for a home network; see the
-[deployment guide](docs/DEPLOYMENT.md). Report vulnerabilities in browsers,
+The game runs in the browser and has no accounts. A small public API stores
+Competitive leaderboard entries in SQLite: the trail, three-letter initials,
+points, gem, star and slime counts, elapsed time, submission date and rules
+version. It keeps network addresses only in memory, for rate limiting. The
+site is self-hosted on a home network and reached through Cloudflare Tunnel;
+see the [deployment guide](docs/DEPLOYMENT.md).
+
+A determined player can submit plausible but false scores. That is a
+[known limitation](docs/DEPLOYMENT.md#moderation-and-fair-play), not a
+vulnerability. Report vulnerabilities in browsers,
 GitHub or other third-party software to their own maintainers.
 
 For gameplay bugs and other problems that are not security-related,

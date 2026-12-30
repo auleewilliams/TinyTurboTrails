@@ -1,11 +1,26 @@
 # `stable` moves only when a GitHub Release is published. To roll back, pin both
 # images to the same earlier version, such as v0.3.0.
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+
 services:
   tiny-turbo-trails:
+    <<: *hardening
     image: ghcr.io/auleewilliams/tiny-turbo-trails:stable
     restart: unless-stopped
+    # nginx starts as root to open port 80 and prepare its temporary folders,
+    # then runs its workers as the nginx user.
+    cap_add: [CHOWN, NET_BIND_SERVICE, SETGID, SETUID]
+    tmpfs:
+      - /run:size=1m,mode=0755
+      - /var/cache/nginx:size=16m,mode=0755
+    mem_limit: 128m
+    # Every interface unless BIND_ADDRESS is set.
     ports:
-      - "${HOST_PORT:-8080}:80"
+      - "${BIND_ADDRESS:+${BIND_ADDRESS}:}${HOST_PORT:-8080}:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/healthz"]
       interval: 30s
@@ -15,11 +30,16 @@ services:
 
   # Only nginx is published. Cloudflare Tunnel reaches the same port as the LAN.
   scores:
+    <<: *hardening
     image: ghcr.io/auleewilliams/tiny-turbo-trails-scores:stable
     restart: unless-stopped
     volumes:
       - scores:/data
       - ./score-backups:/backups
+    # SQLite may spill large sorts here.
+    tmpfs:
+      - /tmp:size=16m
+    mem_limit: 256m
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/boards/plains').then(r => process.exit(r.ok ? 0 : 1))"]
       interval: 30s
@@ -27,8 +47,8 @@ services:
       retries: 3
       start_period: 5s
 
-  # Optional Caddy alternative for LAN HTTPS. Bind nginx to loopback and
-  # uncomment both the service and caddy_data volume when using it.
+  # Optional Caddy alternative for LAN HTTPS. Set BIND_ADDRESS=127.0.0.1
+  # and uncomment both the service and caddy_data volume when using it.
   #
   # caddy:
   #   image: caddy:alpine

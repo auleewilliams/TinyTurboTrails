@@ -22,6 +22,28 @@ including gateway errors, use `Cache-Control: no-store`. Explore does not call
 the service. Race still scores locally during an outage. The optional
 Caddy configuration in Compose is available for LAN HTTPS.
 
+## Container limits and network access
+
+Compose runs both services with a read-only filesystem, `no-new-privileges`, at
+most 128 processes, and every Linux capability dropped except the four nginx
+needs to start. nginx may use 128 MB of memory and `scores` 256 MB. Only `/data`,
+`/backups` and small in-memory temporary folders are writable. The owner
+commands below run under the same limits.
+
+The game port accepts connections on every interface by default. To accept them
+only from the Docker host, set this in `.env` and run `docker compose up -d --wait`:
+
+```sh
+BIND_ADDRESS=127.0.0.1
+```
+
+This stops LAN devices from reaching the game directly. Use it only if the
+Cloudflare connector or a reverse proxy runs directly on the Docker host. A
+connector on another machine or in its own container needs a reachable address.
+
+nginx adds `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and
+`X-Frame-Options: DENY` to every response, so other sites cannot embed the game.
+
 ## First setup and upgrades from the single container
 
 1. Use the existing LXC, or create an unprivileged Debian LXC with Docker
@@ -68,6 +90,12 @@ ls -l score-backups
 Production follows the `stable` images, which move only when a GitHub Release
 is published. A merge to `main` publishes images but does not deploy them.
 
+Publish a release at least once a month, and another soon after an nginx or
+Node security fix that affects the game or the API. An image contains the nginx
+and Node versions that were current when its commit was merged, and a release
+never rebuilds it. If nothing has merged since the fix came out, merge a change
+to `main` first, such as a pending Dependabot update, then release that commit.
+
 1. Wait for the main checks on the commit to pass, so its images exist.
 2. Publish a release with a `v1.2.3` style tag:
 
@@ -82,7 +110,17 @@ five minutes the server's timer pulls the new images and restarts the changed
 containers.
 
 The timer updates images only. Copy changes to `docker-compose.yml` to the
-server by hand. To deploy without waiting, run these from the Compose directory:
+server by hand, from the Compose directory. Keep the old file so you can put it
+back if a service does not become healthy:
+
+```sh
+cp docker-compose.yml docker-compose.yml.old
+# Replace docker-compose.yml with the version from the release, then:
+docker compose config --quiet
+docker compose up -d --wait
+```
+
+To deploy without waiting, run these from the Compose directory:
 
 ```sh
 docker compose pull
@@ -222,7 +260,7 @@ ready. Check `docker compose logs -f tiny-turbo-trails scores` for failures.
 
 ## Deployment regression checks
 
-With Docker and Playwright Chromium installed, run the following locally.
+With Docker, its Compose plugin and Playwright Chromium installed, run the following locally.
 
 ```sh
 npm run test:ci
@@ -234,7 +272,9 @@ npm run test:deployment
 The smoke test checks warm browser caches across a replacement, response
 headers and MIME types, real 404s, `/healthz`, startup without the service,
 the API proxy, a score preserved across container replacement, owner removal
-and a successful SQLite restore. It uses temporary containers and volumes.
+and a successful SQLite restore. It starts the services from
+`docker-compose.yml`, so they run with the production limits, in a temporary
+Compose project with its own volume and backup folder.
 Set `DEPLOYMENT_IMAGE` and `SCORES_IMAGE` to test other locally built images.
 The mocked registry checks never push tags. Verify real GHCR access and both
 digests on the first main publish.
