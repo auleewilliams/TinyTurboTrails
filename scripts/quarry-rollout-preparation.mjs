@@ -39,7 +39,7 @@ function checked(bytes) {
  * at the real encoding seam; ordinary callers use the unchanged shared encoder.
  */
 export function prepareQuarryRollout(contractBytes, read, encode = encodePng) {
-  assert.equal(hash(contractBytes), 'aa13c0f67bd4768aafe080b4142f1b8ff622be711b2009f65ed0e047e4ee368d', 'sealed rollout preparation contract');
+  assert.equal(hash(contractBytes), '7169f43d83b7412059fae0fde0e0043d5960f51bd1307d8fa2fa49d34a2f58c7', 'sealed rollout preparation contract');
   const contract = JSON.parse(contractBytes), result = {};
   for (const [file, p] of Object.entries(contract.files)) {
     const raw = read(p.source);

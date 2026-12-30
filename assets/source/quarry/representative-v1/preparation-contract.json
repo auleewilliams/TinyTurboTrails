@@ -23,7 +23,7 @@
       "crop": null
     },
     "catch-108.png": {
-      "source": "public/assets/cove/bay1-b-v1/platform.png",
+      "source": "assets/source/quarry/cove-rock-v1/bay1-platform.png",
       "sourceSHA256": "e1809f4f247e693c96968ce7661e2e2126d46d28567b032e534634ee6a2b94cc",
       "sourceSize": [
         140,
@@ -43,7 +43,7 @@
       "crop": null
     },
     "catch-112.png": {
-      "source": "public/assets/cove/bay1-b-v1/platform.png",
+      "source": "assets/source/quarry/cove-rock-v1/bay1-platform.png",
       "sourceSHA256": "e1809f4f247e693c96968ce7661e2e2126d46d28567b032e534634ee6a2b94cc",
       "sourceSize": [
         140,

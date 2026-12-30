@@ -3,6 +3,7 @@ import type { CompetitiveScore } from './scoring';
 import type { LevelData } from '../world/level';
 
 export const UNAVAILABLE = 'Leaderboard unavailable';
+const LIMITED = '5 scores saved today. Try again tomorrow';
 type Trail = Pick<LevelData, 'id' | 'name'>;
 type Run = {
   trail: Trail;
@@ -82,7 +83,7 @@ export class ScoreSession {
       if (run !== this.run) return;
       if (result.score !== score.total) throw new Error('Score rules changed');
       checkBoards(result.boards);
-      this.status = result.ticket ? 'Top 10! Enter your initials' : gap(result.boards, result.score);
+      this.status = result.ticket ? 'Top 10! Enter your initials' : result.limited ? LIMITED : gap(result.boards, result.score);
       run.result = result;
     } catch {
       if (run === this.run) this.status = UNAVAILABLE;
@@ -140,7 +141,7 @@ export class ScoreSession {
       if (status === 'saved') {
         this.lastInitials = initials;
         this.status = `${initials} · Score saved!`;
-      } else this.status = gap(boards, view.score);
+      } else this.status = status === 'limited' ? LIMITED : gap(boards, view.score);
       this.view = { kind: 'boards', trail: view.trail, boards, message: this.status,
         highlight: status === 'saved' ? initials : undefined };
     } catch (error) {

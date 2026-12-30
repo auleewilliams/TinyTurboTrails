@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import { resampleWhole, trimTransparentPadding } from './site-art-pixels.mjs';
 import { assertPngPixelContract } from './png-pixel-contract.mjs';
 import { loadLevelData } from './level-data.mjs';
-import { beforeSiteArt } from './site-art-preservation.mjs';
 import { decodePng } from './spelling-stickers.mjs';
 
 test('preserves accepted steel artwork and follows the current ground contour', async () => {
@@ -64,16 +63,6 @@ test('padding trim preserves every nonzero alpha pixel, including a one-byte edg
   const result = trimTransparentPadding(image);
   assert.deepEqual(result.bounds, { x: 1, y: 1, width: 3, height: 3 });
   assert.equal(result.image.data.at(-1), 1);
-});
-
-test('legacy preservation projects only the exact site declaration and rejects unrelated or duplicate bytes', () => {
-  const path = 'public/assets/site/manifest.json', bytes = readFileSync(path);
-  assert.ok(!beforeSiteArt(path, bytes).includes('siteTerrain'));
-  for (const changed of [Buffer.concat([bytes, Buffer.from(' ')]), Buffer.from(bytes.toString().replace('"x": 24', '"x": 25')),
-    Buffer.from(bytes.toString().replace('"siteTerrain":', '"siteTerrain": "steel-v1/manifest.json",\n  "siteTerrain":'))]) {
-    assert.throws(() => beforeSiteArt(path, changed));
-  }
-  assert.equal(beforeSiteArt('public/assets/cove/manifest.json', bytes), bytes);
 });
 
 test('all prepared rollout PNGs reproduce with exact RGBA, dimensions, CRC and committed-copy guards', () => {

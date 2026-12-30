@@ -7,7 +7,7 @@ const contract = readFileSync('assets/source/quarry/representative-v1/preparatio
 test('reproduces all four whole-source rasters and rejects changed sources, outputs and contracts', () => {
  const read = p => readFileSync(p), result = prepareRepresentative(contract, read);
  assert.equal(Object.keys(result).length,4);
- for(const path of ['assets/source/quarry/representative-v1/L01-source.png','public/assets/cove/bay1-b-v1/platform.png','public/assets/quarry/representative-v1/catch-108.png']) assert.throws(()=>prepareRepresentative(contract,p=>{const b=read(p);return p===path?Buffer.concat([b,Buffer.from('x')]):b;}));
+ for(const path of ['assets/source/quarry/representative-v1/L01-source.png','assets/source/quarry/cove-rock-v1/bay1-platform.png','public/assets/quarry/representative-v1/catch-108.png']) assert.throws(()=>prepareRepresentative(contract,p=>{const b=read(p);return p===path?Buffer.concat([b,Buffer.from('x')]):b;}));
  const bad=JSON.parse(contract);bad.files['dock-60.png'].scale=[1,1];assert.throws(()=>prepareRepresentative(Buffer.from(JSON.stringify(bad)),read),/contract/);
 });
 test('full rim/real alpha are independent guards; one scalar whole transform preserves ends without anisotropy',()=>{

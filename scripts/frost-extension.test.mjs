@@ -48,18 +48,6 @@ test('remaining six use exact deterministic whole sources and preserve accepted 
   }
 });
 
-test('strict shared normalizer accepts only the exact named extension and retains historical pins', async () => {
-  const { frostExtensionRecord, beforeFrostExtension } = await import('./frost-extension-preservation.mjs');
-  for (const [path, entry] of Object.entries(frostExtensionRecord)) {
-    const bytes = readFileSync(path);
-    assert.equal(hash(beforeFrostExtension(path, bytes)), entry.beforeSHA256);
-    for (const bad of [Buffer.concat([bytes, Buffer.from(' ')]), Buffer.from(bytes.toString().replace('140', '141'))]) {
-      assert.ok(beforeFrostExtension(path, bad).equals(bad), 'unrelated edits reach original oracle');
-      assert.notEqual(hash(beforeFrostExtension(path, bad)), entry.beforeSHA256);
-    }
-  }
-});
-
 // Recompress real preparation output without changing its scanline bytes.
 function withRows(png, change) {
   const header = png.subarray(0, 33), idatLength = png.readUInt32BE(33);
@@ -114,7 +102,7 @@ test('real preparation CLI preserves canonical directory identities and writes a
       'scripts/prepare-frost-trial.mjs', 'scripts/timbers-art.mjs',
       'scripts/spelling-stickers.mjs', 'scripts/png-pixel-contract.mjs',
       'assets/source/frost/ledge-trial-v1/proposed-key63-NONCOMPLIANT-UNAPPROVED.png',
-      'assets/source/frost/ledge-trial-v1/extension/presentation-delta.json',
+      'assets/source/frost/ledge-trial-v1/proof-checkpoint.json',
       ...files.map(name => `${canonical}/${name}`),
     ]) {
       const destination = join(root, path);

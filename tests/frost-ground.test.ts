@@ -205,39 +205,3 @@ it('serialized helper guards reject absent real Frost dependencies instead of fa
     canvases(); expect(() => draw({ save() {}, restore() {}, drawImage() {} }, kit(), FROST_RIDGE, { x: 0, y: 0 })).toThrow(ReferenceError);
   }
 });
-
-it('preserves both original pilot output regions byte for byte independently of global ribbon dimensions', () => {
-  const record = JSON.parse(readFileSync(new URL('../assets/source/frost/ground-rollout-v1/presentation-delta.json', import.meta.url), 'utf8'));
-  const original = record['src/world/frost-ground.ts'];
-  expect(hash(Buffer.from(original.before))).toBe('97ee2ac8955540c9c41bb5b7d446f300f376c05d8f3d46e55d64c3ec6444362d');
-  const code = transformSync('original.ts', original.before.replace(/^import .*;\n/gm, '').replace(/\bexport /g, ''), {}).code;
-  const oldDraw = new Function(code + '\nreturn drawFrostGround;')() as typeof drawFrostGround;
-  const built = canvases(), oldKit = kit(), newKit = kit();
-  const calls: unknown[][] = [];
-  const ctx = { save() {}, restore() {}, drawImage: (...a: unknown[]) => calls.push(a) } as unknown as CanvasRenderingContext2D;
-  oldDraw(ctx, oldKit, FROST_RIDGE, { x: 2100.25, y: 440.5 });
-  drawFrostGround(ctx, newKit, FROST_RIDGE, { x: 2100.25, y: 440.5 });
-  expect(built).toHaveLength(3);
-  const proof: { from: number; to: number; bytes: number; baselineRGBA: string; rolloutRGBA: string }[] = [];
-  for (const [index, [from, to]] of [[2060, 2490], [3380, 3830]].entries()) {
-    const prior = built[index], current = built[2], region = new Uint8Array((to - from) * 440 * 4);
-    const bands = FROST_RIDGE.surfaces.filter(s => s.material === 'ice' && s.x1 < to && s.x2 > from);
-    expect(prior.paths).toHaveLength(bands.length);
-    for (const [bandIndex, s] of bands.entries()) {
-      const left = Math.max(from, s.x1), right = Math.min(to, s.x2);
-      const at = (x: number): number => s.y1 + (s.y2 - s.y1) * (x - s.x1) / (s.x2 - s.x1) - 240;
-      const expected = [[left - from, at(left)], [right - from, at(right)], [right - from, at(right) + 8], [left - from, at(left) + 8]];
-      expect(prior.paths[bandIndex]).toEqual(expected);
-      expect(current.paths).toContainEqual([[s.x1, at(s.x1)], [s.x2, at(s.x2)], [s.x2, at(s.x2) + 8], [s.x1, at(s.x1) + 8]]);
-    }
-    for (let y = 0; y < 440; y++) region.set(current.pixels.subarray((y * 5600 + from) * 4, (y * 5600 + to) * 4), y * (to - from) * 4);
-    expect(region.byteLength).toBe((to - from) * 440 * 4);
-    expect(Buffer.from(region).equals(Buffer.from(prior.pixels))).toBe(true);
-    expect(hash(region)).toBe(hash(prior.pixels));
-    proof.push({ from, to, bytes: region.byteLength, baselineRGBA: hash(prior.pixels), rolloutRGBA: hash(region) });
-    // Old and new ribbons land at the identical fractional world phase.
-    expect(Number(calls[index][1]) - Number(calls[2][1])).toBe(from);
-    expect(calls[index][2]).toBe(calls[2][2]);
-  }
-  console.info('FROST_PILOT_SOFTWARE_RGBA ' + JSON.stringify(proof));
-});

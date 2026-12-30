@@ -1,5 +1,8 @@
 # Quarry / merged Sunset shared-source composition
 
+> Historical record. `scripts/quarry-site-integration.mjs` and the guards it fed were
+> removed in #258; `receipt.json` is kept as provenance and no test reads it.
+
 This is a current integration adapter, separate from the immutable trail approvals.
 It combines accepted Quarry `d44c2e5ada91ac86c5835448a32c7db7a3f2f79e`
 with merged Sunset main `b4b152d05a61f9cc87c075516b93d5a6d4ec6e16`.

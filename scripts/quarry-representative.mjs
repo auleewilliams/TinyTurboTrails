@@ -21,7 +21,7 @@ export function wholeSample(source, box, num, den) {
  assert.ok(data.some((v,i)=>i%4===3&&v===0),'real underside alpha');return {width,height,data};
 }
 export function prepareRepresentative(contractBytes, read) {
- assert.equal(hash(contractBytes),'5730085531c0ac914f97effc1bc3f6f11cbdd01f56de15b6b402c53d8692ac7d','exact source-specific representative contract');const contract=JSON.parse(contractBytes),result={};
+ assert.equal(hash(contractBytes),'c92acaa855fb177b838a611bb064ee31e476f12c235821bdb72be51829991699','exact source-specific representative contract');const contract=JSON.parse(contractBytes),result={};
  for(const [file,p]of Object.entries(contract.files)){
   const raw=read(p.source);assert.equal(hash(raw),p.sourceSHA256,'immutable whole source');const source=checked(raw);let box=p.sourceBBoxExclusive??[0,0,source.width,source.height];
   if(file==='carriage-96.png'){

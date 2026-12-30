@@ -65,6 +65,10 @@ that, trim tests in the same pull request.
   simulations (`tests/*-pilot.ts`).
 - Do not save screenshots, logs or console output on passing runs. Playwright
   already captures screenshots and traces on failure.
+- Do not commit screenshots, recordings, logs or readback JSON as review evidence.
+  Attach them to the pull request or use CI artifacts. If the result is worth
+  keeping, add a short Markdown summary in `docs/`; see
+  [Evidence policy](docs/README.md#evidence-policy).
 - Delete tests when their feature is removed or when a one-off rollout they
   guarded has been accepted.
 

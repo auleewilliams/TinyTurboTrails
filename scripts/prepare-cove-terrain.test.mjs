@@ -114,29 +114,6 @@ test('real prepared stone pixels cover every support top and respect native dept
   }
 });
 
-function assertApprovedCoveManifest(manifest, baseline) {
-  const expected = structuredClone(baseline);
-  for (const [asset, y] of Object.entries({ stone: 42, tree: 43, checkpoint: 42 })) {
-    assert.equal(expected.anchors[asset].y, 44, 'immutable original anchor');
-    expected.anchors[asset].y = y;
-  }
-  expected.terrainKit = 'terrain-kit/manifest.json';
-  expected.surfaceKit = 'materials/manifest.json';
-  assert.deepEqual(manifest, expected, 'only additive kit linkage and three exact approved anchorY changes');
-}
-
-test('preservation guard rejects unrelated extra manifest metadata and unauthorized anchors', () => {
-  const baseline = JSON.parse(read('preserved-files.json')).coveManifestBefore;
-  const manifest = JSON.parse(readFileSync(new URL('../public/assets/cove/manifest.json', import.meta.url)));
-  assertApprovedCoveManifest(manifest, baseline);
-  for (const mutate of [m => m.extra = true, m => m.panorama = 'other.png', m => m.assets.tree++,
-    m => m.anchors.spring.y++, m => m.anchors.tree.y++, m => m.anchors.stone.x++,
-    m => m.anchors.checkpoint.extra = true, m => m.terrainKit = 'other.json', m => m.surfaceKit = 'other.json']) {
-    const bad = structuredClone(manifest); mutate(bad);
-    assert.throws(() => assertApprovedCoveManifest(bad, baseline), { code: 'ERR_ASSERTION' });
-  }
-});
-
 test('all 13 slope starts and ends bake in-range junction columns and exact adjacent source pixels', () => {
   const record = JSON.parse(read('preparation.json')), level = JSON.parse(read('geometry-pin.json'));
   const sources = Object.fromEntries(['ground', 'platform'].map(name => [name, read(`${name}-source.png`)]));
