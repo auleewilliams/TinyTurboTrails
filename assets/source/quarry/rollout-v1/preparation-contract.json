@@ -32,7 +32,7 @@
       "alphaRepairs": 0
     },
     "rock-140.png": {
-      "source": "public/assets/cove/bay1-b-v1/platform.png",
+      "source": "assets/source/quarry/cove-rock-v1/bay1-platform.png",
       "sourceSHA256": "e1809f4f247e693c96968ce7661e2e2126d46d28567b032e534634ee6a2b94cc",
       "sourceSize": [
         140,
@@ -90,7 +90,7 @@
       "alphaRepairs": 0
     },
     "star-160.png": {
-      "source": "public/assets/cove/bay2-whole-v1/platform.png",
+      "source": "assets/source/quarry/cove-rock-v1/bay2-platform.png",
       "sourceSHA256": "595d98c49269f0231dddcd95e5323a508eae5c28d9185257d15ec3daf19e6b5f",
       "sourceSize": [
         160,
@@ -235,7 +235,7 @@
       "alphaRepairs": 0
     },
     "rock-112.png": {
-      "source": "public/assets/cove/bay1-b-v1/platform.png",
+      "source": "assets/source/quarry/cove-rock-v1/bay1-platform.png",
       "sourceSHA256": "e1809f4f247e693c96968ce7661e2e2126d46d28567b032e534634ee6a2b94cc",
       "sourceSize": [
         140,
