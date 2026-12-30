@@ -77,6 +77,23 @@ list validation commands and results, and include screenshots or recordings for
 visual/gameplay changes. Document known limitations and leave unrelated fixes in
 separate issues or pull requests.
 
+### Review cadence
+
+- Do one full review when the pull request first reaches its complete scope.
+  Note the reviewed commit in the pull request.
+- After that, review only the change since the last reviewed commit, plus
+  anything it touches.
+- Skip review for a rebase that applied without conflicts and passes CI.
+- The owner's playtest is the final gate for changes to the game.
+
+This replaces requests for repeated whole-PR reviews in older `docs/` plans.
+
+### Art refreshes
+
+Follow the
+[illustrated trail conventions](docs/art/README.md#illustrated-trail-conventions)
+and link them from new art issues and plans.
+
 ## Issue Tracker Access
 
 Track work in [GitHub Issues](https://github.com/auleewilliams/TinyTurboTrails/issues).
