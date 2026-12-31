@@ -1,7 +1,7 @@
 # Browser report retention and readback
 
 For #198. This adds reporting, not test consolidation or new skip policy.
-The dated [#167 audit](evidence/issue-167/README.md) remains historical; its
+The dated [#167 audit](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-167/README.md) remains historical; its
 unidentified aggregate skip is not retroactively attributed to a named test.
 
 ## Subsequent runs
@@ -67,7 +67,7 @@ Compare readback totals and per-project counts with the browser console summary,
 and inspect skipped cases' `annotations`/`skipReasons`. Verify the downloaded
 report's source revision matches the checkout in that run. Artifact retention is
 bounded by repository/Actions retention settings; committed measurement evidence
-under `docs/evidence/issue198/` is a bounded snapshot, not permanent full logs.
+under [`docs/evidence/issue198/`](https://github.com/auleewilliams/TinyTurboTrails/tree/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue198) is a bounded snapshot, not permanent full logs.
 
 ## Opt-in attachment verification
 

@@ -110,7 +110,7 @@ No solid-obstacle design is implemented; #191 holds the deferred discussion.
 
 Finish sprite anchors exclude measured transparent/fringe padding; on Cove's
 sloped exit only finish artwork follows the terrain plane, with upright pillars.
-See the [PR #190 finish-grounding evidence](evidence/issue-189/visual-clarity/README.md).
+See the [PR #190 finish-grounding evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-189/visual-clarity/README.md).
 
 Checkpoint contact is separate from pickup contact: sweep Henry's feet from the
 pre-movement to post-movement position against ±28px horizontally and from 192px

@@ -20,7 +20,7 @@ construction to distinguish Sunset from the timber theme of Treetop Timbers.
   recovery gap, finish/retrace/re-arm, physics, input, camera and shared artwork.
   No stars, springs, crumbling platforms, slime entities or ice/water bands are
   present. No new mechanics, scenery family or background is proposed.
-- [Full machine-readable inventory](evidence/issue-242/inventory.json) includes
+- [Full machine-readable inventory](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-242/inventory.json) includes
   all support/pickup relationships, exact motion, source hashes and alpha bounds.
   Reproduce into a NEW file with `node scripts/inventory-sunset-art.mjs <path>`;
   the script refuses to overwrite earlier evidence.
@@ -55,7 +55,7 @@ under a deck one tier above. Preserve all identities, counts, values and reachab
 The exact existing all-gem input journey was also run in deterministic simulation
 against the unchanged level and an in-memory proposal with these38 gem moves.
 Both collected all62 gems and returned to the finish. See the
-[simulation record](evidence/issue-242/proposed-gem-simulation.json). This supports
+[simulation record](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-242/proposed-gem-simulation.json). This supports
 reachability only; it is not native visual acceptance of the proposed artwork.
 
 If the real preview cannot achieve a substantial whole girder inside this envelope,
@@ -199,7 +199,7 @@ letter, checkpoint and scenery IDs are in the JSON inventory.
 
 All forty supports are implemented using the owner-accepted family; exact coverage
 is in `public/assets/site/steel-v1/manifest.json`. Whole-trail verification and
-final owner acceptance remain separate. See the [rollout packet](evidence/issue-242/rollout/README.md).
+final owner acceptance remain separate. See the [rollout packet](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-242/rollout/README.md).
 
 ## Terrain and scenery decisions
 
@@ -329,7 +329,7 @@ preview approval separately from completed-trail acceptance.
 - Representative integrated preview: owner approved rollout using the same
   components after review findings were presented. Four initial generation
   calls spent; both refinement reserves remain unused.
-  See [the preview packet](evidence/issue-242/preview-01/README.md).
+  See [the preview packet](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-242/preview-01/README.md).
 - Whole-trail acceptance, final review/CI and PR: outstanding.
 
 ### Owner-requested marker removal (2026-11-02)

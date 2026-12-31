@@ -36,12 +36,12 @@ waivers below apply only to their dated candidates, not automatically to v0.1.0.
 
 ## Dated evidence, not current certification
 
-- [Suite purpose, coverage and cost audit for issue 167](evidence/issue-167/README.md)
+- [Suite purpose, coverage and cost audit for issue 167](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-167/README.md)
 
-- [Foundation payload, renderer and build hygiene milestone](evidence/milestone-6/README.md)
-- [Henry celebration and Patchwork Vale milestone](evidence/henry-patchwork-vale/README.md)
+- [Foundation payload, renderer and build hygiene milestone](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/milestone-6/README.md)
+- [Henry celebration and Patchwork Vale milestone](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/henry-patchwork-vale/README.md)
 
-- [Trail presentation milestone and pending human check](evidence/trail-milestone/README.md)
+- [Trail presentation milestone and pending human check](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/trail-milestone/README.md)
 - [2026-09-17 certification, tested commit and waivers](RELEASE-VERIFICATION-2026-09-17.md)
 - [Earlier release verification and defect history](RELEASE-VERIFICATION.md)
 - [First playable release record](FIRST-PLAYABLE-RELEASE.md)
@@ -72,8 +72,10 @@ New review evidence does not go in the repository:
 - Where a result will be useful later, add one short Markdown summary per issue in
   `docs/`: what was checked, the result, and a link to the pull request.
 - Data that a script or test needs is a source, not evidence. Keep it with its
-  assets under `assets/source/`. Scripts and tests must not read `docs/evidence/`.
+  assets under `assets/source/`.
 
-`docs/evidence/` holds records from before this policy. It is ignored for new
-files; the existing records stay so that dated documents can link to them. The
-capture and render scripts write to `evidence-output/`, which is also ignored.
+`docs/evidence/` held records from before this policy and has been removed. The
+files stay readable [at the last commit that had them](https://github.com/auleewilliams/TinyTurboTrails/tree/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence),
+and older documents link there. To restore a local copy, run
+`git archive 52b5997 docs/evidence | tar -x`; Git ignores that folder. The capture
+and render scripts write to `evidence-output/`, which is also ignored.

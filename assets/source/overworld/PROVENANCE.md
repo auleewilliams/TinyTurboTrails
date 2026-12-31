@@ -7,7 +7,7 @@ in reading order. No external stock material or runtime generation is used.
 The approved title artwork remains unchanged in its separate title directory.
 
 The layout was prototyped and inspected at 426 × 240 before generation;
-see `../../../docs/evidence/trail-milestone/before/map-prototype-426x240.png`.
+see [the prototype capture](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/trail-milestone/before/map-prototype-426x240.png).
 The exact generation prompt is in `prompt.txt`.
 
 Production sizes are 288 × 192 (landmarks), 576 × 384 (materials), and

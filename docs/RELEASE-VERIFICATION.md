@@ -57,7 +57,7 @@ or a fresh download from GitHub/npm.
 
 The browser suite starts `npm run preview -- --port 4173 --strictPort` against
 the fresh production build. Per-test outcomes are retained in the
-[compact browser report](evidence/2026-09-15-browser-results.json).
+[compact browser report](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-15-browser-results.json).
 
 | Browser engine on this Linux host | Result | Input |
 | --- | --- | --- |

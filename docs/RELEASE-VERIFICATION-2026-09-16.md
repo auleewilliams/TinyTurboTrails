@@ -55,13 +55,13 @@ Fresh WebKit execution resolves the previous host's launch limitation, but does
 not establish installed Safari compatibility. Many assertions check state, not
 artwork: the visual defects below coexist with passing tests.
 
-Per-case outcomes: [browser report](evidence/2026-09-16-macos-browser-results.json).
+Per-case outcomes: [browser report](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos-browser-results.json).
 An initial sandboxed invocation could not start preview and executed zero tests.
 The successful run used permitted localhost server/browser launches.
 
 ## Supplemental production audit
 
-After building and starting preview, run the [audit script](evidence/macos-release-audit.mjs):
+After building and starting preview, run the [audit script](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/macos-release-audit.mjs):
 
 ```sh
 node docs/evidence/macos-release-audit.mjs /tmp/ttt-release-audit
@@ -75,7 +75,7 @@ different gem totals alone do not establish nondeterministic simulation.
 
 An earlier exploratory attempt allowed gamepad polling during the user playtest.
 Chromium paused, stopped moving and did not finish its jumping route within the
-budget. The [failed-attempt summary](evidence/2026-09-16-macos/exploratory-attempt.json)
+budget. The [failed-attempt summary](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/exploratory-attempt.json)
 is retained. Concurrent controller input is a plausible cause, not proven
 attribution. All three engines completed the isolated-keyboard rerun.
 
@@ -92,7 +92,7 @@ attribution. All three engines completed the isolated-keyboard rerun.
 | Uncaught/console errors, failed requests, HTTP errors | None observed | None observed | None observed |
 | Requests on adventure/art audit routes | Local document, JS/CSS, manifests and images only | Same | Same |
 
-Full observations: [audit JSON](evidence/2026-09-16-macos/audit.json). Each engine
+Full observations: [audit JSON](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/audit.json). Each engine
 reaches horizontal speed 220. No progression snag was observed on these forward
 traversals. This does not certify every collision boundary, reverse traversal,
 hidden route or checkpoint recovery. Static inspection found only local manifest
@@ -100,8 +100,8 @@ fetches and no browser-storage, runtime-generation or API-key dependency in `src
 
 A separate reproduction starts the adventure and presses Escape twice:
 `canvas.getContext('2d').textAlign` changes **left → center** in all three engines.
-See [pause-state evidence](evidence/2026-09-16-macos/pause-hud.json) and the
-[clipped HUD](evidence/2026-09-16-macos/chromium-pause-resume-hud.png).
+See [pause-state evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/pause-hud.json) and the
+[clipped HUD](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-pause-resume-hud.png).
 
 ## Physical controller — user report
 
@@ -184,12 +184,12 @@ blocking findings are resolved and affected scenarios pass on integrated fixes.
 
 ## Selected screenshots
 
-- [Title](evidence/2026-09-16-macos/chromium-title.png)
-- Ground crossings: [meadow](evidence/2026-09-16-macos/chromium-no-jump-checkpoint-570.png), [hillside](evidence/2026-09-16-macos/chromium-no-jump-checkpoint-1220.png), [cave](evidence/2026-09-16-macos/chromium-no-jump-checkpoint-1780.png)
-- [Collected gem](evidence/2026-09-16-macos/chromium-collected-gem.png), [progress before reload](evidence/2026-09-16-macos/chromium-before-reload.png)
-- [Leftward](evidence/2026-09-16-macos/chromium-facing-left.png), [rightward](evidence/2026-09-16-macos/chromium-facing-right.png)
-- [Art](evidence/2026-09-16-macos/chromium-art-3.png), [small window](evidence/2026-09-16-macos/chromium-small-viewport.png)
-- Finish: [Chromium](evidence/2026-09-16-macos/chromium-no-jump-finish.png), [Firefox](evidence/2026-09-16-macos/firefox-no-jump-finish.png), [WebKit](evidence/2026-09-16-macos/webkit-no-jump-finish.png)
+- [Title](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-title.png)
+- Ground crossings: [meadow](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-no-jump-checkpoint-570.png), [hillside](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-no-jump-checkpoint-1220.png), [cave](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-no-jump-checkpoint-1780.png)
+- [Collected gem](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-collected-gem.png), [progress before reload](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-before-reload.png)
+- [Leftward](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-facing-left.png), [rightward](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-facing-right.png)
+- [Art](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-art-3.png), [small window](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-small-viewport.png)
+- Finish: [Chromium](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/chromium-no-jump-finish.png), [Firefox](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/firefox-no-jump-finish.png), [WebKit](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-macos/webkit-no-jump-finish.png)
 
 ## Integrated checkpoint fix — final retest
 
@@ -235,13 +235,13 @@ The duration concern remains. #42–#49 remain unresolved, and the native-browse
 matrix above remains unexecuted. This retest removes #26 from the open blocker
 list; it does not certify the release.
 
-Evidence: [per-test browser report](evidence/2026-09-16-checkpoint-retest/browser-results.json)
-and [compact supplemental observations](evidence/2026-09-16-checkpoint-retest/audit-summary.json).
+Evidence: [per-test browser report](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/browser-results.json)
+and [compact supplemental observations](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/audit-summary.json).
 The compact file retains all route samples, checkpoint HUD states, reset probes
 and network/error observations; redundant canvas draw calls are omitted.
 
 | Engine | Meadow | Hillside | Cave |
 | --- | --- | --- | --- |
-| Chromium | [Image](evidence/2026-09-16-checkpoint-retest/chromium-checkpoint-meadow.png) | [Image](evidence/2026-09-16-checkpoint-retest/chromium-checkpoint-hillside.png) | [Image](evidence/2026-09-16-checkpoint-retest/chromium-checkpoint-cave.png) |
-| Firefox | [Image](evidence/2026-09-16-checkpoint-retest/firefox-checkpoint-meadow.png) | [Image](evidence/2026-09-16-checkpoint-retest/firefox-checkpoint-hillside.png) | [Image](evidence/2026-09-16-checkpoint-retest/firefox-checkpoint-cave.png) |
-| WebKit | [Image](evidence/2026-09-16-checkpoint-retest/webkit-checkpoint-meadow.png) | [Image](evidence/2026-09-16-checkpoint-retest/webkit-checkpoint-hillside.png) | [Image](evidence/2026-09-16-checkpoint-retest/webkit-checkpoint-cave.png) |
+| Chromium | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/chromium-checkpoint-meadow.png) | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/chromium-checkpoint-hillside.png) | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/chromium-checkpoint-cave.png) |
+| Firefox | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/firefox-checkpoint-meadow.png) | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/firefox-checkpoint-hillside.png) | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/firefox-checkpoint-cave.png) |
+| WebKit | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/webkit-checkpoint-meadow.png) | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/webkit-checkpoint-hillside.png) | [Image](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/2026-09-16-checkpoint-retest/webkit-checkpoint-cave.png) |

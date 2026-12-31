@@ -126,7 +126,7 @@ probe cannot run; that skip is not evidence of audio playback compatibility.
 
 ## Issue #108 validation
 
-See [evidence and listening notes](evidence/issue-108/README.md). Unit coverage
+See [evidence and listening notes](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-108/README.md). Unit coverage
 checks all registry IDs, exact score wrapping, repeated transitions, three loops
 per score, menu silence, checkpoint continuity and no catch-up burst.
 Browser integration checks preview selection, first-click effects, selected-level
@@ -142,7 +142,7 @@ native-audio skip; see the evidence notes for details.
 
 ## Issue #131 validation
 
-See [rendered samples, measurements and validation](evidence/issue-131/README.md).
+See [rendered samples, measurements and validation](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-131/README.md).
 Across all six twelve-second music mixes, the movement component is 18.23–20.52dB
 below music RMS. Isolated footstep and landing peaks are respectively 21.04dB
 and 17.09dB below the gem cue. The largest measured mix peak is 0.03922 of full

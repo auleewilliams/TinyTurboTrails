@@ -47,7 +47,7 @@ analysis are retained under the ignored `playwright-report/issue-241/ci-41515010
 An independently recomputed summary reconciles all 744 configured identities.
 The local correction packet is `playwright-report/issue-241/ci-observer-fix/`.
 Committed results and hashes are in
-[verification.json](evidence/issue-241/browser-ci-fix/verification.json).
+[verification.json](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-241/browser-ci-fix/verification.json).
 
 Final local verification: 2,062 unit tests in 111 files, 116 preparation tests,
 type-checking and build passed. All 25 failed CI identities are covered by passing

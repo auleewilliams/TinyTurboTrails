@@ -31,4 +31,4 @@ with the points earned.
 No result row is added to trails without stars. Artwork provenance is in
 [the star source record](../assets/source/specials/PROVENANCE.md).
 
-See [validation and visual evidence](evidence/issue-93/README.md).
+See [validation and visual evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-93/README.md).
