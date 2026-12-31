@@ -31,7 +31,7 @@ function kits() {
     })) }];
   }));
 }
-it('preserves accepted Quarry and Sunset marker removal while drawing every real illustrated body', () => {
+it('draws every illustrated Quarry body, and no path markers on any trail', () => {
   const assets = kits();
   for (const seconds of [0, 2, 5.5, 8, 11]) {
     const { ctx, images, rects } = canvas(), bodies = platformBodiesAt(QUARRY_RUN.platforms!, seconds);
@@ -40,12 +40,10 @@ it('preserves accepted Quarry and Sunset marker removal while drawing every real
     expect(images).toHaveLength(bodies.length);
     for (const body of bodies) expect(images.some(c => (c[0] as { id: string }).id === body.id && c[1] === body.x - .25 && c[2] === body.y - .5)).toBe(true);
   }
-  for (const level of LEVELS.filter(l => l.id !== 'quarry')) {
+  for (const level of LEVELS) {
     const { ctx, rects } = canvas();
     drawPlatforms(ctx, level, { x: 0, y: 0 }, []);
-    const paths = level.platforms?.filter(p => level.id !== 'sunset' && (level.id !== 'timbers' || p.from.x !== p.to.x || p.from.y !== p.to.y)) ?? [];
-    if (level.id === 'sunset') expect(rects).toEqual([]);
-    expect(rects.filter(r => r[0] === '#ffffff66' && r[3] === 8 && r[4] === 2)).toHaveLength(paths.length * 2);
+    expect(rects, level.name).toEqual([]);
   }
 });
 it('draws the parked right lift over its fixed landing', () => {
