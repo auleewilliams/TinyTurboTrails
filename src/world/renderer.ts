@@ -10,7 +10,6 @@ import type { Camera } from './camera';
 import type { GroundTrail } from '../game/ground-trail';
 import type { LevelData, LevelSun, WorldEntity } from './level';
 import { surfaceY, type PlatformBody, type Surface } from '../game/movement';
-import type { MovingPlatform } from '../game/platforms';
 import type { WorldAsset, WorldAssets } from './assets';
 import { drawSceneryBackground, drawScenerySprite, foregroundPlacements, sceneryForDecoration } from './scenery';
 import { drawSurfaceMaterials } from './surface-materials';
@@ -318,7 +317,7 @@ function drawSun(ctx: CanvasRenderingContext2D, sun: LevelSun, cameraX: number):
   disc(sun.radius, sun.color);
 }
 
-/** Paths are drawn before the slabs so a rider always sees where the ride goes next. */
+/** No trail draws path markers; see the illustrated trail conventions in docs/art/README.md. */
 export function drawPlatforms(ctx: CanvasRenderingContext2D, level: LevelData, offset: { x: number; y: number },
   platforms: readonly PlatformBody[], assets?: WorldAssets): void {
   // Resolve contact with the lift first, but draw it over the dock when parked.
@@ -327,10 +326,6 @@ export function drawPlatforms(ctx: CanvasRenderingContext2D, level: LevelData, o
     ? [...supports].sort((a, b) => Number(a.from.y !== a.to.y) - Number(b.from.y !== b.to.y))
     : supports;
   for (const platform of paintOrder) {
-    // Quarry and Sunset hide every marker; Timbers hides stationary endpoints.
-    if (level.id !== 'quarry' && level.id !== 'sunset' && (level.id !== 'timbers' || platform.from.x !== platform.to.x || platform.from.y !== platform.to.y)) {
-      drawPlatformPath(ctx, platform, offset);
-    }
     const body = platforms.find((candidate) => candidate.id === platform.id);
     if (!body) continue;
     if (level.id === 'quarry' && assets && drawQuarryRollout(ctx, assets.quarryRollout!, body, offset)) continue;
@@ -464,20 +459,6 @@ export function drawTimberTrunk(ctx: CanvasRenderingContext2D, assets: WorldAsse
     ctx.lineTo(410 - offset.x, y + 43 - offset.y); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-}
-
-export function drawPlatformPath(ctx: CanvasRenderingContext2D, platform: MovingPlatform, offset: { x: number; y: number }): void {
-  const fromX = platform.from.x + platform.width / 2 - offset.x;
-  const fromY = platform.from.y - offset.y;
-  const toX = platform.to.x + platform.width / 2 - offset.x;
-  const toY = platform.to.y - offset.y;
-  const pips = Math.max(2, Math.round(Math.hypot(toX - fromX, toY - fromY) / 12));
-  ctx.fillStyle = '#ffffff66';
-  for (let pip = 0; pip <= pips; pip++) {
-    const progress = pip / pips;
-    ctx.fillRect(Math.round(fromX + (toX - fromX) * progress) - 1, Math.round(fromY + (toY - fromY) * progress) - 1, 2, 2);
-  }
-  for (const [x, y] of [[fromX, fromY], [toX, toY]]) ctx.fillRect(x - 4, y - 2, 8, 2);
 }
 
 export function drawAsset(ctx: CanvasRenderingContext2D, assets: WorldAssets, asset: WorldAsset, x: number, y: number, scale = 1, groundSlope = 0): void {
