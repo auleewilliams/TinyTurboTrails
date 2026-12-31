@@ -55,7 +55,7 @@ harmless pass-through scenery despite their warning-themed artwork; no raster
 art or original stripes are changed. Slimes retain their own contact/squash rules.
 
 The owner has confirmed completion of the child-readability playtest. See the
-[issue #85 acceptance record](../evidence/issue-85/README.md) and linked playtest
+[issue #85 acceptance record](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-85/README.md) and linked playtest
 record for the confirmation and its scope.
 
 The unmodified final generated sheet, exact generation/edit prompts and provenance
@@ -131,7 +131,7 @@ Small code-drawn sparkles, outlined pixel hearts and a checked gold checkpoint
 pennant add high-contrast cues without new raster assets. Damage brightness/fading
 applies to Henry's sprite alpha rather than a rectangle. Reduced-motion settings
 suppress travel, dust and spring deformation. Evidence and reproduction live in
-[`../evidence/issues-89-91/`](../evidence/issues-89-91/README.md).
+[`../evidence/issues-89-91/`](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issues-89-91/README.md).
 
 ## Coordinated trail presentation
 
@@ -164,7 +164,7 @@ traction changes. Crumbling warnings remain distinct from static decoration.
 
 Panoramas pan inside their source bounds without wrapping. Their restrained
 contrast keeps interactive sprites forward, with trees and mine supports rooted
-in their environment. The map uses one illustrated landscape. See [milestone evidence](../evidence/trail-milestone/README.md).
+in their environment. The map uses one illustrated landscape. See [milestone evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/trail-milestone/README.md).
 
 ## Final three trail backgrounds (#139)
 
@@ -187,7 +187,7 @@ Untouched generated images, exact prompts and provenance are stored in
 [`assets/source/cove/background/`](../../assets/source/cove/background/PROVENANCE.md).
 Reproduce runtime images with `node scripts/prepare-backgrounds.mjs`.
 This keeps the new backgrounds at their actual draw height, coordinating with
-the broader asset-size work in #124. See [visual evidence](../evidence/issue-139/README.md).
+the broader asset-size work in #124. See [visual evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-139/README.md).
 
 ## Signature challenge stars (#93)
 
@@ -244,7 +244,7 @@ folded corner intact and repeats the edges and centre on the small prize
 card and both book pages. Run `node scripts/prepare-interface-kit.mjs` to
 verify and copy the prepared images.
 
-See the [integration evidence](../evidence/issue-194/README.md) and the
-[all-trail sticker evidence](../evidence/issue-194/all-trail-stickers/README.md)
+See the [integration evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-194/README.md) and the
+[all-trail sticker evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-194/all-trail-stickers/README.md)
 for checks and native/small in-game screenshots in Chromium, Firefox and WebKit. Owner-led
 in-game reading comfort and physical-controller ergonomics remain manual.

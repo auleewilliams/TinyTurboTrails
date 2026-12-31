@@ -102,7 +102,7 @@ vary across browser versions; the recorded hashes identify this reviewed output.
 This is an asset proof, not an in-game screenshot or proof of interaction
 behavior. This section records the original preparation-stage checks. Integration
 checks and real in-game screenshots are recorded in the
-[issue #194 evidence](../../../../docs/evidence/issue-194/README.md).
+[issue #194 evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-194/README.md).
 
 ## Generated trail stickers
 

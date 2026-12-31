@@ -180,7 +180,7 @@ Reduced motion sets the bus directly on the chosen stop and skips the ride,
 the celebration jump and moving sparkles. The gold pointer and label, bus,
 accessible button state and named preview identify the current selection.
 
-The parent-led [Henry usability worksheet](evidence/trail-milestone/HENRY-CHECK.md)
+The parent-led [Henry usability worksheet](henry-usability-check.md)
 is separate from automated acceptance and remains pending until reported.
 
 ## Optional stars

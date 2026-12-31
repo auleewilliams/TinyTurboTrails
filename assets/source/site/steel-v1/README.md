@@ -49,7 +49,7 @@ not fifteen strongly visible rows. Its first row peaks at1/255 and row14 at2/255
 the substantial body occupies rows1–13. Fixed steel's first row peaks at7/255.
 Both therefore have a faint1px fringe at the collision line and a stronger top
 one pixel below it, which can look like a1px foot-to-deck gap. This was missed in
-the first visual audit. See the exact [row measurements](../../../../docs/evidence/issue-242/review-01/alpha-audit.json).
+the first visual audit. See the exact [row measurements](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-242/review-01/alpha-audit.json).
 No threshold, repositioning, opacity repair or additional generation has been
 applied. The owner subsequently approved rollout using these same components.
 

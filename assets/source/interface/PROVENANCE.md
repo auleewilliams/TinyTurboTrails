@@ -78,7 +78,7 @@ Known artefact: the panel's right timber edge has small notches and a clear
 outer column (corner brackets overhang it). Both are uniform along the edge, so
 they tile without seams, but the right edge is slightly less regular than the left.
 
-See [issue #207 evidence](../../../docs/evidence/issue-207/README.md) for the
+See [issue #207 evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-207/README.md) for the
 asset proof and real gameplay captures.
 
 ## Reward paper for #286

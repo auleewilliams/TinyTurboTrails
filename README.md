@@ -207,7 +207,7 @@ local file is unsupported. No credentials or runtime generation are needed.
 [Security policy](SECURITY.md)
 
 The [2026-09-17 certification](docs/RELEASE-VERIFICATION-2026-09-17.md) is historical
-and does not certify later features. The [trail milestone record](docs/evidence/trail-milestone/README.md)
-retains its earlier scope. The [Henry / Patchwork Vale milestone](docs/evidence/henry-patchwork-vale/README.md)
+and does not certify later features. The [trail milestone record](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/trail-milestone/README.md)
+retains its earlier scope. The [Henry / Patchwork Vale milestone](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/henry-patchwork-vale/README.md)
 records the celebration and the since-retired illustrated opening. The current
 [exploration premise and owner-led checklist](docs/patchwork-vale-story.md) follow #195.

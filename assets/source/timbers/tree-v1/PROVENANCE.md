@@ -23,4 +23,4 @@ node scripts/prepare-timbers-tree.mjs /tmp/timbers-tree-reproduction
 node --test scripts/prepare-timbers-tree.test.mjs
 ```
 
-Generated source views and the layout guide are separate from the actual input-driven native/small gameplay captures under `docs/evidence/issue-241/tree-preview/`.
+Generated source views and the layout guide are separate from the actual input-driven native/small gameplay captures under [`docs/evidence/issue-241/tree-preview/`](https://github.com/auleewilliams/TinyTurboTrails/tree/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-241/tree-preview).

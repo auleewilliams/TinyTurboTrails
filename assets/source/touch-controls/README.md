@@ -17,7 +17,7 @@ corrupt or unrelated source changes reach their original oracles unchanged.
 
 The new touch adapter and its input/browser tests verify the new behavior
 separately. Physical-device usability and performance are not inferred from
-automated browser coverage. See `docs/evidence/issue-251/` for captures and results.
+automated browser coverage. See [issue #251 evidence](https://github.com/auleewilliams/TinyTurboTrails/tree/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-251) for captures and results.
 
 ## Bottom-corner overlay revision (2026-11-16)
 

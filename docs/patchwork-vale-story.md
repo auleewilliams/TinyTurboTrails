@@ -48,7 +48,7 @@ state stays separate from deterministic gameplay and lasts only for this page.
 The retired opening's source artwork and provenance remain in
 [`assets/source/story`](../assets/source/story/PROVENANCE.md). Its dated
 milestone record, including the earlier parent checklist about the bridge and
-neighbour, remains in [the Henry / Patchwork Vale evidence](evidence/henry-patchwork-vale/README.md)
+neighbour, remains in [the Henry / Patchwork Vale evidence](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/henry-patchwork-vale/README.md)
 as history; it describes the game as it was then.
 
 ## Owner-led follow-up (not yet performed)

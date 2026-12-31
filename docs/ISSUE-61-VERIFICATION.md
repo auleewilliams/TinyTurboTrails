@@ -29,5 +29,5 @@ Validation:
 The initial sandboxed unit command could not spawn Python for the existing
 sprite-processing test. The successful full suite ran with that permission.
 
-Replay evidence: [Chromium starting view after replay](evidence/issue-61/replay-starting-view.png).
+Replay evidence: [Chromium starting view after replay](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-61/replay-starting-view.png).
 These checks retest #61; they do not certify the full manual release matrix in #8.

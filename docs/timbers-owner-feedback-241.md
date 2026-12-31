@@ -27,15 +27,15 @@ record changed. No generation calls were used; the original two reserves remain.
 
 Actual keyboard-driven gameplay, native 426×240 at the first fork:
 
-![First fork with bush and slime, without stationary path markers](evidence/issue-241/owner-feedback/fork-native.png)
+![First fork with bush and slime, without stationary path markers](https://github.com/auleewilliams/TinyTurboTrails/raw/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-241/owner-feedback/fork-native.png)
 
 Actual 320px CSS gameplay at the middle bough and spring:
 
-![Middle bough bushes and side-bough slime at 320px CSS width](evidence/issue-241/owner-feedback/spring-320-css.png)
+![Middle bough bushes and side-bough slime at 320px CSS width](https://github.com/auleewilliams/TinyTurboTrails/raw/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-241/owner-feedback/spring-320-css.png)
 
 ## Preservation and verification
 
-The [exact follow-up delta](evidence/issue-241/owner-feedback/presentation-delta.json)
+The [exact follow-up delta](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-241/owner-feedback/presentation-delta.json)
 pins all four changed runtime/asset-declaration files against `039866f`.
 The original review checked the four files against that record. Later trail
 changes retired the comparison of whole source files. See the
@@ -60,7 +60,7 @@ those failures remain retained. The middle slime moved to the left side bough
 and the squash resting-plane bug was fixed before final verification.
 
 Final verification results are recorded in
-[verification.json](evidence/issue-241/owner-feedback/verification.json).
+[verification.json](https://github.com/auleewilliams/TinyTurboTrails/blob/52b5997d21eb3d6b5cf226d12168f659c9b13ca5/docs/evidence/issue-241/owner-feedback/verification.json).
 All 2,053 units, 116 preparation/preservation tests, type-checking, build, and
 78 Timbers browser checks passed. Browser readback verified 780 PNGs, 558 file
 attachment references and 12 source/build-bound artwork journeys across the
