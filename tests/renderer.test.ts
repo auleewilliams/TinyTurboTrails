@@ -102,16 +102,6 @@ it('lights the planted spade before reach, holds the light still with reduced mo
   expect(light(0, false, wall)).toEqual(light(0.4, false, wall));
 });
 
-it('hides stationary Timbers path markers while preserving actual moving-platform cues', () => {
-  const fixed = TREETOP_TIMBERS.platforms![0];
-  for (const [id, moving, markers] of [['timbers', false, false], ['timbers', true, true], ['site', false, true]] as const) {
-    const platform = { ...fixed, to: moving ? { x: fixed.from.x + 100, y: fixed.from.y } : fixed.to };
-    const { ctx, rects } = recordingContext();
-    drawPlatforms(ctx, { ...TREETOP_TIMBERS, id, platforms: [platform] }, { x: 20.25, y: 700.5 }, [platformBodyAt(platform, 0)]);
-    expect(rects.some(rect => rect.fillStyle === '#ffffff66')).toBe(markers);
-  }
-});
-
 it('draws Timbers bushes from the reused scenery sheet on their branch planes without adding its background', () => {
   const sceneryManifest = JSON.parse(readFileSync(new URL('../public/assets/plains/scenery/manifest.json', import.meta.url), 'utf8'));
   expect(timberManifest.scenery).toBe('../plains/scenery/manifest.json');
@@ -650,7 +640,7 @@ it('draws the title actions and then the selected trail on the map', () => {
   expect(texts.map(({ text }) => text)).toEqual(expect.arrayContaining(['Plains', 'Explore', 'Race']));
 });
 
-it('draws each slab in the level palette and telegraphs its whole path', () => {
+it('draws each slab in the level palette without path markers', () => {
   const { ctx } = recordingContext();
   const rects: { style: string; args: number[] }[] = [];
   ctx.fillRect = (...args: number[]) => { rects.push({ style: String(ctx.fillStyle), args }); };
@@ -661,11 +651,9 @@ it('draws each slab in the level palette and telegraphs its whole path', () => {
   drawWorld(ctx, worldAssets, level, camera, () => true, (entity) => entity, [body]);
   expect(rects).toContainEqual({ style: level.theme.ground, args: [body.x, body.y, body.width, body.height] });
   expect(rects).toContainEqual({ style: level.theme.edge, args: [body.x, body.y, body.width, 3] });
-  const path = rects.filter((rect) => rect.style === '#ffffff66');
-  // Pips along the path plus a marker at each end.
-  expect(path.length).toBeGreaterThan(4);
-  expect(path.map((rect) => rect.args[0]).some((x) => x <= platform.from.x + platform.width / 2)).toBe(true);
-  expect(path.map((rect) => rect.args[0]).some((x) => x >= platform.to.x + platform.width / 2 - 4)).toBe(true);
+  rects.length = 0;
+  drawPlatforms(ctx, level, { x: 0, y: 0 }, []);
+  expect(rects).toEqual([]);
 });
 
 

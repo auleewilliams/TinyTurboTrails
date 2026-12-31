@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { SUNSET_SITE } from '../src/world/sunset-site';
 import { platformBodiesAt } from '../src/game/platforms';
-import { drawPlatforms, drawPlatformPath } from '../src/world/renderer';
+import { drawPlatforms } from '../src/world/renderer';
 import type { WorldAssets } from '../src/world/assets';
 import { drawSitePlatform, loadSiteTerrain, validateSiteLayout, validateSiteTerrain, type SiteTerrainManifest, type SiteTerrainAssets } from '../src/world/site-terrain';
 
@@ -60,7 +60,7 @@ it('draws joined steel once per run and preserves moving-body position at fracti
   expect(calls.find(args => args[0] === kit.ferry)?.slice(5)).toEqual([ferry.x - offset.x, ferry.y - offset.y, 96, 18]);
 });
 
-it('omits all Sunset path markers while preserving fixed and moving markers on other trails', () => {
+it('draws only the illustrated Sunset platforms, without path markers', () => {
   const marks: number[][] = [], images: unknown[][] = [];
   const ctx = {
     save() {}, restore() {}, imageSmoothingEnabled: true,
@@ -71,13 +71,6 @@ it('omits all Sunset path markers while preserving fixed and moving markers on o
   drawPlatforms(ctx, SUNSET_SITE, offset, platformBodiesAt(SUNSET_SITE.platforms, 1.9), { siteTerrain: fixture() } as WorldAssets);
   expect(marks).toEqual([]);
   expect(images).toHaveLength(manifest.runs.length + 1);
-
-  // The same fixed and moving supports still draw their full paths outside Sunset.
-  for (const platform of SUNSET_SITE.platforms!) drawPlatformPath(ctx, platform, offset);
-  const expected = marks.splice(0);
-  expect(expected.length).toBeGreaterThan(0);
-  drawPlatforms(ctx, { ...SUNSET_SITE, id: 'cove' }, offset, []);
-  expect(marks).toEqual(expected);
 });
 
 it('requires every declared image and retries after a failed or wrong-sized image', async () => {
